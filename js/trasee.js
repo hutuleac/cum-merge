@@ -5,6 +5,7 @@ export const BUCATI = { stanga: -1, drept: 0, dreapta: 1 };
 
 // start: garajul și direcția în care iese drumul; sina: coloana pe care e deja o cale ferată;
 // vaca: la condus, o vacă stă pe drum până o atingi.
+// rau: coloana unui râu, trecut doar pe un pod drept; pisica: căsuța prin care drumul trebuie să treacă.
 export const HARTI = [
   { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 0, dir: 0 }, final: { c: 4, l: 2 }, balta: [[4, 0]], copaci: [[1, 2], [5, 1]], sina: null },
   { fel: 'sina', col: 6, lin: 3, start: { c: 0, l: 2, dir: 0 }, final: { c: 5, l: 1 }, balta: [[2, 1], [2, 2]], copaci: [[4, 2], [5, 0]], sina: null },
@@ -19,7 +20,12 @@ export const HARTI = [
   { fel: 'sina', col: 8, lin: 4, start: { c: 0, l: 0, dir: 0 }, final: { c: 7, l: 0 }, balta: [[2, 2], [2, 1], [5, 3], [4, 0], [6, 2]], copaci: [[3, 1], [7, 1], [6, 1], [7, 3], [1, 2]], sina: null },
   { fel: 'strada', col: 8, lin: 4, start: { c: 0, l: 3, dir: 0 }, final: { c: 7, l: 3 }, balta: [[5, 0], [2, 1], [6, 3]], copaci: [[5, 3], [1, 1], [3, 2], [6, 0], [6, 1], [7, 1]], sina: 4, vaca: true },
   { fel: 'strada', col: 8, lin: 4, start: { c: 0, l: 3, dir: 0 }, final: { c: 7, l: 1 }, balta: [[4, 3], [6, 2], [5, 0]], copaci: [[3, 2], [2, 2], [4, 0], [1, 1], [7, 0], [5, 1]], sina: null },
+  { fel: 'strada', col: 8, lin: 4, start: { c: 0, l: 0, dir: 0 }, final: { c: 7, l: 1 }, balta: [[4, 3], [2, 0], [6, 1], [2, 1]], copaci: [[3, 0], [6, 2], [4, 2], [1, 2]], sina: null, rau: 5 },
+  { fel: 'strada', col: 8, lin: 4, start: { c: 0, l: 3, dir: 0 }, final: { c: 7, l: 2 }, balta: [[7, 3], [3, 1], [1, 1], [3, 0], [2, 3], [6, 0]], copaci: [[5, 2]], sina: null, rau: 4, pisica: { c: 2, l: 1 } },
 ];
+
+// Coloana care se trece doar drept: calea ferată sau râul.
+export const deTrecut = (harta) => harta.sina ?? harta.rau ?? null;
 
 const e = (lista, c, l) => lista.some(([a, b]) => a === c && b === l);
 
@@ -39,24 +45,25 @@ function parcurge(harta, bucati) {
 export const celule = (harta, bucati) => parcurge(harta, bucati).celule;
 // De ce s-a blocat drumul: în copaci sau altfel (margine, drumul însuși, calea ferată).
 export const inCopaci = (harta, bucati) => { const { c, l } = parcurge(harta, bucati).capat; return e(harta.copaci, c, l); };
-// Bucata pe care stă vaca: pe la jumătate, dar niciodată pe calea ferată.
+// Bucata pe care stă vaca: pe la jumătate, dar niciodată pe calea ferată sau pe pod.
 export function loculVacii(harta, bucati) {
   const puse = celule(harta, bucati), i = Math.floor(puse.length / 2);
-  return puse[i].c === harta.sina ? i + 1 : i;
+  return puse[i].c === deTrecut(harta) ? i + 1 : i;
 }
 
-// Unde duce drumul: 'liber', 'gata', 'balta' sau 'blocat'.
+// Unde duce drumul: 'liber', 'gata', 'balta', 'blocat' sau 'ocolit' (a ajuns, dar fără pisică).
 export function stare(harta, bucati) {
   const { celule: puse, capat } = parcurge(harta, bucati);
   const { c, l } = capat;
-  const intors = puse.some((p) => p.c === harta.sina && p.fel !== 'drept');
+  const coloana = deTrecut(harta);
+  const intors = puse.some((p) => p.c === coloana && p.fel !== 'drept');
   let fel = 'liber';
-  if (c === harta.final.c && l === harta.final.l) fel = 'gata';
+  if (c === harta.final.c && l === harta.final.l) fel = harta.pisica && !puse.some((p) => p.c === harta.pisica.c && p.l === harta.pisica.l) ? 'ocolit' : 'gata';
   else if (e(harta.balta, c, l)) fel = 'balta';
   else if (c < 0 || l < 0 || c >= harta.col || l >= harta.lin || e(harta.copaci, c, l)
     || (c === harta.start.c && l === harta.start.l) || puse.some((p) => p.c === c && p.l === l)) fel = 'blocat';
-  // O curbă pe calea ferată sau un drum de-a lungul ei nu se poate.
-  if (intors || (fel === 'liber' && c === harta.sina && capat.dir % 2)) fel = 'blocat';
+  // O curbă pe calea ferată ori pe pod sau un drum de-a lungul lor nu se poate.
+  if (intors || (fel === 'liber' && c === coloana && capat.dir % 2)) fel = 'blocat';
   return { fel, ...capat };
 }
 

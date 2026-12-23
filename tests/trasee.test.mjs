@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HARTI, stare, cale, celule, inCopaci, loculVacii, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
+import { HARTI, stare, cale, celule, deTrecut, inCopaci, loculVacii, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
 
 const L = 140;
 const HARTA = { col: 4, lin: 2, start: { c: 0, l: 0, dir: 0 }, final: { c: 3, l: 1 }, balta: [[3, 0]], copaci: [], sina: null };
@@ -29,7 +29,7 @@ test('după o fundătură rămân doar bucățile din care se mai poate ajunge',
 });
 
 test('fiecare hartă se poate termina și cere cel puțin o curbă', () => {
-  assert.equal(HARTI.length, 12);
+  assert.equal(HARTI.length, 14);
   const lungimi = HARTI.map((h) => cale(h, []).length);
   // Primele trei rămân scurte; de la a patra, cu ocoliș, dar cel mult 11 bucăți.
   assert.ok(lungimi.slice(0, 3).every((n) => n <= 8) && lungimi.slice(3, 8).every((n) => n >= 8 && n <= 11), lungimi.join());
@@ -68,11 +68,11 @@ test('degetul trage vehiculul la cel mai apropiat loc de pe drum, fără salturi
 
 test('hărțile mari se rezolvă repede și nu pun nimic pe garaj, pe final sau pe șine', () => {
   for (const h of HARTI) {
-    const pline = [...h.balta, ...h.copaci].map(String), t = performance.now();
+    const pline = [...h.balta, ...h.copaci, ...(h.pisica ? [[h.pisica.c, h.pisica.l]] : [])].map(String), t = performance.now();
     cale(h, []);
     assert.ok(performance.now() - t < 50);
     assert.equal(new Set([...pline, `${h.start.c},${h.start.l}`, `${h.final.c},${h.final.l}`]).size, pline.length + 2);
-    assert.ok([...h.balta, ...h.copaci].every(([c, l]) => c < h.col && l < h.lin && c !== h.sina));
+    assert.ok([...h.balta, ...h.copaci].every(([c, l]) => c < h.col && l < h.lin && c !== deTrecut(h)));
   }
 });
 
@@ -90,4 +90,22 @@ test('blocajul în copaci se deosebește de margine', () => {
   const h = { ...HARTA, balta: [], copaci: [[3, 0]] };
   assert.equal(inCopaci(h, ['drept', 'drept']), true);
   assert.equal(inCopaci(h, ['stanga']), false);
+});
+
+test('râul se trece doar drept, ca pe un pod', () => {
+  const h = { ...HARTA, balta: [], rau: 2 };
+  assert.equal(stare(h, ['drept', 'drept']).fel, 'liber');
+  assert.equal(stare(h, ['drept', 'dreapta']).fel, 'blocat');
+  assert.equal(deTrecut(h), 2);
+  assert.equal(deTrecut({ ...HARTA, sina: 0, rau: 2 }), 0);
+  assert.equal(deTrecut(HARTA), null);
+});
+
+test('fără pisică drumul nu e gata, iar soluția trece pe la ea', () => {
+  // Pisica stă în colțul (1, 1): drumul scurt, pe sus, o ocolește.
+  const h = { ...HARTA, pisica: { c: 1, l: 1 } };
+  assert.equal(stare(HARTA, ['drept', 'dreapta', 'stanga']).fel, 'gata');
+  assert.equal(stare(h, ['drept', 'dreapta', 'stanga']).fel, 'ocolit');
+  assert.equal(stare(h, ['dreapta', 'stanga', 'drept']).fel, 'gata');
+  assert.deepEqual(cale(h, []), ['dreapta', 'stanga', 'drept']);
 });
