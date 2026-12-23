@@ -182,7 +182,7 @@ export default {
       gsap.delayedCall(0.9, () => (ramase.has('baterie') ? sunet.claxonSlab() : sunet.claxon()));
       reparatie = null;
       if (ramase.size) {
-        raspunsBun(svg, { x: MIJLOC, y: DRUM - 180 });
+        raspunsBun();
         gsap.fromTo('#sapca', { y: 0 }, { y: -34, duration: 0.2, yoyo: true, repeat: 3, ease: 'power2.out', delay: 0.4 });
         // Mai e ceva: mașina încearcă să plece și nu poate.
         gsap.delayedCall(3, () => { sunet.nuPorneste(); tremura(); });

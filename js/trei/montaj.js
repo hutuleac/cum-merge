@@ -45,7 +45,7 @@ export function montaj(A) {
       sunet.buf();
       gsap.fromTo(o.g.scale, { y: 0.88 }, { y: 0.95, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' });
       inele.forEach((q) => { q.visible = false; });
-      raspunsBun(svg, L.peEcran(la));
+      raspunsBun();
       gsap.to(ochi.position, { x: la.x, y: 1.5, z: 5.2, duration: 1, delay: 0.4, ease: 'power2.inOut' });
       gsap.to(tinta, { x: la.x, y: la.y - 0.05, duration: 1, delay: 0.4, ease: 'power2.inOut', onComplete: laSuruburi });
     });

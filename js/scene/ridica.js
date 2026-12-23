@@ -164,7 +164,7 @@ export default {
       gsap.to(p.el, { ...p.acasa, duration: 0.3 });
       if (p.cifra === n) {
         sunet.prinde();
-        raspunsBun(svg, p.acasa);
+        raspunsBun();
         gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
         numara(peDrum, () => { rundaGata(svg, gata); if (!incarca) gsap.to(poz, { lasat: '-=16', duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza }); spune(raspunsul); dupa(2.6, iesire); });
         return;

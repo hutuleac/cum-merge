@@ -34,7 +34,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     // Locul unde vine o piesă clipește până e ocupat.
     loc(o) { scena.add(o); return o; },
     sterge(o) { gsap.killTweensOf([o.position, o.scale, o.rotation]); o.removeFromParent(); o.traverse((q) => q.geometry?.dispose()); },
-    bine(o) { raspunsBun(svg, L.peEcran(o)); },
+    bine() { raspunsBun(); },
     bravo(id, dupa = 3) { rundaGata(svg, gata); voce.spune(id, false); gsap.delayedCall(dupa, gata); },
   };
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => etapa.arata(A.stare) });

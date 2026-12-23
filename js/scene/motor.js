@@ -286,7 +286,7 @@ export default {
             svg.querySelector(`[data-loc="${p.k}"]`).remove();
             if (!lista.every((q) => q.pusa) || p !== ultima) return;
             gsap.to(['#gaz', '#bobite'], { opacity: 1, duration: 0.6 });
-            raspunsBun(svg, PIESE[p.k].loc);
+            raspunsBun();
             gsap.delayedCall(0.9, incepe);
           },
         });

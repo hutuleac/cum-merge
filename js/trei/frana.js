@@ -97,7 +97,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     const ghicit = Math.abs(ales.metri - bun) < 0.01;
     gsap.delayedCall(0.4, () => {
       voce.spune(ghicit ? 'curse-frana-da' : 'curse-frana-nu', false);
-      if (ghicit) { rundaGata(svg); gsap.to(auto.position, { y: 0.5, duration: 0.18, repeat: 3, yoyo: true, ease: 'power2.out' }); } else { sunet.claxon(); raspunsBun(svg, L.peEcran(auto)); }
+      if (ghicit) { rundaGata(svg); gsap.to(auto.position, { y: 0.5, duration: 0.18, repeat: 3, yoyo: true, ease: 'power2.out' }); } else { sunet.claxon(); raspunsBun(); }
     });
     // Numărăm: prima oprire a fost o bucată; acum sunt patru.
     for (let i = 0; i < 4; i++) gsap.delayedCall(3 + i * 0.95, () => { fasie(i, i % 2 ? F.portocaliu : F.galben, 4.9); sunet.ia(); voce.spune(`nr-${i + 1}`, false); });
