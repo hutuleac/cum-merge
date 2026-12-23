@@ -100,7 +100,7 @@ function toarna({ svg, lucru, lupa, activ, indemn, gata }) {
 // Becul: două ture și filamentul face contact.
 function insurubeaza({ svg, lucru, lupa, activ, indemn, gata }) {
   const TURE = 720;
-  lucru.innerHTML = `<g transform="translate(${lupa.x} ${lupa.y})"><circle class="lupa-fond" r="121"/><path class="sageata-rotire" d="M-62 -72A95 95 0 0 1 62 -72M62 -72L64 -98M62 -72L36 -74"/>
+  lucru.innerHTML = `<g transform="translate(${lupa.x} ${lupa.y})"><path class="lupa-raza" d="M-123 176L-104 62L-20 122Z"/><circle class="lupa-fond" r="121"/><path class="sageata-rotire" d="M-62 -72A95 95 0 0 1 62 -72M62 -72L64 -98M62 -72L36 -74"/>
     <g id="becul">${BEC}<ellipse id="luciu" class="luciu" cy="-22" rx="7" ry="16"/></g>
     <path class="soclu-bec" d="M-34 44H34V84Q34 96 22 96H-22Q-34 96 -34 84Z"/><path class="motor-linii" d="M-26 58H26M-26 72H26"/>
     <path id="fir-curent" class="fir-curent" d="M-112 66Q-70 104 0 92V28L-14 16L-12 -14L-4 -4L4 -14L12 -4L14 16"/><circle class="lupa-rama" r="126"/><circle id="zona" class="atins" r="134"/></g>`;

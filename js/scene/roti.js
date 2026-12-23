@@ -51,21 +51,27 @@ const pePiesa = (p, pereche) => (pereche
   ? [p.spate, p.fata].map((f, i) => `<g transform="translate(${i ? 49 : -49} ${f === 'triunghi' ? 16 : 6}) scale(.62)">${desenRoata(f)}</g>`).join('')
   : `<g transform="translate(0 ${p.fata === 'triunghi' ? 22 : 6})">${desenRoata(p.fata)}</g>`);
 
+// Un 911 Targa, fără siglă: rămâne deschis deasupra ursului, căruia îi zboară șapca. Motorul e în spate.
 export const MASINA = `
   <g id="masina">
-    <path class="spatar" d="M-100 -80 L-108 -142 Q-108 -154 -96 -154 Q-84 -154 -82 -142 L-70 -80Z"/>
+    <path class="spatar" d="M-96 -80 L-104 -136 Q-104 -148 -92 -148 Q-80 -148 -78 -136 L-66 -80Z"/>
+    <path class="geam" d="M-110 -160 C-150 -154 -198 -122 -226 -84 L-104 -88Z"/>
+    <path class="targa" d="M-122 -86 L-116 -158 Q-115 -170 -103 -170 H-94 Q-84 -170 -85 -158 L-90 -86Z"/>
     ${URS}
     <path class="volan" d="M52 -84 L38 -122"/><path class="volan gros" d="M24 -114 L54 -128"/>
     <path class="blana" d="M-34 -108 Q0 -90 30 -114 Q40 -124 48 -112 Q40 -84 -4 -78 Q-34 -78 -40 -92Z"/>
-    <path class="geam" d="M100 -92 L70 -164 L82 -164 L124 -92Z"/>
-    <path class="caroserie" d="M-226 14 Q-246 14 -246 -8 L-242 -64 Q-238 -96 -204 -96 L92 -96 Q186 -92 226 -62 Q248 -44 248 -8 Q248 14 230 14
+    <path class="geam" d="M108 -90 L64 -164 L76 -166 L132 -90Z"/>
+    <path class="eleron" d="M-186 -90 L-254 -110 Q-270 -112 -269 -100 Q-267 -88 -246 -82 L-196 -72Z"/>
+    <path class="caroserie" d="M-226 14 Q-252 14 -256 -8 L-257 -36 Q-256 -62 -238 -72 Q-206 -94 -150 -96 L104 -96 Q160 -94 206 -84 Q228 -78 236 -58 Q254 -36 255 -8 Q255 14 236 14
       H224 A74 74 0 0 0 76 14 H-76 A74 74 0 0 0 -224 14Z"/>
-    <path class="lucire" d="M-206 -80 H88 Q150 -78 190 -62"/>
-    <path class="usa" d="M-82 -94 V-22 Q-82 -4 -64 -4 H42 Q62 -4 62 -22 V-94"/>
-    <rect class="maner" x="-66" y="-66" width="32" height="9" rx="4.5"/>
-    <ellipse class="far" cx="226" cy="-40" rx="13" ry="18"/>
-    <rect class="stop" x="-249" y="-66" width="13" height="30" rx="6"/>
-    <rect class="bara" x="222" y="-6" width="38" height="17" rx="8"/><rect class="bara" x="-260" y="-6" width="38" height="17" rx="8"/>
+    <path class="lucire" d="M-212 -72 Q-180 -84 -146 -84 H100 Q150 -82 192 -73"/>
+    <path class="usa" d="M-82 -94 V-34 Q-80 -10 -62 -8 H50 Q66 -12 66 -30 L72 -94"/>
+    <path class="eleron" d="M-73 2H73L76 14H-76Z"/>
+    <rect class="maner" x="-68" y="-66" width="32" height="9" rx="4.5"/>
+    <path class="caroserie" d="M74 -92 L78 -112 Q80 -120 92 -118 L102 -115 Q106 -106 98 -98 L92 -92Z"/>
+    <ellipse class="far" cx="227" cy="-54" rx="13" ry="19"/><rect x="238" y="-26" width="15" height="10" rx="5" fill="#ef7d22"/>
+    <path class="stop" d="M-257 -50 H-236 Q-232 -50 -232 -46 V-34 Q-232 -30 -236 -30 H-257Z"/>
+    <rect class="eleron" x="228" y="-9" width="32" height="13" rx="6"/><rect class="eleron" x="-262" y="-14" width="34" height="13" rx="6"/>
     <g id="osii"><circle class="osie" cx="${-AX}" r="13"/><circle class="osie" cx="${AX}" r="13"/>
       <circle class="loc" cx="${-AX}" r="58"/><circle class="loc" cx="${AX}" r="58"/></g>
     <g id="roata-spate"></g><g id="roata-fata"></g>
