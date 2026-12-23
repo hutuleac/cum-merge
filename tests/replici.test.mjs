@@ -7,7 +7,8 @@ const dosar = new URL('../js/scene/', import.meta.url);
 const fisiere = readdirSync(dosar);
 const scene = await Promise.all(fisiere.map(async (f) => (await import(new URL(f, dosar))).default));
 const { remorca, perechi } = await import('../js/aduna.js');
-const toate = [...scene, remorca, perechi];
+const { REPLICI } = await import('../js/acasa.js');
+const toate = [...scene, remorca, perechi, { replici: REPLICI }];
 
 test('scenele declară exact replicile care există', () => {
   assert.deepEqual([...new Set(toate.flatMap((s) => s.replici))].sort(), Object.keys(replici).sort());
@@ -16,7 +17,7 @@ test('scenele declară exact replicile care există', () => {
 test('replicile rostite în cod sunt declarate de scenă', () => {
   fisiere.forEach((f, i) => {
     const cod = readFileSync(new URL(f, dosar), 'utf8');
-    for (const [, id] of cod.matchAll(/'((?:roti|cate|nr|remorca|perechi|ridica)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
+    for (const [, id] of cod.matchAll(/'((?:roti|cate|nr|remorca|perechi|ridica|rampa|drum|defect)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
   });
 });
 

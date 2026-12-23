@@ -20,16 +20,17 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 
 | Fișier | Rol |
 |---|---|
-| `js/joc.js` | ordinea scenelor (`SCENE`), pornire, continuare, butoane |
-| `js/scene/*.js` | `roti`, `cate`, `ridica` |
+| `js/joc.js` | lista scenelor (`SCENE`), pornire, continuare, butoane |
+| `js/acasa.js` | ecranul de acasă: câte un desen pentru fiecare joc |
+| `js/scene/*.js` | `roti`, `cate`, `ridica`, `rampa`, `drum`, `defect` |
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
-| `js/vehicule.js`, `js/logica.js` | date și calcule, fără DOM, testate |
-| `js/desen.js`, `js/desen-sus.js` | desene din lateral, respectiv de sus |
+| `js/vehicule.js`, `js/logica.js`, `js/trasee.js` | date și calcule, fără DOM, testate |
+| `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget |
-| `js/indiciu.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, unde a rămas jocul |
+| `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, unde a rămas jocul |
 
-O scenă exportă `{ id, replici, porneste(svg, { voce, gata, loc, salveaza }), opreste() }`. Opțional, `urmatorul(loc)` dă vehiculul următor pentru butonul »; `porneste` setează `this.pas`, folosit de butonul ›. O scenă nouă se adaugă în `SCENE`, iar replicile ei în `audio/replici.json`.
+O scenă exportă `{ id, replici, porneste(svg, { voce, gata, loc, salveaza }), opreste() }`. Opțional, `urmatorul(loc)` dă vehiculul următor pentru butonul »; `porneste` setează `this.pas`, folosit de butonul ›. O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json`, iar prefixul lor în `tests/replici.test.mjs`. `gata()` duce mereu acasă.
 
 ## Reguli de joc
 

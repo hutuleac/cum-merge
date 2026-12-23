@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amesteca, eGata, ruleaza, variante } from '../js/logica.js';
+import { amesteca, coboara, eGata, ruleaza, variante } from '../js/logica.js';
 
 const aproape = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
 
@@ -84,5 +84,23 @@ test('variantele pentru total: cifre vecine între 4 și 12, răspunsul nu e mer
     }
     for (const k of locuri) assert.ok(k > 900 && k < 1100, `poziții: ${locuri}`);
     assert.equal(ranguri.size, 3);
+  }
+});
+
+test('pe rampă, distanța urmează înălțimea: h/μ minus baza', () => {
+  // Calculat de mână: 80/0,2 − 200 = 200; 120/0,2 − 200 = 400; 160/0,2 − 200 = 600.
+  const opriri = [80, 120, 160].map((h) => coboara({ h, baza: 200, mu: 0.2, g: 900 }).distanta);
+  [200, 400, 600].forEach((d, i) => aproape(opriri[i], d));
+});
+
+test('mașina pornește de sus, trece lin de baza rampei și se oprește unde trebuie', () => {
+  const c = coboara({ h: 120, baza: 200, mu: 0.2, g: 900 });
+  assert.equal(c.la(0), 0);
+  assert.ok(Math.abs(c.la(c.timp) - 600) < 1e-6);
+  let x = 0;
+  for (let i = 1; i <= 200; i++) {
+    const y = c.la((c.timp * i) / 200);
+    assert.ok(y >= x && y - x < 12, `salt la ${i}`);
+    x = y;
   }
 });

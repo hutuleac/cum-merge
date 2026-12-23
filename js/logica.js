@@ -31,3 +31,21 @@ export function variante(n, rnd = Math.random, min = 2, max = 6) {
   const a = prime[Math.floor(rnd() * prime.length)];
   return amesteca([a, a + 1, a + 2], rnd);
 }
+
+// Coborâre cu frecare, din vârful unei rampe înalte de h și lungi (pe orizontală) de baza.
+// `distanta` e cât mai merge pe drumul drept; la(t) e drumul orizontal făcut până la secunda t.
+export function coboara({ h, baza, mu, g }) {
+  const panta = Math.hypot(h, baza);
+  const a = (g * (h - mu * baza)) / panta;
+  const v = Math.sqrt(2 * a * panta);
+  const t1 = v / a, t2 = v / (mu * g);
+  return {
+    distanta: h / mu - baza,
+    timp: t1 + t2,
+    la(t) {
+      if (t < t1) return ((a * t * t) / 2) * (baza / panta);
+      const u = Math.min(t - t1, t2);
+      return baza + v * u - (mu * g * u * u) / 2;
+    },
+  };
+}

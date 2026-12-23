@@ -13,6 +13,11 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Ce remorcă tragem?** | Camionul are patru roți; pune roțile remorcii și alege totalul | Adunare |
 | **Roți duble** | Pune roțile câte două și alege totalul | Numărat din doi în doi |
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
+| **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj | Predicție, cauză și efect |
+| **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, apoi conduce mașina sau trenul | Planificare, orientare |
+| **Ce s-a stricat?** | Vede semnul, alege piesa și repară mașina | Observație, deducție |
+
+Jocurile se aleg din ecranul de acasă, după desen.
 
 Nu există scor sau „greșit”. Dacă răspunsul nu se potrivește, copilul vede de ce și numărați împreună. Jocul continuă de unde a rămas.
 
@@ -30,7 +35,7 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti`, `cate`, `remorca`, `perechi` sau `ridica` pornește direct o scenă.
+- `?scena=roti`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum` sau `defect` pornește direct o scenă.
 - `?proba` arată două butoane: › face pasul curent, » sare la următorul. Pe `localhost` apar mereu.
 - Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost`.
 

@@ -41,7 +41,7 @@ export function desenRoata(forma) {
   return `${strat('cauciuc', 1, r.raza)}${janta}${suruburi}<circle class="butuc" r="10"/>`;
 }
 
-const MASINA = `
+export const MASINA = `
   <g id="masina">
     <path class="spatar" d="M-100 -80 L-108 -142 Q-108 -154 -96 -154 Q-84 -154 -82 -142 L-70 -80Z"/>
     ${URS}
