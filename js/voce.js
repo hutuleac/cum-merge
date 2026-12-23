@@ -2,7 +2,7 @@ import { incarca, canta } from './sunet.js';
 
 // Vocea generată rămâne pe calculatorul de lucru până la clarificarea licenței;
 // online, fișierele nu există, așa că nu le cerem.
-const ARE_VOCE = ['localhost', '127.0.0.1'].includes(location.hostname);
+export const ARE_VOCE = ['localhost', '127.0.0.1'].includes(location.hostname);
 
 const fisiere = new Map();
 let acum = null, ultima = null, cerere = 0;

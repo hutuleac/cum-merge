@@ -16,7 +16,7 @@ function curata() {
 function porneste(i) {
   curata();
   scena = SCENE[i];
-  $('repeta').hidden = false;
+  $('repeta').hidden = !voce.ARE_VOCE;
   scena.porneste(svg, { voce, gata: () => (i + 1 < SCENE.length ? porneste(i + 1) : final()) });
 }
 
@@ -27,7 +27,8 @@ function final() {
 
 $('start').addEventListener('pointerup', async () => {
   $('start').hidden = true;
-  await deblocheaza();
+  // Jocul pornește chiar dacă sunetul nu răspunde.
+  await Promise.race([deblocheaza().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
   voce.pregateste(SCENE.flatMap((s) => s.replici));
   porneste(0);
 });
