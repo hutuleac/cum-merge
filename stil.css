@@ -59,6 +59,13 @@ svg { display: block; }
 }
 #ecran svg { fill: none; stroke: #5b6468; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
+#inceput { position: absolute; z-index: 1; left: 0; right: 0; bottom: 6%; margin: auto; width: 128px; height: 128px; }
+
+/* Doar pentru probe */
+#proba { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top)); right: calc(84px + env(safe-area-inset-right)); display: flex; gap: 8px; }
+#proba button { width: 56px; height: 56px; margin-top: 4px; padding: 14px; border-radius: 50%; background: #fff; cursor: pointer; }
+#proba svg { fill: none; stroke: #5b6468; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
 #roteste { position: absolute; z-index: 2; inset: 0; display: none; place-items: center; background: #f6efe2; }
 #roteste svg { width: 60vmin; animation: roteste 2.4s ease-in-out infinite; }
 @media (orientation: portrait) { #roteste { display: grid; } }

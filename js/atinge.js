@@ -9,13 +9,13 @@ export function punctSvg(svg, x, y) {
 // Piese care se trag SAU se ating. Una singură odată; palma nu contează.
 // Nu muta piesa în DOM în timpul gestului: browserul îl întrerupe.
 // piese: [{ el, acasa: {x, y}, ... }]
-// laTinta(piesa) spune dacă piesa e destul de aproape; pus(piesa, atinsa) o primește.
+// laTinta(loc) spune dacă piesa e destul de aproape; pus(piesa, loc) o primește (loc e null la atingere).
 export function piese(svg, lista, { activ, ridica, laTinta, pus }) {
   const tragere = creeazaTragere();
   for (const p of lista) {
     let start = null, loc = null, miscat = false;
     p.el.addEventListener('pointerdown', (e) => {
-      if (!activ()) return;
+      if (!activ(p)) return;
       const q = punctSvg(svg, e.clientX, e.clientY);
       loc = { x: gsap.getProperty(p.el, 'x'), y: gsap.getProperty(p.el, 'y') };
       if (!tragere.incepe(e.pointerId, q.x, q.y, loc)) return;
@@ -38,7 +38,7 @@ export function piese(svg, lista, { activ, ridica, laTinta, pus }) {
       start = null;
       gsap.to(p.el, { scale: 1, duration: 0.15 });
       const intrerupt = e.type !== 'pointerup';
-      if (!intrerupt && activ() && (!miscat || laTinta(loc))) pus(p);
+      if (!intrerupt && activ(p) && (!miscat || laTinta(loc))) pus(p, miscat ? loc : null);
       else gsap.to(p.el, { ...p.acasa, duration: 0.45, ease: 'back.out(1.3)' });
     };
     for (const tip of ['pointerup', 'pointercancel', 'lostpointercapture']) p.el.addEventListener(tip, lasa);

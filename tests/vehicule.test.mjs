@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VEHICULE, locuri, oferta } from '../js/vehicule.js';
+import { VEHICULE, locuri, oferta, celMaiAproape } from '../js/vehicule.js';
 
 const dupa = Object.fromEntries(VEHICULE.map((v) => [v.id, v]));
 
@@ -35,4 +35,10 @@ test('oferta are 3 vehicule diferite, de treapta cerută, întâi cele nejucate'
     for (const v of prima) assert.equal(locuri(v).length > 5, treapta === 2);
   }
   assert.ok(oferta(2, new Set(['camion-1-3'])).some((v) => v.id === 'camion-2-2'));
+});
+
+test('roata trasă merge la cel mai apropiat loc liber', () => {
+  const l = [{ x: 0, y: -105 }, { x: 135, y: -105, facut: 1 }, { x: 270, y: -105 }];
+  assert.equal(celMaiAproape(l, { x: 140, y: -60 }), l[2]); // 135 e ocupat; 270 e la 130, 0 e la 140
+  assert.equal(celMaiAproape(l, { x: 20, y: -100 }), l[0]);
 });

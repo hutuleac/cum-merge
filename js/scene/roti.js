@@ -287,6 +287,11 @@ export default {
       pus: monteaza,
     });
     $('#pedala').addEventListener('pointerdown', pleaca);
+    // Pentru probe: face singur pasul la care e jocul.
+    this.pas = () => {
+      if (stare === 'alege') monteaza(lista.find((p) => p.forma === (probe.length ? 'rotunda' : 'patrata')));
+      else pleaca();
+    };
     cere('roti-cere');
   },
 
