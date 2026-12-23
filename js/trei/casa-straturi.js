@@ -1,6 +1,6 @@
 // Straturile casei, de jos în sus. Fiecare funcție întoarce stratul terminat, la locul lui.
-import { S, T, grup, cutie, cilindru, corp, sir, topeste, intins, prinde, suprafata } from './santier.js';
-import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, ZIDURI_ETAJ, ACOPERIS, COAMA, STREASINA, COLTURI, CENTURA, SUS_ZID, PLANSEU, ETAJ, SCARA, LOC_SCARA, GOL_SCARA, rand, grinzi } from '../santier.js';
+import { S, T, grup, cutie, cilindru, corp, sir, topeste, intins, prinde, suprafata, bila } from './santier.js';
+import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, ZIDURI_ETAJ, ACOPERIS, COAMA, STREASINA, COLTURI, CENTURA, SUS_ZID, PLANSEU, ETAJ, SCARA, LOC_SCARA, GOL_SCARA, rand, grinzi, marime } from '../santier.js';
 
 const FUND = -GROAPA.adanc, LAT = 0.5, L = CASA.l + 0.2, A = CASA.a + 0.2; // fundația iese puțin de sub zid
 export const SUS_FUNDATIE = 0.1;
@@ -187,6 +187,26 @@ export function randTigle(r, invers = false) {
 export const panta = (f) => { const g = grup(f); g.rotation.y = Math.PI; return g; };
 export const coama = () => topeste(grup(sir(14, (i) => cilindru(0.17, (2 * LX) / 14 + 0.03, S.tigla, [-LX + ((i + 0.5) * 2 * LX) / 14, COAMA + 0.2, 0], 'x', 0.15, 14)), [-1, 1].map((k) => [cilindru(0.09, 2 * LX, S.tabla, [0, pePanta(0, 0).y + 0.03, k * (ZS + 0.09)], 'x', 0.09, 12), cilindru(0.06, pePanta(0, 0).y, S.tabla, [LX - 0.42, pePanta(0, 0).y / 2, k * (CASA.a / 2 + 0.12)], 'y', 0.06, 10)])));
 export const acoperisul = () => { const lemn = topeste(grup(ferme(), folieSus(), sipci(), coama(), amandoua(() => sir(ACOPERIS.randuri, (r) => randTigle(r))))); return grup(lemn, frontoane()); };
+
+// ---- ușa și geamurile ----
+// Un geam: toc, cruce și sticlă. Originea e jos, la mijloc.
+export function geamul(l, h, sticla = S.sticla) {
+  const t = 0.07, a = 0.12, g = topeste(grup([-1, 1].map((k) => cutie(t, h, a, S.toc, [k * (l - t) / 2, h / 2, 0])), [t / 2, h - t / 2].map((y) => cutie(l - 2 * t, t, a, S.toc, [0, y, 0])), l > 1 ? cutie(0.06, h - 2 * t, 0.08, S.toc, [0, h / 2, 0]) : cutie(l - 2 * t, 0.05, 0.08, S.toc, [0, h / 2, 0])));
+  const s = cutie(l - 2 * t, h - 2 * t, 0.03, sticla, [0, h / 2, 0]);
+  s.castShadow = false;
+  g.add(s);
+  return g;
+}
+// Ușa stă în balamale, în stânga; `foaie` e partea care se deschide.
+export function usa(l, h) {
+  const t = 0.07, m = l - 2 * t, foaie = topeste(grup(cutie(m, h - t, 0.07, S.usa, [m / 2, (h - t) / 2, 0]), [0.32, 0.72].map((k) => cutie(m - 0.26, h * 0.3, 0.03, S.usa2, [m / 2, h * k, 0.04])), bila(0.05, S.galben, [m - 0.1, h * 0.5, 0.09])));
+  foaie.position.x = -m / 2;
+  const f = grup(foaie);
+  return Object.assign(grup(topeste(grup([-1, 1].map((k) => cutie(t, h, 0.14, S.toc, [k * (l - t) / 2, h / 2, 0])), cutie(m, t, 0.14, S.toc, [0, h - t / 2, 0]))), f), { foaie });
+}
+export const tamplarie = (g, sticla) => { const { l, h } = marime(g); return g.fel === 'usa' ? usa(l, h) : geamul(l, h, sticla); };
+// Unde stă o piesă de tâmplărie: golul `g` din zidul `id`, la parter sau la etaj.
+export const locGol = (id, g, jos) => { const [x, z, unghi] = LOC_ZID[id], m = (g.de + g.pana) / 2; return { x: x + m * Math.cos(unghi), y: jos + g.jos * CARAMIDA.h, z: z - m * Math.sin(unghi), unghi }; };
 
 // Tot ce e gata înainte de etapa `n` (de la 0). Zidurile rămân separate, în `ziduri`: unele etape le mișcă.
 export function gataPana(n) {

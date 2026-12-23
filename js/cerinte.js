@@ -32,6 +32,7 @@ const strat = (puse, apa) => `${trei([b.PIETRE, b.FOLIE, b.PLASA], -186, 82, 0.8
 const PIATRA = '#c9c6bb', FOLIA = '#2f7fe0';
 const RAMA = `${trei([b.PATRAT, b.TRIUNGHI], -178, 92, 0.9)}${sageata(-14)}${la(118, 0, 1, `${b.ETAJ}${golul(0, -26, 104, 40)}`)}`;
 const TIGLE = `${la(-140, 0, 1, b.TIGLA, 'balon-pleaca')}${sageata(-56)}${la(92, 0, 1, b.PANTA)}`;
+const FERESTRE = `${la(-184, 0, 0.8, b.USA_PLINA, 'balon-pleaca')}${la(-122, 0, 0.8, b.GEAM, 'balon-pleaca')}${la(-66, 0, 0.8, b.GEAM_MIC, 'balon-pleaca')}${sageata(-16)}<path fill="#c4643c" d="M30 -50H206V48H30Z"/>${golul(78, 18, 36, 58)}${golul(156, 10, 58, 40)}${golul(78, -32, 28, 26)}`;
 const SPRIJIN = `${trei([50, 78, 104].map(b.sprijin), -186, 44, 0.8)}${sageata(-34)}${la(112, 0, 1, b.PLACA)}${golul(112, 14, 22, 58)}`;
 const SCARA = `${la(-128, 0, 0.9, b.SCARA, 'balon-pleaca')}${sageata(-42)}${la(104, 0, 1, b.PARTER)}${golul(64, 22, 52, 34)}${golul(144, 22, 52, 34)}`;
 
@@ -122,6 +123,8 @@ export const CERINTE = {
   'casa-sprijin': SPRIJIN, 'casa-scurt': SPRIJIN, 'casa-prealung': SPRIJIN, 'casa-scara': SCARA, 'casa-cap': SCARA,
   'casa-rama': RAMA, 'casa-patrat': RAMA, 'casa-tigle': TIGLE, 'casa-ploua': TIGLE,
   'casa-invelis': `${la(-128, 0, 1, b.FOLIE, 'balon-pleaca')}${sageata(-50)}${la(94, 0, 1, b.FERME)}`,
+  'casa-potriveste': FERESTRE, 'casa-preamare': FERESTRE, 'casa-preamic': FERESTRE,
+  'casa-bate': `${la(-60, 0, 1.2, b.USA_PLINA)}${la(-46, 6, 1, deget(0, 0), 'balon-sare')}${[40, 90, 140].map((x) => `<circle cx="${x}" r="17" fill="#ffc42e" stroke="#23404a" stroke-width="4"/>`).join('')}`,
   'casa-ridica': `${la(-126, 0, 1, b.CARAMIDA, 'balon-pleaca')}${sageata(-48)}${la(80, 0, 1, b.caramizi(4))}${b.susJos(190, true)}`,
   'casa-grinda': `${la(-140, 0, 1, '<rect x="-48" y="-9" width="96" height="18" rx="3" fill="#c98f4e" stroke="#8a5f2c" stroke-width="4"/>', 'balon-pleaca')}${sageata(-46)}${la(56, 14, 0.9, b.USA)}${la(150, 4, 0.9, b.GEAM)}${golul(56, -32, 70, 16)}${golul(150, -32, 80, 16)}`,
 
