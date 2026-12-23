@@ -1,4 +1,4 @@
-// Atelierul văzut de sus: podeaua, alegerea vehiculului și plecarea lui.
+// Atelierul văzut de sus: podeaua, sosirea vehiculului și plecarea lui.
 import { desenTractor } from './desen-sus.js';
 import { variante } from './logica.js';
 import { piese, apar } from './atinge.js';
@@ -6,9 +6,6 @@ import * as sunet from './sunet.js';
 
 export const CX = 566, CY = 290;
 export const LAZI = [270, 566, 862], LADA_Y = 640;
-export const RANDURI = [128, 372, 616];
-// Roțile duble ies mai mult în afară, deci vehiculul e mai mic pe banda lui.
-const scara = (v) => (v.osii.some((o) => o.dubla) ? 0.62 : 0.76);
 export const NUMERE = Array.from({ length: 12 }, (_, i) => `nr-${i + 1}`);
 export const REPLICI_TOTAL = ['total-cate', 'total-numara'];
 export const REPLICI_PLECARE = ['cate-vira', 'cate-vira-doua', 'cate-tractor'];
@@ -23,28 +20,21 @@ export const lada = (n) => `<rect class="atins" x="-110" y="-84" width="220" hei
   <path class="scanduri" d="M-96 -20H96M-96 32H96"/>
   <rect class="eticheta" x="-72" y="-60" width="144" height="132" rx="16"/><text class="cifra" y="8" dy=".35em">${n}</text>`;
 
-// Două sau trei vehicule, fiecare pe banda lui; ales(vehicul, y) la atingere.
-export function parcheaza(svg, lista, desen, ales) {
-  gsap.set('#bancul', { y: 260 });
-  gsap.set('#vehicul', { autoAlpha: 0 });
-  const parcare = svg.querySelector('#parcare');
-  parcare.innerHTML = lista.map((v, i) => `<g class="rand"><rect class="atins" x="-300" y="${RANDURI[i] - 120}" width="1733" height="240"/>
-    <g transform="translate(${CX} ${RANDURI[i]}) scale(${scara(v)})">${desen(v)}</g></g>`).join('');
-  const randuri = [...parcare.children];
-  gsap.from(randuri, { x: -1500, duration: 0.8, stagger: 0.12, ease: 'power2.out' });
-  randuri.forEach((el, i) => el.addEventListener('pointerdown', () => ales(lista[i], RANDURI[i])));
+// Vehiculul rundei: la întâmplare, dar la rejucare vine altul.
+const ultimele = new Map();
+export function altul(lista, rnd = Math.random) {
+  const libere = lista.filter((v) => v !== ultimele.get(lista));
+  const v = libere[Math.floor(rnd() * libere.length)] ?? lista[0];
+  ultimele.set(lista, v);
+  return v;
 }
 
-// Vehiculul ales vine la mijloc, iar bancul urcă.
-export function aduLaMijloc(svg, v, poz, aseaza, y) {
-  sunet.prinde();
-  gsap.killTweensOf('.rand');
-  svg.querySelector('#parcare').replaceChildren();
-  gsap.set('#vehicul', { autoAlpha: 1 });
-  Object.assign(poz, { x: CX, y, rot: 0, s: scara(v) });
+// Vehiculul intră singur din stânga și oprește la mijloc.
+export function intraVehiculul(poz, aseaza) {
+  Object.assign(poz, { x: -700, y: CY, rot: 0, s: 1 });
   aseaza();
-  gsap.to(poz, { y: CY, s: 1, duration: 0.6, ease: 'power2.inOut', onUpdate: aseaza });
-  gsap.to('#bancul', { y: 0, duration: 0.6, ease: 'power2.inOut' });
+  sunet.camion();
+  gsap.to(poz, { x: CX, duration: 1.1, ease: 'power2.out', onUpdate: aseaza, onComplete: sunet.prinde });
 }
 
 // După ce toate roțile sunt puse, copilul alege totalul. Jocul nu îl spune înainte.

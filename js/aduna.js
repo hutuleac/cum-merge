@@ -3,7 +3,7 @@
 // La `invers` se știe totalul, iar tu alegi lada cu câte roți lipsesc.
 import { REMORCI, DUBLE, puse, deCompletat, total, celMaiAproape } from './vehicule.js';
 import { desenVehicul, roataSus, perecheSus } from './desen-sus.js';
-import { CX, CY, LADA_Y, RANDURI, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, LAZI, lada, alegeTotalul, parcheaza, aduLaMijloc, pleaca } from './atelier.js';
+import { CX, CY, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, LAZI, lada, alegeTotalul, altul, intraVehiculul, pleaca } from './atelier.js';
 import { piese, apar } from './atinge.js';
 import { creeazaIndiciu } from './indiciu.js';
 import { MANA } from './desen.js';
@@ -17,10 +17,10 @@ function scenaDeAdunat(id, runde, replici) {
   return {
     id,
     runde: runde.length,
-    replici: [`${id}-alege`, `${id}-cere`, ...[6, 8, 10, 12].map((t) => `${id}-suma-${t}`), ...replici, ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE],
+    replici: [`${id}-cere`, ...[6, 8, 10, 12].map((t) => `${id}-suma-${t}`), ...replici, ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE],
 
     porneste(svg, { voce, gata, runda }) {
-      svg.innerHTML = `${PODEA}<g id="parcare"></g>${BANC}<g id="vehicul"></g><g id="degete"></g><g id="lazile"></g>${MANA}`;
+      svg.innerHTML = `${PODEA}${BANC}<g id="vehicul"></g><g id="degete"></g><g id="lazile"></g>${MANA}`;
       const $ = (s) => svg.querySelector(s);
       const dupa = (s, f) => gsap.delayedCall(s, f);
       const spune = (r) => voce.spune(r, false);
@@ -35,9 +35,7 @@ function scenaDeAdunat(id, runde, replici) {
         ascunde: () => { gsap.killTweensOf('#mana'); gsap.set('#mana', { autoAlpha: 0 }); },
         arata: () => {
           const tl = gsap.timeline();
-          if (stare === 'alege') {
-            tl.set('#mana', { x: CX, y: RANDURI[1] + 40 }).to('#mana', { autoAlpha: 1, duration: 0.2 }).to('#mana', { y: '-=26', duration: 0.3, yoyo: true, repeat: 1 });
-          } else if (stare === 'total' || stare === 'lipsa') {
+          if (stare === 'total' || stare === 'lipsa') {
             for (const x of LAZI) tl.set('#mana', { x, y: LADA_Y + 40 }).to('#mana', { autoAlpha: 1, duration: 0.2 }).to('#mana', { y: '-=26', duration: 0.3, yoyo: true, repeat: 1 }).to('#mana', { autoAlpha: 0, duration: 0.2 }, '+=0.2');
           } else {
             const p = rezerva.find((q) => !q.pusa), l = goale.find((g) => !g.facut && g.cate === p.cate);
@@ -58,13 +56,12 @@ function scenaDeAdunat(id, runde, replici) {
         return desenVehicul(w, deCompletat(w)).replace('<g class="roti">', `<g class="roti">${puse(w).map(roataPusa).join('')}`);
       }
 
-      function alege(ales, y) {
+      function incepe() {
         stare = 'asteapta';
-        indiciu.opreste();
-        v = ales;
+        v = altul(vehicule);
         $('#vehicul').innerHTML = `${desen(v)}<g id="total"><circle class="eticheta" r="50"/><text class="cifra" dy=".35em"></text></g>`;
         gsap.set('#total', { x: v.remorca ? 205 : 0, autoAlpha: 0 }); // pe camion, nu peste cuplaj
-        aduLaMijloc(svg, v, poz, aseaza, y);
+        intraVehiculul(poz, aseaza);
 
         const locuri = $('#vehicul .locuri').children;
         goale = deCompletat(v).map((l, i) => ({ ...l, el: locuri[i] }));
@@ -73,11 +70,11 @@ function scenaDeAdunat(id, runde, replici) {
 
         // Întâi se numără roțile pe care le are deja.
         const gataPuse = [...$('#vehicul .roti').children];
-        gataPuse.forEach((el, i) => dupa(0.8 + i * 0.75, () => {
+        gataPuse.forEach((el, i) => dupa(1.3 + i * 0.75, () => {
           gsap.fromTo(el.firstElementChild.firstElementChild, { fill: '#ffd84d' }, { fill: '#2f3437', duration: 0.7 });
           arataSuma(i + 1);
         }));
-        dupa(0.9 + gataPuse.length * 0.75, () => {
+        dupa(1.4 + gataPuse.length * 0.75, () => {
           goale.forEach((l) => l.el.setAttribute('class', 'activ'));
           if (invers) { cateLipsesc(); return; }
           scoateRotile();
@@ -192,14 +189,12 @@ function scenaDeAdunat(id, runde, replici) {
 
       // Pentru probe: face singur pasul la care e jocul.
       this.pas = () => {
-        if (stare === 'alege') alege(vehicule[0], RANDURI[0]);
-        else if (stare === 'total') raspundeTotalul();
+        if (stare === 'total') raspundeTotalul();
         else if (stare === 'lipsa') incearca(lazi.find((p) => p.cifra === goale.length));
         else if (stare === 'pune') goale.filter((l) => !l.facut).forEach(atinsLoc);
       };
 
-      parcheaza(svg, vehicule, desen, (w, y) => { if (stare === 'alege') alege(w, y); });
-      cere('alege', `${id}-alege`);
+      incepe();
     },
 
     opreste() { indiciu?.opreste(); },
