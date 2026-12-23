@@ -116,7 +116,8 @@ export function pleaca(svg, v, poz, aseaza, spune, gata) {
     .to(viraj, { g: 24, duration: 0.6, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.3')
     .to(viraj, { g: -24, duration: 0.9, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')
     .to(viraj, { g: 0, duration: 0.5, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')
-    .call(sunet.vruum)
-    .to(poz, { x: 2300, duration: 2.2, ease: 'power2.in', onUpdate: aseaza })
+    .call(v.id === 'masina' ? sunet.vruum : sunet.camion)
+    .call(v.id === 'masina' ? sunet.claxon : sunet.claxonMare, null, '+=0.5')
+    .to(poz, { x: 2300, duration: 2.2, ease: 'power2.in', onUpdate: aseaza }, '-=0.3')
     .call(gata);
 }
