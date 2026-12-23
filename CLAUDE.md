@@ -72,6 +72,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 ## Capcane găsite
 
+- **O hartă mare la `drum` se micșorează cu tot grupul** (`k`): degetul și mâna trec prin `peEcran`, iar zonele de atins se împart la `k`, ca să rămână mari.
 - **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.
 - **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.
 - **Oprește doar animațiile de poziție** (`killTweensOf(el, 'x,y,scale')`), altfel piesa rămâne semitransparentă.

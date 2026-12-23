@@ -3,12 +3,12 @@ import { DESENE } from './acasa.js';
 import * as sunet from './sunet.js';
 
 export function arataRunde(svg, { joc, total, facute, acum, final, alege }) {
-  const peRand = Math.ceil(total / 2), pas = 196;
+  const peRand = Math.ceil(total / 2), pas = Math.min(196, 1080 / peRand), s = pas / 196;
   const loc = (i) => ({ x: 566 + ((i % peRand) - (peRand - 1) / 2) * pas, y: i < peRand ? 390 : 590 });
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>
     <g transform="translate(566 168) scale(.92)"><rect fill="${DESENE[joc].fond}" x="-130" y="-140" width="260" height="280" rx="40"/>${DESENE[joc].desen}</g>
-    ${Array.from({ length: total }, (_, i) => `<g transform="translate(${loc(i).x} ${loc(i).y})"><g class="piesa bulina${facute.includes(i) ? ' jucata' : ''}${i === acum ? ' acum' : ''}" data-runda="${i}">
-      <circle class="atins" r="96"/><circle class="bulina-inel" r="84"/><circle class="bulina-fond" r="70"/><text class="cifra" dy=".35em">${i + 1}</text></g></g>`).join('')}`;
+    ${Array.from({ length: total }, (_, i) => `<g transform="translate(${loc(i).x} ${loc(i).y}) scale(${s})"><g class="piesa bulina${facute.includes(i) ? ' jucata' : ''}${i === acum ? ' acum' : ''}" data-runda="${i}">
+      <circle class="atins" r="96"/><circle class="bulina-inel" r="84"/><circle class="bulina-fond" r="70"/><text class="cifra" dy=".35em"${i > 8 ? ' style="font-size:84px"' : ''}>${i + 1}</text></g></g>`).join('')}`;
   svg.onpointerdown = null;
   gsap.from(svg.querySelectorAll('.bulina'), { scale: 0.6, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.3, stagger: 0.04, ease: 'back.out(1.8)' });
   if (final) gsap.to(svg.querySelectorAll('.bulina'), { y: -34, duration: 0.28, delay: 0.6, stagger: 0.09, repeat: 3, yoyo: true, ease: 'power2.out' });

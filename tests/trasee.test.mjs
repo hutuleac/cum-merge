@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HARTI, stare, cale, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
+import { HARTI, stare, cale, celule, inCopaci, loculVacii, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
 
 const L = 140;
 const HARTA = { col: 4, lin: 2, start: { c: 0, l: 0, dir: 0 }, final: { c: 3, l: 1 }, balta: [[3, 0]], copaci: [], sina: null };
@@ -29,10 +29,12 @@ test('după o fundătură rămân doar bucățile din care se mai poate ajunge',
 });
 
 test('fiecare hartă se poate termina și cere cel puțin o curbă', () => {
-  assert.equal(HARTI.length, 8);
+  assert.equal(HARTI.length, 12);
   const lungimi = HARTI.map((h) => cale(h, []).length);
   // Primele trei rămân scurte; de la a patra, cu ocoliș, dar cel mult 11 bucăți.
-  assert.ok(lungimi.slice(0, 3).every((n) => n <= 8) && lungimi.slice(3).every((n) => n >= 8 && n <= 11), lungimi.join());
+  assert.ok(lungimi.slice(0, 3).every((n) => n <= 8) && lungimi.slice(3, 8).every((n) => n >= 8 && n <= 11), lungimi.join());
+  // Hărțile mari: între 10 și 16 bucăți.
+  assert.ok(lungimi.slice(8).every((n) => n >= 10 && n <= 16), lungimi.join());
   for (const h of HARTI) {
     const drum = cale(h, []);
     assert.equal(stare(h, drum).fel, 'gata');
@@ -62,4 +64,30 @@ test('degetul trage vehiculul la cel mai apropiat loc de pe drum, fără salturi
   const s = segmente(HARTA, ['drept', 'dreapta', 'stanga'], L);
   assert.ok(Math.abs(aproapeDe(s, { x: 170, y: 120 }, 80) - 100) <= 3);
   assert.ok(aproapeDe(s, { x: 490, y: 210 }, 0) <= 160);
+});
+
+test('hărțile mari se rezolvă repede și nu pun nimic pe garaj, pe final sau pe șine', () => {
+  for (const h of HARTI) {
+    const pline = [...h.balta, ...h.copaci].map(String), t = performance.now();
+    cale(h, []);
+    assert.ok(performance.now() - t < 50);
+    assert.equal(new Set([...pline, `${h.start.c},${h.start.l}`, `${h.final.c},${h.final.l}`]).size, pline.length + 2);
+    assert.ok([...h.balta, ...h.copaci].every(([c, l]) => c < h.col && l < h.lin && c !== h.sina));
+  }
+});
+
+test('vaca stă pe la jumătatea drumului, dar nu pe calea ferată', () => {
+  for (const h of HARTI.filter((q) => q.vaca)) {
+    const drum = cale(h, []), i = loculVacii(h, drum);
+    assert.notEqual(celule(h, drum)[i].c, h.sina);
+    assert.ok(Math.abs(i - drum.length / 2) <= 1.5);
+  }
+  // Drum drept de 4 bucăți, cu șina exact la jumătate (coloana 3): vaca trece pe a patra.
+  assert.equal(loculVacii({ ...HARTA, col: 6, sina: 3 }, ['drept', 'drept', 'drept', 'drept']), 3);
+});
+
+test('blocajul în copaci se deosebește de margine', () => {
+  const h = { ...HARTA, balta: [], copaci: [[3, 0]] };
+  assert.equal(inCopaci(h, ['drept', 'drept']), true);
+  assert.equal(inCopaci(h, ['stanga']), false);
 });

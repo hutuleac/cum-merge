@@ -14,6 +14,11 @@ export const HARTI = [
   { fel: 'sina', col: 6, lin: 3, start: { c: 0, l: 2, dir: 0 }, final: { c: 4, l: 0 }, balta: [[2, 2]], copaci: [[2, 0], [4, 1], [3, 0]], sina: null, vaca: true },
   { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 1, dir: 0 }, final: { c: 5, l: 2 }, balta: [[4, 1], [4, 2]], copaci: [[2, 0], [2, 1]], sina: null, vaca: true },
   { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 0, dir: 0 }, final: { c: 0, l: 2 }, balta: [[1, 1]], copaci: [[0, 1], [4, 1], [2, 1]], sina: 3 },
+  // Hărți mari, cu blocuri mai mici: 13–16 bucăți și cel puțin două drumuri bune.
+  { fel: 'strada', col: 8, lin: 4, start: { c: 0, l: 2, dir: 0 }, final: { c: 7, l: 1 }, balta: [[5, 1], [3, 2], [6, 2]], copaci: [[6, 1], [7, 0], [2, 1], [3, 3], [0, 3], [4, 0]], sina: null },
+  { fel: 'sina', col: 8, lin: 4, start: { c: 0, l: 0, dir: 0 }, final: { c: 7, l: 0 }, balta: [[2, 2], [2, 1], [5, 3], [4, 0], [6, 2]], copaci: [[3, 1], [7, 1], [6, 1], [7, 3], [1, 2]], sina: null },
+  { fel: 'strada', col: 8, lin: 4, start: { c: 0, l: 3, dir: 0 }, final: { c: 7, l: 3 }, balta: [[5, 0], [2, 1], [6, 3]], copaci: [[5, 3], [1, 1], [3, 2], [6, 0], [6, 1], [7, 1]], sina: 4, vaca: true },
+  { fel: 'strada', col: 8, lin: 4, start: { c: 0, l: 3, dir: 0 }, final: { c: 7, l: 1 }, balta: [[4, 3], [6, 2], [5, 0]], copaci: [[3, 2], [2, 2], [4, 0], [1, 1], [7, 0], [5, 1]], sina: null },
 ];
 
 const e = (lista, c, l) => lista.some(([a, b]) => a === c && b === l);
@@ -32,6 +37,13 @@ function parcurge(harta, bucati) {
   return { celule, capat: { c, l, dir } };
 }
 export const celule = (harta, bucati) => parcurge(harta, bucati).celule;
+// De ce s-a blocat drumul: în copaci sau altfel (margine, drumul însuși, calea ferată).
+export const inCopaci = (harta, bucati) => { const { c, l } = parcurge(harta, bucati).capat; return e(harta.copaci, c, l); };
+// Bucata pe care stă vaca: pe la jumătate, dar niciodată pe calea ferată.
+export function loculVacii(harta, bucati) {
+  const puse = celule(harta, bucati), i = Math.floor(puse.length / 2);
+  return puse[i].c === harta.sina ? i + 1 : i;
+}
 
 // Unde duce drumul: 'liber', 'gata', 'balta' sau 'blocat'.
 export function stare(harta, bucati) {
