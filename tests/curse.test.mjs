@@ -54,7 +54,7 @@ test('nu câștigă mereu aceeași mașină', () => {
   assert.equal(new Set(DRUMURI.map((r) => rezultat(r)[0].id)).size, 3);
 });
 
-test('la viteza maximă, cea roșie o întrece pe camionetă', () => {
+test('la viteza maximă, cea albastră o întrece pe camionetă', () => {
   const r = RUNDE.find((q) => q.id === 'maxim');
   assert.equal(rezultat(r)[0].id, 'sport');
 });

@@ -11,7 +11,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 
-const CULORI = { sport: '#c8201c', berlina: '#1f5fae', otel: '#aeb6ba' }, FRANA = 9;
+const CULORI = { sport: '#1f5fae', berlina: '#c8201c', otel: '#aeb6ba' }, FRANA = 9;
 const BARA = { x: 356, y: 52, lat: 400 };
 const FULG = '<path d="M0 -20V20M-17 -10L17 10M-17 10L17 -10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
 // Roata văzută din față, cu desenul ei: neted, cu șanțuri drepte sau cu crestături și fulg.

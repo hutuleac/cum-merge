@@ -65,13 +65,14 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
 - Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
-- Butonul » sare la runda următoare fără s-o noteze ca jucată.
+- Butonul » sare la runda următoare fără s-o noteze ca jucată; la ultima, duce la buline.
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
 - Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.
 - Mecanismele sunt adevărate: rostogolirea se calculează, iar osiile sunt ca la vehiculele reale.
 
 ## Capcane găsite
 
+- **Trenul trece la fiecare barieră întâlnită** (`treceri`, `js/trasee.js`), și pe un drum înfundat: o hartă poate traversa calea ferată de două ori.
 - **O hartă mare la `drum` se micșorează cu tot grupul** (`k`): degetul și mâna trec prin `peEcran`, iar zonele de atins se împart la `k`, ca să rămână mari.
 - **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.
 - **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.

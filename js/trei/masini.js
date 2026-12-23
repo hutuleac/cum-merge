@@ -4,8 +4,8 @@ import { M, cuGranulatie } from './unelte.js';
 
 // Materialele din fișier pe care le înlocuim cu ale noastre, după nume; restul rămân cu texturile lor.
 const MATERIALE = {
-  sport: { paint: M.vopseaRosie, glass: M.geam, plate: M.alb, '930_chromes': M.crom, black: M.negru, '930_lights_refraction': M.sticla },
-  berlina: { CarPaint: M.vopseaAlbastra, Windows: M.geam, Cover: M.lucios, Plastic: M.negru, Exhaust: M.crom, Mirror: M.oglinda, RearLights: M.stop },
+  sport: { paint: M.vopseaAlbastra, glass: M.geam, plate: M.alb, '930_chromes': M.crom, black: M.negru, '930_lights_refraction': M.sticla },
+  berlina: { CarPaint: M.vopseaRosie, Windows: M.geam, Cover: M.lucios, Plastic: M.negru, Exhaust: M.crom, Mirror: M.oglinda, RearLights: M.stop },
   otel: { Base: M.otel, TeslaBlack: M.negru, 'Material.004': M.geam, TeslaFrontLight: M.lumina, TeslaRearLight: M.stop, 'Material.001': M.lumina },
 };
 const gata = {};
