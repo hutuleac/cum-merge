@@ -75,7 +75,8 @@ export const CERINTE = {
   'desfa-inchide': `${la(-110, 0, 0.9, b.CAPAC, 'balon-pleaca')}${sageata(-14)}${la(100, 4, 0.9, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
   'desfa-strange': `${la(-120, 0, 1.5, b.SURUB, 'balon-pleaca')}${sageata(-44)}${la(70, 0, 0.95, `${b.CAPAC}${b.COLTURI.map(([x, y]) => golul(x, y, 20, 20)).join('')}`)}`,
   'desfa-scoate': `${la(-130, 4, 0.8, b.MOTOR)}${sageata(-46)}${trei([b.CAPAC, b.dintata(24), b.GARNITURA], 28, 74, 0.72)}`,
-  'desfa-aduna': `${trei([b.dintata(24), b.GARNITURA, b.CAPAC], -180, 74, 0.72)}${sageata(46)}${la(136, 4, 0.8, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
+  // Grămadă, nu șir: un șir s-ar citi ca ordinea în care se pun.
+  'desfa-aduna': `${la(-128, -20, 0.62, b.CAPAC, 'balon-pleaca')}${la(-166, 24, 0.62, b.GARNITURA, 'balon-pleaca')}${la(-90, 26, 0.62, b.dintata(24), 'balon-pleaca')}${sageata(0)}${la(110, 4, 0.8, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
   'desfa-piesa': `${piuliteLipsa}${sageata(46)}${la(142, 6, 0.95, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
 
   'curse-alege': masini(treiMasini),
