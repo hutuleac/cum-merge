@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { HARTI, stare, cale, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
+
+const L = 140;
+const HARTA = { col: 4, lin: 2, start: { c: 0, l: 0, dir: 0 }, final: { c: 3, l: 1 }, balta: [[3, 0]], copaci: [], sina: null };
+const egal = (p, x, y, unghi) => {
+  assert.ok(Math.hypot(p.x - x, p.y - y) < 1e-6, `${p.x},${p.y} ≠ ${x},${y}`);
+  if (unghi !== undefined) assert.ok(Math.abs(p.unghi - unghi) < 1e-6, `${p.unghi} ≠ ${unghi}`);
+};
+
+test('capătul liber și direcția urmează bucățile puse', () => {
+  assert.deepEqual(stare(HARTA, []), { fel: 'liber', c: 1, l: 0, dir: 0 });
+  assert.deepEqual(stare(HARTA, ['drept']), { fel: 'liber', c: 2, l: 0, dir: 0 });
+  assert.deepEqual(stare(HARTA, ['drept', 'dreapta']), { fel: 'liber', c: 2, l: 1, dir: 1 });
+  assert.deepEqual(stare(HARTA, ['drept', 'dreapta', 'stanga']), { fel: 'gata', c: 3, l: 1, dir: 0 });
+});
+
+test('drumul se închide în baltă, la margine și în el însuși', () => {
+  assert.equal(stare(HARTA, ['drept', 'drept']).fel, 'balta');
+  assert.equal(stare(HARTA, ['stanga']).fel, 'blocat');
+  assert.equal(stare(HARTA, ['dreapta', 'dreapta', 'dreapta']).fel, 'blocat'); // înapoi în garaj
+});
+
+test('după o fundătură rămân doar bucățile din care se mai poate ajunge', () => {
+  assert.deepEqual(scurteaza(HARTA, ['drept', 'drept']), ['drept']);
+  assert.deepEqual(scurteaza(HARTA, ['dreapta', 'dreapta']), ['dreapta']);
+  assert.deepEqual(scurteaza(HARTA, ['drept', 'dreapta']), ['drept', 'dreapta']);
+});
+
+test('fiecare hartă se poate termina și cere cel puțin o curbă', () => {
+  for (const h of HARTI) {
+    const drum = cale(h, []);
+    assert.equal(stare(h, drum).fel, 'gata');
+    assert.ok(drum.some((b) => b !== 'drept'));
+    assert.ok(drum.length <= 8, `${drum.length} bucăți`);
+  }
+});
+
+test('peste calea ferată se trece doar drept', () => {
+  const h = { ...HARTA, balta: [], sina: 2 };
+  assert.equal(stare(h, ['drept', 'dreapta']).fel, 'blocat');
+  assert.ok(cale(h, []).length);
+});
+
+test('vehiculul merge pe mijlocul drumului, iar curba e un sfert de cerc', () => {
+  const s = segmente(HARTA, ['drept', 'dreapta', 'stanga'], L);
+  // 70 din garaj, 140 drept, două sferturi de cerc cu raza 70, 70 până la mijlocul casei.
+  assert.ok(Math.abs(lungime(s) - (280 + 70 * Math.PI)) < 1e-6);
+  egal(punct(s, 0), 70, 70, 0);
+  egal(punct(s, 210), 280, 70, 0);
+  egal(punct(s, 210 + 35 * Math.PI), 350, 140, 90);
+  egal(punct(s, 210 + 70 * Math.PI), 420, 210, 0);
+  egal(punct(s, lungime(s)), 490, 210, 0);
+  egal(punct(s, -50), 20, 70, 0); // vagoanele stau în spatele garajului
+});
+
+test('degetul trage vehiculul la cel mai apropiat loc de pe drum, fără salturi', () => {
+  const s = segmente(HARTA, ['drept', 'dreapta', 'stanga'], L);
+  assert.ok(Math.abs(aproapeDe(s, { x: 170, y: 120 }, 80) - 100) <= 3);
+  assert.ok(aproapeDe(s, { x: 490, y: 210 }, 0) <= 160);
+});

@@ -31,6 +31,10 @@ export const prinde = () => { nota('triangle', 300, 180, 0.4, 0.15); nota('trian
 export const buf = () => nota('sine', 130, 45, 0.6, 0.18);
 export const claxon = () => { nota('square', 392, 388, 0.05, 0.16); nota('square', 494, 490, 0.05, 0.16); };
 export const vruum = () => nota('sawtooth', 70, 210, 0.08, 1.1);
+export const pleosc = () => { nota('sine', 700, 160, 0.4, 0.22); nota('sine', 300, 900, 0.25, 0.18, 0.16); };
+export const fas = () => nota('triangle', 900, 120, 0.25, 0.7);
+export const tuse = () => { for (const i of [0, 0.22, 0.44]) nota('sawtooth', 95, 60, 0.1, 0.14, i); };
+export const tren = () => { nota('triangle', 660, 650, 0.2, 0.3); nota('triangle', 880, 870, 0.2, 0.5, 0.32); };
 
 export async function incarca(url) {
   const r = await fetch(url);
