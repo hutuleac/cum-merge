@@ -21,7 +21,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce | Predicție, distanță, viteză și frânare, greutate, aderență |
 | **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, apoi ridică zidurile | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 
-Jocurile se aleg din ecranul de acasă, după desen. Fiecare are 6–8 runde, tot mai grele. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
+Jocurile se aleg din ecranul de acasă, după desen. Fiecare are până la 8 runde, tot mai grele, iar drumul are 14. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
 Difuzorul mare repetă cerința și arată un slider de volum, care merge până la mut și ține minte alegerea.
 
