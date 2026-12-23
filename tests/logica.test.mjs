@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amesteca, eGata, ruleaza } from '../js/logica.js';
+import { amesteca, eGata, ruleaza, variante } from '../js/logica.js';
 
 const aproape = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
 
@@ -44,4 +44,23 @@ test('amestecarea păstrează piesele și echilibrează pozițiile', () => {
     locuri[a.indexOf('a')]++;
   }
   for (const n of locuri) assert.ok(n > 900 && n < 1100, `poziții: ${locuri}`);
+});
+
+test('variantele: trei cifre vecine, una singură corectă, răspunsul nu e mereu la mijloc', () => {
+  let s = 11;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (const n of [3, 4, 5]) {
+    const locuri = [0, 0, 0], ranguri = new Set();
+    for (let i = 0; i < 3000; i++) {
+      const v = variante(n, rnd);
+      const sortate = [...v].sort();
+      assert.equal(v.filter((x) => x === n).length, 1);
+      assert.ok(sortate[0] >= 2 && sortate[2] <= 6);
+      assert.deepEqual(sortate, [sortate[0], sortate[0] + 1, sortate[0] + 2]);
+      locuri[v.indexOf(n)]++;
+      ranguri.add(sortate.indexOf(n));
+    }
+    for (const k of locuri) assert.ok(k > 900 && k < 1100, `poziții: ${locuri}`);
+    assert.ok(ranguri.size >= 2);
+  }
 });

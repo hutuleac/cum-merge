@@ -2,7 +2,12 @@
 
 Joc ghidat de voce despre cum se fac lucrurile, pentru copii care încă nu citesc. În lucru.
 
-Acum există o singură scenă, „Ce roți punem?”: pui roți rotunde, pătrate sau triunghiulare și vezi cum merge mașina.
+Scenele de acum:
+
+1. **Ce roți punem?** Pui roți rotunde, pătrate sau triunghiulare și vezi cum merge mașina.
+2. **Câte roți?** Alegi un vehicul, numeri locurile goale, găsești lada cu cifra potrivită și, la vehiculele mari, pui roți și pe cealaltă parte.
+
+`?scena=cate` pornește direct a doua scenă.
 
 - Pornire locală: `python3 -m http.server 8123`
 - Teste: `node --test`

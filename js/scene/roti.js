@@ -2,6 +2,7 @@
 import { ruleaza, eGata, amesteca } from '../logica.js';
 import { piese } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
+import { MANA } from '../desen.js';
 import * as sunet from '../sunet.js';
 
 const DRUM = 500;      // înălțimea drumului în desen
@@ -102,8 +103,6 @@ const CRICURI = `<g id="cricuri"><path class="cric" d="M516 ${CRIC + 14} H616 M5
 
 const BUTON = `<g id="pedala"><rect class="umbra" x="-150" y="-60" width="300" height="136" rx="40"/><rect class="verde" x="-150" y="-70" width="300" height="136" rx="40"/>
   <path class="sageata" d="M-22 -36 L36 -2 L-22 32Z"/></g>`;
-
-const MANA = `<g id="mana"><path class="manusa" d="M-9 4 Q-9 -8 0 -8 Q9 -8 9 4 V38 Q16 32 23 38 Q31 34 36 42 Q46 40 46 52 V74 Q46 100 20 100 H8 Q-6 100 -14 84 L-30 58 Q-32 46 -20 48 L-9 58Z"/></g>`;
 
 let indiciu = null;
 
