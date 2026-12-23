@@ -60,6 +60,8 @@
   "rampa-porneste": "Dă-i drumul!",
   "rampa-scurt": "N-a ajuns! Încercăm altă rampă?",
   "rampa-lung": "A trecut de garaj! Încercăm altă rampă?",
+  "rampa-scurt-drum": "N-a ajuns! Încercăm alt drum?",
+  "rampa-lung-drum": "A trecut de garaj! Încercăm alt drum?",
   "rampa-bine": "A oprit chiar în garaj!",
   "rampa-gata": "Rampa mai înaltă o duce mai departe!",
   "drum-cere": "Construiește drumul până la casă!",
