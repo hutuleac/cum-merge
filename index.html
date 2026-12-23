@@ -12,19 +12,19 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="stil.css">
-<script type="module" src="js/proba.js"></script>
+<script src="lib/gsap.min.js"></script>
+<script type="module" src="js/joc.js"></script>
 </head>
 <body>
-<svg width="0" height="0" aria-hidden="true">
-  <symbol id="desen-roata" viewBox="0 0 180 180">
-    <circle cx="90" cy="90" r="88" fill="#2f3437"/>
-    <circle cx="90" cy="90" r="54" fill="#e9edef"/>
-    <g fill="#2f3437"><circle cx="90" cy="58" r="7"/><circle cx="120" cy="80" r="7"/><circle cx="109" cy="116" r="7"/><circle cx="71" cy="116" r="7"/><circle cx="60" cy="80" r="7"/></g>
-    <circle cx="90" cy="90" r="15" fill="#e4572e"/>
-  </symbol>
-</svg>
+<svg id="scena" viewBox="0 0 1133 744" role="application" aria-label="Ce roți punem la mașină?"></svg>
 
-<button id="roata" aria-label="Roata: trage-o"><svg aria-hidden="true"><use href="#desen-roata"/></svg></button>
+<button id="repeta" aria-label="Mai spune o dată" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>
+</button>
+
+<button id="iarasi" aria-label="Încă o dată" hidden>
+  <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#2f9e58"/><path d="M142 82A46 46 0 1 0 146 106M146 58V86H118" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
 
 <button id="ecran" aria-label="Ecran complet" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>

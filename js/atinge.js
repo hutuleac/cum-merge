@@ -1,0 +1,46 @@
+import { creeazaTragere } from './tragere.js';
+
+const TAP = 14; // sub atâția pixeli, e atingere, nu tragere
+
+export function punctSvg(svg, x, y) {
+  return new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+}
+
+// Piese care se trag SAU se ating. Una singură odată; palma nu contează.
+// Nu muta piesa în DOM în timpul gestului: browserul îl întrerupe.
+// piese: [{ el, acasa: {x, y}, ... }]
+// laTinta(piesa) spune dacă piesa e destul de aproape; pus(piesa, atinsa) o primește.
+export function piese(svg, lista, { activ, ridica, laTinta, pus }) {
+  const tragere = creeazaTragere();
+  for (const p of lista) {
+    let start = null, loc = null, miscat = false;
+    p.el.addEventListener('pointerdown', (e) => {
+      if (!activ()) return;
+      const q = punctSvg(svg, e.clientX, e.clientY);
+      loc = { x: gsap.getProperty(p.el, 'x'), y: gsap.getProperty(p.el, 'y') };
+      if (!tragere.incepe(e.pointerId, q.x, q.y, loc)) return;
+      p.el.setPointerCapture(e.pointerId);
+      gsap.killTweensOf(p.el);
+      start = { x: e.clientX, y: e.clientY };
+      miscat = false;
+      gsap.to(p.el, { scale: 1.08, duration: 0.12, transformOrigin: '50% 50%' });
+      ridica(p);
+    });
+    p.el.addEventListener('pointermove', (e) => {
+      const q = punctSvg(svg, e.clientX, e.clientY);
+      loc = tragere.muta(e.pointerId, q.x, q.y) ?? loc;
+      if (!start || !loc) return;
+      miscat ||= Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP;
+      if (miscat) gsap.set(p.el, loc);
+    });
+    const lasa = (e) => {
+      if (!tragere.termina(e.pointerId)) return;
+      start = null;
+      gsap.to(p.el, { scale: 1, duration: 0.15 });
+      const intrerupt = e.type !== 'pointerup';
+      if (!intrerupt && activ() && (!miscat || laTinta(loc))) pus(p);
+      else gsap.to(p.el, { ...p.acasa, duration: 0.45, ease: 'back.out(1.3)' });
+    };
+    for (const tip of ['pointerup', 'pointercancel', 'lostpointercapture']) p.el.addEventListener(tip, lasa);
+  }
+}

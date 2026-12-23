@@ -1,0 +1,30 @@
+import { incarca, canta } from './sunet.js';
+
+// Vocea generată rămâne pe calculatorul de lucru până la clarificarea licenței;
+// online, fișierele nu există, așa că nu le cerem.
+const ARE_VOCE = ['localhost', '127.0.0.1'].includes(location.hostname);
+
+const fisiere = new Map();
+let acum = null, ultima = null, cerere = 0;
+
+function ia(id) {
+  if (!fisiere.has(id)) fisiere.set(id, incarca(`audio/${id}.m4a`).catch(() => null));
+  return fisiere.get(id);
+}
+
+export function pregateste(iduri) {
+  if (ARE_VOCE) iduri.forEach(ia);
+}
+
+// O replică nouă o întrerupe pe cea veche.
+export async function spune(id) {
+  ultima = id;
+  if (!ARE_VOCE) return;
+  const a_mea = ++cerere;
+  const buffer = await ia(id);
+  if (a_mea !== cerere) return;
+  try { acum?.stop(); } catch { /* deja oprită */ }
+  acum = buffer && canta(buffer);
+}
+
+export const repeta = () => ultima && spune(ultima);
