@@ -15,7 +15,7 @@ export function apa(A) {
   const jetDus = suvoi(S.apaVie, 0.09), jetBuc = suvoi(S.apaVie, 0.045);
   jetDus.castShadow = jetBuc.castShadow = false;
   scena.add(...faraUmbra(montate, obiecteBaie(), rob), jetDus, jetBuc);
-  const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { const p = aleasa ?? piese.find((o) => !o.pus); if (p) pePus(p, t); }, sus: 0.6, tavan: 6, perete: 3.4, rezerva: 100, aproape: 130 });
+  const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), aleasa: () => aleasa, atinsLoc: (t) => { const p = aleasa ?? piese.find((o) => !o.pus); if (p) pePus(p, t); }, sus: 0.6, tavan: 6, perete: 3.4, rezerva: 100, aproape: 130 });
   const loc = (l, h, x, y, plus) => { const c = cutie(l, h, 0.3, S.loc), o = grup(c); c.castShadow = false; o.position.set(x, y, FUND + 0.05); scena.add(o); return Object.assign(o, plus); };
   // Atinsă, piesa sare și locurile clipesc; locul îl alege copilul.
   const arataLocuri = (p) => { aleasa = p; sunet.sus(); muta.inapoi(p); tinte.filter((o) => !o.plin).forEach((o, i) => gsap.fromTo(o.scale, { x: 1, y: 1 }, { x: 1.35, y: 1.35, duration: 0.25, delay: i * 0.3, repeat: 1, yoyo: true })); };

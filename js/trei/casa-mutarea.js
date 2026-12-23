@@ -20,7 +20,7 @@ export function mutarea(A) {
   facut.haina[2].fete.forEach((f) => { f.material = vopsea; });
   urs.position.set(0.1, CASA.podea + 0.02, 1.7);
   scena.add(urs, camion.tot);
-  const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte, pus: (p, t) => pePus(p, t), atinsLoc: (t) => { const p = piese.aleasa ?? piese.find((o) => !o.pus); if (p) pePus(p, t); }, sus: 0.8, tavan: 6, perete: 3.4, rezerva: 90, aproape: 170 });
+  const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte, pus: (p, t) => pePus(p, t), aleasa: () => piese.aleasa, atinsLoc: (t) => { const p = piese.aleasa ?? piese.find((o) => !o.pus); if (p) pePus(p, t); }, sus: 0.8, tavan: 6, perete: 3.4, rezerva: 90, aproape: 170 });
   A.priveste([1.6, 5.2, 22], [-0.2, 3, 0]);
   A.fata(1);
   const u = { x: 17 };
@@ -39,7 +39,7 @@ export function mutarea(A) {
     });
     gsap.delayedCall(1, () => { gsap.to(u, { x: 22, duration: 2, ease: 'power2.in', onStart: sunet.camion, onUpdate: () => camion.mergi(u.x), onComplete: () => { camion.tot.visible = false; } }); });
     pePus = (p, t) => {
-      if (!t) { piese.aleasa = p; sunet.sus(); muta.inapoi(p); tinte.forEach((o, i) => gsap.fromTo(o.position, { y: o.position.y }, { y: o.position.y + 0.35, duration: 0.22, delay: i * 0.25, repeat: 1, yoyo: true })); return; }
+      if (!t) { piese.aleasa = p; sunet.sus(); muta.inapoi(p); tinte.forEach((o, i) => gsap.fromTo(o.scale, { x: 1, z: 1 }, { x: 1.2, z: 1.2, duration: 0.22, delay: i * 0.25, repeat: 1, yoyo: true })); return; }
       A.sta();
       piese.aleasa = null;
       const bun = t.camera === p.unde, c = CAMERE[t.camera], [x, y, z, unghi] = bun ? LOCUL[p.fel] : [c.x, c.jos + 0.03, c.z + 0.5, p.stat];
