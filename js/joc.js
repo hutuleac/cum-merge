@@ -3,8 +3,10 @@ import * as voce from './voce.js';
 import * as progres from './progres.js';
 import roti from './scene/roti.js';
 import cate from './scene/cate.js';
+import { remorca, perechi } from './aduna.js';
+import ridica from './scene/ridica.js';
 
-const SCENE = [roti, cate];
+const SCENE = [roti, cate, remorca, perechi, ridica];
 const cereri = new URLSearchParams(location.search);
 const indice = (id) => Math.max(0, SCENE.findIndex((s) => s.id === id));
 // ?scena=cate pornește direct o scenă; ?proba arată butoanele de salt (pe laptop apar mereu).

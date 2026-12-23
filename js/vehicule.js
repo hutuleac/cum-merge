@@ -35,3 +35,37 @@ export function celMaiAproape(lista, p) {
   const dist = (l) => Math.hypot(l.x - p.x, l.y - p.y);
   return lista.filter((l) => !l.facut).sort((a, b) => dist(a) - dist(b))[0];
 }
+
+// Camion cu remorcă: camionul are deja roți (gata), remorca nu.
+const cuRemorca = (n, lung, osiiRemorca, marfa) => ({
+  id: `remorca-${n}`, lung: 960,
+  osii: [{ x: 370, vireaza: true, gata: true }, { x: 150, gata: true }, ...osiiRemorca.map((x) => ({ x }))],
+  camion: { id: 'camion', x: 260, lung: 430, culoare: ['#e2402f', '#2f7fc1', '#2f9e58'][n - 1], marfa: 'cutie' },
+  remorca: { lung, marfa },
+});
+export const REMORCI = [
+  cuRemorca(1, 260, [-150], ''),
+  cuRemorca(2, 340, [-257, -122], 'tevi'),
+  cuRemorca(3, 440, [-370, -235, -100], 'masina'),
+];
+
+// Roți duble în spate; la camioane, osia din față are deja roți simple.
+const dubla = (x) => ({ x, dubla: true });
+export const DUBLE = [
+  { id: 'camion-dublu-1', lung: 640, osii: [{ x: 205, vireaza: true, gata: true }, dubla(-190)], culoare: '#7b4fa3', marfa: 'cutie' },
+  { id: 'platforma-dubla', lung: 760, osii: [dubla(-120), dubla(-260)], marfa: 'lazi' },
+  { id: 'camion-dublu-2', lung: 780, osii: [{ x: 275, vireaza: true, gata: true }, dubla(-150), dubla(-285)], culoare: '#ef7d22', marfa: 'nisip' },
+];
+
+const laturi = (osii, f) => [1, -1].flatMap((s) => [...osii].sort((a, b) => a.x - b.x).map((o) => f(o, s)));
+export const puse = (v) => laturi(v.osii.filter((o) => o.gata), (o, s) => ({ x: o.x, y: 105 * s, vireaza: !!o.vireaza }));
+export const deCompletat = (v) => laturi(v.osii.filter((o) => !o.gata), (o, s) => ({ x: o.x, y: (o.dubla ? 130 : 105) * s, cate: o.dubla ? 2 : 1 }));
+export const total = (v) => puse(v).length + deCompletat(v).reduce((t, l) => t + l.cate, 0);
+
+// Văzute din lateral: când camionul e gol, o osie se ridică de pe drum.
+const lateral = (id, culoare, x, sus) => ({ id, culoare, roti: x.map((a) => ({ x: a, ridicabila: a === sus })) });
+export const RIDICABILE = [
+  lateral('gol-3', '#e2402f', [-320, -185, 330], -185),
+  lateral('gol-4', '#2f7fc1', [-320, -188, -56, 330], -56),
+  lateral('gol-5', '#2f9e58', [-320, -188, -56, 196, 330], -56),
+];

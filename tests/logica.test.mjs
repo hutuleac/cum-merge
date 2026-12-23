@@ -64,3 +64,7 @@ test('variantele: trei cifre vecine, una singură corectă, răspunsul nu e mere
     assert.ok(ranguri.size >= 2);
   }
 });
+
+test('variantele pentru 2 rămân cifre cunoscute', () => {
+  assert.deepEqual([...variante(2)].sort(), [2, 3, 4]);
+});

@@ -88,3 +88,7 @@ svg { display: block; }
 .lada { fill: #c98f4e; stroke: #8a5f2c; stroke-width: 6; } .eticheta { fill: #fff; stroke: #23404a; stroke-width: 5; }
 .cifra { font: 800 104px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
 #total .cifra { font-size: 68px; } .cifra.mica { font-size: 44px; }
+
+/* „Osia care se ridică” */
+.nervuri { fill: none; stroke: #000; stroke-opacity: .18; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.disc { fill: #ffd84d; stroke: #23404a; stroke-width: 4; }

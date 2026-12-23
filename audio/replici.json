@@ -27,5 +27,22 @@
   "cate-vira-doua": "Două osii virează împreună!",
   "cate-tractor": "Vine camionul și o trage!",
   "nr-1": "Unu.", "nr-2": "Doi.", "nr-3": "Trei.", "nr-4": "Patru.", "nr-5": "Cinci.",
-  "nr-6": "Șase.", "nr-7": "Șapte.", "nr-8": "Opt.", "nr-9": "Nouă.", "nr-10": "Zece."
+  "nr-6": "Șase.", "nr-7": "Șapte.", "nr-8": "Opt.", "nr-9": "Nouă.", "nr-10": "Zece.",
+  "remorca-alege": "Ce remorcă tragem?",
+  "remorca-cere": "Camionul are patru. Pune la remorcă!",
+  "remorca-suma-6": "Patru și încă două fac șase!",
+  "remorca-suma-8": "Patru și încă patru fac opt!",
+  "remorca-suma-10": "Patru și încă șase fac zece!",
+  "perechi-alege": "Cui îi punem roți duble?",
+  "perechi-cere": "Pune roțile câte două!",
+  "perechi-suma-6": "Șase roți! Gata de drum!",
+  "perechi-suma-8": "Opt roți! Gata de drum!",
+  "perechi-suma-10": "Zece roți! Gata de drum!",
+  "ridica-cere": "Dă jos marfa grea!",
+  "ridica-sus": "E ușor! O osie s-a ridicat!",
+  "ridica-unde": "Câte roți mai ating drumul?",
+  "ridica-numara": "Numărăm doar roțile de pe drum!",
+  "ridica-fara-3": "Trei fără una fac două!",
+  "ridica-fara-4": "Patru fără una fac trei!",
+  "ridica-fara-5": "Cinci fără una fac patru!"
 }
