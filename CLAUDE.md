@@ -33,6 +33,8 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
 | `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`; ursul e în `casa-urs.js`) |
 | `js/trei/santier.js`, `js/trei/casa-straturi.js` | terenul, utilajele și mutatul pieselor, comune oricărei clădiri; straturile casei, fiecare gata făcut |
+| `js/trei/cer.js`, `js/trei/materiale.js` | cerul de afară și vremea (`L.cerul.vreme('zi')`, `ploaie`, `frig`, `amurg`, `noapte`); detaliul suprafețelor, terenul, frunzișul |
+| `js/trei/particule.js`, `js/trei/miscari.js` | bulgări, stropi, praf, scântei, șuvoiul de beton; cum apare, cade și zboară o piesă |
 | `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul și butoanele de la final |
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |
 | `js/runde.js` | bulinele cu rundele unui joc |
@@ -46,6 +48,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
 | `modele/` | cele trei mașini (GLB, CC BY 4.0) și utilajele (CC0), cu autorii în `SURSE.md` |
+| `texturi/` | patru texturi CC0 cenușii, doar pentru detaliu, cu sursele în `SURSE.md` |
 | `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
 O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima arată bulinele jucate, care sar; de acolo copilul alege. O scenă nu pornește singură altă rundă.
@@ -98,7 +101,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - `turnare({ pompa })` toarnă la înălțime, prin furtun. `mutaPiese({ tavan })` spune cât de sus se poate trage o piesă.
 - Vârful casei trebuie să stea sub balonul cu cerința (y > 120), altfel acoperă locul piesei.
 - Utilajele au textură, deci nu trec prin `topeste()`. În fișier, piesele care se mișcă au `extras.piesa` și stau pe articulație, cu forma într-un nod copil: altfel compresia mută articulația în mijlocul formei.
-- Culorile de pe șantier se aleg mai închise decât par: soarele și cerul le deschid mult.
+- Un material de șantier se face cu `detaliu(...)`: textura se așază după poziție, deci nu cere coordonate, iar `clone()` o păstrează. Culoarea o dă materialul.
+- Vremea se schimbă doar prin `L.cerul.vreme(id, durata)`, nu prin `scena.background`: ține împreună cerul, soarele, ceața și umbrele. Doar scenele cu `afara: true` au cer.
+- O piesă care apare sau cade folosește `vino` și `cade` (`miscari.js`), nu un tween propriu.
 - `scena3d({ modele })` spune ce modele încarcă jocul; fără el, cele trei mașini.
 - Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
 - „Desfă motorul”: rundele sunt date în `RUNDE` (`js/trei/date.js`): `lipsesc`, `capac`, `stiva`. Fiecare motor are trei `locuri`, privind în părți diferite; un loc nou cere o formă în `FORME` și o mufă în `MUFE` (`motoare.js`).

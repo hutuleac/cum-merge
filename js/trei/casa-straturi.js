@@ -1,5 +1,6 @@
 // Straturile casei, de jos în sus. Fiecare funcție întoarce stratul terminat, la locul lui.
 import { S, T, grup, cutie, cilindru, corp, sir, topeste, intins, prinde, suprafata, bila } from './santier.js';
+import { detaliu } from './materiale.js';
 import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, ZIDURI_ETAJ, ACOPERIS, COAMA, STREASINA, COLTURI, CENTURA, SUS_ZID, PLANSEU, ETAJ, SCARA, LOC_SCARA, GOL_SCARA, rand, grinzi, marime } from '../santier.js';
 
 const FUND = -GROAPA.adanc, LAT = 0.5, L = CASA.l + 0.2, A = CASA.a + 0.2; // fundația iese puțin de sub zid
@@ -36,7 +37,7 @@ const turnat = (piese, jos) => { const g = grup(piese); g.position.y = jos; g.ni
 export const fundatie = (m = S.beton) => turnat(topeste(grup(rama(L, A, LAT, 0, SUS_FUNDATIE - FUND, m))), FUND);
 export const placa = (m = S.beton) => turnat(cutie(CASA.l, CASA.podea - SUS_FUNDATIE, CASA.a, m, [0, (CASA.podea - SUS_FUNDATIE) / 2, 0]), SUS_FUNDATIE);
 // Pământul pus la loc, în jurul fundației.
-export const umplutura = () => grup(rama(GROAPA.l + 0.1, GROAPA.a + 0.1, (GROAPA.l + 0.1 - L) / 2, FUND, 0.002 - FUND, S.pamant));
+export const umplutura = () => grup(rama(GROAPA.l + 0.1, GROAPA.a + 0.1, (GROAPA.l + 0.1 - L) / 2, FUND, 0.002 - FUND, S.teren));
 
 const IL = L - 2 * LAT, IA = A - 2 * LAT;
 export function piatra() {
@@ -52,7 +53,7 @@ export const plasaFier = (l = IL + 0.4, a = IA + 0.4, y = 0.17) => {
 };
 
 // ---- zidurile ----
-const argila = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+const argila = detaliu(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }), 'beton', 0.9, 1.8);
 const NUANTE = ['#a04a28', '#93401f', '#ab5631', '#85381c'].map((c) => new T.Color(c)), MORTAR = new T.Color('#a39d8f');
 const cub = (l, h, a, x, y, z, c) => { const g = new T.BoxGeometry(l, h, a).toNonIndexed(); g.translate(x, y, z); const n = g.attributes.position.count, k = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(k, i * 3); g.setAttribute('color', new T.BufferAttribute(k, 3)); return g; };
 const nuanta = (i) => NUANTE[(i * 7 + (i >> 2) * 3) % 4];

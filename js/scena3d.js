@@ -22,6 +22,7 @@ export function scena3d({ id, runde, replici, incarca, modele = masinile }) {
         panza().hidden = false;
         joc = j.porneste(svg, panza(), { voce, gata, runda });
         this.stare = joc.stare;
+        this.desenate = joc.desenate;
         svg.querySelector('.perete').setAttribute('fill-opacity', 0);
         gsap.killTweensOf('#asteapta');
         svg.querySelector('#asteapta').remove();

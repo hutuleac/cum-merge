@@ -1,14 +1,23 @@
 // Șantierul: terenul cu groapă, utilajele și mutatul pieselor cu degetul. Aceleași pentru orice clădire.
 import * as T from '../../lib/three.min.js';
 import { corp, cutie, cilindru, grup, sir, topeste, suprafata, plasa, teava, bila } from './unelte.js';
-import { F, copac } from './pista.js';
+import { F } from './pista.js';
 import { GROAPA, sapat, indoaie } from '../santier.js';
 import * as sunet from '../sunet.js';
+import { detaliu, incarcaTexturile, terenul, frunzis, maiViu } from './materiale.js';
+import { zboara } from './miscari.js';
+export { ceas, camp } from './materiale.js';
+export { creeazaBucati, suvoi } from './particule.js';
+export { vino, cade, zboara } from './miscari.js';
 
 const mat = (color, roughness = 0.9, plus) => new T.MeshStandardMaterial({ color, metalness: 0, roughness, ...plus });
+const cu = (fel, scara, tare, ...m) => detaliu(mat(...m), fel, scara, tare);
 export const S = {
-  pamant: mat('#5a3b24', 1), pamantUd: mat('#40291a', 1), iarba: mat('#446631', 1), piatra: mat('#72736f', 1), piatra2: mat('#8f8b80', 1), folie: mat('#1f62ad', 0.35, { side: 2 }),
-  fier: mat('#7d3a1c', 0.7), beton: mat('#8b8b86', 0.85), betonUd: mat('#5d6361', 0.35), scandura: mat('#b07a3c', 0.8), scandura2: mat('#8a5a2a', 0.8), tabla: mat('#8d979b', 0.5), apa: mat('#4aa3e0', 0.1), funda: mat('#e0457b', 0.5), galben: mat('#e0a020', 0.5), frunza: mat('#5c8a3a', 0.9), toc: mat('#d9d6cc', 0.6), usa: mat('#1f4f86', 0.5), usa2: mat('#2a639f', 0.5), sticla: mat('#9fd0ea', 0.08, { transparent: true, opacity: 0.45 }), tigla: mat('#6f2415', 0.75, { side: 2 }), tigla2: mat('#7d2b1a', 0.75, { side: 2 }),
+  teren: terenul(), pamant: cu('pamant', 0.6, 1, '#7d5638', 1), pamantUd: cu('pamant', 0.6, 1.1, '#6a4730', 1), iarba: cu('iarba', 0.5, 1, '#55803a', 1), piatra: cu('beton', 1.5, 1.6, '#8b8c88', 0.95), piatra2: cu('beton', 1.5, 1.6, '#a59f90', 0.95),
+  folie: mat('#2468b8', 0.3, { side: 2 }), fier: mat('#84401f', 0.6, { metalness: 0.35 }), beton: cu('beton', 0.55, 1.3, '#a9a79f', 0.88), betonUd: cu('beton', 0.55, 0.9, '#6d716e', 0.28), scandura: cu('beton', 0.9, 1.5, '#c89150', 0.78), scandura2: cu('beton', 0.9, 1.5, '#9c6a37', 0.8),
+  tabla: mat('#a9b3b7', 0.4, { metalness: 0.5 }), apa: mat('#58b4ee', 0.08, { transparent: true, opacity: 0.85 }), funda: mat('#e0457b', 0.5), galben: mat('#eeb01c', 0.42), frunza: mat('#5c8a3a', 0.9), toc: mat('#f0ece0', 0.45), usa: cu('beton', 0.8, 0.8, '#24609f', 0.42), usa2: cu('beton', 0.8, 0.8, '#2f74b8', 0.42),
+  sticla: mat('#a9d8f0', 0.04, { transparent: true, opacity: 0.42, metalness: 0.1 }), tigla: cu('beton', 0.8, 1.6, '#9c3a22', 0.7, { side: 2 }), tigla2: cu('beton', 0.8, 1.6, '#b0482b', 0.7, { side: 2 }),
+  frunze: frunzis('#3f7a34'), frunze2: frunzis('#5c9440'), tufa: frunzis('#6fa33c'), negru: mat('#25292c', 0.7), portocaliu: mat('#f2701c', 0.5), nisip: cu('pamant', 0.8, 0.5, '#d3ad6d', 1), sac: cu('tencuiala', 0.8, 2, '#c9bda6', 0.95), deal: cu('iarba', 0.05, 0.8, '#5f8f45', 1), deal2: cu('iarba', 0.05, 0.8, '#6f9d50', 1), trunchi: cu('beton', 0.7, 1.8, '#7c5a3d', 0.95),
   // Locul unde vine o piesă.
   loc: mat('#ffc42e', 0.6, { transparent: true, opacity: 0.45, emissive: '#ffb020', emissiveIntensity: 0.6, depthWrite: false }),
 };
@@ -17,10 +26,10 @@ export const S = {
 const modele = {};
 export async function incarcaUtilajele() {
   const l = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  await Promise.all(['excavator', 'basculanta', 'betoniera'].map(async (id) => {
+  await Promise.all([incarcaTexturile(), ...['excavator', 'basculanta', 'betoniera'].map(async (id) => {
     modele[id] ??= (await l.loadAsync(`modele/${id}.glb`)).scene;
-    modele[id].traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-  }));
+    modele[id].traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; maiViu(o.material); } });
+  })]);
 }
 // Botul din fișier e spre +z; aici, spre +x. `p` sunt piesele care se mișcă, după nume.
 function utilaj(id, marime) {
@@ -92,14 +101,37 @@ const zar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export const intins = (l, a, m, x, y, z) => { const o = corp(new T.PlaneGeometry(l, a), m, [x, y, z], [-Math.PI / 2, 0, 0]); o.castShadow = false; return o; };
 // Rama: iarbă cu un gol dreptunghiular, umplut de groapă.
 export function teren() {
-  const { l, a } = GROAPA, D = 90, r = zar(31), b = 5.2; // pământ bătătorit în jur
-  const fasii = (L, A, l0, a0, m, y) => [
-    intins(L, (A - a0) / 2, m, 0, y, -(A + a0) / 4), intins(L, (A - a0) / 2, m, 0, y, (A + a0) / 4),
-    intins((L - l0) / 2, a0, m, -(L + l0) / 4, y, 0), intins((L - l0) / 2, a0, m, (L + l0) / 4, y, 0),
-  ];
-  const gard = sir(19, (i) => [cutie(0.12, 1.3, 0.12, F.alb, [-22 + i * 2.5, 0.65, -14]), i < 18 && [0.5, 1].map((y) => cutie(2.5, 0.16, 0.05, F.alb, [-20.75 + i * 2.5, y, -14]))]).flat(3).filter(Boolean);
-  const copaci = sir(13, (i) => copac(-24 + i * 4 + r() * 2, -18 - r() * 5, 5 + r() * 3, i % 2 ? F.frunze : F.frunze2)).flat(2);
-  return topeste(grup(fasii(D, D, l + b * 2.6, a + b * 2, S.iarba, 0), fasii(l + b * 2.6, a + b * 2, l, a, S.pamant, 0), gard, copaci));
+  const { l, a } = GROAPA, D = 240, r = zar(31), m = S.teren;
+  const sol = [intins(D, (D - a) / 2, m, 0, 0, -(D + a) / 4), intins(D, (D - a) / 2, m, 0, 0, (D + a) / 4), intins((D - l) / 2, a, m, -(D + l) / 4, 0, 0), intins((D - l) / 2, a, m, (D + l) / 4, 0, 0)];
+  const gard = sir(23, (i) => [cutie(0.12, 1.3, 0.12, F.alb, [-27 + i * 2.5, 0.65, -14]), i < 22 && [0.5, 1].map((y) => cutie(2.5, 0.16, 0.05, F.alb, [-25.75 + i * 2.5, y, -14]))]).flat(3).filter(Boolean);
+  const copaci = sir(17, (i) => pom(-34 + i * 4.3 + r() * 2, -18 - r() * 6, 5 + r() * 3.4, i % 2 ? S.frunze : S.frunze2, r)).flat(2);
+  const dealuri = [[-70, -105, 62, 13], [5, -120, 75, 17], [82, -108, 58, 12]].map(([x, z, R, h], i) => { const o = corp(new T.SphereGeometry(1, 36, 14, 0, 2 * Math.PI, 0, Math.PI / 2), i === 1 ? S.deal : S.deal2, [x, -1, z]); o.scale.set(R, h, R * 0.55); o.castShadow = false; return o; });
+  const pietre = sir(26, () => { const u = r() * 6.28, d = 6.4 + r() * 5, e = 0.08 + r() * 0.16, o = corp(new T.IcosahedronGeometry(1, 0), r() < 0.5 ? S.piatra : S.piatra2, [d * 1.25 * Math.cos(u), e * 0.3, d * Math.sin(u)], [r() * 3, r() * 3, 0]); o.scale.set(e * 1.3, e * 0.8, e); return o; });
+  return topeste(grup(sol, gard, copaci, dealuri, pietre));
+}
+// Ce rămâne pe lângă un șantier: nisip cu lopată, conuri, scânduri, saci. Stă în afara locului unde vin piesele.
+export function recuzita() {
+  const con = (x, z) => [cutie(0.5, 0.05, 0.5, S.negru, [x, 0.03, z]), cilindru(0.19, 0.62, S.portocaliu, [x, 0.36, z], 'y', 0.035, 14), cilindru(0.137, 0.14, F.alb, [x, 0.38, z], 'y', 0.105, 14)];
+  const nisip = corp(new T.SphereGeometry(1, 22, 10, 0, 2 * Math.PI, 0, Math.PI / 2), S.nisip, [8.4, -0.05, 2.4]);
+  nisip.scale.set(1.5, 0.85, 1.2);
+  return topeste(grup(con(6.3, 4.6), con(7.2, 5.2), con(-6.6, 4.9), nisip,
+    cilindru(0.04, 1.5, S.scandura, [8.1, 1.15, 2.6], 'y', 0.04, 8), cutie(0.34, 0.42, 0.05, S.tabla, [8.1, 0.55, 2.6]), cutie(0.3, 0.05, 0.05, S.scandura2, [8.1, 1.9, 2.6]),
+    sir(5, (i) => cutie(3.4, 0.09, 0.3, i % 2 ? S.scandura : S.scandura2, [-8.6 + (i % 2) * 0.12, 0.06 + i * 0.1, -2.6 + (i % 3) * 0.08], [0, 0.22 + (i % 2) * 0.05, 0])),
+    sir(5, (i) => { const o = corp(new T.RoundedBoxGeometry(0.95, 0.3, 0.6, 3, 0.13), S.sac, [-8.6 + (i % 3) * 0.5 - (i > 2 ? 0.2 : 0), 0.16 + (i > 2 ? 0.27 : 0), 1.6 + (i % 2) * 0.35], [0, i * 0.4, 0]); return o; })));
+}
+// Smocuri de iarbă și flori, la marginea șantierului. Fiecare fel e un singur desen.
+export function smocuri(cate = 260) {
+  const g = T.mergeGeometries(sir(7, (i) => { const u = i * 0.9, q = new T.CylinderGeometry(0, 0.035, 0.42 + (i % 3) * 0.12, 3, 2).translate(0, 0.22, 0), p = q.attributes.position; for (let k = 0; k < p.count; k++) p.setX(k, p.getX(k) + p.getY(k) ** 2 * 0.7); q.translate(0.04, 0, 0); q.rotateY(u); return q; }));
+  const o = new T.InstancedMesh(g, S.tufa, cate), r = zar(17), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
+  for (let i = 0; i < cate; i++) { const u = r() * 6.28, d = 1.06 + r() ** 1.6 * 1.1, k = 0.6 + r() * 0.8; q.setFromEuler(e.set(0, r() * 6, 0)); o.setMatrixAt(i, m.compose(v.set(13.2 * d * Math.sign(Math.cos(u)) * Math.abs(Math.cos(u)) ** 0.6, 0, 10.2 * d * Math.sign(Math.sin(u)) * Math.abs(Math.sin(u)) ** 0.6), q, s.set(k, k, k))); o.setColorAt(i, c.setHSL(0.26 + r() * 0.05, 0.5, 0.45 + r() * 0.3)); }
+  o.receiveShadow = true;
+  o.frustumCulled = false;
+  return o;
+}
+// Un copac cu coroana din mai multe bile, ca un nor.
+function pom(x, z, h, m, r) {
+  const bile = [[0, 0.68, 0, 0.24], [0.17, 0.55, 0.08, 0.19], [-0.18, 0.56, -0.04, 0.19], [0.03, 0.5, 0.17, 0.18], [-0.05, 0.84, 0.02, 0.16]].map(([a, b, c, q]) => { const k = q * h * (0.9 + r() * 0.25); return corp(new T.IcosahedronGeometry(k, 2), m, [x + a * h, b * h, z + c * h]); });
+  return [cilindru(0.045 * h, h * 0.5, S.trunchi, [x, h * 0.22, z], 'y', 0.026 * h, 8), ...bile];
 }
 // Pământul din groapă, ca o pânză de puncte care coboară unde sapă cupa.
 export function pamant() {
@@ -117,36 +149,18 @@ export function pamant() {
   };
 }
 
-// ---- bucăți care cad: pământ, pietre, beton, apă ----
-export function creeazaBucati(scena, cate = 46, umbra = true) {
-  const g = new T.SphereGeometry(0.13, 6, 4), lista = sir(cate, () => { const o = corp(g, S.pamant); o.visible = false; o.castShadow = umbra; o.receiveShadow = false; scena.add(o); return o; }), dir = new T.Vector3();
-  let rand = 0;
-  return {
-    // Una zboară de la `de` la `la`, în arc de înălțime `arc`.
-    arunca(m, de, la, { arc = 0.4, durata = 0.5, marime = 1, risipa = 0.5 } = {}) {
-      const o = lista[rand++ % cate], u = { t: 0 }, ex = (Math.random() - 0.5) * risipa, ez = (Math.random() - 0.5) * risipa;
-      if (o.zbor) o.zbor.kill();
-      o.material = m;
-      o.scale.setScalar(marime * (0.7 + Math.random() * 0.6));
-      o.position.copy(de);
-      o.visible = true;
-      dir.copy(la);
-      const x = dir.x + ex, y = dir.y, z = dir.z + ez, x0 = de.x, y0 = de.y, z0 = de.z;
-      o.zbor = gsap.to(u, { t: 1, duration: durata, ease: 'none', onUpdate() { const t = u.t; o.position.set(x0 + (x - x0) * t, y0 + (y - y0) * t * t + arc * 4 * t * (1 - t), z0 + (z - z0) * t); }, onComplete: () => { o.visible = false; } });
-    },
-  };
-}
 // Jgheabul betonierei, de la gura tobei până la cofraj.
 export const jgheab = (de, la) => {
-  const s = teava([[de.x, de.y - 0.12, de.z], [(de.x + la.x) / 2, (de.y + la.y) / 2 - 0.12, (de.z + la.z) / 2], [la.x, la.y - 0.12, la.z]], 0.17, S.tabla, 8, 8);
-  return grup(s, cilindru(0.05, de.y * 0.55, S.tabla, [(de.x + la.x) / 2, de.y * 0.3, (de.z + la.z) / 2], 'y', 0.05, 8));
+  const drum = (jos) => [[de.x, de.y - jos, de.z], [(de.x + la.x) / 2, (de.y + la.y) / 2 - jos, (de.z + la.z) / 2], [la.x, la.y - jos, la.z]], s = teava(drum(0.12), 0.17, S.tabla, 8, 10), curs = teava(drum(0.02), 0.13, S.betonUd, 8, 8);
+  curs.visible = false;
+  return Object.assign(grup(s, curs, cilindru(0.05, de.y * 0.55, S.tabla, [(de.x + la.x) / 2, de.y * 0.3, (de.z + la.z) / 2], 'y', 0.05, 8)), { curs });
 };
 
 // ---- degetul ----
 // Piesele se trag pe un plan orizontal la `sus` sau se ating; `perete` (z) le ține în fața zidului, iar `tavan` spune cât de sus ajung. `tinte()` sunt locurile lor; `pus(p, loc)` le primește, cu loc null la atingere.
 export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, tavan = 4, perete, rezerva = 100, aproape = 150 }) {
   let p = null, start = null;
-  const inapoi = (o) => { gsap.killTweensOf(o.position); gsap.to(o.position, { ...o.acasa, duration: 0.5, ease: 'back.out(1.2)' }); };
+  const inapoi = (o) => { const d = Math.hypot(o.position.x - o.acasa.x, o.position.z - o.acasa.z); zboara(o, o.acasa, 0.5, Math.min(1.1, d * 0.2)); };
   return {
     inapoi,
     jos(e) {

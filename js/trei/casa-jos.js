@@ -1,5 +1,5 @@
 // Etapele 1 și 2: groapa și fundația. Și turnatul betonului, folosit de mai multe etape.
-import { T, S, excavator, basculanta, betoniera, jgheab, furtun, mutaPiese, grup } from './santier.js';
+import { T, S, excavator, basculanta, betoniera, jgheab, furtun, mutaPiese, grup, suvoi } from './santier.js';
 import { cofraj, carcasa, fundatie, umplutura, LOC_FIER, LUNGA, SCURTA } from './casa-straturi.js';
 import { ZONE, GROAPA, zonaLibera } from '../santier.js';
 import { amesteca } from '../logica.js';
@@ -24,6 +24,7 @@ export function groapa(A) {
     ex.cupa(-0.5);
     gsap.delayedCall(0.55, () => {
       sunet.buf();
+      bucati.praf(V(z.x, 0, z.z), { cat: 14, raza: 0.9, marime: 1.4, culoare: '#8a6446' });
       ex.la(z.x - 0.5, -GROAPA.adanc + 0.1, z.z);
       ex.cupa(1.1);
       gsap.to(u, { k: 1, duration: 0.8, ease: 'power1.inOut', onUpdate() { facut[i] = u.k; sol.pune(facut); if (Math.random() < 0.5) bucati.arunca(S.pamant, V(z.x, -0.3, z.z), V(z.x, -0.2, z.z), { arc: 0.9, risipa: 3, durata: 0.6 }); } });
@@ -40,14 +41,14 @@ export function groapa(A) {
       ex.incarcat(false);
       sunet.poc();
       for (let i = 0; i < 16; i++) gsap.delayedCall(i * 0.025, () => bucati.arunca(S.pamant, V(x, y + 0.7, z), V(x, y - 0.8, z), { arc: 0.1, risipa: 1.8, durata: 0.35, marime: 1.3 }));
-      gsap.delayedCall(0.3, () => { camion.plin(n / 4); gsap.fromTo(camion.tot.scale, { y: 0.8 }, { y: 0.86, duration: 0.6, ease: 'elastic.out(1.2, 0.35)' }); sunet.buf(); });
+      gsap.delayedCall(0.3, () => { camion.plin(n / 4); gsap.fromTo(camion.tot.scale, { y: 0.8 }, { y: 0.86, duration: 0.6, ease: 'elastic.out(1.2, 0.35)' }); sunet.buf(); bucati.praf(V(x, y - 0.3, z), { cat: 12, raza: 1, marime: 1.5, culoare: '#8a6446' }); });
     });
     gsap.delayedCall(1.4, () => { odihna(); if (n < 4) A.cere('goala', 'casa-sapa'); else pleaca(); });
   }
   function pleaca() {
     const u = { x: camion.tot.position.x };
     sunet.claxonMare();
-    gsap.to(u, { x: 17, duration: 2.6, delay: 0.8, ease: 'power2.in', onStart: sunet.camion, onUpdate: () => camion.mergi(u.x) });
+    gsap.to(u, { x: 17, duration: 2.6, delay: 0.8, ease: 'power2.in', onStart: sunet.camion, onUpdate() { camion.mergi(u.x); bucati.praf(V(u.x - 2, 0.1, -4.7), { cat: 1, raza: 0.4, marime: 1.7, tare: 0.4 }); } });
     gsap.delayedCall(0.9, () => { A.bravo('casa-plin', 3.2); A.priveste([1.2, 11, 13], [-0.3, 0, -0.4], 1.8); });
   }
   let tras = false, de = null;
@@ -86,12 +87,16 @@ export function groapa(A) {
 // Cu `pompa`, oprește lângă casă, iar betonul urcă prin furtun până deasupra punctului `pompa`.
 export function turnare(A, { nivel, sus, durata = 4, gata, pompa }) {
   const { scena, bucati, L } = A, b = betoniera(16, pompa ? -1.2 : -6.1), la = pompa ?? V(-2.1, sus + 0.35, -2.35), u = { x: 16 };
-  let plin = 0, curge = 0, tine = false, j = null, ceas = 0, gura = null, invarte = 1;
+  let plin = 0, curge = 0, tine = false, j = null, ceas = 0, timp = 0,  gura = null, invarte = 1;
+  const jet = suvoi(S.betonUd), varf = V(la.x, la.y + (pompa ? 0.4 : 0), la.z), prafRoti = () => bucati.praf(V(u.x - 3 + Math.random() * 3, 0.1, b.tot.position.z + 1), { cat: 1, raza: 0.3, marime: 1.5, tare: 0.35, sus: 0.8 });
+  scena.add(jet);
   scena.add(b.tot);
   gsap.to(u, {
-    x: pompa ? 8.2 : 1.45, duration: 2, ease: 'power2.out', onStart: sunet.camion, onUpdate: () => b.mergi(u.x),
+    x: pompa ? 8.2 : 1.45, duration: 2, ease: 'power2.out', onStart: sunet.camion, onUpdate() { b.mergi(u.x); if (this.progress() < 0.7) prafRoti(); },
     onComplete() {
       sunet.aer();
+      // Frânează: cabina se apleacă puțin și revine.
+      gsap.fromTo(b.tot.rotation, { z: -0.02 }, { z: 0, duration: 0.9, ease: 'elastic.out(1, 0.35)' });
       gura = b.gura.clone().setX(u.x - (16 - b.gura.x));
       j = pompa ? furtun(gura, la) : jgheab(gura, la);
       scena.add(j);
@@ -104,23 +109,24 @@ export function turnare(A, { nivel, sus, durata = 4, gata, pompa }) {
     tine = false; curge = 0;
     invarte = 0.4;
     j.visible = false;
-    gsap.to(u, { x: 17, duration: 2.2, delay: 0.3, ease: 'power2.in', onUpdate: () => b.mergi(u.x), onComplete: () => { b.tot.visible = false; } });
+    gsap.to(u, { x: 17, duration: 2.2, delay: 0.3, ease: 'power2.in', onUpdate() { b.mergi(u.x); prafRoti(); }, onComplete: () => { b.tot.visible = false; } });
     sunet.claxonMare();
     gata();
   }
   return {
     cadru(s) {
       if (b.tot.visible) b.invarte(s * (0.8 + curge * 2.4) * invarte);
-      if (A.stare !== 'toarna') return;
+      timp += s;
+      if (A.stare !== 'toarna') { jet.curge(varf, sus, 0, s, timp); return; }
       curge = tine ? 1 : Math.max(0, curge - s);
+      if (j.curs) j.curs.visible = curge > 0;
+      const jos = sus - 0.45 + plin * 0.42;
+      jet.curge(varf, jos, curge, s, timp);
       if (curge <= 0) return;
       plin = Math.min(1, plin + s / durata);
       nivel(plin);
       sunet.bucla('apa', 0.8);
-      for (ceas += s; ceas > 0.03; ceas -= 0.03) {
-        if (!pompa) bucati.arunca(S.betonUd, gura, la, { arc: -0.05, risipa: 0.1, durata: 0.4, marime: 1.1 });
-        bucati.arunca(S.betonUd, pompa ? V(la.x, la.y + 0.3, la.z) : la, V(la.x, sus - 0.5 + plin * 0.4, la.z), { arc: 0, risipa: 0.25, durata: 0.22, marime: 1.3 });
-      }
+      for (ceas += s; ceas > 0.07; ceas -= 0.07) bucati.arunca(S.betonUd, V(la.x, jos + 0.1, la.z), V(la.x, jos, la.z), { arc: 0.3, risipa: 1.5, durata: 0.35, marime: 0.7 });
       if (plin >= 1) termina();
     },
     jos() { if (A.stare === 'toarna') tine = true; },

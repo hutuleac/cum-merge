@@ -1,5 +1,5 @@
 // Etapa 4: zidurile. Golurile de ușă și geam, cărămida pusă peste rost, proba cu mingea, apoi zidul crește.
-import { T, S, grup, corp, cutie, mutaPiese } from './santier.js';
+import { T, S, grup, corp, cutie, mutaPiese, vino, cade } from './santier.js';
 import { randul, caramida, grinda, grinzile, tipar, stiva, paletul, peFata } from './casa-straturi.js';
 import { CASA, CARAMIDA, RANDURI, ZIDURI, rand, grinzi } from '../santier.js';
 import { amesteca } from '../logica.js';
@@ -16,17 +16,11 @@ export function zidurile(A) {
   let piese = [], tinte = [], pePus = null, tipare = [];
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { const p = piese.find((o) => !o.pus); if (A.stare === 'caramida' && p) pePus(p, t); }, sus: 1.1, perete: 3.1, rezerva: 110, aproape: 150 });
   const seteaza = (p, t, f) => { piese = p; tinte = t; pePus = f; };
-  const asaza = (o, x, y, z) => { o.acasa = { x, y, z }; o.position.set(x, y, z); scena.add(o); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, ease: 'back.out(1.6)' }); return o; };
+  const asaza = (o, x, y, z, k) => vino(scena, o, x, y, z, 0, k);
   const loc = (l, h, v, plus) => { const o = cutie(l, h, CASA.zid + 0.06, S.loc, [v.x, v.y, v.z]); o.castShadow = false; scena.add(o); return Object.assign(o, plus); };
   const sare = (p, id, stare) => { sunet.scartie(); gsap.to(p.rotation, { z: 0.14, duration: 0.09, repeat: 5, yoyo: true, onComplete: () => { p.rotation.z = 0; sunet.boing(); muta.inapoi(p); A.cere(stare, id, false); } }); };
   // Un rând cade la locul lui, pe toate cele patru ziduri.
-  function pune(r, intarziere, fara) {
-    const o = randul(r, fara), y = o.position.y;
-    o.visible = false;
-    scena.add(o);
-    gsap.delayedCall(intarziere, () => { o.visible = true; gsap.fromTo(o.position, { y: y + 1.3 }, { y, duration: 0.35, ease: 'power2.in', onComplete: sunet.lemn }); });
-    return o;
-  }
+  const pune = (r, intarziere, fara) => cade(A, randul(r, fara), intarziere, { sus: 1.3, praf: [peFata(1, r), peFata(5, r)] });
 
   // ---- a. unde vin ușa și geamul ----
   A.priveste([2.2, 6.4, 14.6], [0, 0.95, 0.6]);
@@ -61,8 +55,7 @@ export function zidurile(A) {
   function alegeLocul() {
     const locuri = LOCURI[Math.floor(Math.random() * 2)].map((d) => loc(CARAMIDA.l, H, peFata(d.de + CARAMIDA.l / 2, 1.5), { d }));
     const c = grup(caramida());
-    c.scale.setScalar(1.5);
-    asaza(c, 0.9, 0.36, 4.6);
+    asaza(c, 0.9, 0.36, 4.6, 1.5);
     const palet = paletul();
     palet.position.set(0.9, 0, 4.6);
     scena.add(palet);
@@ -97,7 +90,7 @@ export function zidurile(A) {
       sunet.sus();
       gsap.to(minge.rotation, { x: -12, duration: 1.4 });
       gsap.to(minge.position, { x: tinta.x, z: tinta.z + 0.5, duration: 0.55, ease: 'none' });
-      gsap.timeline().to(minge.position, { y: 1.9, duration: 0.3, ease: 'power1.out' }).to(minge.position, { y: tinta.y, duration: 0.25, ease: 'power1.in' }).call(() => (tesut ? tine() : cade()));
+      gsap.timeline().to(minge.position, { y: 1.9, duration: 0.3, ease: 'power1.out' }).to(minge.position, { y: tinta.y, duration: 0.25, ease: 'power1.in' }).call(() => (tesut ? tine() : seDesface()));
     });
     const pleacaMingea = () => { gsap.to(minge.position, { x: 3.4, z: 9, duration: 1, ease: 'power1.out' }); gsap.timeline().to(minge.position, { y: 1.8, duration: 0.3, ease: 'power1.out' }).to(minge.position, { y: 0.36, duration: 0.6, ease: 'bounce.out' }).call(() => A.sterge(minge), null, 1.2); };
     function tine() {
@@ -108,7 +101,7 @@ export function zidurile(A) {
       A.bine(tinta);
       gsap.delayedCall(2.4, () => { for (let r = 1; r < SUS_PROBA; r++) scena.add(randul(r)); bucati.forEach(A.sterge); creste(); });
     }
-    function cade() {
+    function seDesface() {
       sunet.poc(); sunet.hihi();
       pleacaMingea();
       // Fiecare coloană cade singură: nimic nu o leagă de vecina ei.
@@ -118,7 +111,7 @@ export function zidurile(A) {
         gsap.to(o.position, { y: (spre > 0 && o.v.z + spre * (0.45 + o.r * 0.34) > 2.75 ? 0 : CASA.podea) + 0.16, duration: 0.7, delay: t, ease: 'bounce.out' });
         gsap.to(o.rotation, { x: spre * (Math.PI / 2) * o.r, y: (Math.random() - 0.5) * 0.8, duration: 0.7, delay: t });
       });
-      gsap.delayedCall(0.5, sunet.lemn); gsap.delayedCall(0.8, sunet.buf);
+      gsap.delayedCall(0.5, sunet.lemn); gsap.delayedCall(0.8, () => { sunet.buf(); A.bucati.praf(tinta.clone().setY(0.3).setZ(3), { cat: 30, raza: 1.8, marime: 1.6, culoare: '#b98a6c' }); });
       gsap.delayedCall(1.1, () => voce.spune('casa-cade', false));
       gsap.delayedCall(3.2, () => { bucati.forEach((o) => gsap.to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, onComplete: () => A.sterge(o) })); });
       gsap.delayedCall(3.6, alegeLocul);

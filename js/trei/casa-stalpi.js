@@ -1,5 +1,5 @@
 // Etapa 5: stâlpii și centura. Scuturi zidurile și se desfac; le legi cu fier și beton; scuturi iar și stau.
-import { T, S, grup, bila, cutie, topeste, prinde, mutaPiese } from './santier.js';
+import { T, S, grup, bila, cutie, topeste, prinde, mutaPiese, vino as vinoLa } from './santier.js';
 import { fierStalp, fierCentura, stalpi, centura, cofrajSus, INALT_FIER } from './casa-straturi.js';
 import { turnare } from './casa-jos.js';
 import { CASA, SUS_ZID, CENTURA, COLTURI, zguduie, ATINGERE } from '../santier.js';
@@ -22,7 +22,7 @@ export function stalpii(A) {
   scena.add(legate);
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), sus: 1, tavan: 7, perete: 3.4, rezerva: 100, aproape: 150 });
   const seteaza = (p, t, f) => { piese = p; tinte = t; pePus = f; };
-  const vino = (o, x, y, z, i = 0) => { o.acasa = { x, y, z }; o.position.set(x, y, z); scena.add(o); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, delay: i * 0.1, ease: 'back.out(1.6)' }); return o; };
+  const vino = (o, ...loc) => vinoLa(scena, o, ...loc);
   A.priveste([3.4, 9.4, 17], [0, 1.1, 0.9]);
 
   // ---- scuturatul ----
@@ -72,7 +72,7 @@ export function stalpii(A) {
     tinta.children.forEach((o) => { o.castShadow = false; });
     tinta.position.copy(sus);
     scena.add(tinta);
-    const lista = amesteca(Object.keys(INELE)).map((fel, i) => { const o = grup(INELE[fel]()); o.add(prinde(CASA.l, 2, CASA.a, [0, 0.4, 0])); const p = vino(o, i ? 2.1 : -2.1, 0.25, 5.1, i); gsap.killTweensOf(p.scale); gsap.fromTo(p.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 0.36, y: 0.36, z: 0.36, duration: 0.45, ease: 'back.out(1.6)' }); return Object.assign(p, { fel }); });
+    const lista = amesteca(Object.keys(INELE)).map((fel, i) => { const o = grup(INELE[fel]()); o.add(prinde(CASA.l, 2, CASA.a, [0, 0.4, 0])); const p = vino(o, i ? 2.1 : -2.1, 0.25, 5.1, i, 0.36); return Object.assign(p, { fel }); });
     seteaza(lista, [tinta], (p) => {
       A.sta();
       tinta.visible = false;

@@ -1,5 +1,5 @@
 // Etapa 8: ușa și geamurile. Trei mărimi, fiecare la golul ei, apoi bați la ușă.
-import { T, S, grup, cutie, prinde, mutaPiese } from './santier.js';
+import { T, S, grup, cutie, prinde, mutaPiese, vino } from './santier.js';
 import { tamplarie, locGol } from './casa-straturi.js';
 import { ursul } from './casa-urs.js';
 import { CASA, ETAJ, ZIDURI, ZIDURI_ETAJ, marime, cumIntra } from '../santier.js';
@@ -19,17 +19,13 @@ export function ferestrele(A) {
   });
   const goluri = [...toate(ZIDURI, JOS), ...toate(ZIDURI_ETAJ, ETAJ)];
   const pune = (o, q, z = 0) => { o.position.set(q.x, q.y, q.z + z); o.rotation.y = q.unghi; };
-  A.priveste([1.8, 6, 23.5], [0, 3.35, 0.6]);
+  A.priveste([1.8, 6.4, 27.5], [0, 4.25, 0.6]);
 
   tinte = goluri.filter((q) => q.fata).map((q) => { const { l, h } = marime(q.g), c = cutie(l, h, CASA.zid + 0.06, S.loc), o = grup(c); c.castShadow = false; o.position.set(q.x, q.y + h / 2, q.z); scena.add(o); return Object.assign(o, { q }); });
   piese = amesteca([FATA[0], FATA[1], SUS[0]]).map((g, i) => {
     const { l, h } = marime(g), o = tamplarie(g, sticla);
     o.add(prinde(Math.max(1.5, l), Math.max(1.5, h), 0.6, [0, h / 2, 0]));
-    o.acasa = { x: (i - 1) * 2.7, y: 0.05, z: 5.4 };
-    o.position.set(o.acasa.x, o.acasa.y, o.acasa.z);
-    scena.add(o);
-    gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, delay: i * 0.12, ease: 'back.out(1.6)' });
-    return Object.assign(o, { g });
+    return Object.assign(vino(scena, o, (i - 1) * 2.7, 0.05, 5.4, i), { g });
   });
 
   function pus(p, t) {
