@@ -27,6 +27,13 @@ export const RUNDE_CATE = [
   ['platforma-joasa', 'camion-2-3'], ['platforma-6', 'camion-2-4'],
 ].map(dupaId);
 
+// „Câte rămân?”: din câte roți, câte se scot, replica cu socoteala. `invers`: se vede restul și afli câte am scos.
+const scadere = (din, scoate, fac, invers = false) => ({ din, scoate, fac, invers, vehicule: RUNDE_CATE.flat().filter((v, i, l) => v.osii.length * 2 === din && l.indexOf(v) === i) });
+export const SCADERI = [
+  scadere(4, 1, 'ridica-fara-4'), scadere(4, 2, 'ridica-minus-4'), scadere(6, 1, 'ridica-fara-6'), scadere(6, 2, 'ridica-minus-6'),
+  scadere(6, 4, 'scade-6-4'), scadere(8, 2, 'scade-8-2'), scadere(8, 4, 'scade-8-4'), scadere(6, 2, 'ridica-minus-6', true),
+];
+
 // parte 0 = spre copil (jos), 1 = cealaltă. De la stânga la dreapta.
 export function locuri(v) {
   const x = [...v.osii].sort((a, b) => a.x - b.x);

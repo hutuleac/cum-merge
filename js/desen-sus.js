@@ -3,6 +3,11 @@
 export const roataSus = () => `<rect class="cauciuc-sus" x="-46" y="-23" width="92" height="46" rx="12"/>
   <path class="profil" d="${[-30, -15, 0, 15, 30].map((x) => `M${x} -17V-5M${x} 5V17`).join('')}"/>`;
 
+// Dezumflată: aceeași roată, lățită, cu marginile revărsate și cuiul în ea.
+export const roataMoaleSus = () => `<path fill="#6b767c" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M-44 -27Q-20 -38 4 -33T44 -28Q57 -14 53 2T46 27Q24 38 0 33T-44 28Q-58 14 -53 -2T-44 -27Z"/>
+  <rect x="-45" y="-22" width="90" height="44" rx="13" fill="#454e53"/><path class="profil" d="${[-30, -15, 0, 15, 30].map((x, i) => `M${x} -16l${i % 2 ? 4 : -4} 11M${x} 5l${i % 2 ? -4 : 4} 11`).join('')}"/>
+  <path stroke="#23404a" stroke-width="9" stroke-linecap="round" d="M8 2L22 -18"/><path stroke="#eef2f3" stroke-width="5" stroke-linecap="round" d="M8 2L22 -18"/><ellipse cx="23" cy="-20" rx="11" ry="8" transform="rotate(35 23 -20)" fill="#eef2f3" stroke="#23404a" stroke-width="3"/>`;
+
 const dr = (x, y, w, h, rx, clasa, culoare) => `<rect class="${clasa}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"${culoare ? ` fill="${culoare}"` : ''}/>`;
 
 // Cabină de camion cu botul la x = f.

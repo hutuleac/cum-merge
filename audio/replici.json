@@ -209,5 +209,18 @@
   "casa-ridica": "Pune cărămizile și zidul crește!",
   "casa-grinda": "Pune grinzile peste ușă și geam!",
   "casa-gata": "Zidurile sunt gata! Bravo, constructorule!",
-  "ajutor-casa": "Trage piesa la locul ei!"
+  "ajutor-casa": "Trage piesa la locul ei!",
+  "scade-scoate-una": "Scoate roata dezumflată!",
+  "scade-scoate": "Scoate roțile dezumflate!",
+  "scade-cate": "Câte roți au rămas?",
+  "scade-numara": "Hai să numărăm ce a rămas!",
+  "scade-scos": "Erau șase, au rămas patru. Câte am scos?",
+  "scade-goale": "Hai să numărăm locurile goale!",
+  "scade-pune-una": "Acum pune o roată nouă!",
+  "scade-pune": "Acum pune roți noi!",
+  "scade-gata": "Are toate roțile! Gata de drum!",
+  "scade-6-4": "Șase fără patru fac două!",
+  "scade-8-2": "Opt fără două fac șase!",
+  "scade-8-4": "Opt fără patru fac patru!",
+  "ajutor-scade": "Scoate roțile stricate, apoi numără ce rămâne!"
 }

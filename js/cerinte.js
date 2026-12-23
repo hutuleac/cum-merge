@@ -1,7 +1,7 @@
 // Cerințele ca desene, pentru jocul fără voce: ce iei → unde îl pui. Aceleași id-uri ca replicile.
 // Un desen spune ce e de făcut, nu care e răspunsul.
 import { desenRoata } from './scene/roti.js';
-import { roataSus, perecheSus } from './desen-sus.js';
+import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
 import { bucata, vehicul, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA } from './desen-drum.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
@@ -43,6 +43,12 @@ export const CERINTE = {
   'remorca-cere': laRemorca, 'remorca-cere-6': laRemorca,
   'remorca-vrem-6': vrem(6), 'remorca-vrem-8': vrem(8), 'remorca-vrem-10': vrem(10), 'remorca-vrem-12': vrem(12),
   'perechi-cere': `${la(-140, 0, 0.9, perecheSus(), 'balon-pleaca')}${sageata(-48)}${la(112, 0, 0.62, `<rect class="balon-sasiu" x="-140" y="-34" width="280" height="68" rx="14"/>${[-78, -46, 46, 78].map((y) => golul(-70, y, 80, 28)).join('')}`)}`,
+
+  ...Object.fromEntries(['scade-scoate-una', 'scade-scoate'].map((id) => [id, `${la(-120, 0, 1, roataMoaleSus(), 'balon-pleaca')}${sageata(-14)}${la(110, 0, 1.2, '<rect class="lada" x="-62" y="-38" width="124" height="76" rx="10"/><rect x="-50" y="-26" width="100" height="52" rx="6" fill="#8a5f2c"/>')}`])),
+  'scade-cate': `${la(-110, 0, 0.85, sasiu(DA, [true, false, true]))}${sageata(28)}${la(142, 0, 1.1, LADA)}`,
+  // Erau șase, au rămas patru: în ladă vin cele lipsă.
+  'scade-scos': `${la(-182, 0, 0.9, b.bulina(6))}${sageata(-112)}${la(0, 0, 0.7, sasiu([true, false, true], [true, true, false]))}${sageata(98)}${la(178, 0, 1, LADA)}`,
+  ...Object.fromEntries(['scade-pune-una', 'scade-pune'].map((id) => [id, `${la(-150, 0, 0.9, roataSus(), 'balon-pleaca')}${sageata(-66)}${la(90, 0, 0.95, sasiu(DA, [true, false, true]))}`])),
 
   'ridica-cere': `${la(-60, 0, 1, b.camion(false))}${la(-70, -16, 0.9, b.CUTIE)}${sageata(70)}${la(146, 0, 1.1, b.CUTIE, 'balon-pleaca')}`,
   'ridica-incarca': `${la(-150, 0, 1.1, b.CUTIE, 'balon-pleaca')}${sageata(-70)}${la(80, 0, 1, b.camion(true))}`,

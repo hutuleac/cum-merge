@@ -15,11 +15,12 @@ import drum from './scene/drum.js';
 import defect from './scene/defect.js';
 import motor from './scene/motor.js';
 import desfa from './scene/desfa.js';
+import scade from './scene/scade.js';
 import curse from './scene/curse.js';
 import casa from './scene/casa.js';
 import { arataAcasa, REPLICI } from './acasa.js';
 
-const SCENE = [roti, cate, remorca, perechi, ridica, rampa, drum, defect, motor, desfa, curse, casa];
+const SCENE = [roti, cate, scade, remorca, perechi, ridica, rampa, drum, defect, motor, desfa, curse, casa];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
