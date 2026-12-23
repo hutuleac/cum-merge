@@ -66,7 +66,7 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
   return {
     T, scena, masa, ochi, tinta, deseneaza,
     // Umbrele urmăresc acțiunea când scena e mai mare decât ele.
-    lumineaza(x) { soare.target.position.set(x, 0, 0); soare.position.set(x + umbre * 0.58, umbre * 1.17, umbre * 0.83); },
+    lumineaza(x, y = 0) { soare.target.position.set(x, y, 0); soare.position.set(x + umbre * 0.58, y + umbre * 1.17, umbre * 0.83); },
     // Primul obiect din listă atins de deget. `rezerva` = cât de departe de el mai socotim atingerea, în unități SVG.
     ceAtinge(e, obiecte, rezerva = 0) {
       const r = spre(e), direct = obiecte.map((o) => ({ o, d: r.intersectObject(o, true)[0]?.distance ?? Infinity })).sort((a, b) => a.d - b.d)[0];
