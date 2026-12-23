@@ -1,6 +1,6 @@
 // „Construim o casă”: fiecare rundă e o etapă. Șantierul se desenează terminat până la ea.
 import { creeazaLumea } from './lume.js';
-import { teren, pamant, creeazaBucati } from './santier.js';
+import { teren, pamant, creeazaBucati, recuzita, smocuri, ceas, camp } from './santier.js';
 import { gataPana } from './casa-straturi.js';
 import { groapa, fundatia } from './casa-jos.js';
 import { podeaua } from './casa-placa.js';
@@ -17,12 +17,15 @@ import { raspunsBun, rundaGata } from '../sarbatoare.js';
 const PASI = [groapa, fundatia, podeaua, zidurile, stalpii, etajul, acoperisul, ferestrele];
 
 export function porneste(svg, panza, { voce, gata, runda }) {
-  const L = creeazaLumea(svg, panza, { departe: 90, umbre: 11, cer: '#bfe3f2', podeaGoala: false }), { scena, ochi, tinta } = L;
+  const L = creeazaLumea(svg, panza, { departe: 260, umbre: 11, afara: true, podeaGoala: false }), { scena, ochi, tinta } = L;
   const sol = pamant();
   sol.pune(runda ? [1, 1, 1, 1] : [0, 0, 0, 0]);
   const facut = gataPana(runda);
-  scena.add(teren(), sol.o, facut);
+  scena.add(teren(), smocuri(), sol.o, facut);
+  if (runda > 1) scena.add(recuzita());
   L.lumineaza(0);
+  camp.iarba.value = 0;
+  camp.casa.value = runda > 3 ? 1 : 0;
   let etapa = null;
   const A = {
     L, scena, sol, facut, voce, gata, stare: 'asteapta', bucati: creeazaBucati(scena),
@@ -33,13 +36,13 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     atins: () => indiciu.atins(),
     priveste(de, spre, durata = 0) {
       if (!durata) { ochi.position.set(...de); tinta.set(...spre); return; }
-      gsap.to(ochi.position, { x: de[0], y: de[1], z: de[2], duration: durata, ease: 'power2.inOut' });
-      gsap.to(tinta, { x: spre[0], y: spre[1], z: spre[2], duration: durata, ease: 'power2.inOut' });
+      gsap.to(ochi.position, { x: de[0], y: de[1], z: de[2], duration: durata, ease: 'sine.inOut' });
+      gsap.to(tinta, { x: spre[0], y: spre[1], z: spre[2], duration: durata, ease: 'sine.inOut' });
     },
     // Locul unde vine o piesă clipește până e ocupat.
     loc(o) { scena.add(o); return o; },
     sterge(o) { gsap.killTweensOf([o.position, o.scale, o.rotation]); o.removeFromParent(); o.traverse((q) => q.geometry?.dispose()); },
-    bine() { raspunsBun(); },
+    bine(unde = tinta) { raspunsBun(); A.bucati.scantei(unde); },
     bravo(id, dupa = 3) { rundaGata(svg, gata); voce.spune(id, false); gsap.delayedCall(dupa, gata); },
   };
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => etapa.arata(A.stare) });
@@ -47,6 +50,9 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function cadru(timp, dt) {
     const s = Math.min(0.05, dt / 1000);
     etapa.cadru?.(s, timp);
+    ceas.value = timp;
+    L.cerul.cadru(timp);
+    A.bucati.cadru?.(s);
     L.deseneaza();
   }
   let deget = null;
@@ -64,6 +70,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       svg.onpointerdown = svg.onpointermove = svg.onpointerup = svg.onpointercancel = null;
       L.inchide();
     },
+    desenate: L.desenate,
     // Pentru probe automate.
     stare: () => ({ stare: A.stare, ...etapa.proba() }),
   };

@@ -1,5 +1,5 @@
 // Etapa 7: acoperișul. Forma care nu se strâmbă, folia, apoi țiglele de jos în sus; ploaia arată de ce.
-import { T, S, grup, cutie, cilindru, topeste, prinde, mutaPiese, creeazaBucati } from './santier.js';
+import { T, S, grup, cutie, cilindru, topeste, prinde, mutaPiese, creeazaBucati, vino as vinoLa, cade as cadeLa } from './santier.js';
 import { ferma, locFerma, frontoane, folieSus, sipci, randTigle, panta, coama, paletul, pePanta } from './casa-straturi.js';
 import { ursul } from './casa-urs.js';
 import { ACOPERIS, CASA, STREASINA, ETAJ, inaltAcoperis, ordineTigle, tinePloaia } from '../santier.js';
@@ -22,8 +22,8 @@ export function acoperisul(A) {
   let piese = [], tinte = [], pePus = null;
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { if (A.stare === 'tigle') pePus(piese[0], t); }, sus: 0.6, tavan: 9, perete: 4.2, rezerva: 110, aproape: 180 });
   const seteaza = (p, t, f) => { piese = p; tinte = t; pePus = f; };
-  const vino = (o, [x, y, z], i = 0, k = 1) => { o.acasa = { x, y, z }; o.position.set(x, y, z); scena.add(o); gsap.fromTo(o.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: k, y: k, z: k, duration: 0.45, delay: i * 0.1, ease: 'back.out(1.6)' }); return o; };
-  const cade = (o, cand, sus = 1.6, suna = sunet.lemn) => { const y = o.position.y; o.visible = false; scena.add(o); gsap.delayedCall(cand, () => { o.visible = true; gsap.fromTo(o.position, { y: y + sus }, { y, duration: 0.35, ease: 'power2.in', onComplete: suna }); }); return o; };
+  const vino = (o, loc, i = 0, k = 1) => vinoLa(scena, o, ...loc, i, k);
+  const cade = (o, cand, sus = 1.6, suna = sunet.lemn) => cadeLa(A, o, cand, { sus, suna });
   A.priveste([17, 13.6, 24.4], [1, 3.75, 1.4]);
 
   // ---- a. forma ----
@@ -119,7 +119,7 @@ export function acoperisul(A) {
   }
   function ploua(bun, randuri, curata) {
     sunet.pompa();
-    scena.background.set('#93a9b6');
+    L.cerul.vreme('ploaie', 0.8);
     const n = 170, cat = 3.4;
     for (let i = 0; i < n; i++) gsap.delayedCall((i * cat) / n, () => {
       const x = (Math.random() - 0.5) * 7.4, s = Math.random() * 3.4, q = pePanta(x, s, 0.3);
@@ -128,7 +128,7 @@ export function acoperisul(A) {
       gsap.delayedCall(0.35, () => { if (bun) { ploaie.arunca(S.apa, q, pePanta(x, 0, 0.28), { arc: 0, risipa: 0, durata: 0.15 + s * 0.12, marime: 1.1 }); } else ploaie.arunca(S.apa, q, pePanta(x, Math.max(0, s - 0.3), 0.3), { arc: 0.25, risipa: 0.3, durata: 0.3, marime: 1.1 }); });
     });
     gsap.to({}, { duration: cat, onUpdate: () => sunet.bucla('apa', 0.6) });
-    const senin = () => scena.background.set('#bfe3f2');
+    const senin = () => L.cerul.vreme('zi', 1.2);
     if (bun) { gsap.delayedCall(1.2, () => urs.saluta()); gsap.delayedCall(cat + 0.5, () => { senin(); restul(); curata(); }); return; }
     // Apa a intrat: iese pe geamurile etajului.
     gsap.delayedCall(1.5, () => {

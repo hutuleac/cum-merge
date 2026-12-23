@@ -1,5 +1,5 @@
 // Etapa 3: ce e sub podea. Piatra, folia și plasa, în ordinea lor, apoi betonul.
-import { T, S, grup, cilindru, corp, sir, topeste, mutaPiese, prinde } from './santier.js';
+import { T, S, grup, cilindru, corp, sir, topeste, mutaPiese, prinde, vino } from './santier.js';
 import { piatra, folie, FOLIE, plasaFier, placa } from './casa-straturi.js';
 import { turnare } from './casa-jos.js';
 import { STRATURI, urmare } from '../santier.js';
@@ -24,11 +24,7 @@ export function podeaua(A) {
   const piese = amesteca(STRATURI).map((fel, i) => {
     const o = PIESE[fel]();
     o.add(prinde(2.3, 1.2, 1.6, [0, 0.5, 0]));
-    o.acasa = { x: (i - 1) * 3.1, y: 0, z: Z };
-    o.position.set(o.acasa.x, 0, Z);
-    scena.add(o);
-    gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, delay: i * 0.12, ease: 'back.out(1.6)' });
-    return Object.assign(o, { fel });
+    return Object.assign(vino(scena, o, (i - 1) * 3.1, 0, Z, i), { fel });
   });
   let turn = null;
 

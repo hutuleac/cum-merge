@@ -1,5 +1,5 @@
 // Etapa 6: planșeul și etajul. Sprijinul care ajunge, betonul prin pompă, scara sub gol, apoi zidurile de sus.
-import { T, S, grup, cutie, mutaPiese } from './santier.js';
+import { T, S, grup, cutie, mutaPiese, vino as vinoLa, cade as cadeLa } from './santier.js';
 import { scanduri, sprijinul, planseu, fierPlanseu, scara, randul, grinzile, stalpi, centura, stiva } from './casa-straturi.js';
 import { turnare } from './casa-jos.js';
 import { ursul } from './casa-urs.js';
@@ -16,7 +16,7 @@ export function etajul(A) {
   let piese = [], tinte = [], pePus = null, turn = null;
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { if (A.stare === 'scara') pePus(piese[0], t); }, sus: 0.6, tavan: 7, perete: 3.6, rezerva: 110, aproape: 190 });
   const seteaza = (p, t, f) => { piese = p; tinte = t; pePus = f; };
-  const vino = (o, x, y, z, i = 0, k = 1) => { o.acasa = { x, y, z }; o.position.set(x, y, z); scena.add(o); gsap.fromTo(o.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: k, y: k, z: k, duration: 0.45, delay: i * 0.1, ease: 'back.out(1.6)' }); return o; };
+  const vino = (o, ...loc) => vinoLa(scena, o, ...loc);
   const loc = (l, h, a, x, y, z, plus) => { const c = cutie(l, h, a, S.loc), o = grup(c); c.castShadow = false; o.position.set(x, y, z); scena.add(o); return Object.assign(o, plus); };
 
   // Zidul din față pleacă pentru un timp, ca să se vadă înăuntru.
@@ -117,7 +117,7 @@ export function etajul(A) {
   }
 
   // ---- d. etajul crește ----
-  function cade(o, cand, sus = 1.4) { const y = o.position.y; o.visible = false; scena.add(o); gsap.delayedCall(cand, () => { o.visible = true; gsap.fromTo(o.position, { y: y + sus }, { y, duration: 0.3, ease: 'power2.in', onComplete: sunet.lemn }); }); }
+  const cade = (o, cand) => cadeLa(A, o, cand, { sus: 1.4, praf: [V(-2.5, ETAJ + 0.3, 2.4), V(2, ETAJ + 0.3, 2.4)] });
   function zidurile() {
     const p = vino(stiva(), 0, 0, 5.2), t = loc(6.5, 1.4, 0.36, 0, ETAJ + 0.7, CASA.a / 2 - 0.15);
     seteaza([p], [t], () => {
