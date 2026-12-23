@@ -204,3 +204,4 @@ svg { display: block; }
 .balon-sageata { fill: none; stroke: #23404a; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .balon-gol { fill: #fff3b8; stroke: #23606b; stroke-width: 4; stroke-dasharray: 8 7; } .balon-plin { fill: #2f3437; } .balon-sasiu { fill: #8fb9c9; }
 .balon-val { fill: none; stroke: #e2402f; stroke-width: 7; stroke-linecap: round; }
+.balon-lipsa { fill: none; stroke: #e2402f; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
