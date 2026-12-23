@@ -1,6 +1,5 @@
 // Trei motoare adevărate, văzute din afară: șase cilindri culcați, șase în linie și unul electric.
-import { M, cutie, rotunjit, cilindru, inel, bila, teava, strunjit, surub, grup, corp, profil, sir, deJur, suprafata, topeste } from './unelte.js';
-import { plasa } from './caroserie.js';
+import { M, cutie, rotunjit, cilindru, inel, bila, teava, strunjit, surub, grup, corp, profil, sir, deJur, suprafata, plasa, topeste } from './unelte.js';
 import * as T from '../../lib/three.min.js';
 
 const seInvarte = (g, viteza, axa = 'z') => { g.userData.invarte = { viteza, axa }; return g; };

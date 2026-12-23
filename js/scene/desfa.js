@@ -15,7 +15,7 @@ export default {
     gsap.set('#mana', { autoAlpha: 0 });
     gsap.to('#asteapta', { rotation: 360, svgOrigin: '0 0', duration: 1.2, repeat: -1, ease: 'none' });
     this.pas = () => joc?.pas();
-    import('../trei/joc.js').then((j) => {
+    Promise.all([import('../trei/joc.js'), import('../trei/masini.js').then((m) => m.incarcaMasinile())]).then(([j]) => {
       if (acum !== rand) return; // a ieșit între timp
       panza().hidden = false;
       joc = j.porneste(svg, panza(), { voce, gata });

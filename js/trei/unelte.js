@@ -28,14 +28,14 @@ export const M = {
   aluminiu: mat('#9ba2a5', 0.9, 0.52, aspru(1.4)), fier: mat('#5d666a', 0.8, 0.6, aspru(1.6)), prelucrat: mat('#b9bfc2', 1, 0.3, { bumpMap: periat, bumpScale: 0.05 }),
   crom: mat('#eef1f2', 1, 0.12), otelInchis: mat('#3a4043', 0.9, 0.42), rugina: mat('#8d5f45', 0.85, 0.5, aspru(1)), cupru: mat('#c46a35', 1, 0.3), auriu: mat('#d8a945', 1, 0.32),
   // plastic, cauciuc, piele
-  negru: mat('#1f2427', 0.1, 0.55, aspru(0.7)), lucios: mat('#0d1012', 0.2, 0.18), cauciuc: mat('#17191a', 0, 0.85, aspru(0.5)), piele: mat('#8a5a38', 0, 0.6, aspru(0.6)), pieleNeagra: mat('#26282b', 0, 0.6, aspru(0.6)),
+  negru: mat('#1f2427', 0.1, 0.55, aspru(0.7)), lucios: mat('#0d1012', 0.2, 0.18), cauciuc: mat('#17191a', 0, 0.85, aspru(0.5)),
   portocaliu: mat('#f2690d', 0, 0.42), albastru: mat('#1f5fae', 0, 0.45), galben: mat('#e8a300', 0.05, 0.38), alb: mat('#f3f1ea', 0, 0.35), portelan: mat('#fbfaf5', 0, 0.12),
   rosu: mat('#b8150e', 0.05, 0.35, aspru(0.3)), tava: mat('#e3bf86', 0, 0.75),
   // caroserie
   vopseaRosie: lac('#b00a08', 0.25), vopseaAlbastra: lac('#0f4a96', 0.5), otel: mat('#a9afb2', 0.95, 0.42, { bumpMap: periat, bumpScale: 0.04, roughnessMap: periat }),
   geam: mat('#0b1417', 0.1, 0.04, { transparent: true, opacity: 0.55 }), sticla: mat('#ffffff', 0, 0.03, { transparent: true, opacity: 0.22 }), oglinda: mat('#dfe6e8', 1, 0.03),
-  burta: mat('#141718', 0, 0.95, { side: 2 }), stop: mat('#d01414', 0, 0.2, { emissive: '#c00c0c', emissiveIntensity: 0.75 }), stopStins: mat('#6d0a0c', 0.1, 0.12),
-  lumina: mat('#ffffff', 0, 0.3, { emissive: '#fff4d8', emissiveIntensity: 1.1 }), semnal: mat('#ff8a1c', 0, 0.3, { emissive: '#ff7a00', emissiveIntensity: 0.4 }),
+  burta: mat('#141718', 0, 0.95, { side: 2 }), stop: mat('#d01414', 0, 0.2, { emissive: '#c00c0c', emissiveIntensity: 0.75 }),
+  lumina: mat('#ffffff', 0, 0.3, { emissive: '#fff4d8', emissiveIntensity: 1.1 }),
 };
 
 export const corp = (geo, m, [x = 0, y = 0, z = 0] = [], [a = 0, b = 0, c = 0] = []) => {
@@ -82,6 +82,15 @@ export function profil(deseneaza, latime, m, tesit = 0.05, segmente = 4) {
 export const sir = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 export const deJur = (n, r, f) => sir(n, (i) => { const a = (i * 2 * Math.PI) / n; return f(r * Math.cos(a), r * Math.sin(a), a); });
 
+// Triunghiurile unei plase de n × m puncte.
+export function plasa(n, m, invers) {
+  const f = [];
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) {
+    const p = i * m + j, q = p + m;
+    if (invers) f.push(p, q, p + 1, p + 1, q, q + 1); else f.push(p, p + 1, q, p + 1, q + 1, q);
+  }
+  return f;
+}
 // Din puncte [x, y, z] și triunghiuri, cu lumina netezită.
 export function suprafata({ puncte, fete }, m) {
   const g = new T.BufferGeometry().setFromPoints(puncte.map((p) => new T.Vector3(...p)));
@@ -90,8 +99,21 @@ export function suprafata({ puncte, fete }, m) {
   return corp(g, m);
 }
 
+// Coordonate pentru granulație, la aceeași scară pe orice formă: privim fiecare triunghi dinspre fața lui.
+export function cuGranulatie(geo) {
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i += 3) {
+    const s = [n.getX(i) + n.getX(i + 1) + n.getX(i + 2), n.getY(i) + n.getY(i + 1) + n.getY(i + 2), n.getZ(i) + n.getZ(i + 1) + n.getZ(i + 2)].map(Math.abs), ax = s.indexOf(Math.max(...s));
+    for (let k = i; k < i + 3; k++) uv.set(ax === 0 ? [p.getZ(k), p.getY(k)] : ax === 1 ? [p.getX(k), p.getZ(k)] : [p.getX(k), p.getY(k)], k * 2);
+  }
+  for (const a of Object.keys(geo.attributes)) if (a !== 'position' && a !== 'normal') geo.deleteAttribute(a);
+  geo.morphAttributes = {};
+  geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  return geo;
+}
+
 // Lipește într-un singur obiect toate piesele din același material, ca placa video să deseneze puține.
-// Grupurile care se învârt singure rămân separate. Tot aici primesc coordonate pentru granulație, la aceeași scară.
+// Grupurile care se învârt singure rămân separate. 
 const eSeparat = (o) => o.userData.invarte || o.userData.roata;
 export function topeste(g) {
   const pe = new Map(), separate = [];
@@ -100,15 +122,7 @@ export function topeste(g) {
   const strange = (o) => {
     if (o !== g && eSeparat(o)) { separate.push(o); return; }
     if (o.isMesh) {
-      const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(invers.clone().multiply(o.matrixWorld));
-      const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
-      for (let i = 0; i < p.count; i += 3) {
-        const s = [n.getX(i) + n.getX(i + 1) + n.getX(i + 2), n.getY(i) + n.getY(i + 1) + n.getY(i + 2), n.getZ(i) + n.getZ(i + 1) + n.getZ(i + 2)].map(Math.abs), ax = s.indexOf(Math.max(...s));
-        for (let k = i; k < i + 3; k++) uv.set(ax === 0 ? [p.getZ(k), p.getY(k)] : ax === 1 ? [p.getX(k), p.getZ(k)] : [p.getX(k), p.getY(k)], k * 2);
-      }
-      for (const a of Object.keys(geo.attributes)) if (a !== 'position' && a !== 'normal') geo.deleteAttribute(a);
-      geo.morphAttributes = {};
-      geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+      const geo = cuGranulatie((o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(invers.clone().multiply(o.matrixWorld)));
       const cheie = `${o.material.uuid}${o.castShadow}${o.receiveShadow}`;
       if (!pe.has(cheie)) pe.set(cheie, { o, lista: [] });
       pe.get(cheie).lista.push(geo);
