@@ -153,5 +153,12 @@
   "desfa-gata-sport": "Motorul ei stă în spate. Bravo!",
   "desfa-gata-berlina": "Motorul ei stă în față. Bravo!",
   "desfa-gata-otel": "Merge cu electricitate, fără benzină. Bravo!",
-  "ajutor-desfa": "Rotește motorul până vezi cercul galben!"
+  "ajutor-desfa": "Rotește motorul până vezi cercul galben!",
+  "curse-alege": "Care mașină ajunge prima? Alege una!",
+  "curse-semafor": "Atinge semaforul și pornește cursa!",
+  "curse-ghicit": "Ai ghicit! Mașina ta a ajuns prima!",
+  "curse-ajunge": "Uite, a ajuns și mașina ta!",
+  "curse-otel": "La camionetă împing toate patru roțile!",
+  "curse-iar": "Încă o cursă sau mai departe?",
+  "ajutor-curse": "Alege o mașină, apoi atinge semaforul!"
 }

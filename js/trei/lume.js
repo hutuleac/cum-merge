@@ -18,7 +18,8 @@ function camera() {
   return s;
 }
 
-export function creeazaLumea(svg, panza) {
+// `departe`: până unde vede camera; `umbre`: cât se întind umbrele în jurul punctului luminat, în metri.
+export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8ebe9', podeaGoala = true } = {}) {
   if (!randare) {
     randare = new T.WebGLRenderer({ canvas: panza, antialias: true });
     randare.toneMapping = 7; // neutru: culorile lacului rămân pline, nu se spală spre alb
@@ -28,20 +29,21 @@ export function creeazaLumea(svg, panza) {
     mediu = p.fromScene(camera(), 0.03).texture;
     p.dispose();
   }
-  const scena = new T.Scene(), ochi = new T.PerspectiveCamera(PRIVIRE, 1, 0.1, 60), masa = new T.Group();
-  scena.background = new T.Color('#d8ebe9');
+  const scena = new T.Scene(), ochi = new T.PerspectiveCamera(PRIVIRE, 1, 0.1, departe), masa = new T.Group();
+  scena.background = new T.Color(cer);
   scena.environment = mediu;
   scena.environmentIntensity = 0.75;
   const soare = new T.DirectionalLight('#fff3dc', 2.1);
   soare.position.set(3.5, 7, 5);
   soare.castShadow = true;
-  soare.shadow.mapSize.set(1024, 1024);
-  Object.assign(soare.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, far: 20 });
+  soare.shadow.mapSize.setScalar(umbre > 6 ? 2048 : 1024);
+  Object.assign(soare.shadow.camera, { left: -umbre, right: umbre, top: umbre, bottom: -umbre, far: umbre * 3.4 });
   soare.shadow.normalBias = 0.03;
   const podea = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: 0.2 }));
   podea.rotation.x = -Math.PI / 2;
   podea.receiveShadow = true;
-  scena.add(soare, new T.HemisphereLight('#ffffff', '#c9b896', 0.5), podea, ochi);
+  podea.visible = podeaGoala;
+  scena.add(soare, soare.target, new T.HemisphereLight('#ffffff', '#c9b896', 0.5), podea, ochi);
   ochi.add(masa); // ce stă pe masă rămâne pe loc când camera se apropie
   ochi.position.set(0, 2.3, 9.4);
   const tinta = new T.Vector3(0, 1, 0);
@@ -63,6 +65,8 @@ export function creeazaLumea(svg, panza) {
   const spre = (e) => { v2.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); ochi.updateMatrixWorld(); raza.setFromCamera(v2, ochi); return raza; };
   return {
     T, scena, masa, ochi, tinta, deseneaza,
+    // Umbrele urmăresc acțiunea când scena e mai mare decât ele.
+    lumineaza(x) { soare.target.position.set(x, 0, 0); soare.position.set(x + umbre * 0.58, umbre * 1.17, umbre * 0.83); },
     // Primul obiect din listă atins de deget. `rezerva` = cât de departe de el mai socotim atingerea, în unități SVG.
     ceAtinge(e, obiecte, rezerva = 0) {
       const r = spre(e), direct = obiecte.map((o) => ({ o, d: r.intersectObject(o, true)[0]?.distance ?? Infinity })).sort((a, b) => a.d - b.d)[0];
