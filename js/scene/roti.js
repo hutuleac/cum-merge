@@ -3,6 +3,7 @@ import { ruleaza, eGata, amesteca } from '../logica.js';
 import { piese } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA, FUNDAL, URS, DRUM } from '../desen.js';
+import { atingeri } from '../viu.js';
 import * as sunet from '../sunet.js';
 
 const CRIC = 392;      // axul, cât mașina stă pe cric
@@ -61,6 +62,9 @@ export const MASINA = `
     <g id="roata-spate"></g><g id="roata-fata"></g>
   </g>`;
 
+// Aceeași mașină, cu roți și fără id-uri, pentru locurile unde apar mai multe deodată.
+export const MASINA_MICA = `${MASINA.replaceAll(' id="', ' data-id="').replace(/<g data-id="(osii|mirat)">[\s\S]*?<\/g>/g, '')}${[-AX, AX].map((x) => `<g transform="translate(${x} 0)"><g class="roata">${desenRoata('rotunda')}</g></g>`).join('')}`;
+
 const CRICURI = `<g id="cricuri"><path class="cric" d="M516 ${CRIC + 14} H616 M566 ${CRIC + 14} V${DRUM - 12}"/><rect class="talpa" x="510" y="${DRUM - 14}" width="112" height="14" rx="5"/></g>`;
 
 const BUTON = `<g id="pedala"><rect class="umbra" x="-150" y="-60" width="300" height="136" rx="40"/><rect class="verde" x="-150" y="-70" width="300" height="136" rx="40"/>
@@ -76,7 +80,7 @@ export default {
     const ordine = amesteca(Object.keys(ROTI));
     svg.innerHTML = `${FUNDAL}
       <g>${TAVI.map((x) => `<g transform="translate(${x} ${TAVA_Y})"><rect class="tava" x="-104" y="-76" width="208" height="164" rx="26"/></g>`).join('')}</g>
-      ${CRICURI}${MASINA}${BUTON}
+      <g id="urma"><path class="urma"/><circle class="urma-cap" r="11"/></g>${CRICURI}${MASINA}${BUTON}
       <g>${ordine.map((f) => `<g class="piesa" data-forma="${f}"><rect class="atins" x="-104" y="-76" width="208" height="164"/><g transform="translate(0 ${f === 'triunghi' ? 22 : 6})">${desenRoata(f)}</g></g>`).join('')}</g>
       ${MANA}`;
 
@@ -104,7 +108,8 @@ export default {
     mirat(false);
     lista.forEach((p) => gsap.set(p.el, p.acasa));
     gsap.set('#pedala', { x: MIJLOC, y: TAVA_Y, autoAlpha: 0 });
-    gsap.set('#mana', { autoAlpha: 0 });
+    gsap.set(['#mana', '#urma'], { autoAlpha: 0 });
+    atingeri(svg, { activ: () => stare !== 'montare' && stare !== 'merge' });
 
     indiciu = creeazaIndiciu({
       repeta: voce.repeta,
@@ -146,7 +151,7 @@ export default {
         .to(p.el, { x: MIJLOC + (inFata ? AX : -AX), y: CRIC, duration: 0.3, ease: 'power2.out' })
         .set(p.el, { autoAlpha: 0 })
         .set(`${aici} > g`, { scale: 1 })
-        .call(sunet.prinde)
+        .call(sunet.pistol)
         .set('#osii', { autoAlpha: 0 })
         .to(`${dincolo} > g`, { scale: 1, duration: 0.35, ease: 'back.out(2)' }, '+=0.1')
         .call(sunet.prinde)
@@ -174,6 +179,9 @@ export default {
       const m = { t: 0 };
       const total = r.ture * 2 * Math.PI;
       let laturi = 0;
+      // Axul roții din spate lasă o urmă: dreaptă la roata rotundă, în valuri la celelalte.
+      const urma = [];
+      gsap.set('#urma', { autoAlpha: 1 });
 
       sunet.vruum();
       gsap.to('#pedala', { y: TAVA_Y + 8, duration: 0.1, yoyo: true, repeat: 1 });
@@ -194,6 +202,11 @@ export default {
           roteste('#roata-fata', AX, (u * 180) / Math.PI - poz.rot);
           roteste('#roata-spate', -AX, ((u - decalaj) * 180) / Math.PI - poz.rot);
           mutaDecor(decor + f.drum);
+          const ax = { x: MIJLOC - AX, y: poz.y - AX * Math.sin((poz.rot * Math.PI) / 180) };
+          urma.push([s.drum, ax.y]);
+          $('#urma path').setAttribute('d', `M${urma.map(([d, y]) => `${(ax.x - (s.drum - d)).toFixed(1)} ${y.toFixed(1)}`).join('L')}`);
+          $('#urma circle').setAttribute('transform', `translate(${ax.x} ${ax.y})`);
+          sunet.bucla('motor', Math.sin(Math.PI * m.t));
           const k = pas ? Math.floor(u / pas + 1e-6) : 0;
           if (k > laturi) { laturi = k; hop(k); }
         },
@@ -214,7 +227,8 @@ export default {
     }
 
     function inapoi(forma) {
-      gsap.timeline({ delay: 0.5 })
+      gsap.timeline({ delay: 1.3 })
+        .to('#urma', { autoAlpha: 0, duration: 0.2 })
         .to(poz, { y: CRIC, rot: 0, duration: 0.5, ease: 'power2.inOut', onUpdate: aseaza })
         .set('#cricuri', { autoAlpha: 1 })
         .call(() => { for (const id of ['#roata-spate', '#roata-fata']) $(id).replaceChildren(); })
@@ -227,6 +241,7 @@ export default {
     }
 
     function sfarsit() {
+      gsap.to('#urma', { autoAlpha: 0, duration: 0.4 });
       voce.spune('roti-gata');
       sunet.vruum();
       const raza = ROTI.rotunda.raza, x0 = poz.x;

@@ -69,5 +69,14 @@
   "defect-apa": "Motorul era încins. Apa îl răcește!",
   "defect-bec": "Becul era ars. Acum vedem drumul!",
   "defect-baterie": "Bateria era goală. Acum pornește!",
-  "defect-gata": "Ai reparat tot! Bravo, mecanicule!"
+  "defect-gata": "Ai reparat tot! Bravo, mecanicule!",
+  "rampa-cursa": "Pornesc toate trei. Care ajunge mai departe?",
+  "defect-umfla": "Umflă roata! Apasă pompa!",
+  "defect-toarna": "S-a răcit. Acum toarnă apă!",
+  "defect-insurubeaza": "Înșurubează becul! Învârte cu degetul!",
+  "defect-leaga": "Leagă roșu la roșu, negru la negru!",
+  "motor-invarte": "Învârte manivela! Uite cum urcă pistonul!",
+  "motor-scanteie": "Atinge bujia! Scânteia împinge pistonul!",
+  "motor-maneta": "Merge singur! Trage maneta!",
+  "motor-gata": "Pistonul împinge, iar roata se învârte!"
 }

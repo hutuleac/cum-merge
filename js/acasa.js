@@ -2,21 +2,20 @@
 import { VEHICULE, REMORCI, DUBLE } from './vehicule.js';
 import { desenVehicul, roataSus } from './desen-sus.js';
 import { bucata, vehicul, CASA } from './desen-drum.js';
-import { MASINA, desenRoata } from './scene/roti.js';
+import { MASINA_MICA, desenRoata } from './scene/roti.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
-const LAT = 236, INALT = 262;
+const LAT = 204, INALT = 262, PE_RAND = 5;
 
-const masinuta = (extra = '') => `${MASINA.replaceAll(' id="', ' data-id="').replace(/<g data-id="(osii|mirat)">[\s\S]*?<\/g>/g, '')}${extra}`;
-const roti = `<g transform="translate(-150 0)">${desenRoata('rotunda')}</g><g transform="translate(150 0)">${desenRoata('rotunda')}</g>`;
 const deSus = (v, scara) => `<g transform="scale(${scara})">${v.osii.flatMap((o) => (o.dubla ? [-130, -100, 100, 130] : [-100, 100]).map((y) => `<g transform="translate(${o.x} ${y})">${roataSus()}</g>`)).join('')}${desenVehicul(v, [])}</g>`;
 const cifra = (n, x, y) => `<g transform="translate(${x} ${y})"><circle class="disc" r="27"/><text class="cifra mica" dy=".35em">${n}</text></g>`;
 
 const CARDURI = [
   { id: 'roti', nume: 'Ce roți punem?', fond: '#ffe2b8', desen: `<g transform="translate(-58 12) scale(.72)">${desenRoata('rotunda')}</g><g transform="translate(52 -34) scale(.62)">${desenRoata('patrata')}</g><g transform="translate(46 60) scale(.62)">${desenRoata('triunghi')}</g>` },
-  { id: 'rampa', nume: 'Proba pe rampă', fond: '#ffe2b8', desen: `<path class="rampa-lemn" d="M-100 78V-22H-46L88 78Z"/><g transform="translate(-14 -26) rotate(36.7) scale(.24)">${masinuta(roti)}</g>` },
-  { id: 'defect', nume: 'Ce s-a stricat?', fond: '#ffe2b8', desen: `<g transform="translate(0 40) scale(.4)">${masinuta(roti)}</g><circle class="abur" cx="62" cy="-8" r="13"/><circle class="abur" cx="76" cy="-38" r="18"/><circle class="abur" cx="60" cy="-72" r="23"/><path class="cheie" d="M-88 -40L-44 -84"/><circle class="cheie-cap" cx="-38" cy="-90" r="17"/>` },
+  { id: 'rampa', nume: 'Proba pe rampă', fond: '#ffe2b8', desen: `<path class="rampa-lemn" d="M-100 78V-22H-46L88 78Z"/><g transform="translate(-14 -26) rotate(36.7) scale(.24)">${MASINA_MICA}</g>` },
+  { id: 'defect', nume: 'Ce s-a stricat?', fond: '#ffe2b8', desen: `<g transform="translate(0 40) scale(.4)">${MASINA_MICA}</g><circle class="abur" cx="62" cy="-8" r="13"/><circle class="abur" cx="76" cy="-38" r="18"/><circle class="abur" cx="60" cy="-72" r="23"/><path class="cheie" d="M-88 -40L-44 -84"/><circle class="cheie-cap" cx="-38" cy="-90" r="17"/>` },
+  { id: 'motor', nume: 'Cum merge motorul?', fond: '#ffe2b8', desen: `<path class="cilindru" d="M-46 -98H46V30H-46Z"/><path class="tija" d="M0 -30L30 52"/><rect class="piston" x="-38" y="-58" width="76" height="46" rx="6"/><circle class="volant" cy="62" r="40"/><circle class="maneta-bila" cx="28" cy="50" r="13"/><path class="scanteie" d="M4 -92L-14 -70H0L-8 -52L16 -78H2Z"/>` },
   { id: 'drum', nume: 'Construiește drumul', fond: '#cfe9b9', desen: `<g transform="translate(-52 50) scale(.72)">${bucata('strada', 'stanga')}</g><g transform="translate(-52 -50) rotate(-90) scale(.72)">${bucata('sina', 'dreapta')}</g><g transform="translate(56 -50) scale(.72)">${bucata('sina', 'drept')}</g><g transform="translate(-60 -18) rotate(-90) scale(.8)">${vehicul('strada')[0]}</g><g transform="translate(60 -50) scale(.8)">${vehicul('sina')[0]}</g><g transform="translate(58 56) scale(.72)">${CASA}</g>` },
   { id: 'cate', nume: 'Câte roți?', fond: '#cfe6f5', desen: `<g transform="translate(0 24)">${deSus(VEHICULE[0], 0.4)}</g>${cifra(4, 0, -66)}` },
   { id: 'remorca', nume: 'Remorca', fond: '#cfe6f5', desen: `<g transform="translate(0 24)">${deSus(REMORCI[1], 0.2)}</g>${cifra(4, 48, -46)}${cifra(4, -48, -46)}` },
@@ -26,9 +25,9 @@ const CARDURI = [
 
 export function arataAcasa(svg, alege) {
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>${CARDURI.map((c, i) => `
-    <g transform="translate(${162 + (i % 4) * 270} ${222 + Math.floor(i / 4) * 298})"><g class="piesa card" role="button" aria-label="${c.nume}" data-joc="${c.id}">
+    <g transform="translate(${i < PE_RAND ? 130 + i * 218 : 239 + (i - PE_RAND) * 218} ${222 + (i < PE_RAND ? 0 : 298)})"><g class="piesa card" role="button" aria-label="${c.nume}" data-joc="${c.id}">
       <rect class="card-umbra" x="${-LAT / 2}" y="${-INALT / 2 + 8}" width="${LAT}" height="${INALT}" rx="34"/><rect fill="${c.fond}" x="${-LAT / 2}" y="${-INALT / 2}" width="${LAT}" height="${INALT}" rx="34"/>
-      ${c.desen}<text class="card-nume" y="${INALT / 2 - 16}">${c.nume}</text></g></g>`).join('')}`;
+      <g transform="scale(.86)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 16}">${c.nume}</text></g></g>`).join('')}`;
   svg.onpointerdown = null;
   let ales = false;
   for (const el of svg.querySelectorAll('.card')) {

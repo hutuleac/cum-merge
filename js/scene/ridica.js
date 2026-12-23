@@ -125,6 +125,7 @@ export default {
 
     function ridicaOsia() {
       $('#cifre').replaceChildren();
+      sunet.frane();
       spune('ridica-sus');
       gsap.to(poz, { sus: 34, duration: 1.1, ease: 'power2.inOut', onUpdate: aseaza });
       gsap.to('#marfa', { autoAlpha: 0, duration: 0.4, delay: 1.6 });

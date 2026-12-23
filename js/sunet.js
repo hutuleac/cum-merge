@@ -30,11 +30,90 @@ export const ia = () => nota('triangle', 440, 560, 0.3, 0.2);
 export const prinde = () => { nota('triangle', 300, 180, 0.4, 0.15); nota('triangle', 520, 700, 0.3, 0.2, 0.1); };
 export const buf = () => nota('sine', 130, 45, 0.6, 0.18);
 export const claxon = () => { nota('square', 392, 388, 0.05, 0.16); nota('square', 494, 490, 0.05, 0.16); };
-export const vruum = () => nota('sawtooth', 70, 210, 0.08, 1.1);
+export const vruum = () => { nota('sawtooth', 60, 190, 0.06, 1.1); nota('sawtooth', 91, 288, 0.035, 1.1); suflu('lowpass', 200, 900, 0.12, 1.1); };
 export const pleosc = () => { nota('sine', 700, 160, 0.4, 0.22); nota('sine', 300, 900, 0.25, 0.18, 0.16); };
-export const fas = () => nota('triangle', 900, 120, 0.25, 0.7);
+export const fas = () => { suflu('bandpass', 5200, 1500, 0.3, 0.8); nota('triangle', 500, 120, 0.12, 0.7); };
 export const tuse = () => { for (const i of [0, 0.22, 0.44]) nota('sawtooth', 95, 60, 0.1, 0.14, i); };
 export const tren = () => { nota('triangle', 660, 650, 0.2, 0.3); nota('triangle', 880, 870, 0.2, 0.5, 0.32); };
+
+export const pistol = () => { for (let i = 0; i < 7; i++) nota('square', 150, 120, 0.05, 0.03, i * 0.045); suflu('bandpass', 1800, 2600, 0.12, 0.34); };
+export const frane = () => suflu('highpass', 2500, 5000, 0.12, 0.45);
+export const lemn = () => { nota('triangle', 420, 210, 0.4, 0.07); nota('triangle', 310, 160, 0.3, 0.08, 0.06); };
+export const cioc = () => nota('triangle', 240, 150, 0.12, 0.05);
+export const pufait = () => suflu('lowpass', 1300, 350, 0.22, 0.14);
+export const clopot = () => { nota('sine', 1180, 1170, 0.14, 0.4); nota('sine', 1770, 1760, 0.07, 0.3); };
+export const mac = () => { for (const i of [0, 0.2]) { nota('sawtooth', 430, 260, 0.09, 0.13, i); nota('square', 640, 420, 0.03, 0.12, i); } };
+export const ciripit = () => { for (const i of [0, 0.12, 0.3]) nota('sine', 2300, 3300, 0.08, 0.09, i); };
+export const hihi = () => { for (let i = 0; i < 4; i++) nota('triangle', 560 + 60 * (i % 2), 420, 0.16, 0.09, i * 0.12); };
+export const pompa = () => { suflu('bandpass', 700, 2600, 0.35, 0.28); nota('sine', 150, 80, 0.3, 0.1, 0.22); };
+export const clic = () => nota('square', 1500, 900, 0.05, 0.03);
+export const zap = () => { nota('square', 1900, 300, 0.05, 0.12); suflu('highpass', 6000, 3000, 0.15, 0.12); };
+export const poc = () => { nota('sine', 170, 42, 0.6, 0.2); suflu('lowpass', 1600, 200, 0.3, 0.16); };
+export const claxonSlab = () => nota('square', 300, 150, 0.03, 0.5);
+export const lumina = () => nota('sine', 700, 1400, 0.15, 0.25);
+
+let zgomot;
+// Zgomot trecut printr-un filtru care alunecă între două frecvențe: aer, abur, apă.
+function suflu(filtru, de, la, volum, durata) {
+  if (ctx?.state !== 'running') return;
+  const t = ctx.currentTime, sursa = susur(), f = ctx.createBiquadFilter(), vol = ctx.createGain();
+  f.type = filtru;
+  f.frequency.setValueAtTime(de, t);
+  f.frequency.exponentialRampToValueAtTime(la, t + durata);
+  vol.gain.setValueAtTime(0.0001, t);
+  vol.gain.exponentialRampToValueAtTime(volum, t + 0.02);
+  vol.gain.exponentialRampToValueAtTime(0.0001, t + durata);
+  sursa.connect(f).connect(vol).connect(ctx.destination);
+  sursa.start(t);
+  sursa.stop(t + durata + 0.02);
+}
+
+function susur() {
+  if (!zgomot) {
+    zgomot = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = zgomot.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = ctx.createBufferSource();
+  s.buffer = zgomot;
+  s.loop = true;
+  return s;
+}
+
+// Sunete care țin cât se mișcă ceva. Se sting singure dacă nu mai primesc viteză (0…1).
+const BUCLE = {
+  motor: { surse: [['sawtooth', 48, 130], ['sawtooth', 73, 197]], filtru: 'lowpass', taie: 750, volum: 0.09 },
+  rulare: { filtru: 'lowpass', taie: 420, volum: 0.3 },
+  apa: { filtru: 'bandpass', taie: 1100, volum: 0.3 },
+};
+const pornite = new Map();
+let magistrala;
+
+export function bucla(fel, viteza) {
+  if (ctx?.state !== 'running') return;
+  const b = BUCLE[fel], t = ctx.currentTime;
+  if (!pornite.has(fel)) {
+    if (!magistrala) { magistrala = ctx.createGain(); magistrala.connect(ctx.destination); }
+    const vol = ctx.createGain(), f = ctx.createBiquadFilter();
+    vol.gain.value = 0;
+    f.type = b.filtru;
+    f.frequency.value = b.taie;
+    f.connect(vol).connect(magistrala);
+    const surse = b.surse ? b.surse.map(([tip]) => { const o = ctx.createOscillator(); o.type = tip; return o; }) : [susur()];
+    surse.forEach((s) => { s.connect(f); s.start(); });
+    pornite.set(fel, { surse, vol });
+  }
+  const { surse, vol } = pornite.get(fel);
+  b.surse?.forEach(([, jos, sus], i) => surse[i].frequency.setTargetAtTime(jos + (sus - jos) * viteza, t, 0.05));
+  vol.gain.cancelScheduledValues(t);
+  vol.gain.setTargetAtTime(b.volum * Math.min(1, 0.35 + viteza), t, 0.04);
+  vol.gain.setTargetAtTime(0, t + 0.12, 0.08);
+}
+
+export function opresteBucle() {
+  for (const { surse, vol } of pornite.values()) { surse.forEach((s) => s.stop()); vol.disconnect(); }
+  pornite.clear();
+}
 
 export async function incarca(url) {
   const r = await fetch(url);
@@ -47,5 +126,11 @@ export function canta(buffer) {
   sursa.buffer = buffer;
   sursa.connect(ctx.destination);
   sursa.start();
+  // Cât vorbește vocea, motorul se aude mai încet.
+  if (magistrala) {
+    magistrala.gain.cancelScheduledValues(ctx.currentTime);
+    magistrala.gain.setTargetAtTime(0.3, ctx.currentTime, 0.05);
+    magistrala.gain.setTargetAtTime(1, ctx.currentTime + buffer.duration, 0.1);
+  }
   return sursa;
 }

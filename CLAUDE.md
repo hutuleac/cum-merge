@@ -23,12 +23,14 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 |---|---|
 | `js/joc.js` | lista scenelor (`SCENE`), pornire, continuare, butoane |
 | `js/acasa.js` | ecranul de acasă: câte un desen pentru fiecare joc |
-| `js/scene/*.js` | `roti`, `cate`, `ridica`, `rampa`, `drum`, `defect` |
+| `js/scene/*.js` | `roti`, `cate`, `ridica`, `rampa`, `drum`, `defect`, `motor` |
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
-| `js/vehicule.js`, `js/logica.js`, `js/trasee.js` | date și calcule, fără DOM, testate |
+| `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js` | date și calcule, fără DOM, testate |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
-| `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget |
+| `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
+| `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
+| `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, unde a rămas jocul |
 
 O scenă exportă `{ id, replici, porneste(svg, { voce, gata, loc, salveaza }), opreste() }`. Opțional, `urmatorul(loc)` dă vehiculul următor pentru butonul »; `porneste` setează `this.pas`, folosit de butonul ›. O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json`, iar prefixul lor în `tests/replici.test.mjs`. `gata()` duce mereu acasă.
@@ -50,6 +52,8 @@ O scenă exportă `{ id, replici, porneste(svg, { voce, gata, loc, salveaza }), 
 - **Oprește doar animațiile de poziție** (`killTweensOf(el, 'x,y,scale')`), altfel piesa rămâne semitransparentă.
 - **Safari pornește sunetul la ridicarea degetului**, nu la apăsare. Nu condiționa jocul de `resume()`.
 - **Golește `#degete`** la plecarea vehiculului, altfel acoperă următoarea alegere.
+- **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; `joc.js` le oprește la ieșire. GSAP nu le oprește.
+- O atingere de joacă (`viu.js`) răspunde doar cu sunet și mișcare: o replică ar întrerupe cerința.
 - `voce.spune(id)` ține minte cerința pentru repetare; pentru reacții folosește `voce.spune(id, false)`.
 
 ## Verificare înainte de push
