@@ -159,7 +159,7 @@ export function fundatia(A) {
       if (!potrivit) {
         sunet.scartie();
         gsap.to(p.rotation, { z: 0.12, duration: 0.09, repeat: 5, yoyo: true });
-        gsap.delayedCall(0.6, () => { sunet.boing(); p.rotation.z = 0; gsap.to(p.rotation, { y: 0, duration: 0.4 }); muta.inapoi(p); A.cere('fier', 'casa-lung'); });
+        gsap.delayedCall(0.6, () => { sunet.boing(); p.rotation.z = 0; gsap.to(p.rotation, { y: 0, duration: 0.4 }); muta.inapoi(p); A.cere('fier', 'casa-lung', false); });
         return;
       }
       sunet.prinde();

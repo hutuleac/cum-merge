@@ -21,7 +21,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   const A = {
     L, scena, sol, voce, gata, stare: 'asteapta', bucati: creeazaBucati(scena),
     // Așteaptă ceva de la copil; `sta` oprește indiciile cât se mișcă lucrurile.
-    cere(nou, id) { A.stare = nou; voce.spune(id); indiciu.asteapta(); },
+    // `cerinta: false` e o reacție: la repetare se aude tot cerința dinainte.
+    cere(nou, id, cerinta = true) { A.stare = nou; voce.spune(id, cerinta); indiciu.asteapta(); },
     sta() { A.stare = 'asteapta'; indiciu.opreste(); },
     atins: () => indiciu.atins(),
     priveste(de, spre, durata = 0) {
@@ -42,7 +43,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     L.deseneaza();
   }
   let deget = null;
-  svg.onpointerdown = (e) => { indiciu.atins(); if (deget !== null || !e.isPrimary) return; deget = e.pointerId; if (A.stare !== 'asteapta') etapa.jos(e); };
+  svg.onpointerdown = (e) => { indiciu.atins(); if (deget !== null || !e.isPrimary) return; deget = e.pointerId; svg.setPointerCapture(deget); if (A.stare !== 'asteapta') etapa.jos(e); };
   svg.onpointermove = (e) => { if (e.pointerId === deget) etapa.misca?.(e); };
   svg.onpointerup = svg.onpointercancel = (e) => { if (e.pointerId !== deget) return; deget = null; etapa.sus(e); };
 

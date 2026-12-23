@@ -140,8 +140,8 @@ export const jgheab = (de, la) => {
 };
 
 // ---- degetul ----
-// Piesele se trag pe un plan orizontal la `sus` sau se ating. `tinte()` sunt locurile lor; `pus(p, loc)` le primește, cu loc null la atingere.
-export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, rezerva = 100, aproape = 150 }) {
+// Piesele se trag pe un plan orizontal la `sus` sau se ating; `perete` (z) le ține în fața zidului. `tinte()` sunt locurile lor; `pus(p, loc)` le primește, cu loc null la atingere.
+export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, perete, rezerva = 100, aproape = 150 }) {
   let p = null, start = null;
   const inapoi = (o) => { gsap.killTweensOf(o.position); gsap.to(o.position, { ...o.acasa, duration: 0.5, ease: 'back.out(1.2)' }); };
   return {
@@ -154,7 +154,7 @@ export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, rezerva = 1
     misca(e) {
       if (!start) return;
       start.miscat ||= Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12;
-      if (p && start.miscat) { const q = L.peSol(e, sus); p.position.set(q.x, sus, q.z); }
+      if (p && start.miscat) { const q = L.peSol(e, sus, perete); p.position.set(q.x, Math.min(q.y, 4), q.z); }
     },
     sus(e) {
       if (!start) return;

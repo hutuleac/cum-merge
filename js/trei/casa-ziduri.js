@@ -14,11 +14,11 @@ const LOCURI = [[{ de: 2.5, tesut: false }, { de: 5.25, tesut: true }], [{ de: 2
 export function zidurile(A) {
   const { L, scena, voce } = A;
   let piese = [], tinte = [], pePus = null;
-  const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { const p = piese.find((o) => !o.pus); if (A.stare === 'caramida' && p) pePus(p, t); }, sus: 1.1, rezerva: 110, aproape: 150 });
+  const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { const p = piese.find((o) => !o.pus); if (A.stare === 'caramida' && p) pePus(p, t); }, sus: 1.1, perete: 3.1, rezerva: 110, aproape: 150 });
   const seteaza = (p, t, f) => { piese = p; tinte = t; pePus = f; };
   const asaza = (o, x, y, z) => { o.acasa = { x, y, z }; o.position.set(x, y, z); scena.add(o); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, ease: 'back.out(1.6)' }); return o; };
   const loc = (l, h, v, plus) => { const o = cutie(l, h, CASA.zid + 0.06, S.loc, [v.x, v.y, v.z]); o.castShadow = false; scena.add(o); return Object.assign(o, plus); };
-  const sare = (p, id, stare) => { sunet.scartie(); gsap.to(p.rotation, { z: 0.14, duration: 0.09, repeat: 5, yoyo: true, onComplete: () => { p.rotation.z = 0; sunet.boing(); muta.inapoi(p); A.cere(stare, id); } }); };
+  const sare = (p, id, stare) => { sunet.scartie(); gsap.to(p.rotation, { z: 0.14, duration: 0.09, repeat: 5, yoyo: true, onComplete: () => { p.rotation.z = 0; sunet.boing(); muta.inapoi(p); A.cere(stare, id, false); } }); };
   // Un rând cade la locul lui, pe toate cele patru ziduri.
   function pune(r, intarziere, fara) {
     const o = randul(r, fara), y = o.position.y;
