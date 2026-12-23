@@ -66,3 +66,18 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   #roteste svg { animation: none; transform: rotate(90deg); }
 }
+
+/* „Câte roți?”, văzut de sus */
+.podea { fill: #d9e6e6; } .marcaj { fill: none; stroke: #f7fbfb; stroke-width: 10; stroke-dasharray: 60 40; }
+.rand { cursor: pointer; } #degete { cursor: pointer; }
+.cauciuc-sus { fill: #2f3437; } .profil { stroke: #6a767c; stroke-width: 5; stroke-linecap: round; }
+.sasiu { fill: #5b686e; } .punte { fill: #d8a868; stroke: #8a5f2c; stroke-width: 6; } .rampa { fill: #8d9ca2; }
+.scanduri { fill: none; stroke: #8a5f2c; stroke-width: 5; stroke-opacity: .55; }
+.parbriz { fill: #24505c; } .lumina { fill: #fff; fill-opacity: .22; } .trapa { fill: #fff; fill-opacity: .4; }
+.oglinda { fill: #3b4a50; } .far-sus { fill: #fff6c4; } .interior { fill: #5c3a22; } .senila { fill: #2f3437; }
+.linie { fill: none; stroke: #d99a10; stroke-width: 4; stroke-linecap: round; } .coaste { stroke: #ccd8da; stroke-width: 5; }
+.gol { fill: #fff; fill-opacity: .55; stroke: #23606b; stroke-width: 5; stroke-dasharray: 13 10; }
+.activ .gol { fill: #fff3b8; fill-opacity: 1; } .numarat .gol { fill: #ffd84d; fill-opacity: 1; stroke-dasharray: none; } .palid { opacity: .35; } .ocupat { display: none; }
+.lada { fill: #c98f4e; stroke: #8a5f2c; stroke-width: 6; } .eticheta { fill: #fff; stroke: #23404a; stroke-width: 5; }
+.cifra { font: 800 104px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
+#total .cifra { font-size: 68px; } .cifra.mica { font-size: 44px; }

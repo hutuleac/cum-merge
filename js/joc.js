@@ -1,8 +1,11 @@
 import { deblocheaza } from './sunet.js';
 import * as voce from './voce.js';
 import roti from './scene/roti.js';
+import cate from './scene/cate.js';
 
-const SCENE = [roti];
+const SCENE = [roti, cate];
+// ?scena=cate pornește direct o scenă, pentru probe.
+const PRIMA = Math.max(0, SCENE.findIndex((s) => s.id === new URLSearchParams(location.search).get('scena')));
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
 let scena = null;
@@ -30,11 +33,11 @@ $('start').addEventListener('pointerup', async () => {
   // Jocul pornește chiar dacă sunetul nu răspunde.
   await Promise.race([deblocheaza().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
   voce.pregateste(SCENE.flatMap((s) => s.replici));
-  porneste(0);
+  porneste(PRIMA);
 });
 $('iarasi').addEventListener('pointerup', () => {
   $('iarasi').hidden = true;
-  porneste(0);
+  porneste(PRIMA);
 });
 $('repeta').addEventListener('pointerup', async () => {
   await deblocheaza();

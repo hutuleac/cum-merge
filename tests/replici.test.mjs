@@ -2,13 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-const citeste = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const replici = JSON.parse(citeste('../audio/replici.json'));
-const cod = readdirSync(new URL('../js/scene/', import.meta.url)).map((f) => citeste(`../js/scene/${f}`)).join('\n');
-const folosite = new Set([...cod.matchAll(/'(roti-[a-z]+)'/g)].map((m) => m[1]));
+const replici = JSON.parse(readFileSync(new URL('../audio/replici.json', import.meta.url), 'utf8'));
+const dosar = new URL('../js/scene/', import.meta.url);
+const fisiere = readdirSync(dosar);
+const scene = await Promise.all(fisiere.map(async (f) => (await import(new URL(f, dosar))).default));
 
-test('codul și replicile folosesc aceleași id-uri', () => {
-  assert.deepEqual([...folosite].sort(), Object.keys(replici).sort());
+test('scenele declară exact replicile care există', () => {
+  assert.deepEqual([...new Set(scene.flatMap((s) => s.replici))].sort(), Object.keys(replici).sort());
+});
+
+test('replicile rostite în cod sunt declarate de scenă', () => {
+  fisiere.forEach((f, i) => {
+    const cod = readFileSync(new URL(f, dosar), 'utf8');
+    for (const [, id] of cod.matchAll(/'((?:roti|cate|nr)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
+  });
 });
 
 test('fiecare replică are cel mult 8 cuvinte', () => {

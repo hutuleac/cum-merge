@@ -16,9 +16,9 @@ export function pregateste(iduri) {
   if (ARE_VOCE) iduri.forEach(ia);
 }
 
-// O replică nouă o întrerupe pe cea veche.
-export async function spune(id) {
-  ultima = id;
+// O replică nouă o întrerupe pe cea veche. Butonul de repetare spune ultima cerință, nu ultima reacție.
+export async function spune(id, cerinta = true) {
+  if (cerinta) ultima = id;
   if (!ARE_VOCE) return;
   const a_mea = ++cerere;
   const buffer = await ia(id);

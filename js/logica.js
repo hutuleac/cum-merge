@@ -24,3 +24,10 @@ export function amesteca(lista, rnd = Math.random) {
   }
   return a;
 }
+
+// Trei cifre vecine, între 2 și 6, care îl conțin pe n (3–5), în ordine amestecată.
+export function variante(n, rnd = Math.random) {
+  const prime = [n - 2, n - 1, n].filter((a) => a >= 2 && a + 2 <= 6);
+  const a = prime[Math.floor(rnd() * prime.length)];
+  return amesteca([a, a + 1, a + 2], rnd);
+}
