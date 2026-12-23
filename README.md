@@ -12,6 +12,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Câte roți?** | Vine un vehicul fără roți: numără locurile goale și găsește lada cu cifra potrivită; la cele mari pune și pe cealaltă parte și alege totalul | Numărat, cifre, adunare |
 | **Ce remorcă tragem?** | Camionul are patru roți; pune roțile remorcii și alege totalul | Adunare |
 | **Roți duble** | Pune roțile câte două și alege totalul | Numărat din doi în doi |
+| **Câte rămân?** | Scoate roțile dezumflate, spune câte au rămas, apoi pune altele noi; la final, invers: câte am scos? | Scădere |
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj, pe asfalt, gheață sau nisip | Predicție, cauză și efect |
 | **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, trece râuri și bariere, apoi mașina sau trenul pleacă pe drum | Planificare, orientare |
@@ -41,7 +42,7 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti&runda=3`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse` sau `casa` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse` sau `casa` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost` și pe o tabletă din aceeași rețea Wi-Fi, cu `python3 tools/tableta.py`.
 

@@ -1,6 +1,6 @@
 // Ecranul de acasă: câte un desen pentru fiecare joc. Sus, cum merg lucrurile; jos, numerele.
 import { VEHICULE, REMORCI, DUBLE } from './vehicule.js';
-import { desenVehicul, roataSus } from './desen-sus.js';
+import { desenVehicul, roataSus, roataMoaleSus } from './desen-sus.js';
 import { bucata, vehicul, CASA } from './desen-drum.js';
 import { MASINA_MICA, desenRoata } from './scene/roti.js';
 import * as sunet from './sunet.js';
@@ -22,6 +22,7 @@ const CARDURI = [
   { id: 'desfa', nume: 'Desfă motorul', fond: '#ffe2b8', desen: `<path fill="none" stroke="#2f8f5b" stroke-width="11" stroke-linecap="round" d="M-92 6A96 60 0 0 0 78 44"/><path fill="#2f8f5b" d="M66 18L104 26L78 60Z"/>${[-1, 1].map((k) => `<g transform="scale(${k} 1)"><rect x="30" y="-46" width="46" height="62" rx="6" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><path d="M42 -46V16M53 -46V16M64 -46V16" stroke="#23404a" stroke-width="4"/><rect x="76" y="-38" width="16" height="46" rx="5" fill="#23404a"/></g>`).join('')}<rect x="-36" y="-60" width="72" height="92" rx="12" fill="#6d787d" stroke="#23404a" stroke-width="5"/><circle cy="-14" r="28" fill="#23404a"/><circle cy="-14" r="28" fill="none" stroke="#ffd23c" stroke-width="7"/>` },
   { id: 'drum', nume: 'Construiește drumul', fond: '#cfe9b9', desen: `<g transform="translate(-52 50) scale(.72)">${bucata('strada', 'stanga')}</g><g transform="translate(-52 -50) rotate(-90) scale(.72)">${bucata('sina', 'dreapta')}</g><g transform="translate(56 -50) scale(.72)">${bucata('sina', 'drept')}</g><g transform="translate(-60 -18) rotate(-90) scale(.8)">${vehicul('strada')[0]}</g><g transform="translate(60 -50) scale(.8)">${vehicul('sina')[0]}</g><g transform="translate(58 56) scale(.72)">${CASA}</g>` },
   { id: 'cate', nume: 'Câte roți?', fond: '#cfe6f5', desen: `<g transform="translate(0 24)">${deSus(VEHICULE[0], 0.4)}</g>${cifra(4, 0, -66)}` },
+  { id: 'scade', nume: 'Câte rămân?', fond: '#cfe6f5', desen: `<g transform="translate(0 -26) scale(.4)">${[[-150, -100], [150, -100], [-150, 100]].map(([x, y]) => `<g transform="translate(${x} ${y})">${roataSus()}</g>`).join('')}${desenVehicul(VEHICULE[0], [{ x: 150, y: 105 }])}</g><g transform="translate(62 72) rotate(-12) scale(.8)">${roataMoaleSus()}</g>` },
   { id: 'remorca', nume: 'Remorca', fond: '#cfe6f5', desen: `<g transform="translate(0 24)">${deSus(REMORCI[1].vehicule[0], 0.2)}</g>${cifra(4, 48, -46)}${cifra(4, -48, -46)}` },
   { id: 'perechi', nume: 'Roți duble', fond: '#cfe6f5', desen: `<g transform="translate(0 26)">${deSus(DUBLE[0].vehicule[0], 0.32)}</g>${cifra(2, -58, -62)}` },
   { id: 'ridica', nume: 'Osia care se ridică', fond: '#cfe6f5', desen: `<rect class="sasiu" x="-100" y="-30" width="200" height="16" rx="6"/><rect x="-92" y="-88" width="84" height="56" rx="8" fill="#2f7fc1"/><g transform="translate(-62 32) scale(.5)">${desenRoata('rotunda')}</g><g transform="translate(4 12) scale(.5)">${desenRoata('rotunda')}</g><g transform="translate(68 32) scale(.5)">${desenRoata('rotunda')}</g><rect class="drum" x="-104" y="64" width="208" height="14" rx="7"/>` },

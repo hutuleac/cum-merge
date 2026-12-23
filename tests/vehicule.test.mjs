@@ -67,3 +67,15 @@ test('roțile nu se ating între ele și încap pe vehicul', () => {
   }
   for (const v of vehicule) assert.ok(v.lung <= 1000 && Math.min(...v.osii.map((o) => o.x)) - 46 >= -v.lung / 2, v.id);
 });
+
+test('scăderile: vehiculul are exact roțile din socoteală, iar replica spune rezultatul', async () => {
+  const { SCADERI } = await import('../js/vehicule.js');
+  const replici = JSON.parse((await import('node:fs')).readFileSync(new URL('../audio/replici.json', import.meta.url), 'utf8'));
+  assert.deepEqual(SCADERI.map((r) => [r.din, r.scoate, r.invers]), [[4, 1, false], [4, 2, false], [6, 1, false], [6, 2, false], [6, 4, false], [8, 2, false], [8, 4, false], [6, 2, true]]);
+  const cuvinte = { 1: 'una', 2: 'două', 3: 'trei', 4: 'patru', 5: 'cinci', 6: 'șase', 8: 'opt' };
+  for (const r of SCADERI) {
+    assert.ok(r.vehicule.length >= 2);
+    for (const v of r.vehicule) assert.equal(locuri(v).length, r.din, v.id);
+    assert.equal(replici[r.fac].toLowerCase(), `${cuvinte[r.din]} fără ${cuvinte[r.scoate]} fac ${cuvinte[r.din - r.scoate]}!`);
+  }
+});
