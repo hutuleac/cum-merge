@@ -246,7 +246,7 @@ export default {
       }
       gsap.to(p.el, { x: CX, y: LADA_Y, duration: 0.4, overwrite: true });
       spune(`nr-${n}`);
-      raspunsBun(svg, { x: CX, y: CY });
+      raspunsBun();
       salta();
       dupa(1.1, () => {
         active = toate.filter((l) => l.parte === 1);

@@ -313,10 +313,10 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sunet.prinde();
     if (ordine) {
       ordine.shift();
-      if (ordine.length) { raspunsBun(svg, L.peEcran(loc)); stare = 'potriveste'; indiciu.asteapta(); } else porneste3d();
+      if (ordine.length) { raspunsBun(); stare = 'potriveste'; indiciu.asteapta(); } else porneste3d();
       return;
     }
-    raspunsBun(svg, L.peEcran(loc));
+    raspunsBun();
     if (p === capac) { laStrans(); return; }
     golesteTava();
     if (cer.capac) { lista = [capac]; cere('potriveste', 'desfa-inchide'); return; }

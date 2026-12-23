@@ -296,7 +296,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sosite.push(o);
     if (sosite.length === 1) {
       // Încetinitor când trece prima pe sub poartă, ca să se vadă cât de departe sunt celelalte.
-      raspunsBun(svg, L.peEcran(o));
+      raspunsBun();
       ritm = 0.12;
       const u = { v: 0.12 };
       gsap.to(u, { v: 1, duration: 0.6, delay: 1.3, onUpdate: () => { ritm = u.v; } });

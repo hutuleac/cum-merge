@@ -125,7 +125,7 @@ function scenaDeAdunat(id, runde, replici) {
           onComplete() {
             sunet.pistol();
             l.el.setAttribute('class', 'ocupat');
-            if (ultima) { raspunsBun(svg, { x: CX + l.x, y: CY + l.y }); dupa(0.9, intreabaTotalul); }
+            if (ultima) { raspunsBun(); dupa(0.9, intreabaTotalul); }
           },
         });
       }

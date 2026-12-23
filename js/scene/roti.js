@@ -218,7 +218,7 @@ export default {
           decor += drum;
           mirat(false);
           if (ultima) { sfarsit(); return; }
-          if (p.id === cer.buna && !cer.salt) raspunsBun(svg, { x: MIJLOC, y: CRIC - 60 });
+          if (p.id === cer.buna && !cer.salt) raspunsBun();
           inapoi(p.id);
         },
       });

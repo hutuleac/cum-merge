@@ -133,7 +133,7 @@ export default {
       $('#cifre').replaceChildren();
       if (p.cifra !== raspunsul) { numara(); return; }
       sunet.prinde();
-      raspunsBun(svg, p.acasa);
+      raspunsBun();
       gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
       if (!cer.invers) arataTotal(rest);
       dupa(0.4, () => spune(cer.fac));

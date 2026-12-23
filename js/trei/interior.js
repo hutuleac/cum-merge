@@ -177,7 +177,7 @@ export function interior(A, { defect }) {
     gsap.to(t, { u: u + I.pas, duration: 0.8, ease: 'power2.out', onUpdate() { u = t.u; pune(); }, onComplete() {
       if (date < SCANTEI) { arataTinta(I.tinta(u)); A.stare = 'scanteie'; indiciu().asteapta(); return; }
       arataTinta(-1);
-      raspunsBun(svg, L.peEcran(I.piese[i].lumina));
+      raspunsBun();
       A.porneste();
     } });
   }
@@ -207,7 +207,7 @@ export function interior(A, { defect }) {
     if (!electric) { const t = { u }; gsap.to(t, { u: Math.ceil((u + p.d) / 360) * 360 - p.d, duration: 0.45, onUpdate() { u = t.u; pune(); } }); }
     sunet.lumina();
     p.lumina.visible = false;
-    raspunsBun(svg, L.peEcran(I.piese[i].piston));
+    raspunsBun();
     // Piesa stricată iese și cade; în locul ei rămâne cercul galben.
     const scoase = [p.piston, p.tija].filter(Boolean);
     gsap.delayedCall(0.5, () => { sunet.pistol(); scoase.forEach((o) => gsap.to(o.position, { z: '+=1.1', duration: 0.6, ease: 'power2.in' })); scoase.forEach((o) => gsap.to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, delay: 0.5, onComplete: () => { o.visible = false; } })); });

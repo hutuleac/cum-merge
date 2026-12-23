@@ -119,7 +119,7 @@ export default {
         sunet.claxon();
         voce.spune('rampa-bine', false);
         sapcaZboara(svg, 0.3);
-        if (cer.cursa) raspunsBun(svg, { x: poz.x, y: DRUM - 120 }); else rundaGata(svg, gata);
+        if (cer.cursa) raspunsBun(); else rundaGata(svg, gata);
         gsap.delayedCall(2.6, cer.cursa ? cursa : pleacaAcasa);
         return;
       }

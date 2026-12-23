@@ -211,7 +211,7 @@ export default {
       ascundeTavile();
       const u = undeDuce(harta, puse);
       $('#capat-final').innerHTML = la(harta.final.c, harta.final.l, iesire((u.dir + 2) % 4));
-      raspunsBun(svg, peEcran(mijloc(harta.final.c, harta.final.l)));
+      raspunsBun();
       gsap.delayedCall(0.6, conduci);
     }
 
