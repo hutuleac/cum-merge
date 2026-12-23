@@ -61,8 +61,9 @@ svg { display: block; }
 .cric { fill: none; stroke: #7b8a90; stroke-width: 12; stroke-linecap: round; } .talpa { fill: #4b585e; }
 
 /* Mașina */
-.caroserie { fill: #ffc52e; } .lucire { fill: none; stroke: #ffe28a; stroke-width: 9; stroke-linecap: round; }
-.usa { fill: none; stroke: #d99a10; stroke-width: 4; } .maner { fill: #d99a10; }
+.caroserie { fill: #2f63c1; } .lucire { fill: none; stroke: #7fa8ea; stroke-width: 9; stroke-linecap: round; }
+.usa { fill: none; stroke: #1d4488; stroke-width: 4; } .maner { fill: #1d4488; } .eleron { fill: #23303a; }
+.targa { fill: #d5dde0; stroke: #8d9ca2; stroke-width: 3; } .caroserie ~ .far { stroke: #d5dde0; stroke-width: 5; }
 .bara { fill: #8d9ca2; } .far { fill: #fffbe0; stroke: #d99a10; stroke-width: 4; } .stop { fill: #e2402f; }
 .geam { fill: #eafaff; stroke: #3b4a50; stroke-width: 6; stroke-linejoin: round; } .spatar { fill: #a8402c; }
 .volan { fill: none; stroke: #3b4a50; stroke-width: 6; stroke-linecap: round; } .volan.gros { stroke-width: 10; }
@@ -126,7 +127,7 @@ svg { display: block; }
 .scanduri { fill: none; stroke: #8a5f2c; stroke-width: 5; stroke-opacity: .55; }
 .parbriz { fill: #24505c; } .lumina { fill: #fff; fill-opacity: .22; } .trapa { fill: #fff; fill-opacity: .4; }
 .oglinda { fill: #3b4a50; } .far-sus { fill: #fff6c4; } .interior { fill: #5c3a22; } .senila { fill: #2f3437; }
-.linie { fill: none; stroke: #d99a10; stroke-width: 4; stroke-linecap: round; } .coaste { stroke: #ccd8da; stroke-width: 5; }
+.linie { fill: none; stroke: #1d4488; stroke-width: 4; stroke-linecap: round; } .coaste { stroke: #ccd8da; stroke-width: 5; }
 .gol { fill: #fff; fill-opacity: .55; stroke: #23606b; stroke-width: 5; stroke-dasharray: 13 10; }
 .activ .gol { fill: #fff3b8; fill-opacity: 1; } .numarat .gol { fill: #ffd84d; fill-opacity: 1; stroke-dasharray: none; } .palid { opacity: .35; } .ocupat { display: none; }
 .lada { fill: #c98f4e; stroke: #8a5f2c; stroke-width: 6; } .eticheta { fill: #fff; stroke: #23404a; stroke-width: 5; }

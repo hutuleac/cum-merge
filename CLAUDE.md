@@ -74,6 +74,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 ## Capcane găsite
 
+- **Mașina din lateral e una singură** (`MASINA`, `js/scene/roti.js`), iar cea de sus la fel (`caroserieMasina`, `js/desen-sus.js`): orice schimbare se vede în toate jocurile 2D. E un 911 Targa, cu motorul în spate: lupa și aburul din `defect` pornesc de acolo. Fără `url(#…)` în desen: copiile pierd id-urile.
 - **Trenul trece la fiecare barieră întâlnită** (`treceri`, `js/trasee.js`), și pe un drum înfundat: o hartă poate traversa calea ferată de două ori.
 - **O hartă mare la `drum` se micșorează cu tot grupul** (`k`): degetul și mâna trec prin `peEcran`, iar zonele de atins se împart la `k`, ca să rămână mari.
 - **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.

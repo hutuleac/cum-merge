@@ -22,7 +22,7 @@ const numara = `${la(0, -16, 0.8, sasiu(NU, [true, true, false]))}${deget(53, 20
 const laRemorca = `${la(-150, 0, 0.9, roataSus(), 'balon-pleaca')}${sageata(-62)}${la(100, 0, 1, b.TIR)}`;
 const vrem = (n) => `${la(-142, 0, 0.8, b.TIR)}${la(-4, 0, 0.78, LADA, 'balon-pleaca')}${sageata(76)}${la(158, 0, 1, b.bulina(n))}`;
 const rampe = (culoare) => `${trei([26, 40, 54].map(b.pana), -176, 78, 0.95)}${sageata(66)}${la(158, 6, 1, b.garaj(culoare))}`;
-const defect = `${trei([POMPA, BEC, BIDON], -180, 76, 0.5)}${sageata(36)}${la(150, 24, 0.3, b.CU_ROTI)}${la(196, -26, 0.8, b.FUM)}`;
+const defect = `${trei([POMPA, BEC, BIDON], -180, 76, 0.5)}${sageata(36)}${la(150, 24, 0.3, b.CU_ROTI)}${la(104, -12, 0.7, b.FUM)}`;
 const roataDintata = (final) => `${trei([12, 20, 30].map(b.dintata), -186, 66, 1)}${sageata(18)}${final}`;
 const masini = (lista, final = b.FINIS) => `${lista}${sageata(96)}${la(156, 0, 1, final)}`;
 const treiMasini = trei([b.ALBASTRA, b.ROSIE, b.GRI].map((c) => b.masina(c)), -178, 98, 0.9, 6);

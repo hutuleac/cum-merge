@@ -20,17 +20,21 @@ const cabina = (f, culoare) => `
 
 const repeta = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 
+// Același 911 Targa ca din lateral: faruri rotunde pe aripi, bara argintie, geamul din spate și eleronul.
 const caroserieMasina = `
-  <path fill="#ffc52e" d="M-250 -58 Q-250 -84 -222 -84 H150 Q236 -80 248 -40 Q254 0 248 40 Q236 80 150 84 H-222 Q-250 84 -250 58Z"/>
-  <path class="linie" d="M120 -58 Q200 -52 226 -28 M120 58 Q200 52 226 28"/>
-  <rect class="interior" x="-120" y="-62" width="170" height="124" rx="26"/>
+  <path fill="#2f63c1" d="M-240 -56 Q-238 -82 -204 -84 H-128 Q-80 -78 -30 -77 H96 Q124 -83 168 -82 Q216 -78 236 -48 Q250 -24 250 0 Q250 24 236 48 Q216 78 168 82 Q124 83 96 77 H-30 Q-80 78 -128 84 H-204 Q-238 82 -240 56Z"/>
+  <path class="linie" d="M98 -54 Q176 -48 228 -30 M98 54 Q176 48 228 30"/>
+  <path class="parbriz" d="M-124 -60 Q-176 -54 -202 -38 V38 Q-176 54 -124 60Z"/><path class="linie" d="M-206 -28V28"/>
+  <path fill="#23303a" d="M-214 -70 H-240 Q-256 -68 -256 -52 V52 Q-256 68 -240 70 H-214 Q-222 0 -214 -70Z"/><path fill="#2f63c1" d="M-222 -58 H-236 Q-246 -56 -246 -46 V46 Q-246 56 -236 58 H-222 Q-228 0 -222 -58Z"/>
+  <rect class="interior" x="-104" y="-62" width="154" height="124" rx="22"/>
+  <rect class="targa" x="-126" y="-72" width="24" height="144" rx="9"/>
   <path class="parbriz" d="M52 -66 Q84 -60 86 0 Q84 60 52 66 Q64 0 52 -66Z"/>
   ${dr(-104, 6, 46, 48, 12, '', '#a8402c')}${dr(-104, -54, 46, 48, 12, '', '#a8402c')}
   <path class="volan gros" d="M34 12V48"/>
   <circle class="blana" cx="-44" cy="6" r="11"/><circle class="blana" cx="-44" cy="54" r="11"/>
   <circle class="blana" cx="-22" cy="30" r="29"/>
   <path class="cozoroc" d="M-4 10 Q26 14 26 30 Q26 46 -4 50Z"/><circle class="sapca" cx="-20" cy="30" r="24"/>
-  ${dr(236, -62, 12, 28, 6, 'far-sus')}${dr(236, 34, 12, 28, 6, 'far-sus')}${dr(-252, -66, 9, 30, 4, 'stop')}${dr(-252, 36, 9, 30, 4, 'stop')}`;
+  ${[-60, 60].map((y) => `<ellipse class="far-sus" cx="206" cy="${y}" rx="17" ry="14" stroke="#d5dde0" stroke-width="5"/>`).join('')}${dr(48, -92, 20, 18, 7, '', '#2f63c1')}${dr(48, 74, 20, 18, 7, '', '#2f63c1')}`;
 
 const EXCAVATOR = `<g transform="translate(-150 0)">
   ${dr(-105, -76, 230, 42, 18, 'senila')}${dr(-105, 34, 230, 42, 18, 'senila')}

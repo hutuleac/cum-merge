@@ -12,7 +12,8 @@ import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const MIJLOC = 500, AX = 150, RAZA = 62, TAVI = [270, 566, 862], TAVA_Y = 632;
 const LASATA = 18; // cât coboară axul când cauciucul e dezumflat
-const LUPA = { x: 850, y: 208 }; // ce se vede sub capotă
+const LUPA = { x: 170, y: 208 }; // ce se vede sub capota din spate: la 911 acolo e motorul
+const LUPA_FAR = { x: 850, y: 208 };
 
 const PIESE = {
   roata: { desen: POMPA, loc: { x: MIJLOC + AX, y: DRUM - RAZA } },
@@ -24,7 +25,7 @@ const DEFECTE = ['roata', 'apa', 'bec', 'baterie'];
 // Întâi câte unul, apoi două deodată, la final toate patru. Se repară în orice ordine.
 const RUNDE = [['roata'], ['apa'], ['bec'], ['baterie'], ['roata', 'bec'], ['apa', 'baterie'], ['roata', 'apa'], DEFECTE];
 
-const SUB_CAPOTA = `<g id="lupa"><path class="lupa-raza" d="M${MIJLOC + 170} ${DRUM - RAZA - 84} L${LUPA.x - 104} ${LUPA.y + 62} L${LUPA.x - 20} ${LUPA.y + 122}Z"/>
+const SUB_CAPOTA = `<g id="lupa"><path class="lupa-raza" d="M${MIJLOC - 190} ${DRUM - RAZA - 84} L${LUPA.x + 104} ${LUPA.y + 62} L${LUPA.x + 20} ${LUPA.y + 122}Z"/>
   <g transform="translate(${LUPA.x} ${LUPA.y})"><circle class="lupa-fond" r="126"/>
     <rect class="motor" x="-46" y="22" width="78" height="62" rx="8"/><path class="motor-linii" d="M-32 22V6H-14V22M0 22V6H18V22M-36 44H22M-36 62H22"/>
     <path class="furtun" d="M32 40 H46 M32 72 H46"/>
@@ -88,8 +89,8 @@ export default {
     // Aburul iese din capotă cât timp motorul e încins.
     function abureste() {
       svg.querySelectorAll('#abur circle').forEach((el, i) => gsap.fromTo(el,
-        { x: MIJLOC + 170 + i * 12, y: DRUM - RAZA - 90, scale: 0.4, autoAlpha: 0.9, transformOrigin: '50% 50%' },
-        { x: MIJLOC + 110 + i * 34, y: 170, scale: 2.2, autoAlpha: 0, duration: 1.8, delay: i * 0.45, repeat: -1, ease: 'power1.out' }));
+        { x: MIJLOC - 200 - i * 12, y: DRUM - RAZA - 90, scale: 0.4, autoAlpha: 0.9, transformOrigin: '50% 50%' },
+        { x: MIJLOC - 140 - i * 34, y: 170, scale: 2.2, autoAlpha: 0, duration: 1.8, delay: i * 0.45, repeat: -1, ease: 'power1.out' }));
     }
 
     const strica = {
@@ -153,8 +154,8 @@ export default {
       if (defect === 'apa') gsap.to('#abur', { autoAlpha: 0, duration: 0.6, onComplete: () => gsap.killTweensOf('#abur circle') });
       gsap.delayedCall(defect === 'apa' ? 0.9 : 0.3, () => {
         reparatie = REPARATII[defect].fa({
-          svg, lucru: $('#lucru'), poz, aseaza, lupa: LUPA,
-          roata: { x: MIJLOC + AX, y: DRUM - RAZA }, capota: { x: MIJLOC + 120, y: DRUM - RAZA - 88 },
+          svg, lucru: $('#lucru'), poz, aseaza, lupa: defect === 'bec' ? LUPA_FAR : LUPA,
+          roata: { x: MIJLOC + AX, y: DRUM - RAZA }, capota: { x: MIJLOC - 190, y: DRUM - RAZA - 88 },
           activ: () => stare === 'repara', indemn: () => indiciu.atins(), gata: reparata,
         });
         gsap.killTweensOf('#lucru');
