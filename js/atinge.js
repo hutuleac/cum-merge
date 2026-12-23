@@ -20,7 +20,7 @@ export function piese(svg, lista, { activ, ridica, laTinta, pus }) {
       loc = { x: gsap.getProperty(p.el, 'x'), y: gsap.getProperty(p.el, 'y') };
       if (!tragere.incepe(e.pointerId, q.x, q.y, loc)) return;
       p.el.setPointerCapture(e.pointerId);
-      gsap.killTweensOf(p.el);
+      gsap.killTweensOf(p.el, 'x,y,scale'); // nu și apariția piesei
       start = { x: e.clientX, y: e.clientY };
       miscat = false;
       gsap.to(p.el, { scale: 1.08, duration: 0.12, transformOrigin: '50% 50%' });
