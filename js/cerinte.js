@@ -84,6 +84,12 @@ export const CERINTE = {
   // Grămadă, nu șir: un șir s-ar citi ca ordinea în care se pun.
   'desfa-aduna': `${la(-128, -20, 0.62, b.CAPAC, 'balon-pleaca')}${la(-166, 24, 0.62, b.GARNITURA, 'balon-pleaca')}${la(-90, 26, 0.62, b.dintata(24), 'balon-pleaca')}${sageata(0)}${la(110, 4, 0.8, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
   'desfa-piesa': `${piuliteLipsa}${sageata(46)}${la(142, 6, 0.95, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
+  'desfa-invarte': `${la(-70, 0, 0.8, b.MANIVELA, 'balon-pleaca')}${sageata(0)}${la(90, 6, 0.9, b.MOTOR, 'balon-sare')}`,
+  'desfa-scanteie': `${la(-90, 0, 1.2, b.SCANTEIE)}${deget(-84, 6)}${sageata(-14)}${la(70, 6, 0.8, b.cilindru(false))}${b.susJos(136, false)}`,
+  'desfa-curent': `${la(-90, 0, 0.9, b.BOBINA)}${la(-52, -14, 0.8, b.SCANTEIE)}${deget(-84, 6)}${sageata(6)}${b.invarte(30).replace('<path', '<path transform="translate(100 0)"')}`,
+  'desfa-care-piston': `${[-100, 0, 100].map((x) => la(x, 6, 0.72, b.cilindru(true), x ? 'balon-sare' : '')).join('')}${deget(4, 0)}`,
+  'desfa-care-bobina': `${trei([b.BOBINA, b.BOBINA, b.BOBINA], -110, 76, 0.85)}${la(108, -4, 1, b.SCANTEIE)}${deget(48, 0)}`,
+  'desfa-unde-motor': `${la(-124, 6, 0.7, b.MOTOR, 'balon-pleaca')}${sageata(-46)}${la(86, 2, 1.7, b.masina('#cfd8dc'))}${[36, 86, 136].map((x) => golul(x, 0, 32, 32)).join('')}`,
 
   'curse-alege': masini(treiMasini),
   'curse-maxim': masini(`${la(-120, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ALBASTRA, 8)}`, 'balon-pleaca')}${la(14, 0, 1, b.masina(b.GRI), 'balon-pleaca')}`),

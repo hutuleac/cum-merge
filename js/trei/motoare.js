@@ -36,6 +36,12 @@ const fulie = (r, lat, axa, v, sant = 4) => {
   return seInvarte(g, v, axa);
 };
 
+// Pistonul de rază r, cu segmenți și bolț, și biela de lungime l, în jos. `rupta`: doar ciotul de lângă bolț.
+export const pistonul = (r, l, rupta) => [strunjit([[0, -0.1], [r * 0.8, -0.1], [r * 0.98, -0.12], [r * 0.98, 0.02], ...sir(3, (i) => [[r * 0.98, 0.03 + i * 0.035], [r * 0.9, 0.03 + i * 0.035], [r * 0.9, 0.045 + i * 0.035], [r * 0.98, 0.045 + i * 0.035]]).flat(), [r * 0.98, 0.14], [r * 0.9, 0.15], [0, 0.15]], M.prelucrat, [0, 0, 0], 'z', 40), rupta ? [] : biela(l)];
+export const biela = (l) => [rotunjit(0.075, 0.05, l - 0.14, 0.02, M.cupru, [0, 0, -l / 2]), inel(0.07, 0.03, M.cupru, [0, 0, -l], [0, Math.PI / 2, 0])];
+// O bobină de cupru înfășurată, lungă de l, de-a lungul lui y.
+export const bobinaj = (l, m = M.cupru) => [rotunjit(0.13, l - 0.1, 0.14, 0.02, M.otelInchis), sir(11, (i) => rotunjit(0.25, 0.055, 0.2, 0.025, m, [0, (i - 5) * ((l - 0.14) / 11), 0]))];
+
 // Piesele au spatele la z = 0 și ies spre +z, ca să se prindă toate la fel.
 const FORME = {
   ventilator() {
@@ -80,6 +86,9 @@ const FORME = {
     // Siguranța mare: corp albastru, două lamele aurii în spate.
     return grup(rotunjit(0.36, 0.24, 0.16, 0.035, M.albastru, [0, 0, 0.1]), rotunjit(0.42, 0.3, 0.05, 0.02, M.albastru, [0, 0, 0.18]), rotunjit(0.2, 0.12, 0.012, 0.005, M.alb, [0, 0, 0.207]), [-1, 1].map((k) => rotunjit(0.075, 0.03, 0.16, 0.01, M.auriu, [k * 0.1, 0, -0.04])));
   },
+  // Pistonul cu biela lui, cu capul spre +z; bolțul e la z = 0. Se rupe biela, deci se schimbă împreună.
+  piston: () => grup(pistonul(0.235, 0.76)),
+  bobina: () => grup(bobinaj(0.95), [-1, 1].map((k) => cilindru(0.022, 0.12, M.auriu, [k * 0.07, 0.5, 0.02], 'y'))),
   piulita: () => grup(strunjit([[0.085, 0], [0.2, 0], [0.21, 0.02], [0.21, 0.1], [0.2, 0.12], [0.085, 0.12], [0.085, 0]], M.cupru, [0, 0, 0], 'z', 6)),
 };
 export const PIESE = Object.fromEntries(Object.entries(FORME).map(([fel, f]) => [fel, () => [topeste(grup(f()))]]));
@@ -180,6 +189,7 @@ function electric() {
   const osie = (s) => {
     const g = seInvarte(grup(cilindru(0.055, 0.9, M.prelucrat, [s * 0.65, 0, 0], 'x'), strunjit([[0.17, 0.1], [0.17, 0.2], ...sir(5, (i) => [[0.165 - i * 0.018, 0.22 + i * 0.045], [0.125 - i * 0.012, 0.243 + i * 0.045]]).flat(), [0.065, 0.46], [0.065, 0.5]], M.cauciuc, [0, 0, 0], 'x'), cilindru(0.176, 0.02, M.prelucrat, [0.18, 0, 0], 'x'), cilindru(0.072, 0.02, M.prelucrat, [0.48, 0, 0], 'x'),
       strunjit([[0.06, 0.92], [0.13, 0.95], [0.15, 1.08], [0.24, 1.1], [0.25, 1.12], [0.25, 1.17], [0.12, 1.18], [0.1, 1.22], [0, 1.22]], M.fier, [0, 0, 0], 'x'), deJur(5, 0.185, (a, b) => surub(0.026, M.prelucrat, [1.17, a, b], [1, 0, 0]))), 10, 'x');
+    if (s < 0) g.userData.invarte.viteza = -10; // e întoarsă cu spatele, dar se învârte în același sens
     if (s < 0) { g.children.forEach((o) => { if (s * 0.65 === o.position.x) o.position.x = 0.65; }); }
     const tot = grup(g);
     if (s < 0) tot.rotation.y = Math.PI;
@@ -215,8 +225,27 @@ export function bucataDinStiva(fel, { raza, adanc }, acoperita) {
   const g = topeste(fel === 'capac' ? capacul(raza, adanc) : fel === 'garnitura' ? grup(inel(raza - 0.08, 0.035, M.portocaliu, [0, 0, 0.02])) : grup(FORME[fel]()));
   return Object.assign(g, { fel, z: { garnitura: 0, piulita: ADANC[acoperita] }[fel] ?? 0.03, mare: { capac: Math.max(raza + 0.2, adanc * 0.95), garnitura: raza - 0.04, piulita: 0.22 }[fel] });
 }
-export const surubMare = () => topeste(grup(surub(0.085, M.prelucrat, [0, 0, 0], [0, 0, 1])));
+export const surubMare = (m = M.prelucrat) => topeste(grup(surub(0.085, m, [0, 0, 0], [0, 0, 1])));
 
+// Un singur strat de sticlă, oricâte piese are obiectul: întâi doar adâncimea, apoi culoarea celei mai apropiate fețe.
+// Materialele se înlocuiesc pe copie; cele adevărate rămân neatinse. Roțile rămân pline. Întoarce funcția care o face la loc.
+const ADANCIME = new T.MeshBasicMaterial({ colorWrite: false, transparent: true });
+const sticla = (color, opacity) => new T.MeshStandardMaterial({ color, metalness: 0.1, roughness: 0.25, transparent: true, opacity, depthWrite: false });
+const STICLA = sticla('#dcebf0', 0.26);
+export function deSticla(o, culoare) {
+  const m = culoare ? sticla(culoare, 0.42) : STICLA;
+  const bucati = [], aduna = (q) => { if (q.userData.roata) return; if (q.isMesh) bucati.push([q, q.material, q.renderOrder, q.castShadow]); q.children.forEach(aduna); };
+  aduna(o);
+  for (const [q] of bucati) {
+    const strat = new T.Mesh(q.geometry, ADANCIME);
+    strat.renderOrder = 2;
+    q.material = m;
+    q.renderOrder = 3;
+    q.castShadow = q.receiveShadow = false;
+    q.add(strat);
+  }
+  return () => bucati.forEach(([q, material, renderOrder, castShadow]) => { q.remove(q.children.at(-1)); Object.assign(q, { material, renderOrder, castShadow, receiveShadow: true }); });
+}
 // Motorul, cu piesele lui la locuri, mai puțin cele din `goale`. Fiecare loc are +z spre afară; acolo se prinde piesa.
 export function motor({ id, locuri }, goale, razaInel = {}) {
   const tot = topeste(grup(FEL[id]()));
