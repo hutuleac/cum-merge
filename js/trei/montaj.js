@@ -6,6 +6,7 @@ import { LOCURI_MASINA, POTRIVITE, SURUBURI } from './date.js';
 import { inelul } from './interior.js';
 import { arataMana } from '../mana.js';
 import { raspunsBun } from '../sarbatoare.js';
+import { arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
 
 const SUS = 2.4, GRINDA = 3.5, MARE = 0.32;
@@ -15,7 +16,9 @@ const INTORS = { sport: Math.PI / 2, berlina: Math.PI, otel: Math.PI / 2 };
 
 export function montaj(A) {
   const { svg, L, voce, indiciu, suport, scena } = A, { ochi, tinta } = L;
-  let d = null, o = null, refa = null, inele = [], suruburi = [], stranse = 0, tras = false, gresite = 0;
+  // `pe`: arcurile mașinii. `leagan`: motorul atârnat se leagănă când macaraua pornește sau se oprește.
+  const pe = arc(14, 0.25), leagan = { x: 0, v: 0, de: 0, iute: 0 };
+  let caroserie = null, d = null, o = null, refa = null, inele = [], suruburi = [], stranse = 0, tras = false, gresite = 0;
   const cablu = cilindru(0.022, 1, M.otelInchis), carucior = grup(rotunjit(0.5, 0.16, 0.34, 0.04, M.rosu), [-1, 1].map((k) => cilindru(0.07, 0.38, M.otelInchis, [k * 0.15, 0.1, 0], 'z')));
   const carlig = grup(cilindru(0.05, 0.1, M.galben, [0, 0.12, 0]), teava([[0, 0.08, 0], [0.07, 0.02, 0], [0.06, -0.06, 0], [-0.02, -0.08, 0], [-0.06, -0.03, 0]], 0.02, M.otelInchis, 20, 10), [-1, 1].map((k) => teava([[0, -0.07, 0], [k * 0.3, -0.3, 0]], 0.014, M.otelInchis, 4, 8)));
   const macara = grup(cutie(9, 0.14, 0.2, M.galben, [0, GRINDA + 0.18, 0]), cablu, carucior, carlig);
@@ -34,7 +37,7 @@ export function montaj(A) {
       tl.to(suport.position, { y: i === 1 ? 1.75 : 1.4, duration: 0.7, ease: 'power1.in' }).call(() => {
         sunet.boing();
         if (i === 1) sunet.claxon();
-        gsap.fromTo(o.g.scale, { y: 0.8 }, { y: 0.95, duration: 0.8, ease: 'elastic.out(1.1, 0.35)' });
+        pe.v -= 1.6;
         voce.spune('desfa-nu-aici', false);
         inele[i].visible = false;
         gresite++;
@@ -43,7 +46,7 @@ export function montaj(A) {
     }
     tl.to(suport.position, { y: la.y, duration: 1.1, ease: 'power1.inOut', onStart: sunet.jos }).call(() => {
       sunet.buf();
-      gsap.fromTo(o.g.scale, { y: 0.88 }, { y: 0.95, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' });
+      pe.v -= 0.9;
       inele.forEach((q) => { q.visible = false; });
       raspunsBun();
       gsap.to(ochi.position, { x: la.x, y: 1.5, z: 5.2, duration: 1, delay: 0.4, ease: 'power2.inOut' });
@@ -96,6 +99,7 @@ export function montaj(A) {
     // Mașina vine în față, mare și din lateral, și se face de sticlă.
     aseaza() {
       o = A.masina();
+      caroserie = o.g.getObjectByName('caroserie');
       gsap.to(o.position, { x: 0, z: 0, duration: 0.9, ease: 'power2.inOut' });
       gsap.to(o.g.rotation, { y: 0, duration: 0.9, ease: 'power2.inOut' });
       gsap.to(o.g.scale, { x: 0.95, y: 0.95, z: 0.95, duration: 0.9 });
@@ -112,13 +116,24 @@ export function montaj(A) {
       inele = LOCURI_MASINA.map((_, i) => { const l = inelul(0.42); l.position.copy(locul(i)); l.visible = true; scena.add(l); return l; });
       A.cere('du', 'desfa-unde-motor');
     },
-    cadru() {
+    cadru(s) {
       if (!o) return;
+      caroserie.position.y = pe.pas(s);
       const { x, y } = suport.position, jos = desprins || y + 0.45;
+      const lung = Math.max(0.5, GRINDA - jos), iute = s ? (x - leagan.de) / s : 0, liber = A.stare === 'du';
+      // Pendul: greutatea rămâne în urma căruciorului. Când coboară la loc, o ținem să nu se mai legene.
+      leagan.v = Math.max(-1.2, Math.min(1.2, leagan.v - ((iute - leagan.iute) / lung) * 0.5));
+      leagan.v -= ((liber ? 9.8 / lung : 40) * leagan.x + (liber ? 1.2 : 12) * leagan.v) * s;
+      leagan.x = Math.max(-0.22, Math.min(0.22, leagan.x + leagan.v * s));
+      leagan.de = x; leagan.iute = iute;
+      const u = desprins ? 0 : leagan.x, din = lung * Math.sin(u);
+      suport.rotation.z = u;
+      suport.children[0].position.x = din / MARE;
       carucior.position.set(x, GRINDA, 0);
-      carlig.position.set(x, jos, 0);
-      cablu.position.set(x, (GRINDA + jos) / 2, 0);
-      cablu.scale.y = Math.max(0.01, GRINDA - jos);
+      carlig.position.set(x + din, jos, 0);
+      cablu.position.set(x + din / 2, (GRINDA + jos) / 2, 0);
+      cablu.scale.y = Math.max(0.01, (GRINDA - jos) / Math.cos(u));
+      cablu.rotation.z = carlig.rotation.z = u;
       inele.forEach((l) => { l.material.opacity = 0.6 + 0.4 * Math.sin(performance.now() / 160); });
     },
     jos(e) {

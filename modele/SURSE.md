@@ -10,7 +10,7 @@ Toate sunt sub licența [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/
 
 # De unde vin utilajele
 
-Sunt sub [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domeniu public), de la [Grab3D](https://grab3d.com/), pachetele Cozy Construction și Cozy Vehicles. Am pus piesele care se mișcă pe articulații, am legat brațul excavatorului și am micșorat formele și texturile.
+Sunt sub [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domeniu public), de la [Grab3D](https://grab3d.com/), pachetele Cozy Construction și Cozy Vehicles. Am pus piesele care se mișcă pe articulații, am legat brațul excavatorului, i-am despărțit cilindrii și pârghiile cupei (tijele și pârghiile sunt puțin lungite) și am micșorat formele și texturile.
 
 | Fișier | Model |
 |---|---|

@@ -38,6 +38,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/trei/particule.js`, `js/trei/miscari.js` | bulgări, stropi, praf, scântei, șuvoiul de beton; cum apare, cade și zboară o piesă |
 | `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul și butoanele de la final |
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |
+| `js/dinamica.js` | cum se mișcă lucrurile grele: `apropie` (pornește și se oprește lin), `arc` (se leagănă); fără DOM, testat |
 | `js/runde.js` | bulinele cu rundele unui joc |
 | `js/motor-cilindri.js`, `js/motor-deal.js` | rundele 4–6 din `motor` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
@@ -105,6 +106,8 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Piesele mici din casă trec prin `faraUmbra()`, iar vata și plasa se desenează doar când casa se desface (`straturi(true)`): altfel desenările pe cadru cresc mult.
 - Culoarea aleasă la vopsit se ține în `localStorage` și se vede la mutare.
 - Utilajele au textură, deci nu trec prin `topeste()`. În fișier, piesele care se mișcă au `extras.piesa` și stau pe articulație, cu forma într-un nod copil: altfel compresia mută articulația în mijlocul formei.
+- Excavatorul: `brat()` (`js/santier.js`) dă toate unghiurile, cu limitele cilindrilor. O țintă nouă pentru cupă intră în testul „cilindrii: tija rămâne în cămașă”; prea departe, brațul se oprește înainte.
+- Când un vehicul frânează, se încarcă sau e lovit, se mișcă doar caroseria (`sasiu` la utilaje, nodul `caroserie` la mașini), pe `arc`. Nu turti și nu înclina tot vehiculul: s-ar mișca și roțile.
 - Un material de șantier se face cu `detaliu(...)`: textura se așază după poziție, deci nu cere coordonate, iar `clone()` o păstrează. Culoarea o dă materialul.
 - Vremea se schimbă doar prin `L.cerul.vreme(id, durata)`, nu prin `scena.background`: ține împreună cerul, soarele, ceața și umbrele. Doar scenele cu `afara: true` au cer.
 - O piesă care apare sau cade folosește `vino` și `cade` (`miscari.js`), nu un tween propriu.

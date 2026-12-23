@@ -2,7 +2,8 @@
 import * as T from '../../lib/three.min.js';
 import { corp, cutie, cilindru, grup, sir, topeste, suprafata, plasa, teava, bila } from './unelte.js';
 import { F } from './pista.js';
-import { GROAPA, sapat, indoaie } from '../santier.js';
+import { GROAPA, sapat, brat, EXCAVATOR } from '../santier.js';
+import { apropie, arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
 import { detaliu, incarcaTexturile, terenul, frunzis, maiViu, carouri } from './materiale.js';
 import { zboara } from './miscari.js';
@@ -46,41 +47,57 @@ function utilaj(id, marime) {
   g.rotation.y = Math.PI / 2;
   const tot = grup(g);
   tot.scale.setScalar(marime);
-  let x = 0;
+  // Tot ce nu e roată stă pe arcuri: se apleacă la frânare și se lasă sub greutate, iar roțile rămân pe pământ.
+  const sasiu = new T.Group(), aplecat = arc(9, 0.35), lasat = arc(11, 0.3);
+  let x = 0, vechi = 0, v = 0, greu = 0;
+  if (roti.length) {
+    const baza = roti[0].parent;
+    [...baza.children].filter((o) => !roti.includes(o)).forEach((o) => sasiu.add(o));
+    baza.add(sasiu);
+    gsap.to({}, { duration: 1, repeat: -1, onUpdate() {
+      const s = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60), nou = (x - vechi) / s, a = (nou - v) / s;
+      vechi = x; v = nou;
+      sasiu.rotation.x = aplecat.pas(s, Math.max(-0.03, Math.min(0.03, -a * 0.002)));
+      sasiu.position.y = lasat.pas(s, -0.09 * greu);
+    } });
+  }
   // Merge pe +x sau înapoi, cu roțile rostogolite.
   const mergi = (nou) => { roti.forEach((o) => { o.rotation.x += (nou - x) / (o.userData.roata * marime); }); x = nou; tot.position.x = nou; };
-  return { tot, p, mergi, pune(nou, z) { x = nou; tot.position.set(nou, 0, z); } };
+  return { tot, p, mergi, pune(nou, z) { x = vechi = nou; tot.position.set(nou, 0, z); }, incarca(k) { greu = k; lasat.v -= 0.7; } };
 }
 
-export function excavator(x, z, marime = 1.25) {
-  const u = utilaj('excavator', marime), { upper, boom, arm, bucket } = u.p;
-  u.tot.children[0].position.x = 1.88; // axa cabinei în origine
+export function excavator(z = 0) {
+  const { x, marime } = EXCAVATOR, u = utilaj('excavator', marime), { p } = u;
+  u.tot.children[0].position.x = 1.884; // axa cabinei în origine
   u.pune(x, z);
-  const tinta = new T.Vector3(), acum = new T.Vector3();
   const plin = corp(new T.SphereGeometry(0.42, 9, 6), S.pamant, [0, -0.45, 0.1]);
   plin.visible = false;
-  bucket.add(plin);
-  let cupa = 0, vrea = 0;
+  p.bucket.add(plin);
+  // Se rotește în jurul cabinei, se întinde și se ridică deodată, ca un braț hidraulic: `r` înainte, `u` rotit, `y` în sus.
+  const acum = { r: { x: 0, v: 0 }, u: { x: 0, v: 0 }, y: { x: 0, v: 0 }, cupa: { x: 0, v: 0 } }, tinta = { r: 0, u: 0, y: 0, cupa: 0 };
+  const varf = new T.Vector3();
   function aseaza() {
-    const dx = acum.x - x, dz = acum.z - z, { ridicat, strans } = indoaie(Math.hypot(dx, dz) / marime, (acum.y + 1.05) / marime);
-    upper.rotation.y = Math.atan2(-dz, dx);
-    boom.rotation.x = -ridicat;
-    arm.rotation.x = -strans;
-    bucket.rotation.x = ridicat + strans + cupa;
+    varf.set(x + acum.r.x * Math.cos(acum.u.x), acum.y.x, z - acum.r.x * Math.sin(acum.u.x));
+    const b = brat(acum.r.x / marime, acum.y.x / marime + EXCAVATOR.cupa, acum.cupa.x);
+    p.upper.rotation.y = acum.u.x;
+    p.boom.rotation.x = -b.ridicat;
+    p.arm.rotation.x = -b.strans;
+    p.bucket.rotation.x = b.intoarsa;
+    for (const id in b.spre) p[id].rotation.x = -b.spre[id];
+    for (const id of ['tija-cupa', 'biela-cupei']) p[id].position.set(p[id].position.x, b.cot[1], b.cot[0]);
   }
-  const la = (px, py, pz) => { tinta.set(px, py, pz); };
+  const la = (px, py, pz) => { tinta.r = Math.hypot(px - x, pz - z); tinta.u = Math.atan2(z - pz, px - x); tinta.y = py; };
   return {
-    ...u, tinta, varf: acum, la,
-    sare(px, py, pz) { la(px, py, pz); acum.copy(tinta); aseaza(); },
-    cupa(unghi) { vrea = unghi; },
-    incarcat(da) { plin.visible = da; },
-    // Vârful cupei urmărește ținta, ca un braț hidraulic, nu dintr-odată.
+    ...u, la, varf,
+    sare(px, py, pz) { la(px, py, pz); for (const k in acum) acum[k].x = tinta[k]; aseaza(); },
+    cupa(unghi) { tinta.cupa = unghi; },
+    incarcat(da) { gsap.killTweensOf(plin.scale); if (da) { plin.visible = true; plin.scale.setScalar(1); } else gsap.to(plin.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, onComplete: () => { plin.visible = false; } }); },
     cadru(s) {
-      const k = 1 - Math.exp(-7 * s), d = acum.distanceTo(tinta);
-      acum.lerp(tinta, k);
-      cupa += (vrea - cupa) * k;
+      const d = Math.abs(acum.r.v) + Math.abs(acum.y.v) + Math.abs(acum.u.v) * 4;
+      // Se ridică repede și coboară mai încet: așa trece pe deasupra malului și a camionului.
+      apropie(acum.r, tinta.r, 8, s); apropie(acum.u, tinta.u, 7, s); apropie(acum.y, tinta.y, tinta.y > acum.y.x ? 11 : 7, s); apropie(acum.cupa, tinta.cupa, 8, s);
       aseaza();
-      if (d > 0.15) sunet.bucla('motor', 0.15 + Math.min(0.5, d * 0.12));
+      if (d > 0.4) sunet.bucla('motor', 0.15 + Math.min(0.5, d * 0.04));
     },
   };
 }
@@ -91,7 +108,7 @@ export function basculanta(x, z, marime = 0.86) {
   const morman = corp(new T.SphereGeometry(1, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2), S.pamant, [0, 0.45, 2.9]);
   morman.visible = false;
   u.p.tipper.add(morman);
-  return { ...u, bena: new T.Vector3(x - 1 * marime, 2.9, z), plin(k) { morman.visible = k > 0; gsap.to(morman.scale, { x: 0.75 + 0.4 * k, y: 0.3 + 1.35 * k, z: 1.2 + 1.5 * k, duration: 0.35, ease: 'back.out(2)' }); } };
+  return { ...u, bena: new T.Vector3(x - 1 * marime, 2.9, z), plin(k) { u.incarca(k); morman.visible = k > 0; gsap.to(morman.scale, { x: 0.75 + 0.4 * k, y: 0.3 + 1.35 * k, z: 1.2 + 1.5 * k, duration: 0.35, ease: 'back.out(2)' }); } };
 }
 
 export function betoniera(x, z, marime = 0.86) {

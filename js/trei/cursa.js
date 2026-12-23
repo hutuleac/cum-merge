@@ -9,6 +9,7 @@ import { amesteca } from '../logica.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
+import { arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
@@ -72,7 +73,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       }
       scena.add(tot);
       // Botul fiecărei mașini pornește de la aceeași linie.
-      return Object.assign(tot, { d, g, roti, tras, banda: benzi[i], sus: cutia.max.y, x0: 2.2 - cutia.max.x, x: 0, v: 0, inele: [] });
+      return Object.assign(tot, { d, g, caroserie: g.getObjectByName('caroserie'), arc: arc(9, 0.4), roti, tras, banda: benzi[i], sus: cutia.max.y, x0: 2.2 - cutia.max.x, x: 0, v: 0, inele: [] });
     });
     svg.querySelector('#bara-cursa').innerHTML = `<rect x="${BARA.x - 34}" y="${BARA.y - 26}" width="${BARA.lat + 84}" height="52" rx="26" fill="#fff"/><path d="M${BARA.x} ${BARA.y}H${BARA.x + BARA.lat}" stroke="#dde6e6" stroke-width="12" stroke-linecap="round"/>
       ${Array.from({ length: 8 }, (_, i) => `<rect x="${BARA.x + BARA.lat + 12 + (i % 2) * 9}" y="${BARA.y - 18 + Math.floor(i / 2) * 9}" width="9" height="9" fill="${(i + Math.floor(i / 2)) % 2 ? '#23404a' : '#dde6e6'}"/>`).join('')}
@@ -109,6 +110,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       gsap.killTweensOf([o.position, o.rotation]);
       Object.assign(o, { x: 0, v: 0, inele: [] });
       o.rotation.set(0, 0, 0);
+      o.caroserie.rotation.set(0, 0, 0);
+      o.arc.x = o.arc.v = 0;
       o.position.z = o.banda;
       o.rotation.z = pePista(o, 0);
       gsap.set(bulina(o), { attr: { cx: BARA.x, stroke: '#fff' } });
@@ -249,7 +252,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       const deal = pePista(o, p.x);
       // Botul se ridică la accelerare și coboară la frânare; pe zăpadă, cine patinează se leagănă.
       const plus = p.x >= r.lungime ? -0.012 : r.dinMers ? 0 : 0.02 * Math.exp(-Math.abs(p.v) / 25);
-      o.rotation.z = r.relief ? deal : o.rotation.z + (plus - o.rotation.z) * Math.min(1, s * 8);
+      if (r.relief) o.rotation.z = deal;
+      o.caroserie.rotation.z = o.arc.pas(s, plus);
       if (r.iarna) o.rotation.y = p.patineaza && o.drum.durata > 7 ? Math.sin(t * 2.3 + o.banda) * 0.13 : o.rotation.y * 0.94;
       o.v = p.v;
       if (pufaie && p.patineaza) o.roti.filter((w) => !w.fata).forEach((w) => fum.pufai({ x: o.position.x + w.x - 0.3, z: o.position.z + w.z, jos: h(o.position.x + w.x) }, r.iarna ? 0.6 : 1));
@@ -330,7 +334,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function aseaza() {
     fum.sterge();
     const x = r.lungime + 24, y = h(x), alaturi = r.arata === 'viteza' || r.id === 'avans';
-    sosite.forEach((o) => o.rotation.set(0, 0, 0));
+    sosite.forEach((o) => { o.rotation.set(0, 0, 0); o.caroserie.rotation.set(0, 0, 0); });
     if (r.relief) {
       // Camioneta le aduce sus pe celelalte, legate cu o frânghie.
       const sfori = [];
@@ -405,7 +409,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   function cadru(timp, dt) {
     const s = Math.min(0.05, dt / 1000);
-    if (stare === 'numara') masini.forEach((o) => { if (!o.d.electric) o.rotation.x = Math.sin(timp * 60) * 0.004; });
+    if (stare === 'numara') masini.forEach((o) => { if (!o.d.electric) o.caroserie.rotation.x = Math.sin(timp * 60) * 0.004; });
     if (stare === 'cursa') {
       inainteaza(s);
       const e = masini.find((o) => o.d.electric);

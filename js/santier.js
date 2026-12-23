@@ -32,6 +32,35 @@ export function indoaie(inainte, sus) {
   return { ridicat: brat - A1, strans: cot - A2 - (brat - A1) };
 }
 
+// Cilindrii brațului, măsurați în model: [înainte, în sus] față de articulația piesei pe care stă fiecare capăt.
+// Cămașa stă pe piesa dinainte, tija pe cea mișcată. Cupa se rotește prin pârghii: balansierul (`de` → `cot`), apoi biela până la cupă.
+export const CILINDRI = { brat: { camasa: 0.86, tija: 1 }, maner: { camasa: 0.91, tija: 1.2 }, cupa: { camasa: 1.08, tija: 1.12 } };
+const PRINS = { brat: [[1.405, 0.299], [1.345, 0.944]], maner: [[2.12, 2.12], [-0.353, 0.57]], cupa: [0.01, 0.14] };
+const PARGHII = { de: [0.55, -1.47], balansier: 0.36, biela: 0.46, cupa: [0.21, 0.2] }, UMAR = [1, 0.52];
+// Cât lasă cilindrii să se îndoaie: cotul nu trece de punctul mort, iar cupa nu se dă peste cap.
+const COT = [-0.9, 0.5], CUPA = [-0.5, 1.7];
+const roteste = ([a, b], u) => [a * Math.cos(u) - b * Math.sin(u), a * Math.sin(u) + b * Math.cos(u)], plus = (a, b) => [a[0] + b[0], a[1] + b[1]], spre = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), intre = (x, [a, b]) => Math.max(a, Math.min(b, x));
+const departe = (u) => Math.hypot(L1 + L2 * Math.cos(A2 + u - A1), L2 * Math.sin(A2 + u - A1)), AJUNGE = COT.map(departe);
+// Brațul întreg: unghiuri pe care cilindrii chiar le pot face. `cupa` = înclinarea cupei față de pământ.
+// `spre` e direcția fiecărei piese, față de piesa pe care stă; `cot` e bolțul dintre balansier, bielă și tijă.
+export function brat(inainte, sus, cupa) {
+  const x = inainte - BRAT.umar[0], y = sus - BRAT.umar[1], d = Math.hypot(x, y), k = intre(d, AJUNGE) / d;
+  const { ridicat, strans } = indoaie(BRAT.umar[0] + x * k, BRAT.umar[1] + y * k), intoarsa = intre(cupa + ridicat + strans, CUPA);
+  const varf = plus(roteste(PRINS.brat[1], ridicat), UMAR), prins = plus(roteste(PRINS.maner[1], strans), BRAT.cot);
+  const { de, balansier: a, biela: b } = PARGHII, urechea = plus(roteste(PARGHII.cupa, -intoarsa), BRAT.cupa), l = Math.hypot(urechea[0] - de[0], urechea[1] - de[1]);
+  const cot = plus(de, roteste([a, 0], spre(de, urechea) + Math.acos((a * a + l * l - b * b) / (2 * a * l))));
+  const u1 = spre(PRINS.brat[0], varf), u2 = spre(PRINS.maner[0], prins), u3 = spre(PRINS.cupa, cot);
+  const lung = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  return {
+    ridicat, strans, intoarsa, cot,
+    lungimi: { brat: lung(PRINS.brat[0], varf), maner: lung(PRINS.maner[0], prins), cupa: lung(PRINS.cupa, cot) },
+    spre: { 'camasa-brat': u1, 'tija-brat': u1 + Math.PI - ridicat, 'camasa-maner': u2, 'tija-maner': u2 + Math.PI - strans, 'camasa-cupa': u3, 'tija-cupa': u3 + Math.PI, balansier: spre(de, cot), 'biela-cupei': spre(cot, urechea) },
+  };
+}
+// Unde stă excavatorul și pe unde duce cupa când sapă o zonă: atinge, trage spre el, ridică.
+export const EXCAVATOR = { x: -7.1, marime: 1.4, cupa: 0.84 };
+export const sapatura = ({ x, z }) => [{ la: [x - 0.1, -0.1, z], cupa: -0.4 }, { la: [x - 0.45, -GROAPA.adanc + 0.1, z], cupa: 1.1 }, { la: [x - 0.4, 1.7, z], cupa: 1.2 }];
+
 // ---- zidurile ----
 export const CARAMIDA = { l: 0.5, h: 0.25 }, RANDURI = 10;
 const usa = { fel: 'usa', de: 1, pana: 2, jos: 0, sus: 8 }, geam = (de) => ({ fel: 'geam', de, pana: de + 1.5, jos: 4, sus: 8 });
