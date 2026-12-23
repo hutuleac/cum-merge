@@ -1,43 +1,68 @@
 import { deblocheaza } from './sunet.js';
 import * as voce from './voce.js';
+import * as progres from './progres.js';
 import roti from './scene/roti.js';
 import cate from './scene/cate.js';
 
 const SCENE = [roti, cate];
-// ?scena=cate pornește direct o scenă, pentru probe.
-const PRIMA = Math.max(0, SCENE.findIndex((s) => s.id === new URLSearchParams(location.search).get('scena')));
+const cereri = new URLSearchParams(location.search);
+const indice = (id) => Math.max(0, SCENE.findIndex((s) => s.id === id));
+// ?scena=cate pornește direct o scenă; ?proba arată butoanele de salt (pe laptop apar mereu).
+const PRIMA = indice(cereri.get('scena'));
+const PROBA = cereri.has('proba') || ['localhost', '127.0.0.1'].includes(location.hostname);
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
-let scena = null;
+let scena = null, locAcum = null;
 
-function curata() {
+// Oprește indiciile și toate animațiile și replicile programate.
+function opreste() {
   scena?.opreste();
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
-  svg.replaceChildren();
 }
 
-function porneste(i) {
-  curata();
+function porneste(i, loc = null) {
+  opreste();
+  svg.replaceChildren();
+  $('iarasi').hidden = true;
   scena = SCENE[i];
+  const salveaza = (l) => { locAcum = l; progres.salveaza({ scena: scena.id, loc: l }); };
+  salveaza(loc);
+  $('proba').hidden = !PROBA;
   $('repeta').hidden = !voce.ARE_VOCE;
-  scena.porneste(svg, { voce, gata: () => (i + 1 < SCENE.length ? porneste(i + 1) : final()) });
+  scena.porneste(svg, { voce, loc, salveaza, gata: () => dupa(i) });
 }
+
+const dupa = (i) => (i + 1 < SCENE.length ? porneste(i + 1) : final());
 
 // Final adevărat: nimic nu pornește singur.
 function final() {
+  opreste();
+  scena = null;
+  progres.sterge();
+  $('proba').hidden = true;
+  $('repeta').hidden = true;
   $('iarasi').hidden = false;
 }
 
-$('start').addEventListener('pointerup', async () => {
-  $('start').hidden = true;
+// Butonul mare continuă de unde a rămas; cel mic apare doar atunci și o ia de la început.
+const ramas = cereri.has('scena') ? null : progres.citeste();
+$('inceput').hidden = !ramas;
+$('start').addEventListener('pointerup', () => intra(ramas ? indice(ramas.scena) : PRIMA, ramas?.loc));
+$('inceput').addEventListener('pointerup', () => intra(0));
+
+async function intra(i, loc) {
+  $('start').hidden = $('inceput').hidden = true;
   // Jocul pornește chiar dacă sunetul nu răspunde.
   await Promise.race([deblocheaza().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
   voce.pregateste(SCENE.flatMap((s) => s.replici));
-  porneste(PRIMA);
-});
-$('iarasi').addEventListener('pointerup', () => {
-  $('iarasi').hidden = true;
-  porneste(PRIMA);
+  porneste(i, loc);
+}
+$('iarasi').addEventListener('pointerup', () => porneste(PRIMA));
+$('pas').addEventListener('click', () => scena?.pas());
+$('sari').addEventListener('click', () => {
+  if (!scena) return;
+  const i = SCENE.indexOf(scena), loc = scena.urmatorul?.(locAcum);
+  if (loc) porneste(i, loc); else dupa(i);
 });
 $('repeta').addEventListener('pointerup', async () => {
   await deblocheaza();

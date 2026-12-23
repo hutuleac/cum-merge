@@ -30,3 +30,8 @@ export function oferta(treapta, jucate) {
     return r.find((v) => !jucate.has(v.id)) ?? r[0];
   });
 }
+
+export function celMaiAproape(lista, p) {
+  const dist = (l) => Math.hypot(l.x - p.x, l.y - p.y);
+  return lista.filter((l) => !l.facut).sort((a, b) => dist(a) - dist(b))[0];
+}

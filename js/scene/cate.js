@@ -1,6 +1,6 @@
 // „Câte roți?”: numeri locurile goale, alegi lada cu cifra; la vehiculele mari pui și pe cealaltă parte.
 import { variante } from '../logica.js';
-import { oferta, locuri } from '../vehicule.js';
+import { VEHICULE, oferta, locuri, celMaiAproape } from '../vehicule.js';
 import { desenVehicul, desenTractor, roataSus } from '../desen-sus.js';
 import { piese } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -33,7 +33,13 @@ export default {
     'nr-1', 'nr-2', 'nr-3', 'nr-4', 'nr-5', 'nr-6', 'nr-7', 'nr-8', 'nr-9', 'nr-10',
   ],
 
-  porneste(svg, { voce, gata }) {
+  // Pentru probe: vehiculul următor, din toate zece.
+  urmatorul(loc) {
+    const v = VEHICULE[VEHICULE.findIndex((w) => w.id === loc?.vehicul) + 1];
+    return v && { vehicul: v.id };
+  },
+
+  porneste(svg, { voce, gata, loc, salveaza }) {
     svg.innerHTML = `${PODEA}<g id="parcare"></g>${BANC}<g id="lazile"></g><g id="vehicul"></g><g id="degete"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     const dupa = (s, f) => gsap.delayedCall(s, f);
@@ -42,7 +48,7 @@ export default {
     const aseaza = () => $('#vehicul').setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
 
     let stare = '';     // alege-vehicul → numara → alege-lada → completeaza → pleaca
-    let v, toate, active, n, inDouaParti, gresite, lazi, asezate;
+    let v, toate, active, n, inDouaParti, gresite, lazi, asezate, rezerva;
 
     gsap.set('#mana', { autoAlpha: 0 });
     indiciu = creeazaIndiciu({
@@ -51,6 +57,12 @@ export default {
       arata: () => {
         const apasa = { y: '-=26', duration: 0.3, yoyo: true, repeat: 1 };
         const tl = gsap.timeline();
+        if (stare === 'completeaza') {
+          const r = rezerva.find((p) => !p.pusa), l = active.find((a) => !a.facut);
+          tl.set('#mana', { x: r.acasa.x, y: LADA_Y }).to('#mana', { autoAlpha: 1, duration: 0.3 })
+            .to('#mana', { x: CX + l.x, y: CY + l.y, duration: 1.3, ease: 'power1.inOut' }, '+=0.2').to('#mana', { autoAlpha: 0, duration: 0.3 }, '+=0.2');
+          return;
+        }
         const puncte = stare === 'alege-vehicul' ? [[CX, RANDURI[1] + 40]]
           : stare === 'alege-lada' ? LAZI.map((x) => [x, LADA_Y + 40]) // toate trei: nu arată răspunsul
             : active.filter((l) => !l.facut).slice(0, 1).map((l) => [CX + l.x, CY + l.y + 30]);
@@ -67,6 +79,7 @@ export default {
 
     // ---- alegerea vehiculului ----
     function selectie(treapta) {
+      salveaza({ treapta });
       const trei = oferta(treapta, jucate);
       gsap.set('#bancul', { y: 260 });
       gsap.set('#vehicul', { autoAlpha: 0 });
@@ -89,6 +102,7 @@ export default {
       $('#parcare').replaceChildren();
       v = ales;
       jucate.add(v.id);
+      salveaza({ vehicul: v.id });
       toate = locuri(v);
       inDouaParti = toate.length > 5;
       asezate = [];
@@ -135,30 +149,56 @@ export default {
         gsap.fromTo(l.el.firstElementChild, { scale: 1.25, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.25 });
         spune(`nr-${l.facut}`);
       } else if (stare === 'completeaza' && !l.facut) {
-        l.facut = active.filter((a) => a.facut).length + 1;
-        const total = n + l.facut;
-        const ultima = l.facut === n;
-        if (ultima) { stare = 'asteapta'; indiciu.opreste(); }
-        zboara(CX, l).then(() => {
-          l.el.setAttribute('class', 'ocupat');
-          arataTotal(total);
-          spune(`nr-${total}`);
-          if (ultima) dupa(1, () => { spune(`cate-suma-${n}`); dupa(2.6, pleaca); });
-        });
+        const libere = rezerva.filter((p) => !p.pusa);
+        // Atingi locul: vine cea mai apropiată roată de pe banc.
+        punePeLoc(libere.sort((a, b) => Math.abs(a.acasa.x - CX - l.x) - Math.abs(b.acasa.x - CX - l.x))[0], l);
       }
     }
 
+    // A doua parte: câte o roată de pe banc, trasă sau atinsă.
+    function scoateRotile() {
+      $('#lazile').innerHTML = active.map(() => `<g class="piesa"><rect class="atins" x="-70" y="-64" width="140" height="128"/>${roataSus()}</g>`).join('');
+      rezerva = [...$('#lazile').children].map((el, i) => ({ el, acasa: { x: CX + (i - (n - 1) / 2) * 150, y: LADA_Y } }));
+      rezerva.forEach((p, i) => {
+        gsap.set(p.el, { x: CX, y: LADA_Y });
+        gsap.to(p.el, { ...p.acasa, duration: 0.4, delay: i * 0.05, ease: 'back.out(1.4)' });
+      });
+      piese(svg, rezerva, {
+        activ: (p) => stare === 'completeaza' && !p.pusa,
+        ridica: sunet.ia,
+        laTinta: ({ y }) => y < 500,
+        pus: (p, unde) => punePeLoc(p, unde ? celMaiAproape(active, { x: unde.x - CX, y: unde.y - CY }) : active.find((a) => !a.facut)),
+      });
+    }
+
+    function punePeLoc(p, l) {
+      p.pusa = true;
+      const de = { x: gsap.getProperty(p.el, 'x'), y: gsap.getProperty(p.el, 'y') };
+      gsap.killTweensOf(p.el);
+      p.el.style.display = 'none';
+      l.facut = active.filter((a) => a.facut).length + 1;
+      const total = n + l.facut;
+      const ultima = l.facut === n;
+      if (ultima) { stare = 'asteapta'; indiciu.opreste(); }
+      zboara(de.x, l, 0, de.y).then(() => {
+        l.el.setAttribute('class', 'ocupat');
+        arataTotal(total);
+        spune(`nr-${total}`);
+        if (ultima) dupa(1, () => { spune(`cate-suma-${n}`); dupa(2.6, pleaca); });
+      });
+    }
+
     // ---- roțile ----
-    function roataNoua(x) {
+    function roataNoua(x, y = LADA_Y) {
       const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       el.innerHTML = `<g>${roataSus()}</g>`;
       $('#vehicul .roti').append(el);
-      gsap.set(el, { x: x - CX, y: LADA_Y - CY });
+      gsap.set(el, { x: x - CX, y: y - CY });
       return el;
     }
     // O roată iese din lada de la x și se așază la locul l.
-    function zboara(x, l, intarziere = 0) {
-      const el = roataNoua(x);
+    function zboara(x, l, intarziere = 0, y = LADA_Y) {
+      const el = roataNoua(x, y);
       if (l.vireaza) el.firstElementChild.classList.add('vireaza');
       asezate.push(el);
       return gsap.to(el, { x: l.x, y: l.y, duration: 0.45, delay: intarziere, ease: 'power2.out', onComplete: sunet.prinde });
@@ -251,6 +291,7 @@ export default {
       dupa(1.1, () => {
         active = toate.filter((l) => l.parte === 1);
         active.forEach((l) => { l.facut = 0; l.el.setAttribute('class', 'activ'); });
+        scoateRotile();
         cere('completeaza', 'cate-cealalta');
       });
     }
@@ -285,7 +326,17 @@ export default {
         .call(() => (v.treapta === 1 ? selectie(2) : gata()));
     }
 
-    selectie(1);
+    // Pentru probe: face singur pasul la care e jocul.
+    this.pas = () => {
+      if (stare === 'alege-vehicul') svg.querySelector('.rand').dispatchEvent(new Event('pointerdown'));
+      else if (stare === 'numara') active.filter((l) => !l.facut).forEach(atinsLoc);
+      else if (stare === 'alege-lada') raspuns(lazi.find((p) => p.cifra === n));
+      else if (stare === 'completeaza') active.filter((l) => !l.facut).forEach(atinsLoc);
+    };
+
+    const ramas = VEHICULE.find((w) => w.id === loc?.vehicul);
+    if (ramas) alege(ramas, CY);
+    else selectie(loc?.treapta === 2 ? 2 : 1);
   },
 
   opreste() { indiciu?.opreste(); },
