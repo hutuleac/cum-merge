@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citeste, inceputa, terminata } from '../js/progres.js';
+import { citeste, inceputa, terminata, sterge } from '../js/progres.js';
 
 const cutie = () => {
   const m = new Map();
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
 };
 
 test('fiecare joc își ține minte locul, chiar dacă între timp s-a jucat altul', () => {
@@ -39,4 +39,12 @@ test('jocul merge și cu date stricate, runde care nu mai există sau fără sto
   const interzis = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
   assert.deepEqual(citeste('cate', 8, interzis), { facute: [], urmatoarea: 0 });
   inceputa('cate', 1, interzis);
+});
+
+test('alt copil începe de la zero la toate jocurile', () => {
+  const c = cutie();
+  terminata('motor', 0, c);
+  terminata('drum', 3, c);
+  sterge(c);
+  for (const joc of ['motor', 'drum']) assert.deepEqual(citeste(joc, 8, c), { facute: [], urmatoarea: 0 });
 });

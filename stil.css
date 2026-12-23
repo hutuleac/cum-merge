@@ -73,6 +73,15 @@ svg { display: block; }
 #ajutor svg, #sari svg { display: block; width: 48px; padding: 11px; border-radius: 50%; background: #fff; fill: none; stroke: #23404a; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 #ajutor:active svg, #sari:active svg { transform: scale(.92); }
 
+#reset { position: absolute; z-index: 1; left: calc(16px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; cursor: pointer; }
+#reset svg { width: 56px; fill: none; stroke: #23404a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+#reset circle { fill: #fff; stroke: none; }
+#reset .inel { fill: none; stroke: #2f8f5b; stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: 50% 50%; }
+#reset.tine svg { opacity: 1; }
+#reset.tine .inel { stroke-dashoffset: 0; transition: stroke-dashoffset 2s linear; }
+#reset span { font: 600 18px system-ui, sans-serif; color: #23404a; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#reset.spune span { opacity: 1; }
+
 #ecran {
   position: absolute; z-index: 1; width: 64px; height: 64px; padding: 16px;
   top: calc(12px + env(safe-area-inset-top)); right: calc(124px + env(safe-area-inset-right));

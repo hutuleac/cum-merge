@@ -30,6 +30,7 @@ function opreste() {
 }
 
 function porneste(aleasa, r) {
+  $('reset').hidden = true;
   opreste();
   svg.replaceChildren();
   scena = aleasa;
@@ -62,6 +63,7 @@ function acasa() {
   const venit = !!scena;
   scena = null;
   $('proba').hidden = $('repeta').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  $('reset').hidden = false;
   arataAcasa(svg, (id) => {
     const s = SCENE.find((q) => q.id === id);
     intra(s, progres.citeste(id, s.runde).urmatoarea);
@@ -98,6 +100,17 @@ $('sari').addEventListener('pointerup', () => {
   if (!scena) return;
   if (runda + 1 < scena.runde) porneste(scena, runda + 1); else acasa();
 });
+// Alt copil, de la zero: trebuie ținut apăsat două secunde, ca un copil să nu șteargă din greșeală.
+let ceas = null, ascunde = null;
+const textReset = $('reset').querySelector('span'), CUM = textReset.textContent;
+const vorbesteReset = (text) => { textReset.textContent = text; $('reset').classList.add('spune'); clearTimeout(ascunde); ascunde = setTimeout(() => $('reset').classList.remove('spune'), 3000); };
+$('reset').addEventListener('pointerdown', () => {
+  vorbesteReset(CUM);
+  $('reset').classList.add('tine');
+  clearTimeout(ceas);
+  ceas = setTimeout(() => { progres.sterge(); $('reset').classList.remove('tine'); bravo(); vorbesteReset('Gata, de la zero!'); }, 2000);
+});
+for (const tip of ['pointerup', 'pointercancel', 'pointerleave']) $('reset').addEventListener(tip, () => { clearTimeout(ceas); $('reset').classList.remove('tine'); });
 $('repeta').addEventListener('pointerup', async () => {
   await deblocheaza();
   voce.repeta();

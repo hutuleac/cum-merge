@@ -18,3 +18,5 @@ function scrie(joc, schimba, unde) {
 }
 export const inceputa = (joc, runda, unde = globalThis.localStorage) => scrie(joc, (j) => ({ ...j, acum: runda }), unde);
 export const terminata = (joc, runda, unde = globalThis.localStorage) => scrie(joc, (j) => ({ facute: [...new Set([...j.facute, runda])], acum: null }), unde);
+// Alt copil începe de la zero, la toate jocurile.
+export const sterge = (unde = globalThis.localStorage) => incearca(() => unde.removeItem(CHEIE));
