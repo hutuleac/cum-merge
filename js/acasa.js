@@ -6,7 +6,10 @@ import { MASINA_MICA, desenRoata } from './scene/roti.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
-const LAT = 204, INALT = 262, PE_RAND = 5;
+const LAT = 204, INALT = 196, PE_RAND = 5, SUS = 178, RAND = 212;
+// Ultimul rând stă pe mijloc, oricâte carduri are.
+const peRandul = (i) => Math.min(PE_RAND, CARDURI.length - Math.floor(i / PE_RAND) * PE_RAND);
+const loc = (i) => ({ x: 566 + ((i % PE_RAND) - (peRandul(i) - 1) / 2) * 218, y: SUS + Math.floor(i / PE_RAND) * RAND });
 
 const deSus = (v, scara) => `<g transform="scale(${scara})">${v.osii.flatMap((o) => (o.dubla ? [-130, -100, 100, 130] : [-100, 100]).map((y) => `<g transform="translate(${o.x} ${y})">${roataSus()}</g>`)).join('')}${desenVehicul(v, [])}</g>`;
 const cifra = (n, x, y) => `<g transform="translate(${x} ${y})"><circle class="disc" r="27"/><text class="cifra mica" dy=".35em">${n}</text></g>`;
@@ -22,15 +25,16 @@ const CARDURI = [
   { id: 'remorca', nume: 'Remorca', fond: '#cfe6f5', desen: `<g transform="translate(0 24)">${deSus(REMORCI[1].vehicule[0], 0.2)}</g>${cifra(4, 48, -46)}${cifra(4, -48, -46)}` },
   { id: 'perechi', nume: 'Roți duble', fond: '#cfe6f5', desen: `<g transform="translate(0 26)">${deSus(DUBLE[0].vehicule[0], 0.32)}</g>${cifra(2, -58, -62)}` },
   { id: 'ridica', nume: 'Osia care se ridică', fond: '#cfe6f5', desen: `<rect class="sasiu" x="-100" y="-30" width="200" height="16" rx="6"/><rect x="-92" y="-88" width="84" height="56" rx="8" fill="#2f7fc1"/><g transform="translate(-62 32) scale(.5)">${desenRoata('rotunda')}</g><g transform="translate(4 12) scale(.5)">${desenRoata('rotunda')}</g><g transform="translate(68 32) scale(.5)">${desenRoata('rotunda')}</g><rect class="drum" x="-104" y="64" width="208" height="14" rx="7"/>` },
+  { id: 'curse', nume: 'Curse', fond: '#ffd2c4', desen: `<g transform="translate(-8 44) scale(.4)">${MASINA_MICA}</g><path d="M-96 74H100" stroke="#4d5459" stroke-width="12" stroke-linecap="round"/><path d="M58 70V-92" stroke="#23404a" stroke-width="8" stroke-linecap="round"/>${Array.from({ length: 12 }, (_, i) => `<rect x="${-14 + (i % 4) * 18}" y="${-92 + Math.floor(i / 4) * 18}" width="18" height="18" fill="${(i + Math.floor(i / 4)) % 2 ? '#fff' : '#23404a'}"/>`).join('')}` },
 ];
 
 export const DESENE = Object.fromEntries(CARDURI.map((c) => [c.id, c]));
 
 export function arataAcasa(svg, alege) {
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>${CARDURI.map((c, i) => `
-    <g transform="translate(${130 + (i % PE_RAND) * 218} ${222 + (i < PE_RAND ? 0 : 298)})"><g class="piesa card" role="button" aria-label="${c.nume}" data-joc="${c.id}">
+    <g transform="translate(${loc(i).x} ${loc(i).y})"><g class="piesa card" role="button" aria-label="${c.nume}" data-joc="${c.id}">
       <rect class="card-umbra" x="${-LAT / 2}" y="${-INALT / 2 + 8}" width="${LAT}" height="${INALT}" rx="34"/><rect fill="${c.fond}" x="${-LAT / 2}" y="${-INALT / 2}" width="${LAT}" height="${INALT}" rx="34"/>
-      <g transform="scale(.86)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 16}">${c.nume}</text></g></g>`).join('')}`;
+      <g transform="translate(0 -13) scale(.66)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 13}">${c.nume}</text></g></g>`).join('')}`;
   svg.onpointerdown = null;
   let ales = false;
   for (const el of svg.querySelectorAll('.card')) {
