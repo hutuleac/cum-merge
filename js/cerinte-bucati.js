@@ -80,6 +80,13 @@ export const sprijin = (h) => linie(`M0 ${52 - h}V52M-13 52H13M-13 ${52 - h}H13`
 export const PLACA = `<rect x="-86" y="-34" width="172" height="16" rx="3" fill="#c98f4e" stroke="#8a5f2c" stroke-width="4"/>${linie('M-86 48H86', '#aab4b8', 9)}`;
 export const SCARA = plin('M-44 40V26H-28V12H-12V-2H4V-16H20V-30H44V40Z', '#aab4b8');
 export const PARTER = `${linie('M-88 44H88M-88 -20H88', '#aab4b8', 10)}${linie('M-84 44V-20M84 44V-20', '#c4643c', 12)}`;
+export const PATRAT = linie('M-32 -30H32V32H-32Z', '#c98f4e', 11);
+export const TRIUNGHI = linie('M-42 30H42L0 -34Z', '#c98f4e', 11);
+export const ETAJ = `<rect x="-60" y="4" width="120" height="44" fill="#c4643c"/><rect x="-60" y="-4" width="120" height="10" fill="#aab4b8"/>`;
+export const FERME = `${ETAJ}${linie('M-76 6L0 -44L76 6M-50 -2V-10M-25 -2V-26M0 -2V-42M25 -2V-26M50 -2V-10', '#c98f4e', 7)}`;
+export const TIGLA = '<path fill="#b8432c" stroke="#23404a" stroke-width="4" stroke-linejoin="round" d="M-30 -24H30V20Q15 34 0 20Q-15 34 -30 20Z"/><path fill="none" stroke="#7a2a1c" stroke-width="4" d="M0 -22V18"/>';
+// Panta, cu un loc jos și unul sus.
+export const PANTA = `${linie('M-86 44L70 -44', '#c98f4e', 12)}<g transform="rotate(-29.4)">${golul(-68, -22, 48, 20)}${golul(56, -12, 48, 20)}</g>`;
 // O bobină de cupru, văzută din lateral.
 export const BOBINA = `<rect x="-10" y="-34" width="20" height="68" rx="4" fill="#4d5a60"/>${linie('M-20 -20H20M-20 -7H20M-20 7H20M-20 20H20', '#c46a35', 9)}`;
 // Capacul galben, un șurub văzut de sus și garnitura, pentru „Desfă motorul”.

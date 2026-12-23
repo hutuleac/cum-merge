@@ -1,5 +1,5 @@
 // Șantierul casei, fără DOM: măsuri în metri, groapa, brațul excavatorului, rândurile de cărămidă.
-export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }];
+export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }, { id: 'acoperisul' }];
 
 // Casa, măsurată pe din afară. Podeaua e la `podea`; colțurile rămân goale, pentru stâlpii de beton de mai târziu.
 export const CASA = { l: 7.1, a: 5.1, zid: 0.3, podea: 0.28 };
@@ -78,6 +78,14 @@ export const SCANDURA = 0.1, SPRIJIN = SUS_ZID + CENTURA - SCANDURA - CASA.podea
 export const cumTine = (l) => (Math.abs(l - SPRIJIN) < 0.01 ? 'bun' : l < SPRIJIN ? 'scurt' : 'lung');
 // La etaj, ușa devine un geam mic.
 export const ZIDURI_ETAJ = ZIDURI.map((z) => (z.id === 'fata' ? { ...z, goluri: [{ fel: 'mic', de: 1, pana: 1.75, jos: 5, sus: 8 }, geam(3.5)] } : z));
+// Acoperișul în două ape, cu coama pe lungul casei. `iesit`: cât trece streașina de zid; `lat`: cât trece de frontoane.
+export const ACOPERIS = { panta: 0.7, iesit: 0.45, lat: 0.35, randuri: 7, grinzi: 7 };
+export const COAMA = STREASINA + (ACOPERIS.panta * CASA.a) / 2;
+export const inaltAcoperis = (z) => COAMA - ACOPERIS.panta * Math.abs(z);
+// Rândurile de țiglă (0 = la streașină), în ordinea în care se pun, pornind de jos sau de sus.
+export const ordineTigle = (deJos) => Array.from({ length: ACOPERIS.randuri }, (_, i) => (deJos ? i : ACOPERIS.randuri - 1 - i));
+// Apa curge pe deasupra doar dacă fiecare rând s-a pus după cel de sub el, deci îl acoperă.
+export const tinePloaia = (ordine) => ordine.every((r, i) => i === 0 || r > ordine[i - 1]);
 // Scuturatul: mișcarea degetului se adună (0…1); o atingere scurtă face cât o treime.
 export const zguduie = (cat, misca) => Math.min(1, cat + Math.abs(misca) / 1500);
 export const ATINGERE = 520;
