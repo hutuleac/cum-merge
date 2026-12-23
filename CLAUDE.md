@@ -9,6 +9,7 @@ Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
 - Voce, pe Mac: `python3 tools/voce.py`, după orice schimbare în `audio/replici.json`
+- Joc cu voce pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
 - `?scena=<id>` pornește direct o scenă; `?proba` arată butoanele de salt (pe localhost apar mereu)
 - Publicare: push pe `main`, apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
 

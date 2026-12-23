@@ -37,7 +37,7 @@ python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
 
 - `?scena=roti`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum` sau `defect` pornește direct o scenă.
 - `?proba` arată două butoane: › face pasul curent, » sare la următorul. Pe `localhost` apar mereu.
-- Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost`.
+- Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost` și pe o tabletă din aceeași rețea Wi-Fi, cu `python3 tools/tableta.py`.
 
 Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md).
 
