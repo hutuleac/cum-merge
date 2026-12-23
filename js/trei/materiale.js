@@ -30,6 +30,10 @@ export function maiViu(m) {
 }
 export const detaliu = (m, fel, scara, tare) => pe(m, 'detaliu', { uTimp: ceas, tDet: tex[fel], uScara: { value: scara }, uTare: { value: tare } }, `uniform sampler2D tDet; uniform float uScara, uTare;\n${DIN_TREI}`, `diffuseColor.rgb *= max(0.2, 1. + (din3(tDet, uScara) / ${MIJLOC} - 1.) * uTare);`);
 
+// Plasa de fațadă: carouri albastre peste un strat subțire de adeziv.
+export const carouri = (color) => pe(new T.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 }), 'carouri', { uTimp: ceas, tDet: tex.tencuiala }, `uniform sampler2D tDet;\n${DIN_TREI}`,
+  `vec2 q = abs(fract(vLoc.xy * 4.5) - .5); vec2 w = fwidth(vLoc.xy * 4.5); float l = max(smoothstep(.43 - w.x, .43 + w.x, q.x), smoothstep(.43 - w.y, .43 + w.y, q.y)); diffuseColor.rgb = mix(diffuseColor.rgb * (din3(tDet, 1.2) / ${MIJLOC}), vec3(.06, .22, .6), l * .8);`);
+
 // Frunzișul: mai închis jos, cu pete ca de frunze, și se leagănă încet în vânt.
 export const frunzis = (color) => pe(new T.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 }), 'frunzis', { uTimp: ceas, tDet: tex.iarba }, `uniform sampler2D tDet;\n${DIN_TREI}`,
   `diffuseColor.rgb *= (0.45 + 0.75 * (din3(tDet, 0.33) / ${MIJLOC})) * mix(0.62, 1.12, clamp(vFata.y * 0.5 + 0.5, 0., 1.));`,

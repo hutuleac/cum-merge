@@ -26,6 +26,7 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
     randare.toneMapping = 7; // neutru: culorile lacului rămân pline, nu se spală spre alb
     randare.toneMappingExposure = 0.95;
     randare.shadowMap.enabled = true;
+    randare.localClippingEnabled = true;
     const p = new T.PMREMGenerator(randare);
     mediu = p.fromScene(camera(), 0.03).texture;
     p.dispose();

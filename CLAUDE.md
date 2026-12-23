@@ -31,8 +31,9 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
-| `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`; ursul e în `casa-urs.js`) |
+| `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`, `casa-apa.js`, `casa-curentul.js`, `casa-haina.js`, `casa-mutarea.js`; ursul e în `casa-urs.js`) |
 | `js/trei/santier.js`, `js/trei/casa-straturi.js` | terenul, utilajele și mutatul pieselor, comune oricărei clădiri; straturile casei, fiecare gata făcut |
+| `js/trei/casa-interior.js` | ce e înăuntru: țevi, fire, becuri, haina casei, mobila; fața casei se deschide cu `A.fata(1)` |
 | `js/trei/cer.js`, `js/trei/materiale.js` | cerul de afară și vremea (`L.cerul.vreme('zi')`, `ploaie`, `frig`, `amurg`, `noapte`); detaliul suprafețelor, terenul, frunzișul |
 | `js/trei/particule.js`, `js/trei/miscari.js` | bulgări, stropi, praf, scântei, șuvoiul de beton; cum apare, cade și zboară o piesă |
 | `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul și butoanele de la final |
@@ -47,7 +48,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec și claxoane la sfârșitul rundei (`rundaGata`); baloanele și artificiile vin rar, la întâmplare (`eBonus`) |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
-| `modele/` | cele trei mașini (GLB, CC BY 4.0) și utilajele (CC0), cu autorii în `SURSE.md` |
+| `modele/` | cele trei mașini (GLB, CC BY 4.0) utilajele și mobila (CC0), cu autorii în `SURSE.md` |
 | `texturi/` | patru texturi CC0 cenușii, doar pentru detaliu, cu sursele în `SURSE.md` |
 | `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
@@ -100,6 +101,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - La `casa`, cărămizile au culoarea în vârfuri: se lipesc cu `mergeGeometries`, nu cu `topeste()`, care o șterge. Zidurile gata făcute stau în `facut.ziduri`, ca o etapă să le poată mișca.
 - `turnare({ pompa })` toarnă la înălțime, prin furtun. `mutaPiese({ tavan })` spune cât de sus se poate trage o piesă.
 - Vârful casei trebuie să stea sub balonul cu cerința (y > 120), altfel acoperă locul piesei.
+- Pe un obiect three.js nu pune `id`: e doar de citit și scena nu mai pornește. Folosește alt nume (`fel`, `camera`).
+- Piesele mici din casă trec prin `faraUmbra()`, iar vata și plasa se desenează doar când casa se desface (`straturi(true)`): altfel desenările pe cadru cresc mult.
+- Culoarea aleasă la vopsit se ține în `localStorage` și se vede la mutare.
 - Utilajele au textură, deci nu trec prin `topeste()`. În fișier, piesele care se mișcă au `extras.piesa` și stau pe articulație, cu forma într-un nod copil: altfel compresia mută articulația în mijlocul formei.
 - Un material de șantier se face cu `detaliu(...)`: textura se așază după poziție, deci nu cere coordonate, iar `clone()` o păstrează. Culoarea o dă materialul.
 - Vremea se schimbă doar prin `L.cerul.vreme(id, durata)`, nu prin `scena.background`: ține împreună cerul, soarele, ceața și umbrele. Doar scenele cu `afara: true` au cer.

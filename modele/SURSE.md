@@ -17,3 +17,11 @@ Sunt sub [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domeniu 
 | excavator.glb | [Excavator](https://grab3d.com/models/vehicles/excavator/) |
 | basculanta.glb | [Dump truck](https://grab3d.com/kits/cozy-vehicles/) |
 | betoniera.glb | [Concrete mixer truck](https://grab3d.com/kits/cozy-vehicles/) |
+
+# De unde vine mobila
+
+Sub [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), de la [Kenney](https://kenney.nl/), pachetul [Furniture Kit](https://opengameart.org/content/furniture-kit). Am pus culorile în vârfuri și am strâns piesele într-un singur fișier.
+
+| Fișier | Model |
+|---|---|
+| mobila.glb | 15 piese din Furniture Kit |

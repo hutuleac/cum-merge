@@ -20,7 +20,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Cum merge motorul?** | Învârte manivela și dă scânteia, montează motorul, aprinde doi și patru cilindri, alege roata dințată | Cauză și efect, mecanisme |
 | **Desfă motorul** (3D) | Alege mașina, rotește motorul și pune piesele care lipsesc; apoi desface capacul cu șuruburi, scoate piesele și le pune la loc; vezi prin motor cum se mișcă pistoanele, găsește piesa stricată și coboară motorul în mașină cu macaraua | Privit din toate părțile, potrivirea formelor, ordinea pașilor, tipuri de motoare |
 | **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce | Predicție, distanță, viteză și frânare, greutate, aderență |
-| **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, apoi ridică zidurile | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
+| **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, ridică zidurile, etajul și acoperișul, pune geamurile, apoi apa, curentul, haina casei și mobila | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 
 Jocurile se aleg din ecranul de acasă, după desen. Fiecare are până la 8 runde, tot mai grele, iar drumul are 14. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 

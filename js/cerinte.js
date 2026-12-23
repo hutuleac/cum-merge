@@ -35,6 +35,11 @@ const TIGLE = `${la(-140, 0, 1, b.TIGLA, 'balon-pleaca')}${sageata(-56)}${la(92,
 const FERESTRE = `${la(-184, 0, 0.8, b.USA_PLINA, 'balon-pleaca')}${la(-122, 0, 0.8, b.GEAM, 'balon-pleaca')}${la(-66, 0, 0.8, b.GEAM_MIC, 'balon-pleaca')}${sageata(-16)}<path fill="#c4643c" d="M30 -50H206V48H30Z"/>${golul(78, 18, 36, 58)}${golul(156, 10, 58, 40)}${golul(78, -32, 28, 26)}`;
 const SPRIJIN = `${trei([50, 78, 104].map(b.sprijin), -186, 44, 0.8)}${sageata(-34)}${la(112, 0, 1, b.PLACA)}${golul(112, 14, 22, 58)}`;
 const SCARA = `${la(-128, 0, 0.9, b.SCARA, 'balon-pleaca')}${sageata(-42)}${la(104, 0, 1, b.PARTER)}${golul(64, 22, 52, 34)}${golul(144, 22, 52, 34)}`;
+const TEVI = `${trei([b.TEAVA.cot, b.TEAVA.teu, b.TEAVA.drept], -186, 64, 0.8)}${sageata(14)}${la(140, 0, 1, b.TEVI)}${golul(80, 0, 44, 40)}`;
+const SCURGERE = `${la(-140, 0, 0.9, b.CADA)}${sageata(-62)}${la(44, 0, 1, b.PE_JOS(16))}${la(152, 0, 1, b.PE_JOS(-16))}${deget(100, 10)}`;
+const PRIN_FIR = (fire) => `${trei(fire, fire.length > 1 ? -186 : -120, 82, 0.95)}${sageata(56)}${golul(120, 0, 64, 34)}${la(196, 0, 0.8, b.LAMPA)}`;
+const haina = (n) => `${trei([b.HAINE[2], b.HAINE[0], b.HAINE[1]], -180, 82, 0.9)}${sageata(54)}${la(142, 0, 0.9, b.casuta(['#a04a28', '#ecd27a', '#dfe6e6'][n]))}${n ? '' : la(140, 0, 0.75, b.CALDURA)}`;
+const MOBILA = `${trei(b.MOBILE, -184, 84, 0.9)}${sageata(46)}${la(150, 2, 0.95, b.CAMERE)}${golul(150, -26, 80, 24)}${golul(122, 20, 44, 32)}${golul(180, 20, 44, 32)}`;
 
 export const CERINTE = {
   'roti-cere': roti, 'roti-altele': roti, 'roti-compara': roti,
@@ -127,6 +132,19 @@ export const CERINTE = {
   'casa-bate': `${la(-60, 0, 1.2, b.USA_PLINA)}${la(-46, 6, 1, deget(0, 0), 'balon-sare')}${[40, 90, 140].map((x) => `<circle cx="${x}" r="17" fill="#ffc42e" stroke="#23404a" stroke-width="4"/>`).join('')}`,
   'casa-ridica': `${la(-126, 0, 1, b.CARAMIDA, 'balon-pleaca')}${sageata(-48)}${la(80, 0, 1, b.caramizi(4))}${b.susJos(190, true)}`,
   'casa-grinda': `${la(-140, 0, 1, '<rect x="-48" y="-9" width="96" height="18" rx="3" fill="#c98f4e" stroke="#8a5f2c" stroke-width="4"/>', 'balon-pleaca')}${sageata(-46)}${la(56, 14, 0.9, b.USA)}${la(150, 4, 0.9, b.GEAM)}${golul(56, -32, 70, 16)}${golul(150, -32, 80, 16)}`,
+
+  'casa-tevi': TEVI, 'casa-stropi': TEVI,
+  'casa-robinet': `${la(0, 0, 1.1, b.ROBINET)}${deget(14, -4)}`,
+  'casa-scurgere': SCURGERE, 'casa-inapoi': SCURGERE,
+  'casa-opreste': `${la(-20, 0, 1.05, b.TABLOU)}${deget(-16, 0)}${b.susJos(60, false)}`,
+  'casa-fir': PRIN_FIR([b.FIR.sfoara, b.FIR.cupru, b.FIR.furtun]), 'casa-nufir': PRIN_FIR([b.FIR.sfoara, b.FIR.cupru, b.FIR.furtun]), 'casa-intors': PRIN_FIR([b.FIR.albastru]),
+  'casa-porneste': `${la(-80, 0, 1.05, b.TABLOU)}${deget(-76, 0)}${sageata(8)}${la(104, 0, 1.2, b.LAMPA)}`,
+  'casa-frig': haina(0), 'casa-iese': haina(0), 'casa-aluneca': haina(0), 'casa-vata': haina(1), 'casa-tencuiala': haina(2),
+  'casa-culoare': `${trei(['#f0bf4c', '#7fb98f', '#e58a6c'].map(b.galeata), -170, 84, 1)}${deget(-82, 10)}${sageata(58)}${la(144, 0, 0.9, b.casuta('#f4f0e6'))}`,
+  'casa-vopseste': `${b.stangaDreapta}${la(0, 0, 1, b.ROLA, 'balon-pleaca')}${deget(4, 24)}`,
+  'casa-mobila': MOBILA, 'casa-altacamera': MOBILA,
+  'casa-seara': `${la(-90, 0, 1.1, `<g opacity=".45">${b.LAMPA}</g>`)}${deget(-86, 0)}${sageata(0)}${la(96, 0, 1.2, b.LAMPA)}`,
+  'casa-desfa': `${la(-100, 0, 0.95, b.casuta('#f0bf4c'))}${deget(-96, 14)}${sageata(-10)}${la(110, 14, 0.75, '<path fill="#f0bf4c" stroke="#23404a" stroke-width="5" d="M-46 6H46V52H-46Z"/><path fill="#ecd27a" stroke="#23404a" stroke-width="5" d="M-46 -20H46V-4H-46Z"/><path fill="#b0482b" stroke="#23404a" stroke-width="5" d="M-58 -34L0 -72L58 -34Z"/>')}`,
 
   'drum-cere': drum('strada', GARAJ, CASA),
   'drum-sina': drum('sina', `<g transform="scale(.9)">${vehicul('sina')[0]}</g>`, GARA),

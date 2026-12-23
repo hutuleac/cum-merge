@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE, ZIDURI_ETAJ, LOC_SCARA, subGol, SPRIJINE, cumTine, ordineTigle, tinePloaia, inaltAcoperis, STREASINA, cumIntra } from '../js/santier.js';
+import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE, ZIDURI_ETAJ, LOC_SCARA, subGol, SPRIJINE, cumTine, ordineTigle, tinePloaia, inaltAcoperis, STREASINA, cumIntra, TEVI, SCURGERI, curgeLaVale, CURENT, seAprinde, HAINA, urmareHaina, vopseste, CAMERE, MUTAT, ETAJ } from '../js/santier.js';
 
 const aproape = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -83,4 +83,42 @@ test('brațul din model are măsurile din calcul', () => {
   assert.ok(copil('upper', 'boom') && copil('boom', 'arm') && copil('arm', 'bucket'));
   aproape(n('boom').translation[2], BRAT.umar[0], 0.01); aproape(n('upper').translation[1] + n('boom').translation[1], BRAT.umar[1], 0.01);
   for (const [p, m] of [['arm', BRAT.cot], ['bucket', BRAT.cupa]]) { aproape(n(p).translation[2], m[0], 0.01); aproape(n(p).translation[1], m[1], 0.01); }
+});
+
+test('apa: trei bucăți diferite, pe zid; scurgerea bună coboară, cealaltă urcă', () => {
+  assert.equal(new Set(TEVI.lipsuri.map((l) => l.fel)).size, 3);
+  assert.ok(TEVI.x > -CASA.l / 2 + CASA.zid && TEVI.lipsuri.every((l) => l.y > CASA.podea && l.y < STREASINA));
+  assert.ok(curgeLaVale(SCURGERI.vale));
+  assert.ok(!curgeLaVale(SCURGERI.deal));
+});
+
+test('curentul: becul se aprinde doar cu metal pe dus și pe întors, și cu tabloul pornit', () => {
+  assert.ok(seAprinde({ dus: 'cupru', intors: 'cupru' }, true));
+  assert.ok(!seAprinde({ dus: 'cupru', intors: 'cupru' }, false));
+  assert.ok(!seAprinde({ dus: 'cupru' }, true));
+  assert.ok(!seAprinde({ dus: 'sfoara', intors: 'cupru' }, true));
+  for (const g of CURENT.goluri) assert.ok(g.de > CURENT.bec.x && g.pana < CURENT.tablou.x);
+});
+
+test('haina casei: izolație, plasă, tencuială, una peste alta, fără goluri', () => {
+  assert.deepEqual(HAINA.map((h) => h.id), ['izolatie', 'plasa', 'tencuiala']);
+  HAINA.slice(1).forEach((h, i) => aproape(h.de, HAINA[i].de + HAINA[i].gros));
+  assert.equal(urmareHaina('izolatie', 0), 'bun');
+  assert.equal(urmareHaina('plasa', 0), 'cade');
+  assert.equal(urmareHaina('tencuiala', 0), 'frig');
+  assert.equal(urmareHaina('tencuiala', 1), 'frig');
+  assert.equal(urmareHaina('tencuiala', 2), 'bun');
+});
+
+test('vopsitul: o atingere acoperă puțin, șase dungi verticale aproape toată fațada', () => {
+  const f = new Set();
+  assert.ok(vopseste(f, 0.5, 0.5, { l: 0.09, h: 0.12 }) < 0.1);
+  let cat = 0;
+  for (let i = 0; i < 6; i++) cat = vopseste(f, (i + 0.5) / 6, 0.5, { l: 0.09, h: 1 });
+  assert.equal(cat, 1);
+});
+
+test('mobila: fiecare piesă are altă cameră, iar camerele sunt în casă', () => {
+  assert.equal(new Set(MUTAT.map((m) => m.unde)).size, MUTAT.length);
+  for (const { x, z, jos } of Object.values(CAMERE)) assert.ok(Math.abs(x) < CASA.l / 2 && Math.abs(z) < CASA.a / 2 && (jos === CASA.podea || jos === ETAJ));
 });
