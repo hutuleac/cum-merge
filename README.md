@@ -19,7 +19,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Cum merge motorul?** | Învârte manivela și dă scânteia, montează motorul, aprinde doi și patru cilindri, alege roata dințată | Cauză și efect, mecanisme |
 | **Desfă motorul** (3D) | Alege mașina, rotește motorul cu degetul, găsește locul gol și pune piesa potrivită | Privit din toate părțile, potrivirea formelor, tipuri de motoare |
 
-Jocurile se aleg din ecranul de acasă, după desen. Fiecare are 6–8 runde, tot mai grele. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero.
+Jocurile se aleg din ecranul de acasă, după desen. Fiecare are 6–8 runde, tot mai grele. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
 Nu există scor sau „greșit”. Dacă răspunsul nu se potrivește, copilul vede de ce și numărați împreună. Fiecare joc continuă de la runda la care a rămas.
 
