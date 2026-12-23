@@ -1,0 +1,55 @@
+# Cum merge?
+
+Joc ghidat de voce, pentru copii care încă nu citesc. Rulează pe iPad (orizontal, 1133 × 744) și în browser. Site static: HTML, SVG, module JavaScript, GSAP local. Fără npm, framework, build sau server.
+
+Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte să construiești ceva.
+
+## Comenzi
+
+- Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
+- Teste: `node --test`
+- Voce, pe Mac: `python3 tools/voce.py`, după orice schimbare în `audio/replici.json`
+- `?scena=<id>` pornește direct o scenă; `?proba` arată butoanele de salt (pe localhost apar mereu)
+- Publicare: push pe `main`, apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
+
+## Nu intră niciodată în repo
+
+Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (licența vocii nu e lămurită) și orice detaliu despre un copil anume, inclusiv în mesajele de commit.
+
+## Cum e făcut
+
+| Fișier | Rol |
+|---|---|
+| `js/joc.js` | ordinea scenelor (`SCENE`), pornire, continuare, butoane |
+| `js/scene/*.js` | `roti`, `cate`, `ridica` |
+| `js/aduna.js` | scenele `remorca` și `perechi` |
+| `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
+| `js/vehicule.js`, `js/logica.js` | date și calcule, fără DOM, testate |
+| `js/desen.js`, `js/desen-sus.js` | desene din lateral, respectiv de sus |
+| `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget |
+| `js/indiciu.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, unde a rămas jocul |
+
+O scenă exportă `{ id, replici, porneste(svg, { voce, gata, loc, salveaza }), opreste() }`. Opțional, `urmatorul(loc)` dă vehiculul următor pentru butonul »; `porneste` setează `this.pas`, folosit de butonul ›. O scenă nouă se adaugă în `SCENE`, iar replicile ei în `audio/replici.json`.
+
+## Reguli de joc
+
+- Totul se înțelege fără citit. O singură cerință odată, cel mult 8 cuvinte.
+- Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128.
+- Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
+- Cel mult 3 variante, cu poziția amestecată. Răspunsul nu e mereu cel din mijloc.
+- După 6 secunde repetă vocea, după 12 arată mâna. Mâna nu arată răspunsul.
+- Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
+- Mecanismele sunt adevărate: rostogolirea se calculează, iar osiile sunt ca la vehiculele reale.
+
+## Capcane găsite
+
+- **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.
+- **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.
+- **Oprește doar animațiile de poziție** (`killTweensOf(el, 'x,y,scale')`), altfel piesa rămâne semitransparentă.
+- **Safari pornește sunetul la ridicarea degetului**, nu la apăsare. Nu condiționa jocul de `resume()`.
+- **Golește `#degete`** la plecarea vehiculului, altfel acoperă următoarea alegere.
+- `voce.spune(id)` ține minte cerința pentru repetare; pentru reacții folosește `voce.spune(id, false)`.
+
+## Verificare înainte de push
+
+Testele, apoi în browser: fiecare vehicul schimbat, cu tragere **și** cu atingere, cu răspuns corect **și** greșit, până la scena următoare, fără erori în consolă. Uită-te la capturi: o piesă poate fi la locul ei și totuși nedesenată. Emularea nu înlocuiește iPad-ul real.
