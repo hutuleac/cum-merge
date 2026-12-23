@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MASINI, RUNDE, peTava, stiva, vedem, spreNoi } from '../js/trei/date.js';
+import { readFileSync } from 'node:fs';
+import { MASINI, RUNDE, INTERIOR, LOCURI_MASINA, POTRIVITE, decalaje, peTava, stiva, vedem, spreNoi } from '../js/trei/date.js';
+import { inaltimePiston } from '../js/cilindru.js';
+import desfa from '../js/scene/desfa.js';
 
 test('locul gol e ascuns la început, dar se vede după o jumătate de tură', () => {
   for (const { id, start, locuri: [{ normala }] } of MASINI) {
@@ -48,4 +51,31 @@ test('piesele străine nu au loc la motorul acela', () => {
 
 test('capacul se scoate primul și se pune ultimul', () => {
   for (const m of MASINI) assert.deepEqual([stiva(m)[0], stiva(m).at(-1), stiva(m).length], ['garnitura', 'capac', 4], m.id);
+});
+
+test('șase cilindri aprind pe rând, la fiecare 120°, în ordinea adevărată', () => {
+  for (const [id, ordine] of [['sport', [1, 6, 2, 4, 3, 5]], ['berlina', [1, 5, 3, 6, 2, 4]]]) {
+    const d = decalaje(INTERIOR[id]);
+    const aprind = [0, 1, 2, 3, 4, 5].map((k) => d.flatMap((x, i) => ((360 + 120 * k + x - 360) % 720 === 0 ? [i + 1] : [])));
+    assert.deepEqual(aprind, ordine.map((c) => [c]), id);
+  }
+});
+test('pistoanele pereche ajung sus deodată: la boxer cele față în față, la linie 1-6, 2-5, 3-4', () => {
+  for (const [id, perechi] of [['sport', [[1, 4], [2, 5], [3, 6]]], ['berlina', [[1, 6], [2, 5], [3, 4]]]]) {
+    const d = decalaje(INTERIOR[id]);
+    for (const [a, b] of perechi) assert.equal(Math.abs(d[a - 1] - d[b - 1]), 360, `${id} ${a}-${b}`);
+  }
+});
+test('pistonul rămâne în cilindru, sus și jos', () => {
+  // Capul e la 0,15 peste bolț, fusta la 0,12 sub el.
+  for (const id of ['sport', 'berlina']) { const { r, l, gura } = INTERIOR[id]; assert.ok(inaltimePiston(0, r, l) + 0.15 < gura[1], id); assert.ok(inaltimePiston(180, r, l) - 0.12 >= gura[0] - 0.03, id); }
+});
+test('la defect, pe tavă nu e altă piesă de același fel', () => {
+  for (const id of Object.keys(INTERIOR)) { const { altele } = INTERIOR[id]; assert.equal(new Set(altele).size, 2, id); assert.ok(!altele.includes('piston') && !altele.includes('bobina'), id); }
+});
+test('motorul are mereu un loc bun și unul nepotrivit în mașină', () => {
+  for (const { id } of MASINI) assert.ok(POTRIVITE[id].length && POTRIVITE[id].length < LOCURI_MASINA.length && !POTRIVITE[id].includes(1), id);
+});
+test('replicile rostite în 3D la „Desfă motorul” sunt declarate', () => {
+  for (const f of ['joc', 'interior', 'montaj']) for (const [, id] of readFileSync(new URL(`../js/trei/${f}.js`, import.meta.url), 'utf8').matchAll(/'(desfa-[a-z-]+)'/g)) assert.ok(desfa.replici.includes(id), `${f}: ${id}`);
 });

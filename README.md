@@ -18,7 +18,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, trece râuri și bariere, apoi mașina sau trenul pleacă pe drum | Planificare, orientare |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | Învârte manivela și dă scânteia, montează motorul, aprinde doi și patru cilindri, alege roata dințată | Cauză și efect, mecanisme |
-| **Desfă motorul** (3D) | Alege mașina, rotește motorul și pune piesele care lipsesc; apoi desface capacul cu șuruburi, scoate piesele și le pune la loc | Privit din toate părțile, potrivirea formelor, ordinea pașilor, tipuri de motoare |
+| **Desfă motorul** (3D) | Alege mașina, rotește motorul și pune piesele care lipsesc; apoi desface capacul cu șuruburi, scoate piesele și le pune la loc; vezi prin motor cum se mișcă pistoanele, găsește piesa stricată și coboară motorul în mașină cu macaraua | Privit din toate părțile, potrivirea formelor, ordinea pașilor, tipuri de motoare |
 | **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce | Predicție, distanță, viteză și frânare, greutate, aderență |
 | **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, apoi ridică zidurile | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 

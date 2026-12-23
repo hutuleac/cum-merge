@@ -14,7 +14,8 @@ export const MASINI = [
 
 // Rundele: câte piese lipsesc; apoi capacul prins în șuruburi; apoi piesele una peste alta, de scos și de pus la loc.
 export const SURUBURI = 4;
-export const RUNDE = [{ lipsesc: 1 }, { lipsesc: 2 }, { lipsesc: 3 }, { capac: true }, { stiva: true }];
+// Rundele cu `etapa` au pașii lor: motorul transparent, defectul dinăuntru (`interior.js`), motorul pus în mașină (`montaj.js`).
+export const RUNDE = [{ lipsesc: 1 }, { lipsesc: 2 }, { lipsesc: 3 }, { capac: true }, { stiva: true }, { etapa: 'transparent' }, { etapa: 'defect' }, { etapa: 'montaj' }];
 
 // Ce e pe tavă când lipsesc piesele `goale`: ele și două care nu se potrivesc.
 export const peTava = (d, runda) => (runda.lipsesc === 1 ? [d.locuri[0].fel, ...d.altele] : runda.lipsesc ? [...d.locuri.slice(0, runda.lipsesc).map((l) => l.fel), ...d.straine] : [d.locuri[d.capac.loc].fel, ...d.straine]);
@@ -34,3 +35,19 @@ export function spreNoi([x, , z], acum) {
   const tinta = Math.atan2(-x, z), tur = 2 * Math.PI;
   return tinta + Math.round((acum - tinta) / tur) * tur;
 }
+
+// Ce e în motor, la măsurile din `motoare.js`. Arborele stă de-a lungul lui z, iar cilindrii privesc spre +x (parte 1) sau −x (parte −1).
+// `ordine`: cum aprind cilindrii, ca la motoarele adevărate. `r`, `l`: manivela și biela; `gura`: cilindrul, de la carter la chiulasă.
+export const INTERIOR = {
+  sport: { ordine: [1, 6, 2, 4, 3, 5], r: 0.16, l: 0.76, raza: 0.235, gura: [0.5, 1.16], z: [-0.75, 0.75],
+    cilindri: [-0.75, 0, 0.75].map((z) => ({ parte: 1, z: z + 0.06 })).concat([-0.75, 0, 0.75].map((z) => ({ parte: -1, z: z - 0.06 }))), altele: ['bujie', 'filtru'] },
+  berlina: { ordine: [1, 5, 3, 6, 2, 4], r: 0.13, l: 0.42, raza: 0.18, gura: [0.18, 0.8], z: [-1.12, 1.08],
+    cilindri: Array.from({ length: 6 }, (_, i) => ({ parte: 1, z: -1.12 + i * 0.44 })), altele: ['bujie', 'buson'] },
+  otel: { bobine: 6, altele: ['siguranta', 'cablu'] },
+};
+// Cât e în urmă fiecare cilindru față de primul: la șase cilindri vine o scânteie la fiecare 120°.
+export const decalaje = ({ ordine }) => ordine.map((_, i) => -120 * ordine.indexOf(i + 1));
+
+// Pe unde poate coborî motorul în mașină, de-a lungul ei. La cea electrică, și în față, și în spate: are motoare la ambele osii.
+export const LOCURI_MASINA = [-1.45, 0, 1.4];
+export const POTRIVITE = { sport: [0], berlina: [2], otel: [0, 2] };

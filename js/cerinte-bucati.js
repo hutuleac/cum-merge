@@ -71,6 +71,8 @@ export const CARAMIDA = '<rect x="-30" y="-15" width="60" height="30" rx="4" fil
 export const USA = '<rect x="-17" y="-34" width="34" height="68" rx="3" fill="none" stroke="#c98f4e" stroke-width="8"/>';
 export const GEAM = '<rect x="-25" y="-20" width="50" height="40" rx="3" fill="#cfe6f5" stroke="#c98f4e" stroke-width="8"/>';
 export const susJos = (x, sus) => la(x, 0, 1, sus ? linie('M0 28V-22M-15 -8L0 -26L15 -8') : linie('M0 -28V22M-15 8L0 26L15 8'), sus ? 'balon-sare' : 'balon-pleaca');
+// O bobină de cupru, văzută din lateral.
+export const BOBINA = `<rect x="-10" y="-34" width="20" height="68" rx="4" fill="#4d5a60"/>${linie('M-20 -20H20M-20 -7H20M-20 7H20M-20 20H20', '#c46a35', 9)}`;
 // Capacul galben, un șurub văzut de sus și garnitura, pentru „Desfă motorul”.
 export const COLTURI = [[-31, -31], [31, -31], [-31, 31], [31, 31]];
 export const CAPAC = '<rect x="-46" y="-46" width="92" height="92" rx="24" fill="#f0b429" stroke="#23404a" stroke-width="5"/><circle r="24" fill="#ffd666" stroke="#23404a" stroke-width="4"/><path stroke="#23404a" stroke-width="8" stroke-linecap="round" d="M-12 0H12"/>';

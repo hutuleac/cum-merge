@@ -27,7 +27,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: sosirea vehiculului (la rejucare vine altul), întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
-| `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js` (încarcă modelele), `date.js` (calcule, testate) |
+| `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `interior.js` (rundele 6–7, motorul de sticlă), `montaj.js` (runda 8, macaraua), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js` (încarcă modelele), `date.js` (calcule, testate) |
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
@@ -99,6 +99,8 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - `scena3d({ modele })` spune ce modele încarcă jocul; fără el, cele trei mașini.
 - Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
 - „Desfă motorul”: rundele sunt date în `RUNDE` (`js/trei/date.js`): `lipsesc`, `capac`, `stiva`. Fiecare motor are trei `locuri`, privind în părți diferite; un loc nou cere o formă în `FORME` și o mufă în `MUFE` (`motoare.js`).
+- Rundele cu `etapa` au pașii în `interior.js` și `montaj.js`; `joc.js` le dă mașina, tava, degetul și finalul. Măsurile interiorului și ordinea de aprindere sunt în `INTERIOR` (`date.js`).
+- `deSticla()` (`motoare.js`) desenează un singur strat: întâi adâncimea, apoi culoarea. Înlocuiește materialul pe copie, fiindcă mașinile clonate împart materialele cu jocul „Curse”.
 - Pachetul three.js e redus: o clasă lipsă (de exemplu `Euler`) dă eroare abia în joc, nu la teste.
 - Un singur deget: rotire prin tragere sau atingere. Camera se apropie singură.
 - O mașină sau un motor trece prin `topeste()`, care lipește piesele pe materiale; altfel iPad-ul desenează sute de bucăți. Ce se învârte (`userData.invarte`, `roata`) rămâne separat.
