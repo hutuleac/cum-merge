@@ -25,7 +25,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/acasa.js` | ecranul de acasă: câte un desen pentru fiecare joc |
 | `js/scene/*.js` | `roti`, `cate`, `ridica`, `rampa`, `drum`, `defect`, `motor` |
 | `js/aduna.js` | scenele `remorca` și `perechi` |
-| `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
+| `js/atelier.js` | atelierul văzut de sus: sosirea vehiculului (la rejucare vine altul), întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
 | `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js` (încarcă modelele), `date.js` (calcule, testate) |
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |

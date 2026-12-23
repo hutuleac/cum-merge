@@ -36,14 +36,13 @@ export const CERINTE = {
   // Aici se caută roata care sare: mașina e în aer, peste valuri.
   'roti-cere-salt': `${ROTI}${sageata(-8)}<path class="balon-val" d="M62 42q17 -24 35 0t35 0t35 0t35 0"/>${la(132, 6, 0.27, `<g transform="rotate(-12)">${b.FARA_ROTI}</g>`, 'balon-sare')}`,
 
-  'cate-alege': `${la(-120, 0, 1, roataSus(), 'balon-pleaca')}${sageata(-30)}${la(110, 0, 0.9, sasiu(NU, NU))}`,
   'cate-numara': numara, 'cate-parte': numara,
   'cate-unde-3': unde(3), 'cate-unde-4': unde(4), 'cate-unde-5': unde(5), 'cate-unde-6': unde(6),
   'cate-cealalta': `${la(-150, -30, 0.9, roataSus(), 'balon-pleaca')}${sageata(-66, -30)}${la(90, 0, 0.95, sasiu(NU, DA))}`,
   'total-cate': `${la(-110, 0, 0.85, sasiu(DA, DA))}${sageata(28)}${la(142, 0, 1.1, LADA)}`,
-  'remorca-alege': laRemorca, 'remorca-cere': laRemorca, 'remorca-cere-6': laRemorca,
+  'remorca-cere': laRemorca, 'remorca-cere-6': laRemorca,
   'remorca-vrem-6': vrem(6), 'remorca-vrem-8': vrem(8), 'remorca-vrem-10': vrem(10), 'remorca-vrem-12': vrem(12),
-  ...Object.fromEntries(['perechi-alege', 'perechi-cere'].map((id) => [id, `${la(-140, 0, 0.9, perecheSus(), 'balon-pleaca')}${sageata(-48)}${la(112, 0, 0.62, `<rect class="balon-sasiu" x="-140" y="-34" width="280" height="68" rx="14"/>${[-78, -46, 46, 78].map((y) => golul(-70, y, 80, 28)).join('')}`)}`])),
+  'perechi-cere': `${la(-140, 0, 0.9, perecheSus(), 'balon-pleaca')}${sageata(-48)}${la(112, 0, 0.62, `<rect class="balon-sasiu" x="-140" y="-34" width="280" height="68" rx="14"/>${[-78, -46, 46, 78].map((y) => golul(-70, y, 80, 28)).join('')}`)}`,
 
   'ridica-cere': `${la(-60, 0, 1, b.camion(false))}${la(-70, -16, 0.9, b.CUTIE)}${sageata(70)}${la(146, 0, 1.1, b.CUTIE, 'balon-pleaca')}`,
   'ridica-incarca': `${la(-150, 0, 1.1, b.CUTIE, 'balon-pleaca')}${sageata(-70)}${la(80, 0, 1, b.camion(true))}`,

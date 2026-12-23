@@ -2,7 +2,7 @@
 import { variante } from '../logica.js';
 import { RUNDE_CATE, locuri, celMaiAproape } from '../vehicule.js';
 import { desenVehicul, roataSus } from '../desen-sus.js';
-import { CX, CY, LAZI, LADA_Y, RANDURI, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, lada, alegeTotalul, parcheaza, aduLaMijloc, pleaca } from '../atelier.js';
+import { CX, CY, LAZI, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, lada, alegeTotalul, altul, intraVehiculul, pleaca } from '../atelier.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA } from '../desen.js';
@@ -14,21 +14,21 @@ export default {
   id: 'cate',
   runde: RUNDE_CATE.length,
   replici: [
-    'cate-alege', 'cate-numara', 'cate-parte', 'cate-unde-3', 'cate-unde-4', 'cate-unde-5', 'cate-unde-6',
+    'cate-numara', 'cate-parte', 'cate-unde-3', 'cate-unde-4', 'cate-unde-5', 'cate-unde-6',
     'cate-lipsa-una', 'cate-lipsa', 'cate-plus-una', 'cate-plus', 'cate-din-nou', 'cate-toate', 'cate-cealalta',
     'cate-suma-3', 'cate-suma-4', 'cate-suma-5', 'cate-suma-6',
     ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE,
   ],
 
   porneste(svg, { voce, gata, runda }) {
-    svg.innerHTML = `${PODEA}<g id="parcare"></g>${BANC}<g id="lazile"></g><g id="vehicul"></g><g id="degete"></g>${MANA}`;
+    svg.innerHTML = `${PODEA}${BANC}<g id="lazile"></g><g id="vehicul"></g><g id="degete"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     const dupa = (s, f) => gsap.delayedCall(s, f);
     const spune = (id) => voce.spune(id, false); // reacție, nu cerință
     const poz = { x: CX, y: CY, rot: 0, s: 1 };
     const aseaza = () => $('#vehicul').setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
 
-    let stare = '';     // alege-vehicul → numara → alege-lada → completeaza → pleaca
+    let stare = '';     // asteapta → numara → alege-lada → completeaza → pleaca
     let v, toate, active, n, inDouaParti, gresite, lazi, asezate, rezerva, raspundeTotalul;
 
     gsap.set('#mana', { autoAlpha: 0 });
@@ -44,8 +44,7 @@ export default {
             .to('#mana', { x: CX + l.x, y: CY + l.y, duration: 1.3, ease: 'power1.inOut' }, '+=0.2').to('#mana', { autoAlpha: 0, duration: 0.3 }, '+=0.2');
           return;
         }
-        const puncte = stare === 'alege-vehicul' ? [[CX, RANDURI[1] + 40]]
-          : stare === 'alege-lada' || stare === 'alege-total' ? LAZI.map((x) => [x, LADA_Y + 40]) // toate trei: nu arată răspunsul
+        const puncte = stare === 'alege-lada' || stare === 'alege-total' ? LAZI.map((x) => [x, LADA_Y + 40]) // toate trei: nu arată răspunsul
             : active.filter((l) => !l.facut).slice(0, 1).map((l) => [CX + l.x, CY + l.y + 30]);
         for (const [x, y] of puncte) tl.set('#mana', { x, y }).to('#mana', { autoAlpha: 1, duration: 0.2 }).to('#mana', apasa).to('#mana', { autoAlpha: 0, duration: 0.2 }, '+=0.2');
       },
@@ -58,22 +57,15 @@ export default {
       indiciu.asteapta();
     }
 
-    // ---- alegerea vehiculului ----
-    function selectie() {
-      parcheaza(svg, RUNDE_CATE[runda], (w) => desenVehicul(w, locuri(w)), (w, y) => { if (stare === 'alege-vehicul') alege(w, y); });
-      cere('alege-vehicul', 'cate-alege');
-    }
-
-    function alege(ales, y) {
+    function incepe() {
       stare = 'asteapta';
-      indiciu.opreste();
-      v = ales;
+      v = altul(RUNDE_CATE[runda]);
       toate = locuri(v);
       inDouaParti = toate.length > 5;
       asezate = [];
       $('#vehicul').innerHTML = `${desenVehicul(v, toate)}<g id="total"><circle class="eticheta" r="50"/><text class="cifra" dy=".35em"></text></g>`;
       gsap.set('#total', { autoAlpha: 0 });
-      aduLaMijloc(svg, v, poz, aseaza, y);
+      intraVehiculul(poz, aseaza);
 
       const goale = svg.querySelectorAll('#vehicul .locuri > g');
       toate.forEach((l, i) => { l.el = goale[i]; });
@@ -83,7 +75,7 @@ export default {
       active = inDouaParti ? toate.filter((l) => l.parte === 0) : toate;
       n = active.length;
       gresite = 0;
-      dupa(0.7, () => {
+      dupa(1.2, () => {
         lumineaza();
         cere('numara', inDouaParti ? 'cate-parte' : 'cate-numara');
       });
@@ -264,14 +256,13 @@ export default {
 
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
-      if (stare === 'alege-vehicul') svg.querySelector('.rand').dispatchEvent(new Event('pointerdown'));
-      else if (stare === 'numara') active.filter((l) => !l.facut).forEach(atinsLoc);
+      if (stare === 'numara') active.filter((l) => !l.facut).forEach(atinsLoc);
       else if (stare === 'alege-lada') raspuns(lazi.find((p) => p.cifra === n));
       else if (stare === 'alege-total') raspundeTotalul();
       else if (stare === 'completeaza') active.filter((l) => !l.facut).forEach(atinsLoc);
     };
 
-    selectie();
+    incepe();
   },
 
   opreste() { indiciu?.opreste(); },
