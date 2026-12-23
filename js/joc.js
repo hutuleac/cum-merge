@@ -5,6 +5,7 @@ import * as voce from './voce.js';
 import { cuDesene } from './replici.js';
 import * as progres from './progres.js';
 import { arataRunde } from './runde.js';
+import { artificii } from './sarbatoare.js';
 import roti from './scene/roti.js';
 import cate from './scene/cate.js';
 import { remorca, perechi } from './aduna.js';
@@ -56,7 +57,7 @@ function gata() {
   progres.terminata(scena.id, runda);
   if (runda + 1 < scena.runde) { porneste(scena, runda + 1); return; }
   alegeRunda(true);
-  bravo();
+  artificii(svg);
 }
 
 function alegeRunda(final = false) {

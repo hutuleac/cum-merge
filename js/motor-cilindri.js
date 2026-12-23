@@ -6,6 +6,7 @@ import { creeazaIndiciu } from './indiciu.js';
 import { arataMana, ascundeMana } from './mana.js';
 import { sapcaZboara } from './viu.js';
 import * as sunet from './sunet.js';
+import { rundaGata } from './sarbatoare.js';
 
 export const REPLICI = ['motor-care-2', 'motor-care-4', 'motor-pe-rand'];
 const AX = 420, R = 52, BIELA = 132, CHIULASA = 164, CAP = 30, SEMI = 58;
@@ -97,7 +98,7 @@ export function porneste(svg, { voce, gata, cilindri }) {
     gsap.to(p, {
       t: 1, duration: 6, ease: 'power1.in',
       onUpdate() { m.u = de + p.t * 7200; aseaza(); sunet.bucla('motor', p.t); $('#sofer').setAttribute('transform', `translate(566 ${822 + 4 * p.t * Math.sin(this.time() * 40)}) scale(1.05)`); },
-      onComplete() { stare = 'gata'; sapcaZboara(svg); sunet.claxon(); gsap.delayedCall(1.8, gata); },
+      onComplete() { stare = 'gata'; sapcaZboara(svg); rundaGata(svg, gata); gsap.delayedCall(2.6, gata); },
     });
   }
 

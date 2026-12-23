@@ -7,6 +7,7 @@ import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA } from '../desen.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 let indiciu = null;
 
@@ -138,7 +139,7 @@ export default {
     function intreabaTotalul() {
       stare = 'alege-total';
       raspundeTotalul = alegeTotalul(svg, toate.map((l) => ({ x: l.x, y: l.y, cate: 1 })), {
-        voce, indiciu, corect: () => { stare = 'asteapta'; dupa(0.5, () => { spune(`cate-suma-${n}`); dupa(2.6, iesire); }); },
+        voce, indiciu, corect: () => { stare = 'asteapta'; rundaGata(svg, gata); salta(); dupa(0.5, () => { spune(`cate-suma-${n}`); dupa(2.6, iesire); }); },
       });
     }
 
@@ -230,17 +231,23 @@ export default {
       dupa(1.8 + n * 0.9 + 0.3, () => cere('alege-lada', `cate-unde-${n}`));
     }
 
+    // Prin `poz`: `aseaza` rescrie locul vehiculului la fiecare cadru.
+    const salta = () => gsap.to(poz, { y: CY - 26, duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza });
     function corect(p) {
       arataTotal(n);
       active.forEach((l) => l.el.setAttribute('class', 'ocupat'));
       gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
       if (!inDouaParti) {
         spune('cate-toate');
+        rundaGata(svg, gata);
+        salta();
         dupa(2.2, iesire);
         return;
       }
       gsap.to(p.el, { x: CX, y: LADA_Y, duration: 0.4, overwrite: true });
       spune(`nr-${n}`);
+      raspunsBun(svg, { x: CX, y: CY });
+      salta();
       dupa(1.1, () => {
         active = toate.filter((l) => l.parte === 1);
         active.forEach((l) => { l.facut = 0; l.el.setAttribute('class', 'activ'); });

@@ -8,6 +8,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { jucarie } from '../viu.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const L = 140, X0 = 146, Y0 = 88; // căsuțele și colțul hărții
 const TAVI = [270, 566, 862], TAVA_Y = 640;
@@ -19,7 +20,6 @@ const TAP = 14;
 // O zonă de atins pătrată, cu latura dată pe ecran, oricât de mică e harta.
 const zona = (lat) => `<rect class="atins" x="${-lat / 2}" y="${-lat / 2}" width="${lat}" height="${lat}"/>`;
 const MERE = [[-34, -20], [22, -30], [2, 8], [36, 4]];
-const BALOANE = ['#e2402f', '#ffc42e', '#2f7fc1', '#3fbf62', '#f08cc0'];
 
 let indiciu = null;
 
@@ -51,8 +51,7 @@ export default {
       <g id="pisica">${PISICA}${zona(136 / k)}</g>
       <g id="vaca">${VACA}${zona(144 / k)}</g>
       <g class="cladiri">${la(harta.final.c, harta.final.l, `<g id="tinta">${eTren ? GARA : CASA}</g>`)}${la(harta.start.c, harta.start.l, `<g transform="translate(-122 0)">${GARAJ}</g>`)}</g>
-      <g id="trenul-mare">${TREN.map((d, i) => `<g transform="translate(0 ${-i * PAS_VAGON}) rotate(90)">${d}</g>`).join('')}</g>
-      <g id="baloane">${BALOANE.map((c) => `<g><path fill="none" stroke="#23404a" stroke-width="3" d="M0 26Q8 44 0 62"/><ellipse rx="20" ry="26" fill="${c}"/></g>`).join('')}</g></g>
+      <g id="trenul-mare">${TREN.map((d, i) => `<g transform="translate(0 ${-i * PAS_VAGON}) rotate(90)">${d}</g>`).join('')}</g></g>
       <rect class="banc" x="-2000" y="544" width="5200" height="2000"/><rect class="muchie" x="-2000" y="544" width="5200" height="10"/>
       <g id="tavile">${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 80}" width="208" height="172" rx="26"/>`).join('')}</g>
       <g id="piesele">${FELURI.map(() => '<g class="piesa"><rect class="atins" x="-104" y="-80" width="208" height="172"/><g class="desen"></g></g>').join('')}</g>
@@ -65,7 +64,7 @@ export default {
     const poz = { d: 0, bariera: 0 };
     let auzit = 0, puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', trecute = 0, vine = false, indemn = 0;
 
-    gsap.set(['#mana', '#alegeri', '#vaca', '#pisica', '#stropi circle', '#baloane > g', '#loc-liber', '#piesele > g'], { autoAlpha: 0 });
+    gsap.set(['#mana', '#alegeri', '#vaca', '#pisica', '#stropi circle', '#loc-liber', '#piesele > g'], { autoAlpha: 0 });
     gsap.set('#trenul-mare', { x: harta.sina === null ? 0 : mijloc(harta.sina, 0).x, y: -160, autoAlpha: 0 });
 
     // Motorul sau aburii se aud după cât a mers vehiculul, nu după cât ține degetul apăsat.
@@ -212,6 +211,7 @@ export default {
       ascundeTavile();
       const u = undeDuce(harta, puse);
       $('#capat-final').innerHTML = la(harta.final.c, harta.final.l, iesire((u.dir + 2) % 4));
+      raspunsBun(svg, peEcran(mijloc(harta.final.c, harta.final.l)));
       gsap.delayedCall(0.6, conduci);
     }
 
@@ -333,7 +333,7 @@ export default {
       gsap.fromTo('#tinta', { scale: 1, transformOrigin: '50% 100%' }, { scale: 1.18, duration: 0.2, repeat: 5, yoyo: true });
       const p = mijloc(harta.final.c, harta.final.l);
       if (harta.pisica) gsap.fromTo('#pisica', { x: p.x - 40, y: p.y - 30, scale: 0.4, autoAlpha: 1 }, { x: p.x - 86, y: p.y + 20, scale: 1, duration: 0.6, ease: 'bounce.out', onComplete: cheama });
-      svg.querySelectorAll('#baloane > g').forEach((el, i) => gsap.fromTo(el, { x: p.x + (i - 2) * 26, y: p.y - 20, autoAlpha: 1 }, { x: p.x + (i - 2) * 58, y: -180, duration: 2.6 + (i % 3) * 0.4, delay: 0.15 * i, ease: 'sine.in' }));
+      rundaGata(svg);
       gsap.to('#alegeri', { autoAlpha: 1, duration: 0.3, delay: 1 });
       gsap.delayedCall(1.2, () => { stare = 'alege'; indiciu.asteapta(); });
     }

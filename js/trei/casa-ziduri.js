@@ -104,7 +104,7 @@ export function zidurile(A) {
       pleacaMingea();
       bucati.forEach((o) => gsap.to(o.position, { z: o.v.z - 0.05 * (o.r / 3), duration: 0.07, repeat: 3, yoyo: true }));
       voce.spune('casa-tine', false);
-      sunet.bravo();
+      A.bine(tinta);
       gsap.delayedCall(2.4, () => { for (let r = 1; r < SUS_PROBA; r++) scena.add(randul(r)); bucati.forEach(A.sterge); creste(); });
     }
     function cade() {

@@ -9,6 +9,7 @@ import { amesteca } from '../logica.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const TAP = 10, MASA_Z = -3, TAVA_Y = -0.53, MIC = 0.5, STRALUCIRE = '#ffb020';
 // Pe tavă, piesele se văd cam la fel de mari și stau pe mijloc.
@@ -291,9 +292,10 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sunet.prinde();
     if (ordine) {
       ordine.shift();
-      if (ordine.length) { stare = 'potriveste'; indiciu.asteapta(); } else porneste3d();
+      if (ordine.length) { raspunsBun(svg, L.peEcran(loc)); stare = 'potriveste'; indiciu.asteapta(); } else porneste3d();
       return;
     }
+    raspunsBun(svg, L.peEcran(loc));
     if (p === capac) { laStrans(); return; }
     golesteTava();
     if (cer.capac) { lista = [capac]; cere('potriveste', 'desfa-inchide'); return; }
@@ -332,6 +334,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
           sunet.buf();
           gsap.fromTo(o.g.scale, { y: 0.78 }, { y: 0.95, duration: 0.8, ease: 'elastic.out(1.1, 0.35)' });
           voce.spune(`desfa-gata-${o.d.id}`, false);
+          rundaGata(svg, gata);
           gsap.delayedCall(1.6, pleaca);
         },
       });

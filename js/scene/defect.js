@@ -8,6 +8,7 @@ import { arataMana, ascundeMana } from '../mana.js';
 import { atingeri, sapcaZboara } from '../viu.js';
 import { REPARATII, BEC, BIDON, POMPA } from '../reparatii.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const MIJLOC = 500, AX = 150, RAZA = 62, TAVI = [270, 566, 862], TAVA_Y = 632;
 const LASATA = 18; // cât coboară axul când cauciucul e dezumflat
@@ -180,6 +181,7 @@ export default {
       gsap.delayedCall(0.9, () => (ramase.has('baterie') ? sunet.claxonSlab() : sunet.claxon()));
       reparatie = null;
       if (ramase.size) {
+        raspunsBun(svg, { x: MIJLOC, y: DRUM - 180 });
         gsap.fromTo('#sapca', { y: 0 }, { y: -34, duration: 0.2, yoyo: true, repeat: 3, ease: 'power2.out', delay: 0.4 });
         // Mai e ceva: mașina încearcă să plece și nu poate.
         gsap.delayedCall(3, () => { sunet.nuPorneste(); tremura(); });
@@ -187,6 +189,7 @@ export default {
         return;
       }
       mirat(false);
+      rundaGata(svg, gata);
       sapcaZboara(svg, 0.4);
       gsap.to('#lupa', { autoAlpha: 0, duration: 0.3, delay: 2.4 });
       gsap.delayedCall(3, () => {
