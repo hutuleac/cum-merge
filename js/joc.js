@@ -2,6 +2,7 @@ import { arataAcum, arataDevreme } from './indiciu.js';
 import { arataCerinta, ascundeCerinta } from './cerinte.js';
 import { deblocheaza, opresteBucle, bravo, ia, volum, puneVolumul } from './sunet.js';
 import * as voce from './voce.js';
+import { cuDesene } from './replici.js';
 import * as progres from './progres.js';
 import { arataRunde } from './runde.js';
 import roti from './scene/roti.js';
@@ -24,12 +25,7 @@ const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
 const PROBA = cereri.has('proba') || ['localhost', '127.0.0.1'].includes(location.hostname);
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
-// Cerința se aude (dacă există voce) și se vede. Reacțiile doar se aud.
-let ceruta = null;
-const replici = {
-  spune(id, cerinta = true) { voce.spune(id, cerinta); if (cerinta) { ceruta = id; arataCerinta(svg, id); } },
-  repeta() { voce.repeta(); if (scena && ceruta) arataCerinta(svg, ceruta); },
-};
+const replici = cuDesene(voce, (id) => arataCerinta(svg, id));
 let scena = null, runda = 0, ajutat = 0, ceas = null, ascunde = null;
 
 // Oprește indiciile și toate animațiile și replicile programate.
@@ -50,7 +46,7 @@ function porneste(aleasa, r) {
   $('repeta').classList.remove('mic');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
   ajutat = 0;
-  ceruta = null;
+  replici.uita();
   arataDevreme(runda === 0);
   scena.porneste(svg, { voce: replici, runda, gata, acasa });
 }
@@ -75,6 +71,7 @@ function acasa() {
   opreste();
   const venit = !!scena;
   scena = null;
+  replici.uita();
   $('proba').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   $('repeta').classList.add('mic');
   arataReset(true);
