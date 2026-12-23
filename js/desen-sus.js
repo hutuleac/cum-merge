@@ -53,6 +53,13 @@ function marfa(v, s, f) {
 function caroserie(v) {
   const f = v.lung / 2, s = -f;
   if (v.id === 'masina') return caroserieMasina;
+  if (v.remorca) {
+    const d = -20, r = d - v.remorca.lung; // remorca, de la r (spate) la d (față)
+    return `<path class="sasiu" d="M${d - 10} -30 L${d + 80} -7 V7 L${d - 10} 30Z"/>
+      ${dr(r, -84, v.remorca.lung, 168, 8, 'punte')}<path class="scanduri" d="M${r + 8} -42H${d - 8}M${r + 8} 0H${d - 8}M${r + 8} 42H${d - 8}"/>
+      ${dr(r, -72, 9, 28, 4, 'stop')}${dr(r, 44, 9, 28, 4, 'stop')}${marfa(v.remorca, r, d)}
+      <g transform="translate(${v.camion.x} 0)">${caroserie(v.camion)}</g>`;
+  }
   if (v.id === 'autobuz') {
     return `${dr(f - 30, -98, 14, 18, 5, 'oglinda')}${dr(f - 30, 80, 14, 18, 5, 'oglinda')}${dr(s, -84, v.lung, 168, 26, '', '#23a094')}
       ${dr(s + 26, -62, v.lung - 90, 124, 18, 'lumina')}<path class="parbriz" d="M${f - 46} -68 Q${f - 10} -64 ${f - 12} 0 Q${f - 10} 64 ${f - 46} 68 Q${f - 34} 0 ${f - 46} -68Z"/>
@@ -67,10 +74,13 @@ function caroserie(v) {
     ${dr(s, -72, 9, 28, 4, 'stop')}${dr(s, 44, 9, 28, 4, 'stop')}${marfa(v, s, f - 180)}`;
 }
 
+const gol = (y) => `<rect class="gol" x="-46" y="${y - 23}" width="92" height="46" rx="12"/>`;
+export const perecheSus = () => `<g transform="translate(0 -25)">${roataSus()}</g><g transform="translate(0 25)">${roataSus()}</g>`;
+
 export function desenVehicul(v, locuri) {
   return `<g class="tractor"></g>
-    <g>${v.osii.map((o) => dr(o.x - 7, -100, 14, 200, 6, 'osie')).join('')}</g>
-    <g class="locuri">${locuri.map((l) => `<g transform="translate(${l.x} ${l.y})"><rect class="gol" x="-46" y="-23" width="92" height="46" rx="12"/></g>`).join('')}</g>
+    <g>${v.osii.map((o) => dr(o.x - 7, o.dubla ? -150 : -100, 14, o.dubla ? 300 : 200, 6, 'osie')).join('')}</g>
+    <g class="locuri">${locuri.map((l) => `<g transform="translate(${l.x} ${l.y})">${l.cate === 2 ? `<g>${gol(-25)}${gol(25)}</g>` : gol(0)}</g>`).join('')}</g>
     <g class="roti"></g>
     <g>${caroserie(v)}</g>`;
 }

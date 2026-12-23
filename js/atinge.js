@@ -6,6 +6,12 @@ export function punctSvg(svg, x, y) {
   return new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
 }
 
+// Piesele apar pe banc, la locul lor. Nu le aducem din afara ecranului: Chrome nu le mai desenează uneori.
+export function apar(lista) {
+  lista.forEach((p) => gsap.set(p.el, p.acasa));
+  gsap.fromTo(lista.map((p) => p.el), { autoAlpha: 0, scale: 0.6, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: 0.35, stagger: 0.06, ease: 'back.out(1.6)' });
+}
+
 // Piese care se trag SAU se ating. Una singură odată; palma nu contează.
 // Nu muta piesa în DOM în timpul gestului: browserul îl întrerupe.
 // piese: [{ el, acasa: {x, y}, ... }]
