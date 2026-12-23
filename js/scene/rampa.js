@@ -127,9 +127,13 @@ export default {
         $('#steaguri').insertAdjacentHTML('beforeend', `<g data-p="${cheie(aleasa)}" transform="translate(${poz.x} ${DRUM})"><g>${steag(aleasa, cer.alegeDrumul)}</g></g>`);
         gsap.from($('#steaguri').lastElementChild.firstElementChild, { scaleY: 0, transformOrigin: '0% 100%', duration: 0.4, ease: 'back.out(2)' });
       }
+      // Cât a lipsit sau cât a trecut: o săgeată de la mașină la garaj.
+      $('#steaguri').insertAdjacentHTML('beforebegin', `<path id="cat-lipseste" class="balon-lipsa" d="M${poz.x} ${DRUM - 90}Q${(poz.x + tinta) / 2} ${DRUM - 300} ${tinta} ${DRUM - 196}M${tinta - (poz.x < tinta ? 24 : -24)} ${DRUM - 222}L${tinta} ${DRUM - 196}L${tinta - (poz.x < tinta ? 32 : -32)} ${DRUM - 188}"/>`);
+      gsap.from('#cat-lipseste', { opacity: 0, duration: 0.3, repeat: 2, yoyo: true });
       if (poz.x < tinta) sunet.jos(); else sunet.scrasnet();
       voce.spune(id, false);
-      gsap.delayedCall(1.6, () => {
+      gsap.delayedCall(2.2, () => {
+        $('#cat-lipseste')?.remove();
         if (!cer.alegeDrumul) gsap.to(poz, { h: 0, duration: 0.4, onUpdate: aseaza });
         mergi(VARF, {
           duration: 1.3, ease: 'power2.inOut', delay: 0.4,

@@ -40,7 +40,8 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
 | `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
-| `js/cerinte.js` | cerința ca desen, în balonul de sus; id-uri ca replicile, apare singură la `voce.spune(id)` |
+| `js/cerinte.js`, `js/cerinte-bucati.js` | cerința ca desen, în balonul de sus; id-uri ca replicile, apare singură la `voce.spune(id)`; bucățile din care se compun |
+| `js/replici.js` | vocea dată jocurilor: cerința se aude și se vede, reacția doar se aude |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
 | `modele/` | cele trei mașini (GLB, CC BY 4.0) și utilajele (CC0), cu autorii în `SURSE.md` |

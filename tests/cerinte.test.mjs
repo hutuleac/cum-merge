@@ -1,19 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { CERINTE } from '../js/cerinte.js';
 import { creeazaIndiciu, arataDevreme } from '../js/indiciu.js';
 
 const replici = JSON.parse(readFileSync(new URL('../audio/replici.json', import.meta.url), 'utf8'));
 
-test('fiecare desen are o replică, iar roțile, numărătoarea și drumul au toate cerințele desenate', () => {
+// Cerințele din cod: `cere(…, 'id')`, `voce.spune('id')` fără `false` și câmpurile `cere:` din date.
+const fisiere = ['../js/', '../js/scene/', '../js/trei/'].flatMap((d) => readdirSync(new URL(d, import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL(d + f, import.meta.url), 'utf8')));
+const cerute = new Set(fisiere.flatMap((cod) => [...cod.matchAll(/\bcere(?:\(|: )[^;\n]*|voce\.spune\((?![^;\n]*false)[^;\n]*/g)].flatMap(([t]) => [...t.matchAll(/'([a-z]+-[a-z0-9-]+)'/g)].map(([, id]) => id))).filter((id) => replici[id]));
+// Nu cer nimic sau se înțeleg din ecran: cardurile de acasă, butoanele de la final, reacțiile, vehiculul care pleacă singur.
+const FARA_DESEN = ['acasa-cere', 'motor-gata', 'curse-iar', 'curse-impreuna', 'curse-avans-nu', 'curse-ghicit', 'curse-aluneca', 'curse-ajunge',
+  'curse-otel', 'curse-sport', 'curse-iarna', 'curse-greu', 'drum-condu-tren', 'drum-condu-masina', 'casa-lung'];
+
+test('fiecare desen are o replică, iar fiecare cerință are un desen', () => {
   for (const id of Object.keys(CERINTE)) assert.ok(replici[id], id);
-  for (const id of ['roti-cere', 'roti-cere-salt', 'roti-altele', 'roti-compara', 'cate-alege', 'cate-numara', 'cate-parte', 'cate-cealalta', 'total-cate',
-    ...[3, 4, 5, 6].map((n) => `cate-unde-${n}`), 'drum-cere', 'drum-sina', 'drum-trecere', 'drum-vaca']) assert.ok(CERINTE[id], id);
+  assert.ok(cerute.size > 40, String(cerute.size));
+  assert.deepEqual([...cerute].filter((id) => !CERINTE[id] && !FARA_DESEN.includes(id)), []);
 });
 
 test('desenele nu au id-uri: ar încurca piesele din scenă', () => {
-  for (const [id, desen] of Object.entries(CERINTE)) assert.doesNotMatch(desen, /\sid="/, id);
+  for (const [id, desen] of Object.entries(CERINTE)) { assert.doesNotMatch(desen, /\sid="/, id); assert.doesNotMatch(desen, /undefined|NaN|\[object/, id); }
 });
 
 test('mâna vine devreme o singură dată, în prima rundă; apoi la 12 secunde', (t) => {

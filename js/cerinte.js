@@ -1,54 +1,117 @@
 // Cerințele ca desene, pentru jocul fără voce: ce iei → unde îl pui. Aceleași id-uri ca replicile.
-import { desenRoata, MASINA } from './scene/roti.js';
-import { roataSus } from './desen-sus.js';
+// Un desen spune ce e de făcut, nu care e răspunsul.
+import { desenRoata } from './scene/roti.js';
+import { roataSus, perecheSus } from './desen-sus.js';
 import { bucata, vehicul, TRECERE, GARAJ, CASA, GARA, VACA } from './desen-drum.js';
-import { MANA } from './desen.js';
+import { BEC, BIDON, POMPA } from './reparatii.js';
+import * as b from './cerinte-bucati.js';
 
-const X = 566, Y = 76, LAT = 480;
-const la = (x, y, s, desen, clasa = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${clasa}">${desen}</g></g>`;
-const SAGEATA = '<path class="balon-sageata" d="M-26 0H22M6 -16L24 0L6 16"/>';
-const DEGET = MANA.replace(' id="mana"', '');
-const degetul = (x, y) => la(x, y, 0.42, DEGET, 'balon-deget');
+const { la, sageata, deget, loc, golul, trei, LADA } = b;
+const Y = 76, LAT = 480;
 
-// Trei roți diferite, ca să nu arate care e cea bună.
-const ROTI = ['patrata', 'rotunda', 'triunghi'].map((f, i) => la(-198 + i * 56, 0, 0.38, desenRoata(f), 'balon-pleaca')).join('');
-const FARA_ROTI = MASINA.replaceAll(' id="', ' data-id="').replace(/<g data-id="mirat">[\s\S]*?<\/g>/, '');
-const loc = (x, y, plin) => `<rect class="${plin ? 'balon-plin' : 'balon-gol'}" x="${x - 26}" y="${y - 14}" width="52" height="28" rx="9"/>`;
-const LADA = '<rect class="lada" x="-46" y="-40" width="92" height="80" rx="10"/><rect class="balon-gol" x="-28" y="-26" width="56" height="52" rx="10"/>';
+const ROTI = trei(['patrata', 'rotunda', 'triunghi'].map(desenRoata), -198, 56, 0.38);
 // `sus` și `jos`: locurile de pe cele două părți ale vehiculului; true = roata e pusă.
-const sasiu = (sus, jos) => `<rect class="balon-sasiu" x="-105" y="-26" width="210" height="52" rx="14"/>${[sus, jos].map((r, i) => r.map((plin, k) => loc((k - 1) * 66, i ? 40 : -40, plin)).join('')).join('')}`;
+const DA = [true, true, true], NU = [false, false, false];
+const sasiu = (sus, jos) => `<rect class="balon-sasiu" x="-105" y="-26" width="210" height="52" rx="14"/>${[sus, jos].map((r, i) => r.map((pus, k) => loc((k - 1) * 66, i ? 40 : -40, pus)).join('')).join('')}`;
 const numarate = (n) => Array.from({ length: n }, (_, i) => loc(-108 + ((i % 3) - 1) * 62, n > 3 ? (i < 3 ? -20 : 20) : 0, true)).join('');
 
-const roti = `${ROTI}${la(-8, 0, 1, SAGEATA)}${la(132, 20, 0.36, FARA_ROTI)}`;
+const roti = `${ROTI}${sageata(-8)}${la(132, 20, 0.36, b.FARA_ROTI)}`;
 const drum = (tip, start, final) => `${la(-168, 0, 0.8, start)}${['drept', 'drept'].map((f, i) => la(-60 + i * 92, 6, 0.6, bucata(tip, f), 'balon-pleaca')).join('')}${la(166, 0, 0.8, final)}`;
-const unde = (n) => `${numarate(n)}${la(28, 0, 1, SAGEATA)}${la(142, 0, 1.1, LADA)}`;
-const numara = `${la(0, -16, 0.8, sasiu([false, false, false], [true, true, false]))}${degetul(53, 20)}`;
+const unde = (n) => `${numarate(n)}${sageata(28)}${la(142, 0, 1.1, LADA)}`;
+const numara = `${la(0, -16, 0.8, sasiu(NU, [true, true, false]))}${deget(53, 20)}`;
+const laRemorca = `${la(-150, 0, 0.9, roataSus(), 'balon-pleaca')}${sageata(-62)}${la(100, 0, 1, b.TIR)}`;
+const vrem = (n) => `${la(-142, 0, 0.8, b.TIR)}${la(-4, 0, 0.78, LADA, 'balon-pleaca')}${sageata(76)}${la(158, 0, 1, b.bulina(n))}`;
+const rampe = (culoare) => `${trei([26, 40, 54].map(b.pana), -176, 78, 0.95)}${sageata(66)}${la(158, 6, 1, b.garaj(culoare))}`;
+const defect = `${trei([POMPA, BEC, BIDON], -180, 76, 0.5)}${sageata(36)}${la(150, 24, 0.3, b.CU_ROTI)}${la(196, -26, 0.8, b.FUM)}`;
+const roataDintata = (final) => `${trei([12, 20, 30].map(b.dintata), -186, 66, 1)}${sageata(18)}${final}`;
+const masini = (lista, final = b.FINIS) => `${lista}${sageata(96)}${la(156, 0, 1, final)}`;
+const treiMasini = trei([b.ROSIE, b.ALBASTRA, b.GRI].map((c) => b.masina(c)), -178, 98, 0.9, 6);
+const piuliteLipsa = trei([b.cauciuc('M0 -20V20'), '<circle r="30" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><circle r="10" fill="#23404a"/>', b.dintata(26)], -176, 72, 0.9);
+const STEAGURI = ['#d8352a', '#f0b429', '#2f7fe0'].map(b.stegulet);
+const strat = (puse, apa) => `${trei([b.PIETRE, b.FOLIE, b.PLASA], -186, 82, 0.85)}${sageata(50)}${la(158, 0, 0.8, b.straturi(puse, apa))}`;
+const PIATRA = '#c9c6bb', FOLIA = '#2f7fe0';
 
 export const CERINTE = {
   'roti-cere': roti, 'roti-altele': roti, 'roti-compara': roti,
   // Aici se caută roata care sare: mașina e în aer, peste valuri.
-  'roti-cere-salt': `${ROTI}${la(-8, 0, 1, SAGEATA)}<path class="balon-val" d="M62 42q17 -24 35 0t35 0t35 0t35 0"/>${la(132, 6, 0.27, `<g transform="rotate(-12)">${FARA_ROTI}</g>`, 'balon-sare')}`,
-  'cate-alege': `${la(-120, 0, 1, roataSus(), 'balon-pleaca')}${la(-30, 0, 1, SAGEATA)}${la(110, 0, 0.9, sasiu([false, false, false], [false, false, false]))}`,
+  'roti-cere-salt': `${ROTI}${sageata(-8)}<path class="balon-val" d="M62 42q17 -24 35 0t35 0t35 0t35 0"/>${la(132, 6, 0.27, `<g transform="rotate(-12)">${b.FARA_ROTI}</g>`, 'balon-sare')}`,
+
+  'cate-alege': `${la(-120, 0, 1, roataSus(), 'balon-pleaca')}${sageata(-30)}${la(110, 0, 0.9, sasiu(NU, NU))}`,
   'cate-numara': numara, 'cate-parte': numara,
   'cate-unde-3': unde(3), 'cate-unde-4': unde(4), 'cate-unde-5': unde(5), 'cate-unde-6': unde(6),
-  'cate-cealalta': `${la(-150, -30, 0.9, roataSus(), 'balon-pleaca')}${la(-66, -30, 1, SAGEATA)}${la(90, 0, 0.95, sasiu([false, false, false], [true, true, true]))}`,
-  'total-cate': `${la(-110, 0, 0.85, sasiu([true, true, true], [true, true, true]))}${la(28, 0, 1, SAGEATA)}${la(142, 0, 1.1, LADA)}`,
-  'drum-cere': drum('strada', `${GARAJ}`, CASA),
+  'cate-cealalta': `${la(-150, -30, 0.9, roataSus(), 'balon-pleaca')}${sageata(-66, -30)}${la(90, 0, 0.95, sasiu(NU, DA))}`,
+  'total-cate': `${la(-110, 0, 0.85, sasiu(DA, DA))}${sageata(28)}${la(142, 0, 1.1, LADA)}`,
+  'remorca-alege': laRemorca, 'remorca-cere': laRemorca, 'remorca-cere-6': laRemorca,
+  'remorca-vrem-6': vrem(6), 'remorca-vrem-8': vrem(8), 'remorca-vrem-10': vrem(10), 'remorca-vrem-12': vrem(12),
+  ...Object.fromEntries(['perechi-alege', 'perechi-cere'].map((id) => [id, `${la(-140, 0, 0.9, perecheSus(), 'balon-pleaca')}${sageata(-48)}${la(112, 0, 0.62, `<rect class="balon-sasiu" x="-140" y="-34" width="280" height="68" rx="14"/>${[-78, -46, 46, 78].map((y) => golul(-70, y, 80, 28)).join('')}`)}`])),
+
+  'ridica-cere': `${la(-60, 0, 1, b.camion(false))}${la(-70, -16, 0.9, b.CUTIE)}${sageata(70)}${la(146, 0, 1.1, b.CUTIE, 'balon-pleaca')}`,
+  'ridica-incarca': `${la(-150, 0, 1.1, b.CUTIE, 'balon-pleaca')}${sageata(-70)}${la(80, 0, 1, b.camion(true))}`,
+  'ridica-unde': `${la(-90, -6, 1, b.camion(true))}${[-152, -26].map((x) => `<circle class="disc" cx="${x}" cy="51" r="8"/>`).join('')}${sageata(48)}${la(146, 0, 1, LADA)}`,
+
+  'rampa-cere': rampe(), 'rampa-gheata': rampe('#9fd8f2'), 'rampa-nisip': rampe('#e3bd6a'),
+  'rampa-drum': `${trei(['normal', 'gheata', 'nisip'].map(b.petic), -180, 82, 0.42)}${sageata(66)}${la(158, 6, 1, b.garaj())}`,
+
+  'defect-cere': defect, 'defect-inca': defect, 'defect-altceva': defect,
+  'defect-umfla': `${la(-70, 0, 0.7, POMPA, 'balon-pleaca')}${sageata(10)}${la(100, 0, 0.75, desenRoata('rotunda'))}`,
+  'defect-toarna': `${la(-60, -6, 0.75, `<g transform="rotate(50)">${BIDON}</g>`, 'balon-pleaca')}${la(6, 18, 1, b.PIC)}${la(80, 14, 0.8, b.MOTOR)}`,
+  'defect-insurubeaza': `${la(0, 4, 0.72, BEC)}${la(0, -4, 1, b.invarte(56))}${deget(58, 6)}`,
+  'defect-leaga': `${la(0, 10, 0.9, b.BATERIE)}${b.FIRE}`,
+
+  'motor-invarte': `${b.MANIVELA}${b.invarte(56)}${deget(4, 24)}`,
+  'motor-scanteie': `${la(0, 6, 0.85, b.cilindru(true))}${la(-62, -20, 1, b.SCANTEIE)}${deget(10, -24)}`,
+  'motor-maneta': `<path stroke="#8fb9c9" stroke-width="16" stroke-linecap="round" d="M-120 0H60"/><circle cx="-60" r="24" fill="#e2402f"/>${sageata(4)}${deget(-56, 4)}${la(142, 0, 0.75, desenRoata('rotunda'))}`,
+  'motor-benzina': `${la(-60, -6, 0.75, `<g transform="rotate(50)">${BIDON}</g>`, 'balon-pleaca')}${sageata(16)}${la(110, 6, 0.8, b.cilindru(false))}`,
+  'motor-monteaza': `${trei(['<rect x="-28" y="-20" width="56" height="40" rx="5" fill="#9aa5aa" stroke="#4d5a60" stroke-width="5"/>', b.MANIVELA, b.SCANTEIE], -176, 78, 0.75)}${sageata(50)}${golul(140, 0, 90, 90)}`,
+  ...Object.fromEntries(['motor-care-2', 'motor-care-4'].map((id) => [id, `${la(-90, 6, 0.8, b.cilindru(true))}${b.susJos(-160, true)}${sageata(0)}${la(90, 6, 0.8, b.cilindru(true))}${la(150, -10, 1, b.SCANTEIE)}${deget(94, -34)}`])),
+  'motor-deal': roataDintata(`${la(136, 0, 0.85, b.deal(6))}${la(96, 8, 0.12, `<g transform="rotate(-20)">${b.CU_ROTI}</g>`, 'balon-pleaca')}${la(182, -14, 0.5, b.FINIS)}`),
+  'motor-intrece': roataDintata(`${la(120, 24, 0.19, b.CU_ROTI, 'balon-pleaca')}${la(82, -28, 0.42, VACA)}${la(186, 0, 0.8, b.FINIS)}`),
+
+  'desfa-alege': `${trei([b.ROSIE, b.GRI, b.ALBASTRA].map((c) => b.masina(c)), -120, 120, 1)}${deget(4, 8)}`,
+  'desfa-cauta': `${la(0, 6, 0.75, b.MOTOR)}${golul(20, 10, 26, 26)}${b.invarte(58)}`,
+  'desfa-piesa': `${piuliteLipsa}${sageata(46)}${la(142, 6, 0.95, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
+
+  'curse-alege': masini(treiMasini),
+  'curse-maxim': masini(`${la(-120, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ROSIE, 8)}`, 'balon-pleaca')}${la(14, 0, 1, b.masina(b.GRI), 'balon-pleaca')}`),
+  'curse-remorca': masini(`${la(-176, 0, 1, b.masina(b.ALBASTRA), 'balon-pleaca')}${la(0, 0, 1, `<path fill="#c98f4e" stroke="#23404a" stroke-width="4" d="M-108 -14H-58V12H-108Z"/><circle cx="-82" cy="16" r="10" fill="#2f3437"/><path stroke="#23404a" stroke-width="5" d="M-58 8H-44"/>${b.masina(b.GRI)}`, 'balon-pleaca')}`),
+  'curse-deal': `${treiMasini}${la(150, 0, 0.8, b.deal(6))}${la(190, -24, 0.5, b.FINIS)}`,
+  'curse-semafor': `${b.SEMAFOR}${deget(62, 10)}`,
+  'curse-frana-incet': `${la(-110, 0, 1.1, b.masina(b.ROSIE), 'balon-pleaca')}${sageata(0)}${la(110, 0, 1.1, golul(0, 0, 100, 50))}`,
+  'curse-frana': `${la(-130, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ROSIE, 8)}`, 'balon-pleaca')}${sageata(-42)}${STEAGURI.map((d, i) => la(34 + i * 62, 0, 1, d)).join('')}${deget(98, 10)}`,
+  'curse-zapada': `${trei([b.cauciuc('M-14 -18L0 -26L14 -18M-14 0L0 -8L14 0M-14 18L0 10L14 18'), b.cauciuc('M-8 -26V26M8 -26V26'), b.cauciuc('')], -176, 66, 1)}${sageata(26)}${la(134, 4, 1.2, b.masina(b.ALBASTRA))}<path stroke="#9fd8f2" stroke-width="10" stroke-linecap="round" d="M70 42H200"/>`,
+  'curse-avans': `${STEAGURI.map((d, i) => la(-196 + i * 58, 0, 0.9, d)).join('')}${deget(-124, 10)}${sageata(-8)}${la(74, -20, 0.75, b.masina(b.GRI))}${la(74, 26, 0.75, b.masina(b.ALBASTRA))}${la(150, 0, 1, b.FINIS)}`,
+  'curse-drum': `${trei(['normal', 'gheata', 'nisip'].map(b.petic), -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,
+
+  'casa-sapa': `${la(-60, 0, 1, b.cupa(false), 'balon-pleaca')}${sageata(4)}${la(130, 0, 0.9, b.GROAPA)}`,
+  'casa-incarca': `${la(-100, 4, 1, b.cupa(true), 'balon-pleaca')}${sageata(-22)}${la(100, 4, 1.1, b.BASCULANTA)}`,
+  'casa-fier': `${la(-110, 0, 1, b.FIER, 'balon-pleaca')}${sageata(-16)}<path fill="none" stroke="${b.PAMANT}" stroke-width="22" d="M52 -36H180V36H52Z"/><path class="balon-gol" d="M58 -36H174"/>`,
+  'casa-toarna': `<path fill="#aab4b8" stroke="#23404a" stroke-width="4" d="M-96 -44L-20 -28V-12L-96 -24Z"/><path fill="none" stroke="#c9ced0" stroke-width="13" stroke-linecap="round" d="M-14 -16Q4 -8 6 14"/><path fill="#c9ced0" d="M-50 18H66V44H-50Z"/><path fill="none" stroke="#c98f4e" stroke-width="9" d="M-56 6V48H72V6"/><circle class="balon-gol" cx="140" cy="-18" r="24"/>${deget(140, -18)}`,
+  'casa-strat': strat([]), 'casa-moale': strat([]), 'casa-piatra': strat([PIATRA]), 'casa-apa': strat([PIATRA], true), 'casa-folie': strat([PIATRA, FOLIA]),
+  'casa-goluri': `${la(-160, 0, 1, b.USA, 'balon-pleaca')}${la(-96, 0, 1, b.GEAM, 'balon-pleaca')}${sageata(-24)}<path fill="#cfc8b8" d="M24 32H206V46H24Z"/>${golul(72, 0, 40, 62)}${golul(154, -8, 60, 46)}`,
+  // Rândul de sus e gol tot, ca să nu arate unde vine cărămida.
+  'casa-caramida': `${la(-126, 0, 1, b.CARAMIDA, 'balon-pleaca')}${sageata(-42)}${la(110, 0, 1, `${b.caramizi(1)}${golul(1, 12, 156, 22)}`)}`,
+  'casa-ridica': `${la(-126, 0, 1, b.CARAMIDA, 'balon-pleaca')}${sageata(-48)}${la(80, 0, 1, b.caramizi(4))}${b.susJos(190, true)}`,
+  'casa-grinda': `${la(-140, 0, 1, '<rect x="-48" y="-9" width="96" height="18" rx="3" fill="#c98f4e" stroke="#8a5f2c" stroke-width="4"/>', 'balon-pleaca')}${sageata(-46)}${la(56, 14, 0.9, b.USA)}${la(150, 4, 0.9, b.GEAM)}${golul(56, -32, 70, 16)}${golul(150, -32, 80, 16)}`,
+
+  'drum-cere': drum('strada', GARAJ, CASA),
   'drum-sina': drum('sina', `<g transform="scale(.9)">${vehicul('sina')[0]}</g>`, GARA),
-  'drum-trecere': `${la(-110, 0, 0.8, TRECERE, 'balon-pleaca')}${la(-10, 0, 1, SAGEATA)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('sina', 'drept')}</g><rect class="balon-gol" x="-50" y="-50" width="100" height="100" rx="14"/>`)}`,
-  'drum-vaca': `${la(0, -4, 1, VACA)}${degetul(20, 6)}`,
+  'drum-trecere': `${la(-110, 0, 0.8, TRECERE, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('sina', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
+  'drum-vaca': `${la(0, -4, 1, VACA)}${deget(20, 6)}`,
 };
 
 // Arată cerința câteva secunde, sus, între butoane. Nu oprește degetul și dispare la prima atingere.
 export function arataCerinta(svg, id) {
   ascundeCerinta(svg);
   if (!CERINTE[id]) return;
-  svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${X} ${Y})"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
+  // La motor, bujiile sunt sus: balonul stă în dreapta sau, la mai mulți cilindri, jos.
+  const [x, y] = id.startsWith('motor-care') ? [860, 656] : id.startsWith('motor-') ? [650, Y] : [566, Y];
+  svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
   const balon = svg.querySelector('#balon');
   gsap.timeline().from(balon, { opacity: 0, duration: 0.25 }).to(balon, { opacity: 0, duration: 0.4, delay: 4.5, onComplete: () => balon.remove() });
   const misca = (clasa, altele) => { const el = balon.querySelectorAll(clasa); if (el.length) gsap.to(el, altele); };
   misca('.balon-pleaca', { x: 14, duration: 0.45, repeat: 9, yoyo: true, stagger: 0.12, ease: 'sine.inOut' });
   misca('.balon-deget', { y: -16, duration: 0.4, repeat: 11, yoyo: true, ease: 'sine.inOut' });
+  misca('.balon-pic', { y: -14, duration: 0.6, repeat: 7, yoyo: true, stagger: 0.15, ease: 'sine.inOut' });
   misca('.balon-sare', { y: -26, duration: 0.35, repeat: 13, yoyo: true, ease: 'power1.out' });
 }
 export const ascundeCerinta = (svg) => svg.querySelector('#balon')?.remove();

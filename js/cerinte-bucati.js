@@ -1,0 +1,73 @@
+// Bucățile din care se compun cerințele desenate. Fără id-uri, ca să nu se încurce cu piesele din scenă.
+import { MASINA, desenRoata } from './scene/roti.js';
+import { MANA } from './desen.js';
+
+export const la = (x, y, s, desen, clasa = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${clasa}">${desen}</g></g>`;
+const linie = (d, culoare = '#23404a', gros = 7) => `<path fill="none" stroke="${culoare}" stroke-width="${gros}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+const plin = (d, culoare) => `<path fill="${culoare}" stroke="#23404a" stroke-width="4" stroke-linejoin="round" d="${d}"/>`;
+
+export const sageata = (x, y = 0) => la(x, y, 1, '<path class="balon-sageata" d="M-26 0H22M6 -16L24 0L6 16"/>');
+export const deget = (x, y) => la(x, y, 0.42, MANA.replace(' id="mana"', ''), 'balon-deget');
+export const golul = (x, y, w, h) => `<rect class="balon-gol" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9"/>`;
+export const loc = (x, y, pus) => (pus ? `<rect class="balon-plin" x="${x - 26}" y="${y - 14}" width="52" height="28" rx="9"/>` : golul(x, y, 52, 28));
+export const LADA = `<rect class="lada" x="-46" y="-40" width="92" height="80" rx="10"/>${golul(0, 0, 56, 52)}`;
+export const bulina = (n) => `<circle class="disc" r="38"/><text class="cifra mica" dy=".35em">${n}</text>`;
+// Trei variante, una lângă alta, care se leagănă pe rând.
+export const trei = (lista, x, pas, s, y = 0) => lista.map((d, i) => la(x + i * pas, y, s, d, 'balon-pleaca')).join('');
+
+const FARA_MIRAT = MASINA.replaceAll(' id="', ' data-id="').replace(/<g data-id="mirat">[\s\S]*?<\/g>/, '');
+export const FARA_ROTI = FARA_MIRAT;
+export const CU_ROTI = `${FARA_MIRAT}${[-150, 150].map((x) => la(x, 0, 1, desenRoata('rotunda'))).join('')}`;
+
+// Remorca văzută de sus: camionul are roți, remorca le așteaptă.
+export const TIR = `<rect class="balon-sasiu" x="-105" y="-20" width="70" height="40" rx="8"/>${linie('M-35 0H-18')}<rect class="balon-sasiu" x="-18" y="-20" width="84" height="40" rx="8"/><rect x="70" y="-20" width="36" height="40" rx="9" fill="#e2402f"/>${[-36, 36].map((y) => `${golul(-70, y, 46, 24)}<rect class="balon-plin" x="-12" y="${y - 12}" width="44" height="24" rx="8"/><rect class="balon-plin" x="60" y="${y - 12}" width="44" height="24" rx="8"/>`).join('')}`;
+
+// Camion din lateral; `sus`: osia din mijloc e ridicată.
+const roata = (x, y) => la(x, y, 0.26, desenRoata('rotunda'));
+export const CUTIE = '<rect x="-24" y="-18" width="48" height="36" rx="5" fill="#2f7fc1" stroke="#23404a" stroke-width="4"/><path d="M-10 -10V10M0 -10V10M10 -10V10" stroke="#23404a" stroke-width="3"/>';
+export const camion = (sus) => `<path fill="#c98f4e" d="M-84 4H44V16H-84Z"/>${plin('M44 16V-34H68Q82 -34 86 -8V16Z', '#e2402f')}${roata(-62, 30)}${roata(-22, sus ? 20 : 30)}${roata(64, 30)}${linie('M-96 49H98', '#4d5459', 6)}`;
+
+export const garaj = (drum = '#5c666b') => `${plin('M-46 -8L0 -44L46 -8Z', '#b3402b')}${plin('M-38 -8H38V40H-38Z', '#e2402f')}<path fill="#7a2a20" d="M-27 4H27V40H-27Z"/>${linie('M-66 44H66', drum, 9)}`;
+export const pana = (h) => `<path class="rampa-lemn" d="M-36 26V${26 - h}H-16L34 26Z"/>`;
+export const petic = (fel) => `<g class="suprafata ${fel}"><rect class="fond-drum" x="-84" y="-40" width="168" height="92" rx="14"/><path class="semne-drum" d="M-60 -18H-20M4 6H50M-46 30H0"/></g>`;
+export const FUM = '<circle class="abur" cx="0" cy="0" r="9"/><circle class="abur" cx="12" cy="-18" r="13"/>';
+
+export const invarte = (r) => linie(`M${-r} 0A${r} ${r} 0 1 1 ${-r * 0.5} ${r * 0.87}M${-r * 0.5 + 18} ${r * 0.87 - 14}L${-r * 0.5} ${r * 0.87}L${-r * 0.5 + 20} ${r * 0.87 + 10}`, '#2f8f5b', 8);
+export const BATERIE = `<rect x="-52" y="-16" width="104" height="54" rx="8" fill="#3d7a4f" stroke="#23404a" stroke-width="4"/><circle cx="-28" cy="-20" r="11" fill="#e2402f"/><circle cx="28" cy="-20" r="11" fill="#23404a"/>`;
+export const FIRE = `${linie('M-120 -40Q-70 -70 -28 -24', '#e2402f', 8)}${linie('M120 -40Q70 -70 28 -24', '#23404a', 8)}<circle cx="-124" cy="-34" r="13" fill="#e2402f"/><circle cx="124" cy="-34" r="13" fill="#23404a"/>`;
+export const PIC = '<path fill="#4aa5d0" d="M0 -14Q12 2 0 10Q-12 2 0 -14Z"/>';
+export const SCANTEIE = '<path fill="#ffc42e" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M6 -24L-14 4H0L-6 24L16 -6H2Z"/>';
+
+// Cilindrul cu pistonul sus sau jos și bujia deasupra.
+export const cilindru = (sus) => `<rect x="-34" y="-28" width="68" height="76" rx="5" fill="#8fd0ee" stroke="#4d5a60" stroke-width="7"/><rect x="-9" y="-54" width="18" height="26" rx="4" fill="#fff" stroke="#23404a" stroke-width="4"/><rect x="-30" y="${sus ? -8 : 22}" width="60" height="22" fill="#9aa5aa" stroke="#4d5a60" stroke-width="3"/>${linie(`M0 ${sus ? 14 : 40}V56`, '#4d5a60', 9)}`;
+export const MANIVELA = '<circle r="40" fill="#e2402f" stroke="#b7c0c4" stroke-width="9"/><circle r="13" fill="#6d787d"/><circle cy="26" r="10" fill="#ffd23c" stroke="#23404a" stroke-width="3"/>';
+export const dintata = (r) => `<path fill="#7b878c" stroke="#4d5a60" stroke-width="3" stroke-linejoin="round" d="${Array.from({ length: Math.round(r / 2.2) * 4 }, (_, i, t = Math.round(r / 2.2) * 4) => { const a = (i * 2 * Math.PI) / t, q = i % 4 < 2 ? r + 5 : r - 2; return `${i ? 'L' : 'M'}${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a)).toFixed(1)}`; }).join('')}Z"/><circle r="5" fill="#e2402f"/>`;
+export const MOTOR = `<rect x="-52" y="-30" width="104" height="66" rx="10" fill="#6d787d" stroke="#23404a" stroke-width="5"/>${linie('M-34 -44V-30M0 -44V-30M34 -44V-30', '#23404a', 13)}`;
+
+const PATRATELE = Array.from({ length: 12 }, (_, i) => `<rect x="${(i % 4) * 13}" y="${Math.floor(i / 4) * 13}" width="13" height="13" fill="${(i + Math.floor(i / 4)) % 2 ? '#fff' : '#23404a'}"/>`).join('');
+export const FINIS = `${linie('M0 44V-46')}<g transform="translate(3 -46)">${PATRATELE}<path fill="none" stroke="#23404a" stroke-width="3" d="M0 0H52V39H0Z"/></g>`;
+export const stegulet = (c) => `${linie('M0 40V-40', '#23404a', 6)}${plin('M2 -40H40V-12H2Z', c)}`;
+// Mașinile de la curse, după culoare.
+export const masina = (c, x = 0) => `<g transform="translate(${x} 0)">${plin('M-44 14V-2Q-42 -10 -26 -12L-12 -28H14L28 -11Q44 -9 45 2V14Z', c)}<path fill="#dff1f8" d="M-14 -13L-7 -23H11L19 -13Z"/><circle cx="-24" cy="15" r="11" fill="#2f3437"/><circle cx="24" cy="15" r="11" fill="#2f3437"/><circle cx="-24" cy="15" r="4" fill="#fff"/><circle cx="24" cy="15" r="4" fill="#fff"/></g>`;
+export const ROSIE = '#d8352a', ALBASTRA = '#2f63c1', GRI = '#8d989d';
+export const VITEZA = linie('M-12 -16H-40M-8 0H-48M-12 16H-36', '#8fb9c9', 6);
+export const cauciuc = (d) => `<rect x="-20" y="-32" width="40" height="64" rx="9" fill="#23282b"/>${linie(d, '#8d989d', 4)}`;
+export const SEMAFOR = `<rect x="-92" y="-32" width="184" height="64" rx="32" fill="#23404a"/>${['#e2402f', '#ffc42e', '#3fbf62'].map((c, i) => `<circle cx="${(i - 1) * 58}" r="23" fill="${c}"/>`).join('')}`;
+export const deal = (sus) => `<path fill="#8dce97" stroke="#5c666b" stroke-width="6" stroke-linejoin="round" d="M-90 46Q-40 44 0 ${sus} T80 ${sus - 16}V46Z"/>`;
+
+// Șantierul
+export const PAMANT = '#8a5a3c';
+export const cupa = (plina) => `${linie('M30 -52L6 -24', '#f0b429', 13)}${plina ? `<path fill="${PAMANT}" d="M-30 -10Q-6 -40 24 -12Z"/>` : ''}${plin('M-32 -10H28Q30 24 4 28H-8Q-30 20 -32 -10Z', '#4d5459')}`;
+export const GROAPA = `<path fill="${PAMANT}" d="M-86 -14H-52V32H52V-14H86V50H-86Z"/>`;
+export const BASCULANTA = `${plin('M-70 -26H26L18 16H-62Z', '#f0a07c')}${plin('M32 16V-20H54Q66 -18 70 0V16Z', '#f0a07c')}${[-44, 0, 50].map((x) => `<circle cx="${x}" cy="22" r="12" fill="#2f3437"/><circle cx="${x}" cy="22" r="4" fill="#fff"/>`).join('')}`;
+export const FIER = linie('M-44 -12H44M-44 12H44M-34 -12V12M-12 -12V12M12 -12V12M34 -12V12', '#c4552f', 5);
+export const PIETRE = [[-24, 18], [0, 18], [24, 18], [-12, 0], [12, 0], [0, -18]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#c9c6bb" stroke="#6d787d" stroke-width="3"/>`).join('');
+export const FOLIE = '<rect x="-40" y="-15" width="80" height="30" rx="14" fill="#2f7fe0" stroke="#23404a" stroke-width="4"/><circle cx="26" r="7" fill="#9cc6f5"/>';
+export const PLASA = linie('M-30 -30H30M-30 -10H30M-30 10H30M-30 30H30M-30 -30V30M-10 -30V30M10 -30V30M30 -30V30', '#c4552f', 4);
+// Groapa cu straturile puse; următorul e gol.
+export const straturi = (puse, apa) => `${GROAPA}${puse.map((c, i) => `<rect x="-52" y="${20 - i * 14}" width="104" height="12" fill="${c}"/>`).join('')}${golul(0, 25 - puse.length * 14, 100, 14)}${apa ? [-34, 0, 34].map((x) => la(x, 26, 0.9, PIC, 'balon-pic')).join('') : ''}`;
+export const caramizi = (randuri, x0 = -78) => Array.from({ length: randuri }, (_, r) => Array.from({ length: r % 2 ? 3 : 4 }, (_, i) => `<rect x="${x0 + i * 40 + (r % 2 ? 20 : 0)}" y="${28 - r * 21}" width="37" height="18" rx="2" fill="#c4643c"/>`).join('')).join('');
+export const CARAMIDA = '<rect x="-30" y="-15" width="60" height="30" rx="4" fill="#c4643c" stroke="#7d3a20" stroke-width="4"/>';
+export const USA = '<rect x="-17" y="-34" width="34" height="68" rx="3" fill="none" stroke="#c98f4e" stroke-width="8"/>';
+export const GEAM = '<rect x="-25" y="-20" width="50" height="40" rx="3" fill="#cfe6f5" stroke="#c98f4e" stroke-width="8"/>';
+export const susJos = (x, sus) => la(x, 0, 1, sus ? linie('M0 28V-22M-15 -8L0 -26L15 -8') : linie('M0 -28V22M-15 8L0 26L15 8'), sus ? 'balon-sare' : 'balon-pleaca');
