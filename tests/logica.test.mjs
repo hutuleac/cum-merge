@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amesteca, coboara, eGata, ruleaza, variante } from '../js/logica.js';
+import { amesteca, coboara, eAcasa, eGata, ruleaza, variante } from '../js/logica.js';
 
 const aproape = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
 
@@ -103,4 +103,9 @@ test('mașina pornește de sus, trece lin de baza rampei și se oprește unde tr
     assert.ok(y >= x && y - x < 12, `salt la ${i}`);
     x = y;
   }
+});
+
+test('vocea se cere doar pe calculator și în rețeaua de acasă', () => {
+  for (const g of ['localhost', '127.0.0.1', '192.168.1.20', '10.0.0.5', '172.16.0.2', 'mac-ul-meu.local']) assert.ok(eAcasa(g), g);
+  for (const g of ['hutuleac.github.io', '172.32.0.1', '8.8.8.8', '192.168.1.20.example.com', 'local']) assert.ok(!eAcasa(g), g);
 });
