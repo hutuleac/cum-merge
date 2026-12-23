@@ -18,7 +18,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | Învârte manivela și dă scânteia, montează motorul, aprinde doi și patru cilindri, alege roata dințată | Cauză și efect, mecanisme |
 
-Jocurile se aleg din ecranul de acasă, după desen. Fiecare are 6–8 runde, tot mai grele. Butonul cu buline le arată pe toate și orice rundă se poate alege.
+Jocurile se aleg din ecranul de acasă, după desen. Fiecare are 6–8 runde, tot mai grele. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul.
 
 Nu există scor sau „greșit”. Dacă răspunsul nu se potrivește, copilul vede de ce și numărați împreună. Fiecare joc continuă de la runda la care a rămas.
 
@@ -37,7 +37,7 @@ python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
 ```
 
 - `?scena=roti&runda=3`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect` sau `motor` pornește direct o rundă.
-- `?proba` arată două butoane: › face pasul curent, » sare la următorul. Pe `localhost` apar mereu.
+- `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost` și pe o tabletă din aceeași rețea Wi-Fi, cu `python3 tools/tableta.py`.
 
 Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md).

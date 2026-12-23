@@ -1,3 +1,4 @@
+import { arataAcum } from './indiciu.js';
 import { deblocheaza, opresteBucle, bravo } from './sunet.js';
 import * as voce from './voce.js';
 import * as progres from './progres.js';
@@ -19,7 +20,7 @@ const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
 const PROBA = cereri.has('proba') || ['localhost', '127.0.0.1'].includes(location.hostname);
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
-let scena = null, runda = 0;
+let scena = null, runda = 0, ajutat = 0;
 
 // Oprește indiciile și toate animațiile și replicile programate.
 function opreste() {
@@ -36,7 +37,8 @@ function porneste(aleasa, r) {
   progres.inceputa(scena.id, runda);
   $('proba').hidden = !PROBA;
   $('repeta').hidden = !voce.ARE_VOCE;
-  $('acasa').hidden = $('runde').hidden = false;
+  $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
+  ajutat = 0;
   scena.porneste(svg, { voce, runda, gata });
 }
 
@@ -51,7 +53,7 @@ function gata() {
 function alegeRunda() {
   opreste();
   voce.taci();
-  $('proba').hidden = $('repeta').hidden = $('runde').hidden = true;
+  $('proba').hidden = $('repeta').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   arataRunde(svg, { joc: scena.id, total: scena.runde, facute: progres.citeste(scena.id, scena.runde).facute, acum: runda, alege: (r) => porneste(scena, r) });
 }
 
@@ -59,7 +61,7 @@ function acasa() {
   opreste();
   const venit = !!scena;
   scena = null;
-  $('proba').hidden = $('repeta').hidden = $('acasa').hidden = $('runde').hidden = true;
+  $('proba').hidden = $('repeta').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   arataAcasa(svg, (id) => {
     const s = SCENE.find((q) => q.id === id);
     intra(s, progres.citeste(id, s.runde).urmatoarea);
@@ -70,7 +72,7 @@ function acasa() {
 async function intra(aleasa, r) {
   // Jocul pornește chiar dacă sunetul nu răspunde.
   await Promise.race([deblocheaza().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
-  voce.pregateste([...REPLICI, ...SCENE.flatMap((s) => s.replici)]);
+  voce.pregateste([...REPLICI, ...SCENE.flatMap((s) => [`ajutor-${s.id}`, ...s.replici])]);
   porneste(aleasa, r);
 }
 
@@ -81,7 +83,18 @@ if (DIRECT) {
 $('acasa').addEventListener('pointerup', acasa);
 $('runde').addEventListener('pointerup', alegeRunda);
 $('pas').addEventListener('click', () => scena?.pas());
-$('sari').addEventListener('click', () => {
+// Ajutorul: întâi explică și arată gestul; la a doua atingere face pasul, ca nimeni să nu rămână blocat.
+$('ajutor').addEventListener('pointerup', () => {
+  if (!scena) return;
+  const acum = performance.now();
+  if (ajutat && acum - ajutat < 1200) return; // două atingeri grăbite nu dau răspunsul
+  if (ajutat) { ajutat = 0; scena.pas(); return; }
+  ajutat = acum;
+  voce.spune(`ajutor-${scena.id}`, false);
+  arataAcum();
+});
+svg.addEventListener('pointerdown', () => { ajutat = 0; }, true);
+$('sari').addEventListener('pointerup', () => {
   if (!scena) return;
   if (runda + 1 < scena.runde) porneste(scena, runda + 1); else acasa();
 });
