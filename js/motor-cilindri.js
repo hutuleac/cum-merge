@@ -22,7 +22,7 @@ let indiciu = null;
 export const opreste = () => indiciu?.opreste();
 
 export function porneste(svg, { voce, gata, cilindri }) {
-  const decalaje = DECALAJE[cilindri], x = cilindri === 2 ? [270, 470] : [150, 312, 474, 636], cate = cilindri === 2 ? 4 : 6;
+  const decalaje = DECALAJE[cilindri], x = cilindri === 2 ? [270, 470] : [200, 356, 512, 668], cate = cilindri === 2 ? 4 : 6;
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="2000"/><rect class="soclu" x="-2000" y="440" width="5200" height="60"/>
     <rect class="drum" x="-2000" y="${DRUM}" width="5200" height="44"/><rect class="banc" x="-2000" y="544" width="5200" height="2000"/><rect class="muchie" x="-2000" y="544" width="5200" height="10"/>
     <rect class="carter" x="${x[0] - 80}" y="330" width="${x.at(-1) - x[0] + 160}" height="${cilindri === 2 ? 160 : 160}" rx="24"/><path class="arbore" d="M${x[0] - 60} ${AX}H${VOLANT.x}"/>

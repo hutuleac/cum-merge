@@ -9,9 +9,11 @@ const scene = await Promise.all(fisiere.map(async (f) => (await import(new URL(f
 const { remorca, perechi } = await import('../js/aduna.js');
 const { REPLICI } = await import('../js/acasa.js');
 const toate = [...scene, remorca, perechi, { replici: REPLICI }];
+// Orice joc are și o explicație pentru butonul de ajutor.
+const ajutor = [...scene, remorca, perechi].map((s) => `ajutor-${s.id}`);
 
 test('scenele declară exact replicile care există', () => {
-  assert.deepEqual([...new Set(toate.flatMap((s) => s.replici))].sort(), Object.keys(replici).sort());
+  assert.deepEqual([...new Set([...ajutor, ...toate.flatMap((s) => s.replici)])].sort(), Object.keys(replici).sort());
 });
 
 test('replicile rostite în cod sunt declarate de scenă', () => {

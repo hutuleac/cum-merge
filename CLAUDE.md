@@ -10,7 +10,7 @@ Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte
 - Teste: `node --test`
 - Voce, pe Mac: `python3 tools/voce.py`, după orice schimbare în `audio/replici.json`
 - Joc cu voce pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
-- `?scena=<id>&runda=3` pornește direct o rundă; `?proba` arată butoanele de salt (pe localhost apar mereu)
+- `?scena=<id>&runda=3` pornește direct o rundă; `?proba` arată butonul de pas › (pe localhost apar mereu)
 - Publicare: push pe `main`, apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
 
 ## Nu intră niciodată în repo
@@ -36,9 +36,9 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
 | `sunete/` | înregistrările CC0, cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
-O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de butonul ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima duce acasă. O scenă nu pornește singură altă rundă.
+O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima duce acasă. O scenă nu pornește singură altă rundă.
 
-O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json`, iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului.
+O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json` (inclusiv `ajutor-<id>`), iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului.
 
 Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sunet.js`) și sursa în `SURSE.md`. Doar CC0 sau domeniu public. Funcția alege o variantă la întâmplare și are o rezervă din calcule, până se încarcă fișierele.
 
@@ -49,6 +49,8 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Răspunsul nu e mereu cel din mijloc.
 - După 6 secunde repetă vocea, după 12 arată mâna. Mâna nu arată răspunsul.
+- Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
+- Butonul » sare la runda următoare fără s-o noteze ca jucată.
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
 - Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.
 - Mecanismele sunt adevărate: rostogolirea se calculează, iar osiile sunt ca la vehiculele reale.

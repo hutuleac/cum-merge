@@ -75,6 +75,7 @@ export default {
       svg.querySelectorAll('.brat').forEach((el) => el.setAttribute('transform', `rotate(${(1 - poz.bariera) * 90})`));
     }
 
+    const loculLa = (d) => { const { x, y } = peHarta(d); return { x, y }; };
     indiciu = creeazaIndiciu({
       repeta: voce.repeta,
       ascunde: ascundeMana,
@@ -82,8 +83,8 @@ export default {
         if (stare === 'pune') {
           const u = undeDuce(harta, puse), oferite = lista.filter(oferita);
           arataMana(oferite[indemn++ % oferite.length].acasa, mijloc(u.c, u.l));
-        } else if (stare === 'condu' && laVaca()) arataMana(peHarta(vaca));
-        else if (stare === 'condu') arataMana(peHarta(poz.d), peHarta(Math.min(poz.d + 180, sosire())));
+        } else if (stare === 'condu' && laVaca()) arataMana(loculLa(vaca));
+        else if (stare === 'condu') arataMana(loculLa(poz.d), loculLa(Math.min(poz.d + 180, sosire())));
         else arataMana({ x: indemn++ % 2 ? 712 : 420, y: TAVA_Y });
       },
     });

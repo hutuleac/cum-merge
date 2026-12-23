@@ -135,5 +135,14 @@
   "motor-deal-gata": "Roată mică: merge încet, dar urcă!",
   "motor-intrece": "Drum drept! Cu ce roată întreci vaca?",
   "motor-vaca": "A câștigat vaca! Încercăm altă roată?",
-  "motor-rapid-gata": "Roată mare: merge repede! Ai câștigat!"
+  "motor-rapid-gata": "Roată mare: merge repede! Ai câștigat!",
+  "ajutor-roti": "Pune o roată și pornește. Vezi ce face!",
+  "ajutor-cate": "Numără locurile pe rând, cu degetul!",
+  "ajutor-remorca": "Numără toate roțile pe rând, cu degetul!",
+  "ajutor-perechi": "Roțile duble stau câte două. Numără-le!",
+  "ajutor-ridica": "Numără doar roțile care ating drumul!",
+  "ajutor-rampa": "Încearcă una! Vezi unde se oprește mașina.",
+  "ajutor-drum": "Ocolește copacii și apa, bucată cu bucată!",
+  "ajutor-defect": "Uită-te la mașină! Unde e ceva ciudat?",
+  "ajutor-motor": "Urmărește mâna! Fă la fel ca ea."
 }
