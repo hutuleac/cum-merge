@@ -17,6 +17,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, apoi conduce mașina sau trenul | Planificare, orientare |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | Învârte manivela și dă scânteia, montează motorul, aprinde doi și patru cilindri, alege roata dințată | Cauză și efect, mecanisme |
+| **Desfă motorul** (3D) | Alege mașina, rotește motorul cu degetul, găsește locul gol și pune piesa potrivită | Privit din toate părțile, potrivirea formelor, tipuri de motoare |
 
 Jocurile se aleg din ecranul de acasă, după desen. Fiecare are 6–8 runde, tot mai grele. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero.
 
@@ -36,7 +37,7 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti&runda=3`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect` sau `motor` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor` sau `desfa` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost` și pe o tabletă din aceeași rețea Wi-Fi, cu `python3 tools/tableta.py`.
 
@@ -47,5 +48,7 @@ Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md).
 Fără reclame, fără cont. Progresul se ține doar pe dispozitiv.
 
 Sunetele sunt CC0 sau din domeniul public; sursele sunt în [sunete/SURSE.md](sunete/SURSE.md).
+
+Jocul 3D folosește [three.js](https://threejs.org), licență MIT.
 
 Animațiile folosesc [GSAP](https://gsap.com), sub [licența lui standard](https://gsap.com/standard-license).

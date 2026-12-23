@@ -144,5 +144,14 @@
   "ajutor-rampa": "Încearcă una! Vezi unde se oprește mașina.",
   "ajutor-drum": "Ocolește copacii și apa, bucată cu bucată!",
   "ajutor-defect": "Uită-te la mașină! Unde e ceva ciudat?",
-  "ajutor-motor": "Urmărește mâna! Fă la fel ca ea."
+  "ajutor-motor": "Urmărește mâna! Fă la fel ca ea.",
+  "desfa-alege": "Alege o mașină! Îi vedem motorul.",
+  "desfa-cauta": "Rotește motorul! Unde lipsește o piesă?",
+  "desfa-piesa": "Aici! Ce piesă se potrivește?",
+  "desfa-nu": "Nu intră! Încercăm altă piesă?",
+  "desfa-merge": "Merge! Acum îl punem în mașină.",
+  "desfa-gata-sport": "Motorul ei stă în spate. Bravo!",
+  "desfa-gata-berlina": "Motorul ei stă în față. Bravo!",
+  "desfa-gata-otel": "Merge cu electricitate, fără benzină. Bravo!",
+  "ajutor-desfa": "Rotește motorul până vezi cercul galben!"
 }

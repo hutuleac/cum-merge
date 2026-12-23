@@ -27,6 +27,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
+| `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js`, `date.js` (calcule, testate) |
 | `js/runde.js` | bulinele cu rundele unui joc |
 | `js/motor-cilindri.js`, `js/motor-deal.js` | rundele 4–6 din `motor` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
@@ -66,6 +67,14 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; `joc.js` le oprește la ieșire. GSAP nu le oprește.
 - O atingere de joacă (`viu.js`) răspunde doar cu sunet și mișcare: o replică ar întrerupe cerința.
 - `voce.spune(id)` ține minte cerința pentru repetare; pentru reacții folosește `voce.spune(id, false)`.
+
+## 3D
+
+- `lib/three.min.js` e three.js 0.188.0 (MIT), redus la ce folosim. Ca să adaugi o clasă, exporteaz-o dintr-un fișier mic și refă pachetul: `npx esbuild intrare.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.min.js`.
+- Se încarcă abia când e ales jocul. Scena din `js/scene/` nu importă three.js direct: testele o deschid în Node.
+- Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
+- Un singur deget: rotire prin tragere sau atingere. Camera se apropie singură.
+- Mașinile seamănă după siluetă, fără sigle și nume de mărci.
 
 ## Verificare înainte de push
 

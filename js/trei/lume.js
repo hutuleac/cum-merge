@@ -1,0 +1,93 @@
+// Pânza 3D din spatele desenului: lumină, podea, cameră, ce atinge degetul.
+import * as T from '../../lib/three.min.js';
+import { corp, cutie, grup } from './unelte.js';
+import { punctSvg } from '../atinge.js';
+
+const PRIVIRE = 30, RAPORT = 1133 / 744;
+let randare = null, mediu = null;
+
+// O încăpere simplă cu geamuri luminoase, ca metalul să aibă ce oglindi.
+function camera() {
+  const s = new T.Scene(), alb = (i) => new T.MeshBasicMaterial({ color: new T.Color(i, i, i) });
+  s.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: '#8fa3a6', side: 1 })));
+  for (const [l, h, x, y, z, i] of [[8, 0.1, 0, 5.8, 0, 9], [0.1, 5, -9.8, 2, 2, 6], [0.1, 5, 9.8, 1, -3, 4], [6, 3, 1, 2, 9.8, 3]]) {
+    const o = new T.Mesh(new T.BoxGeometry(l, h, l > 1 && h > 1 ? 0.1 : 7), alb(i));
+    o.position.set(x, y, z);
+    s.add(o);
+  }
+  return s;
+}
+
+export function creeazaLumea(svg, panza) {
+  if (!randare) {
+    randare = new T.WebGLRenderer({ canvas: panza, antialias: true });
+    randare.toneMapping = 4; // ACES: metalul luminos nu se arde
+    randare.toneMappingExposure = 0.95;
+    randare.shadowMap.enabled = true;
+    const p = new T.PMREMGenerator(randare);
+    mediu = p.fromScene(camera(), 0.03).texture;
+    p.dispose();
+  }
+  const scena = new T.Scene(), ochi = new T.PerspectiveCamera(PRIVIRE, 1, 0.1, 60), masa = new T.Group();
+  scena.background = new T.Color('#d8ebe9');
+  scena.environment = mediu;
+  scena.environmentIntensity = 0.75;
+  const soare = new T.DirectionalLight('#fff3dc', 2.1);
+  soare.position.set(3.5, 7, 5);
+  soare.castShadow = true;
+  soare.shadow.mapSize.set(1024, 1024);
+  Object.assign(soare.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, far: 20 });
+  soare.shadow.normalBias = 0.03;
+  const podea = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: 0.2 }));
+  podea.rotation.x = -Math.PI / 2;
+  podea.receiveShadow = true;
+  scena.add(soare, new T.HemisphereLight('#ffffff', '#c9b896', 0.5), podea, ochi);
+  ochi.add(masa); // ce stă pe masă rămâne pe loc când camera se apropie
+  ochi.position.set(0, 2.3, 9.4);
+  const tinta = new T.Vector3(0, 1, 0);
+
+  function masoara() {
+    const l = innerWidth, h = innerHeight, a = l / h;
+    randare.setPixelRatio(Math.min(devicePixelRatio, 2));
+    randare.setSize(l, h, false);
+    ochi.aspect = a;
+    // Aceeași parte din scenă încape ca în desenul SVG, orice formă are ecranul.
+    ochi.fov = a >= RAPORT ? PRIVIRE : (2 * Math.atan(Math.tan((PRIVIRE * Math.PI) / 360) * (RAPORT / a)) * 180) / Math.PI;
+    ochi.updateProjectionMatrix();
+  }
+  masoara();
+  addEventListener('resize', masoara);
+  const deseneaza = () => { ochi.lookAt(tinta); randare.render(scena, ochi); };
+
+  const raza = new T.Raycaster(), v2 = new T.Vector2();
+  const spre = (e) => { v2.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); ochi.updateMatrixWorld(); raza.setFromCamera(v2, ochi); return raza; };
+  return {
+    T, scena, masa, ochi, tinta, deseneaza,
+    // Primul obiect din listă atins de deget. `rezerva` = cât de departe de el mai socotim atingerea, în unități SVG.
+    ceAtinge(e, obiecte, rezerva = 0) {
+      const r = spre(e), direct = obiecte.map((o) => ({ o, d: r.intersectObject(o, true)[0]?.distance ?? Infinity })).sort((a, b) => a.d - b.d)[0];
+      if (direct && direct.d < Infinity) return direct.o;
+      const p = punctSvg(svg, e.clientX, e.clientY);
+      const langa = obiecte.map((o) => { const q = this.peEcran(o); return { o, d: Math.hypot(q.x - p.x, q.y - p.y) }; }).sort((a, b) => a.d - b.d)[0];
+      return langa && langa.d < rezerva ? langa.o : null;
+    },
+    // Unde cade degetul pe masă, la adâncimea ei.
+    peMasa(e, z) {
+      const d = spre(e).ray.direction.clone().transformDirection(ochi.matrixWorldInverse);
+      return { x: (d.x * z) / d.z, y: (d.y * z) / d.z };
+    },
+    peEcran(o) {
+      const v = o.getWorldPosition(new T.Vector3());
+      ochi.updateMatrixWorld();
+      v.project(ochi);
+      const p = punctSvg(svg, ((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
+      return { x: p.x, y: p.y };
+    },
+    inchide() {
+      removeEventListener('resize', masoara);
+      scena.traverse((o) => o.geometry?.dispose());
+      soare.shadow.map?.dispose();
+    },
+  };
+}
+export { corp, cutie, grup };
