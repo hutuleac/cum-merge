@@ -34,7 +34,7 @@ let indiciu = null;
 export default {
   id: 'rampa',
   runde: RUNDE.length,
-  replici: ['rampa-cere', 'rampa-gheata', 'rampa-nisip', 'rampa-drum', 'rampa-aluneca', 'rampa-porneste', 'rampa-scurt', 'rampa-lung', 'rampa-bine', 'rampa-cursa', 'rampa-gata'],
+  replici: ['rampa-cere', 'rampa-gheata', 'rampa-nisip', 'rampa-drum', 'rampa-aluneca', 'rampa-porneste', 'rampa-scurt', 'rampa-lung', 'rampa-scurt-drum', 'rampa-lung-drum', 'rampa-bine', 'rampa-cursa', 'rampa-gata'],
 
   porneste(svg, { voce, gata, runda }) {
     const cer = RUNDE[runda], buna = cer.piese[cer.buna], tinta = oprire(buna);
@@ -131,7 +131,7 @@ export default {
         return;
       }
       // Steagul arată până unde a dus-o rampa asta, ca să poată compara.
-      const id = poz.x < tinta ? 'rampa-scurt' : 'rampa-lung';
+      const id = (poz.x < tinta ? 'rampa-scurt' : 'rampa-lung') + (cer.alegeDrumul ? '-drum' : '');
       if (!$(`#steaguri [data-p="${cheie(aleasa)}"]`)) {
         $('#steaguri').insertAdjacentHTML('beforeend', `<g data-p="${cheie(aleasa)}" transform="translate(${poz.x} ${DRUM})"><g>${steag(aleasa, cer.alegeDrumul)}</g></g>`);
         gsap.from($('#steaguri').lastElementChild.firstElementChild, { scaleY: 0, transformOrigin: '0% 100%', duration: 0.4, ease: 'back.out(2)' });
