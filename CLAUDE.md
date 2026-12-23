@@ -59,7 +59,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Alegerea pornește direct urmarea, fără buton de play. „Runda următoare” e mereu săgeata `MAI_DEPARTE` (`js/desen.js`).
 - Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
-- Cel mult 3 variante, cu poziția amestecată. Răspunsul nu e mereu cel din mijloc.
+- Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3 și 5, cu 4–5 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
 - Online nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
 - După 6 secunde repetă vocea, după 12 arată mâna; în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
