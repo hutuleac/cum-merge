@@ -87,6 +87,8 @@ export const FERME = `${ETAJ}${linie('M-76 6L0 -44L76 6M-50 -2V-10M-25 -2V-26M0 
 export const TIGLA = '<path fill="#b8432c" stroke="#23404a" stroke-width="4" stroke-linejoin="round" d="M-30 -24H30V20Q15 34 0 20Q-15 34 -30 20Z"/><path fill="none" stroke="#7a2a1c" stroke-width="4" d="M0 -22V18"/>';
 // Panta, cu un loc jos și unul sus.
 export const PANTA = `${linie('M-86 44L70 -44', '#c98f4e', 12)}<g transform="rotate(-29.4)">${golul(-68, -22, 48, 20)}${golul(56, -12, 48, 20)}</g>`;
+export const USA_PLINA = '<rect x="-20" y="-38" width="40" height="76" rx="3" fill="#2a639f" stroke="#23404a" stroke-width="5"/><circle cx="11" cy="2" r="4" fill="#ffc42e"/>';
+export const GEAM_MIC = '<rect x="-16" y="-16" width="32" height="32" rx="3" fill="#cfe6f5" stroke="#c98f4e" stroke-width="8"/>';
 // O bobină de cupru, văzută din lateral.
 export const BOBINA = `<rect x="-10" y="-34" width="20" height="68" rx="4" fill="#4d5a60"/>${linie('M-20 -20H20M-20 -7H20M-20 7H20M-20 20H20', '#c46a35', 9)}`;
 // Capacul galben, un șurub văzut de sus și garnitura, pentru „Desfă motorul”.

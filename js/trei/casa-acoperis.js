@@ -18,7 +18,7 @@ function patrat() {
 const FORME = { patrat, triunghi: () => Object.assign(grup(ferma()), { culca() {} }) };
 
 export function acoperisul(A) {
-  const { L, scena, bucati, voce } = A, ploaie = creeazaBucati(scena, 90);
+  const { L, scena, bucati, voce } = A, ploaie = creeazaBucati(scena, 90, false);
   let piese = [], tinte = [], pePus = null;
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { if (A.stare === 'tigle') pePus(piese[0], t); }, sus: 0.6, tavan: 9, perete: 4.2, rezerva: 110, aproape: 180 });
   const seteaza = (p, t, f) => { piese = p; tinte = t; pePus = f; };

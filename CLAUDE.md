@@ -31,7 +31,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
-| `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`; ursul e în `casa-urs.js`) |
+| `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`; ursul e în `casa-urs.js`) |
 | `js/trei/santier.js`, `js/trei/casa-straturi.js` | terenul, utilajele și mutatul pieselor, comune oricărei clădiri; straturile casei, fiecare gata făcut |
 | `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul și butoanele de la final |
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |
@@ -94,6 +94,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - O cursă nouă e o linie în `RUNDE` sau `DRUMURI` (`js/curse.js`). Testele cer: sosiri care se deosebesc cu ochiul și câștigătoare diferite.
 - La curse, camera se mișcă odată cu prima mașină și doar își netezește poziția față de ea; netezită față de pistă, rămâne în urmă și taie mașina.
 - `gataPana(n)` (`casa-straturi.js`) desenează tot ce e gata înainte de etapa `n`; sfârșitul unei etape trebuie să arate ca începutul următoarei.
+- La `casa`, cărămizile au culoarea în vârfuri: se lipesc cu `mergeGeometries`, nu cu `topeste()`, care o șterge. Zidurile gata făcute stau în `facut.ziduri`, ca o etapă să le poată mișca.
+- `turnare({ pompa })` toarnă la înălțime, prin furtun. `mutaPiese({ tavan })` spune cât de sus se poate trage o piesă.
+- Vârful casei trebuie să stea sub balonul cu cerința (y > 120), altfel acoperă locul piesei.
 - Utilajele au textură, deci nu trec prin `topeste()`. În fișier, piesele care se mișcă au `extras.piesa` și stau pe articulație, cu forma într-un nod copil: altfel compresia mută articulația în mijlocul formei.
 - Culorile de pe șantier se aleg mai închise decât par: soarele și cerul le deschid mult.
 - `scena3d({ modele })` spune ce modele încarcă jocul; fără el, cele trei mașini.

@@ -1,5 +1,5 @@
 // Șantierul casei, fără DOM: măsuri în metri, groapa, brațul excavatorului, rândurile de cărămidă.
-export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }, { id: 'acoperisul' }];
+export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }, { id: 'acoperisul' }, { id: 'ferestrele' }];
 
 // Casa, măsurată pe din afară. Podeaua e la `podea`; colțurile rămân goale, pentru stâlpii de beton de mai târziu.
 export const CASA = { l: 7.1, a: 5.1, zid: 0.3, podea: 0.28 };
@@ -86,6 +86,13 @@ export const inaltAcoperis = (z) => COAMA - ACOPERIS.panta * Math.abs(z);
 export const ordineTigle = (deJos) => Array.from({ length: ACOPERIS.randuri }, (_, i) => (deJos ? i : ACOPERIS.randuri - 1 - i));
 // Apa curge pe deasupra doar dacă fiecare rând s-a pus după cel de sub el, deci îl acoperă.
 export const tinePloaia = (ordine) => ordine.every((r, i) => i === 0 || r > ordine[i - 1]);
+// Ușa și geamurile: intră în gol doar cele de mărimea lui. Cele mici cad prin el, cele mari nu încap.
+export const marime = (g) => ({ l: g.pana - g.de, h: (g.sus - g.jos) * CARAMIDA.h });
+export function cumIntra(piesa, gol) {
+  const p = marime(piesa), g = marime(gol);
+  if (p.l === g.l && p.h === g.h) return 'bun';
+  return p.l <= g.l && p.h <= g.h ? 'mic' : 'mare';
+}
 // Scuturatul: mișcarea degetului se adună (0…1); o atingere scurtă face cât o treime.
 export const zguduie = (cat, misca) => Math.min(1, cat + Math.abs(misca) / 1500);
 export const ATINGERE = 520;
