@@ -10,7 +10,7 @@ import { atingeri, sapcaZboara } from '../viu.js';
 import * as sunet from '../sunet.js';
 
 const SCARA = 0.34, AX = 150 * SCARA, RAZA = 62 * SCARA;
-const TAVI = [270, 566, 862], TAVA_Y = 632, MIJLOC = 566;
+const TAVI = [270, 566, 862], TAVA_Y = 632;
 
 const pana = (h, s = 1) => `<path class="rampa-lemn" d="M${-160 * s} 0 V${-h * s} H0 L${BAZA * s} 0Z"/><path class="scanduri" d="M${-120 * s} ${-h * s + 8} V-6 M${-60 * s} ${-h * s + 8} V-6 M0 ${-h * s + 8} V-6"/>`;
 const GARAJ_SPATE = `<rect class="garaj-spate" x="-104" y="-112" width="208" height="112"/>`;
@@ -20,7 +20,6 @@ const cheie = (p) => `${p.h}-${p.drum}`;
 const petic = (drum) => `<g class="suprafata ${drum}"><rect class="fond-drum" x="-84" y="-40" width="168" height="92" rx="14"/><path class="semne-drum" d="M-60 -18H-20M4 6H50M-46 30H0"/></g>`;
 const steag = (p, alegeDrumul) => `<path class="bat" d="M0 0V-96"/><path class="fanion" d="M0 -98H76V-46H0Z"/>${alegeDrumul ? `<g transform="translate(38 -74) scale(.38)">${petic(p.drum)}</g>` : `<g transform="translate(34 -52) scale(.17)">${pana(p.h)}</g>`}`;
 const SUPRAFATA = `<g id="suprafata" class="suprafata"><rect class="fond-drum" x="-2000" y="${DRUM}" width="5200" height="44"/><path class="semne-drum" d="${Array.from({ length: 34 }, (_, i) => `M${i * 92 - 900} ${DRUM + 12 + (i % 3) * 9}h${26 + (i % 4) * 9}`).join('')}"/></g>`;
-const BUTON = `<g id="pedala"><rect class="umbra" x="-150" y="-60" width="300" height="136" rx="40"/><rect class="verde" x="-150" y="-70" width="300" height="136" rx="40"/><path class="sageata" d="M-22 -36 L36 -2 L-22 32Z"/></g>`;
 
 // Cele trei rampe una sub alta; bara portocalie arată cât de sus și cât de departe.
 const BENZI = [[80, 176], [130, 372], [180, 620]];
@@ -34,7 +33,7 @@ let indiciu = null;
 export default {
   id: 'rampa',
   runde: RUNDE.length,
-  replici: ['rampa-cere', 'rampa-gheata', 'rampa-nisip', 'rampa-drum', 'rampa-aluneca', 'rampa-porneste', 'rampa-scurt', 'rampa-lung', 'rampa-scurt-drum', 'rampa-lung-drum', 'rampa-bine', 'rampa-cursa', 'rampa-gata'],
+  replici: ['rampa-cere', 'rampa-gheata', 'rampa-nisip', 'rampa-drum', 'rampa-aluneca', 'rampa-scurt', 'rampa-lung', 'rampa-scurt-drum', 'rampa-lung-drum', 'rampa-bine', 'rampa-cursa', 'rampa-gata'],
 
   porneste(svg, { voce, gata, runda }) {
     const cer = RUNDE[runda], buna = cer.piese[cer.buna], tinta = oprire(buna);
@@ -42,13 +41,12 @@ export default {
     const poz = { x: -160, h: 0, grade: 0 };
     svg.innerHTML = `${FUNDAL}${SUPRAFATA}${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}
       <g id="garaj-spate">${GARAJ_SPATE}</g><g id="steaguri"></g><g id="rampa"></g><g id="mica">${MASINA}</g><g id="garaj-fata">${GARAJ_FATA}</g>
-      ${BUTON}<g id="rampele"></g>${MANA}`;
+      <g id="rampele"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     $('#osii').style.display = $('#mirat').style.display = 'none';
     for (const id of ['#roata-spate', '#roata-fata']) $(id).innerHTML = desenRoata('rotunda');
-    gsap.set('#pedala', { x: MIJLOC, y: TAVA_Y, autoAlpha: 0 });
     gsap.set('#mana', { autoAlpha: 0 });
-    atingeri(svg, { activ: () => stare === 'alege' || stare === 'pornire', mica: true });
+    atingeri(svg, { activ: () => stare === 'alege', mica: true });
 
     const drumul = (d) => { $('#suprafata').setAttribute('class', `suprafata ${d}`); };
     drumul(cer.alegeDrumul ? 'normal' : buna.drum);
@@ -70,10 +68,7 @@ export default {
     indiciu = creeazaIndiciu({
       repeta: voce.repeta,
       ascunde: ascundeMana,
-      arata: () => {
-        if (stare === 'pornire') arataMana({ x: MIJLOC, y: TAVA_Y });
-        else arataMana(lista[Math.floor(Math.random() * 3)].acasa, { x: 170, y: DRUM - 40 });
-      },
+      arata: () => arataMana(lista[Math.floor(Math.random() * 3)].acasa, { x: 170, y: DRUM - 40 }),
     });
     svg.onpointerdown = () => indiciu.atins();
 
@@ -104,15 +99,11 @@ export default {
         .to(lista.map((q) => q.el), { autoAlpha: 0, duration: 0.2 })
         .call(() => { sunet.prinde(); drumul(p.drum); })
         .to(poz, { h: p.h, duration: 0.7, ease: 'back.out(1.4)', onUpdate: aseaza })
-        .to('#pedala', { autoAlpha: 1, duration: 0.2 })
-        .call(() => { stare = 'pornire'; voce.spune('rampa-porneste'); indiciu.asteapta(); });
+        .call(pleaca, null, '+=0.4');
     }
 
     function pleaca() {
-      if (stare !== 'pornire') return;
       stare = 'merge';
-      indiciu.opreste();
-      gsap.to('#pedala', { autoAlpha: 0, duration: 0.2 });
       if (aleasa.drum === 'gheata') { sunet.sus(); gsap.delayedCall(1, () => voce.spune('rampa-aluneca', false)); } else sunet.vruum();
       const c = proba(aleasa.h, aleasa.drum), m = { t: 0 };
       gsap.to(m, {
@@ -187,11 +178,9 @@ export default {
       });
     }
 
-    $('#pedala').addEventListener('pointerdown', pleaca);
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
       if (stare === 'alege') monteaza(lista.find((p) => cheie(p) === cheie(buna)));
-      else pleaca();
     };
     incepe();
   },

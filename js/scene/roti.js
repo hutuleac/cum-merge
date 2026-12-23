@@ -75,21 +75,18 @@ export const MASINA_MICA = `${MASINA.replaceAll(' id="', ' data-id="').replace(/
 
 const CRICURI = `<g id="cricuri"><path class="cric" d="M516 ${CRIC + 14} H616 M566 ${CRIC + 14} V${DRUM - 12}"/><rect class="talpa" x="510" y="${DRUM - 14}" width="112" height="14" rx="5"/></g>`;
 
-const BUTON = `<g id="pedala"><rect class="umbra" x="-150" y="-60" width="300" height="136" rx="40"/><rect class="verde" x="-150" y="-70" width="300" height="136" rx="40"/>
-  <path class="sageata" d="M-22 -36 L36 -2 L-22 32Z"/></g>`;
-
 let indiciu = null;
 
 export default {
   id: 'roti',
   runde: RUNDE.length,
-  replici: ['roti-cere', 'roti-cere-salt', 'roti-porneste', 'roti-altele', 'roti-compara', 'roti-jumatate', ...new Set(Object.values(SPUNE)), 'roti-gata', 'roti-gata-ax', 'roti-gata-egale', 'roti-gata-salt'],
+  replici: ['roti-cere', 'roti-cere-salt', 'roti-altele', 'roti-compara', 'roti-jumatate', ...new Set(Object.values(SPUNE)), 'roti-gata', 'roti-gata-ax', 'roti-gata-egale', 'roti-gata-salt'],
 
   porneste(svg, { voce, gata, runda }) {
     const cer = RUNDE[runda], ordine = amesteca(cer.piese), pereche = cer.piese.some((p) => p.spate !== p.fata);
     svg.innerHTML = `${FUNDAL}
       <g>${TAVI.map((x) => `<g transform="translate(${x} ${TAVA_Y})"><rect class="tava" x="-104" y="-76" width="208" height="164" rx="26"/></g>`).join('')}</g>
-      <g id="urma"><path class="urma"/><circle class="urma-cap" r="11"/></g>${CRICURI}${MASINA}${BUTON}
+      <g id="urma"><path class="urma"/><circle class="urma-cap" r="11"/></g>${CRICURI}${MASINA}
       <g>${ordine.map((p) => `<g class="piesa" data-forma="${p.id}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${pePiesa(p, pereche)}</g>`).join('')}</g>
       ${MANA}`;
 
@@ -97,7 +94,7 @@ export default {
     const masina = $('#masina');
     const lista = [...svg.querySelectorAll('.piesa')].map((el, i) => ({ el, ...ordine[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
     const probe = [];
-    let stare = 'alege'; // alege → pornire → merge → alege
+    let stare = 'alege'; // alege → montare → merge → alege
     let montata = null;
     let decor = 0;       // cât s-a mutat decorul
     const poz = { x: MIJLOC, y: CRIC, rot: 0 };
@@ -116,7 +113,6 @@ export default {
     aseaza();
     mirat(false);
     lista.forEach((p) => gsap.set(p.el, p.acasa));
-    gsap.set('#pedala', { x: MIJLOC, y: TAVA_Y, autoAlpha: 0 });
     gsap.set(['#mana', '#urma'], { autoAlpha: 0 });
     atingeri(svg, { activ: () => stare !== 'montare' && stare !== 'merge' });
 
@@ -125,15 +121,9 @@ export default {
       ascunde: () => { gsap.killTweensOf('#mana'); gsap.set('#mana', { autoAlpha: 0 }); },
       arata: () => {
         const p = lista.find((q) => !probe.includes(q.id)) ?? lista[0];
-        const tl = gsap.timeline();
-        if (stare === 'pornire') {
-          tl.set('#mana', { x: MIJLOC, y: TAVA_Y + 40 }).to('#mana', { autoAlpha: 1, duration: 0.3 })
-            .to('#mana', { y: TAVA_Y + 8, duration: 0.35, repeat: 3, yoyo: true });
-        } else {
-          tl.set('#mana', p.acasa).to('#mana', { autoAlpha: 1, duration: 0.3 })
-            .to('#mana', { x: MIJLOC - AX, y: CRIC, duration: 1.3, ease: 'power1.inOut' }, '+=0.2');
-        }
-        tl.to('#mana', { autoAlpha: 0, duration: 0.3 }, '+=0.2');
+        gsap.timeline().set('#mana', p.acasa).to('#mana', { autoAlpha: 1, duration: 0.3 })
+          .to('#mana', { x: MIJLOC - AX, y: CRIC, duration: 1.3, ease: 'power1.inOut' }, '+=0.2')
+          .to('#mana', { autoAlpha: 0, duration: 0.3 }, '+=0.2');
       },
     });
     const atins = () => indiciu.atins();
@@ -175,18 +165,11 @@ export default {
         .to(lista.map((q) => q.el), { autoAlpha: 0, duration: 0.2 }, '+=0.1')
         .set('#cricuri', { autoAlpha: 0 })
         .to(poz, { y: pe(p, 0, 0).y, rot: pe(p, 0, 0).rot, duration: 0.35, ease: 'bounce.out', onUpdate: aseaza })
-        .to('#pedala', { autoAlpha: 1, duration: 0.2 })
-        .call(() => {
-          stare = 'pornire';
-          voce.spune('roti-porneste');
-          indiciu.asteapta();
-        });
+        .call(pleaca, null, '+=0.4');
     }
 
     function pleaca() {
-      if (stare !== 'pornire') return;
       stare = 'merge';
-      indiciu.opreste();
       const p = montata, fata = FORME[p.fata], spate = FORME[p.spate];
       const sare = Math.max(salt(fata), salt(spate)) > 3, stramb = p.fata !== p.spate;
       probe.push(p.id);
@@ -201,8 +184,6 @@ export default {
       gsap.set('#urma', { autoAlpha: 1 });
 
       sunet.vruum();
-      gsap.to('#pedala', { y: TAVA_Y + 8, duration: 0.1, yoyo: true, repeat: 1 });
-      gsap.to('#pedala', { autoAlpha: 0, duration: 0.2, delay: 0.25 });
       gsap.delayedCall(sare ? 0.9 : 0.6, () => voce.spune(SPUNE[p.id] ?? 'roti-jumatate', false));
       mirat(sare || stramb);
 
@@ -280,11 +261,9 @@ export default {
       laTinta: ({ x, y }) => Math.abs(x - MIJLOC) < 340 && y < DRUM + 20,
       pus: monteaza,
     });
-    $('#pedala').addEventListener('pointerdown', pleaca);
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
       if (stare === 'alege') monteaza(lista.find((p) => (p.id === cer.buna) === (cer.salt || probe.length > 0)));
-      else pleaca();
     };
     cere(cer.salt ? 'roti-cere-salt' : 'roti-cere');
   },

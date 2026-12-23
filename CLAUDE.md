@@ -54,6 +54,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 ## Reguli de joc
 
 - Totul se înțelege fără citit. O singură cerință odată, cel mult 8 cuvinte.
+- Alegerea pornește direct urmarea, fără buton de play. „Runda următoare” e mereu săgeata `MAI_DEPARTE` (`js/desen.js`).
 - Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Răspunsul nu e mereu cel din mijloc.

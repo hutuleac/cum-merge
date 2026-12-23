@@ -8,7 +8,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 
 | Scena | Ce face copilul | Ce exersează |
 |---|---|---|
-| **Ce roți punem?** | Pune roți rotunde, pătrate, ovale sau inegale și pornește mașina | Forme, cauză și efect |
+| **Ce roți punem?** | Pune roți rotunde, pătrate, ovale sau inegale și vezi cum merge mașina | Forme, cauză și efect |
 | **Câte roți?** | Alege un vehicul, numără locurile goale și găsește lada cu cifra potrivită; la cele mari pune și pe cealaltă parte și alege totalul | Numărat, cifre, adunare |
 | **Ce remorcă tragem?** | Camionul are patru roți; pune roțile remorcii și alege totalul | Adunare |
 | **Roți duble** | Pune roțile câte două și alege totalul | Numărat din doi în doi |
