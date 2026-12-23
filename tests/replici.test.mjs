@@ -19,10 +19,16 @@ test('scenele declară exact replicile care există', () => {
 test('replicile rostite în cod sunt declarate de scenă', () => {
   fisiere.forEach((f, i) => {
     const cod = readFileSync(new URL(f, dosar), 'utf8');
-    for (const [, id] of cod.matchAll(/'((?:roti|cate|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
+    for (const [, id] of cod.matchAll(/'((?:roti|cate|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse|casa)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
   });
 });
 
 test('fiecare replică are cel mult 8 cuvinte', () => {
   for (const [id, text] of Object.entries(replici)) assert.ok(text.split(/\s+/).length <= 8, id);
+});
+
+test('etapele casei rostesc exact replicile declarate', () => {
+  const trei = new URL('../js/trei/', import.meta.url), casa = scene.find((s) => s.id === 'casa');
+  const rostite = readdirSync(trei).filter((f) => f.startsWith('casa')).flatMap((f) => [...readFileSync(new URL(f, trei), 'utf8').matchAll(/'(casa-[a-z-]+)'/g)].map(([, id]) => id));
+  assert.deepEqual([...new Set(rostite)].sort(), [...casa.replici].sort());
 });

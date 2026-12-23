@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare } from '../js/santier.js';
+
+const aproape = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
+
+test('groapa: neatinsă la început, plată la sfârșit, cu pământ întreg pe margine', () => {
+  for (const [x, z] of [[0, 0], [2, 1], [-3, -2]]) { aproape(sapat(x, z, [0, 0, 0, 0]), 0); aproape(sapat(x, z, [1, 1, 1, 1]), GROAPA.adanc); }
+  aproape(sapat(GROAPA.l / 2, 0, [1, 1, 1, 1]), 0);
+});
+test('casa încape în groapă, cu loc de cofraj', () => { assert.ok(GROAPA.l - CASA.l >= 0.6 && GROAPA.a - CASA.a >= 0.6); });
+test('fiecare cupă golește zona ei și lasă zona din colțul opus', () => {
+  ZONE.forEach((z, i) => { const f = [0, 0, 0, 0]; f[i] = 1; assert.ok(sapat(z.x, z.z, f) > 0.89); assert.ok(sapat(-z.x, -z.z, f) < 0.01); });
+});
+test('cupa sapă cea mai apropiată zonă rămasă', () => {
+  assert.equal(zonaLibera(1.5, 1, [0, 0, 0, 0]), 3);
+  assert.equal(zonaLibera(1.5, 1, [0, 0, 0, 1]), 2);
+  assert.equal(zonaLibera(0, 0, [1, 1, 1, 1]), -1);
+});
+test('brațul ajunge unde îl trimitem, cu cotul deasupra', () => {
+  for (const [x, y] of [[5, 0], [6.6, -0.3], [5.5, 3.2]]) {
+    const { ridicat: r, strans: s } = indoaie(x, y), roteste = ([a, b], u) => [a * Math.cos(u) - b * Math.sin(u), a * Math.sin(u) + b * Math.cos(u)];
+    const cot = roteste(BRAT.cot, r), cupa = roteste(BRAT.cupa, r + s);
+    aproape(BRAT.umar[0] + cot[0] + cupa[0], x); aproape(BRAT.umar[1] + cot[1] + cupa[1], y);
+    assert.ok(cot[1] > (y - BRAT.umar[1]) * (cot[0] / (x - BRAT.umar[0])));
+  }
+});
+test('cărămizile umplu exact zidul, fără goluri și grinzi', () => {
+  for (const z of ZIDURI) for (let r = 0; r < RANDURI; r++) for (const tesut of [true, false]) {
+    const gol = [...z.goluri.filter((g) => r >= g.jos && r < g.sus), ...grinzi(z).filter((g) => g.rand === r)].reduce((s, g) => s + g.pana - g.de, 0), b = rand(z, r, tesut);
+    aproape(b.reduce((s, [a, c]) => s + c - a, 0), z.lung - gol);
+    for (const [a, c] of b) assert.ok(c - a > 0.24 && c - a < 0.51);
+  }
+});
+test('țesut, niciun rost nu se continuă pe rândul următor; în linie, aproape toate', () => {
+  for (const z of ZIDURI) assert.equal(rosturiInLinie(z, 0, 3, true), 0, z.id);
+  assert.ok(rosturiInLinie(ZIDURI[0], 0, 3, false) >= 27);
+});
+test('straturile: piatră, folie, plasă; altfel se vede de ce', () => {
+  assert.deepEqual([urmare('piatra', 0), urmare('folie', 1), urmare('plasa', 2)], ['bun', 'bun', 'bun']);
+  assert.deepEqual([urmare('folie', 0), urmare('plasa', 0), urmare('plasa', 1)], ['moale', 'moale', 'apa']);
+});
+
+// Utilajele: piesele care se mișcă stau pe articulații, iar brațul e un lanț.
+const surse = readFileSync(new URL('../modele/SURSE.md', import.meta.url), 'utf8');
+const citeste = (id) => { const b = readFileSync(new URL(`../modele/${id}.glb`, import.meta.url)); return { b, j: JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12))) }; };
+for (const [id, piese] of [['excavator', ['upper', 'boom', 'arm', 'bucket']], ['basculanta', ['tipper']], ['betoniera', ['drum']]]) test(`utilajul „${id}” are articulațiile, licența și mărimea bune`, () => {
+  const { b, j } = citeste(id);
+  for (const p of piese) assert.equal(j.nodes.filter((n) => n.extras?.piesa === p).length, 1, p);
+  assert.ok(b.length < 300_000);
+  assert.equal(j.asset.extras.license, 'CC0-1.0');
+  assert.ok(surse.includes(`| ${id}.glb |`));
+});
+test('brațul din model are măsurile din calcul', () => {
+  const { j } = citeste('excavator'), n = (p) => j.nodes.find((q) => q.extras?.piesa === p), copil = (a, b) => n(a).children.includes(j.nodes.indexOf(n(b)));
+  assert.ok(copil('upper', 'boom') && copil('boom', 'arm') && copil('arm', 'bucket'));
+  aproape(n('boom').translation[2], BRAT.umar[0], 0.01); aproape(n('upper').translation[1] + n('boom').translation[1], BRAT.umar[1], 0.01);
+  for (const [p, m] of [['arm', BRAT.cot], ['bucket', BRAT.cupa]]) { aproape(n(p).translation[2], m[0], 0.01); aproape(n(p).translation[1], m[1], 0.01); }
+});

@@ -1,9 +1,12 @@
-// Învelișul oricărui joc 3D: biblioteca și mașinile se încarcă abia când e ales, ca restul să pornească repede.
+// Învelișul oricărui joc 3D: biblioteca și modelele se încarcă abia când e ales, ca restul să pornească repede.
+// `modele`: ce modele îi trebuie; fără el, cele trei mașini.
 import { MANA } from './desen.js';
 
 const panza = () => document.getElementById('trei');
 
-export function scena3d({ id, runde, replici, incarca }) {
+const masinile = () => import('./trei/masini.js').then((m) => m.incarcaMasinile());
+
+export function scena3d({ id, runde, replici, incarca, modele = masinile }) {
   let joc = null, rand = 0;
   return {
     id, runde, replici,
@@ -14,7 +17,7 @@ export function scena3d({ id, runde, replici, incarca }) {
       gsap.set('#mana', { autoAlpha: 0 });
       gsap.to('#asteapta', { rotation: 360, svgOrigin: '0 0', duration: 1.2, repeat: -1, ease: 'none' });
       this.pas = () => joc?.pas();
-      Promise.all([incarca(), import('./trei/masini.js').then((m) => m.incarcaMasinile())]).then(([j]) => {
+      Promise.all([incarca(), modele()]).then(([j]) => {
         if (acum !== rand) return; // a ieșit între timp
         panza().hidden = false;
         joc = j.porneste(svg, panza(), { voce, gata, runda });

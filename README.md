@@ -19,6 +19,7 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Cum merge motorul?** | Învârte manivela și dă scânteia, montează motorul, aprinde doi și patru cilindri, alege roata dințată | Cauză și efect, mecanisme |
 | **Desfă motorul** (3D) | Alege mașina, rotește motorul cu degetul, găsește locul gol și pune piesa potrivită | Privit din toate părțile, potrivirea formelor, tipuri de motoare |
 | **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce | Predicție, distanță, viteză și frânare, greutate, aderență |
+| **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, apoi ridică zidurile | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 
 Jocurile se aleg din ecranul de acasă, după desen. Fiecare are 6–8 runde, tot mai grele. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
@@ -52,7 +53,7 @@ Fără reclame, fără cont. Progresul se ține doar pe dispozitiv.
 
 Sunetele sunt CC0 sau din domeniul public; sursele sunt în [sunete/SURSE.md](sunete/SURSE.md).
 
-Mașinile din jocul 3D sunt modele CC BY 4.0 făcute de Karol Miklas / Lionsharp Studios, Martin Trafas și PolyDucky, modificate; detalii în [modele/SURSE.md](modele/SURSE.md).
+Mașinile din jocul 3D sunt modele CC BY 4.0 făcute de Karol Miklas / Lionsharp Studios, Martin Trafas și PolyDucky, modificate, iar utilajele de pe șantier sunt CC0, de la Grab3D; detalii în [modele/SURSE.md](modele/SURSE.md).
 
 Jocul 3D folosește [three.js](https://threejs.org), licență MIT.
 
