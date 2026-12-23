@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE } from '../js/santier.js';
+import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE, ZIDURI_ETAJ, LOC_SCARA, subGol, SPRIJINE, cumTine } from '../js/santier.js';
 
 const aproape = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -27,20 +27,25 @@ test('brațul ajunge unde îl trimitem, cu cotul deasupra', () => {
   }
 });
 test('cărămizile umplu exact zidul, fără goluri și grinzi', () => {
-  for (const z of ZIDURI) for (let r = 0; r < RANDURI; r++) for (const tesut of [true, false]) {
+  for (const z of [...ZIDURI, ...ZIDURI_ETAJ]) for (let r = 0; r < RANDURI; r++) for (const tesut of [true, false]) {
     const gol = [...z.goluri.filter((g) => r >= g.jos && r < g.sus), ...grinzi(z).filter((g) => g.rand === r)].reduce((s, g) => s + g.pana - g.de, 0), b = rand(z, r, tesut);
     aproape(b.reduce((s, [a, c]) => s + c - a, 0), z.lung - gol);
     for (const [a, c] of b) assert.ok(c - a > 0.24 && c - a < 0.51);
   }
 });
 test('țesut, niciun rost nu se continuă pe rândul următor; în linie, aproape toate', () => {
-  for (const z of ZIDURI) assert.equal(rosturiInLinie(z, 0, 3, true), 0, z.id);
+  for (const z of [...ZIDURI, ...ZIDURI_ETAJ]) assert.equal(rosturiInLinie(z, 0, 3, true), 0, z.id);
   assert.ok(rosturiInLinie(ZIDURI[0], 0, 3, false) >= 27);
 });
 test('colțurile rămân goale pentru stâlpi: zidurile se opresc lângă ei', () => {
   assert.equal(new Set(COLTURI.map((c) => `${c.x},${c.z}`)).size, 4);
   for (const { x, z } of COLTURI) { aproape(Math.abs(x) + CASA.zid / 2, CASA.l / 2, 1e-9); aproape(Math.abs(z) + CASA.zid / 2, CASA.a / 2, 1e-9); }
   aproape(ZIDURI[0].lung + 2 * CASA.zid, CASA.l, 1e-9); aproape(ZIDURI[2].lung + 2 * CASA.zid, CASA.a, 1e-9);
+});
+test('planșeul: un singur sprijin ajunge exact, iar scara încape doar sub gol', () => {
+  assert.deepEqual(SPRIJINE.map(cumTine), ['scurt', 'bun', 'lung']);
+  assert.deepEqual(LOC_SCARA.map((l) => subGol(l.x)), LOC_SCARA.map((l) => l.bun));
+  assert.equal(LOC_SCARA.filter((l) => l.bun).length, 1);
 });
 test('scuturatul: trei atingeri sau un dus-întors cu degetul ajung', () => {
   let c = 0; for (let i = 0; i < 2; i++) c = zguduie(c, ATINGERE);

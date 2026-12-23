@@ -1,6 +1,6 @@
 // Straturile casei, de jos în sus. Fiecare funcție întoarce stratul terminat, la locul lui.
 import { S, T, grup, cutie, cilindru, corp, sir, topeste, intins, prinde } from './santier.js';
-import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, COLTURI, CENTURA, SUS_ZID, rand, grinzi } from '../santier.js';
+import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, ZIDURI_ETAJ, COLTURI, CENTURA, SUS_ZID, PLANSEU, ETAJ, SCARA, LOC_SCARA, GOL_SCARA, rand, grinzi } from '../santier.js';
 
 const FUND = -GROAPA.adanc, LAT = 0.5, L = CASA.l + 0.2, A = CASA.a + 0.2; // fundația iese puțin de sub zid
 export const SUS_FUNDATIE = 0.1;
@@ -67,22 +67,22 @@ export const LOC_ZID = { fata: [-X + GRZ, Z - g2, 0], spate: [-X + GRZ, -Z + g2,
 // Un punct de pe zidul din față: `u` de-a lungul lui, rândul `r`.
 export const peFata = (u, r = 0) => new T.Vector3(LOC_ZID.fata[0] + u, CASA.podea + r * CARAMIDA.h, LOC_ZID.fata[1]);
 // Un rând întreg, pe toate cele patru ziduri, într-o singură bucată.
-export function randul(r, fara = null) {
-  const g = T.mergeGeometries(ZIDURI.filter((z) => z.id !== fara).flatMap((zid, k) => {
+export function randul(r, fara = null, lista = ZIDURI, jos = CASA.podea) {
+  const g = T.mergeGeometries(lista.filter((z) => z.id !== fara).flatMap((zid, k) => {
     const [x, z, unghi] = LOC_ZID[zid.id], m = new T.Mesh();
     m.rotation.y = unghi; m.position.set(x, 0, z); m.updateMatrix();
     return rand(zid, r).flatMap(([a, b], i) => bucata(a, b, r * CARAMIDA.h, i + r * 3 + k)).map((q) => q.applyMatrix4(m.matrix));
   }));
   const o = corp(g, argila);
-  o.position.y = CASA.podea;
+  o.position.y = jos;
   return o;
 }
 export const grinda = (l) => grup(cutie(l, CARAMIDA.h - 0.01, GRZ + 0.01, S.beton));
 // Toate grinzile unui zid, la locul lor.
-export const grinzile = (id) => grinzi(ZIDURI.find((q) => q.id === id)).map(({ de, pana, rand: r }) => {
+export const grinzile = (id, lista = ZIDURI, jos = CASA.podea) => grinzi(lista.find((q) => q.id === id)).map(({ de, pana, rand: r }) => {
   const [x, z, unghi] = LOC_ZID[id], m = (de + pana) / 2, o = grinda(pana - de);
   o.rotation.y = unghi;
-  o.position.set(x + m * Math.cos(unghi), CASA.podea + (r + 0.5) * CARAMIDA.h, z - m * Math.sin(unghi));
+  o.position.set(x + m * Math.cos(unghi), jos + (r + 0.5) * CARAMIDA.h, z - m * Math.sin(unghi));
   return o;
 });
 // Tiparul de lemn care ține golul până se face zidul; originea e jos, pe mijloc.
@@ -129,6 +129,19 @@ export const centura = (jos = SUS_ZID, m = S.beton) => turnat(topeste(grup(rama(
 export const cofrajSus = (jos = CASA.podea) => topeste(grup(rama(CASA.l + 0.12, CASA.a + 0.12, 0.05, jos + SUS_ZID - CASA.podea - 0.03, CENTURA + 0.04, S.scandura),
   COLTURI.map(({ x, z }) => { const i = Math.sign(x), j = Math.sign(z), h = SUS_ZID - CASA.podea; return [cutie(0.42, h, 0.05, S.scandura2, [x - i * 0.02, jos + h / 2, z + j * 0.18]), cutie(0.05, h, 0.42, S.scandura2, [x + i * 0.18, jos + h / 2, z - j * 0.02])]; })));
 
+// ---- planșeul și scara ----
+const [GX0, GX1] = GOL_SCARA.x, [GZ0, GZ1] = GOL_SCARA.z, PX = CASA.l / 2, PZ = CASA.a / 2;
+// O placă pe toată casa, cu golul scării. `retras`: cât se oprește mai înăuntru.
+const cuGol = (h, m, retras = 0) => { const x = PX - retras, z = PZ - retras; return [[-x, x, GZ1, z], [-x, x, -z, GZ0], [-x, GX0, GZ0, GZ1], [GX1, x, GZ0, GZ1]].map(([a, b, c, d]) => cutie(b - a, h, d - c, m, [(a + b) / 2, h / 2, (c + d) / 2])); };
+export const planseu = (m = S.beton) => turnat(topeste(grup(cuGol(PLANSEU, m))), SUS_ZID + CENTURA);
+export const scanduri = (h) => topeste(grup(cuGol(h, S.scandura, CASA.zid + 0.01)));
+export const fierPlanseu = () => { const y = SUS_ZID + CENTURA + 0.05, inGol = (x, z) => x > GX0 && x < GX1 && z > GZ0 && z < GZ1; return topeste(grup(
+  sir(17, (i) => { const x = -3.36 + i * 0.42, taiat = inGol(x, -1.7); return taiat ? [cutie(0.035, 0.035, PZ - 0.1 - GZ1, S.fier, [x, y, (PZ - 0.1 + GZ1) / 2])] : [cutie(0.035, 0.035, CASA.a - 0.2, S.fier, [x, y, 0])]; }),
+  sir(12, (i) => { const z = -2.31 + i * 0.42, taiat = inGol(1, z), b = taiat ? GX0 : PX - 0.1; return cutie(b + PX - 0.1, 0.035, 0.035, S.fier, [(b - PX + 0.1) / 2, y + 0.035, z]); }))); };
+// Scara urcă spre -x; originea e jos, la mijlocul ei.
+export const scara = () => { const { trepte: n, l, a } = SCARA, h = (ETAJ - CASA.podea) / n, p = l / n; return topeste(grup(sir(n, (i) => cutie(p, h * Math.min(3, i + 1), a, S.beton, [l / 2 - (i + 0.5) * p, h * (i + 1) - (h * Math.min(3, i + 1)) / 2, 0])))); };
+export const sprijinul = (l) => { const g = topeste(grup(cilindru(0.075, l - 0.08, S.galben, [0, l / 2, 0], 'y', 0.075, 12), cutie(0.4, 0.04, 0.4, S.tabla, [0, 0.02, 0]), cutie(0.4, 0.04, 0.4, S.tabla, [0, l - 0.02, 0]), cilindru(0.12, 0.12, S.tabla, [0, l * 0.55, 0], 'y', 0.12, 10))); g.add(prinde(1.3, l, 0.8, [0, l / 2, 0])); return g; };
+
 // Tot ce e gata înainte de etapa `n` (de la 0). Zidurile rămân separate, în `ziduri`: unele etape le mișcă.
 export function gataPana(n) {
   const g = new T.Group();
@@ -136,5 +149,6 @@ export function gataPana(n) {
   if (n > 2) g.add(placa());
   if (n > 3) { g.ziduri = ZIDURI.map((z) => zid(z)); g.add(...g.ziduri); }
   if (n > 4) g.add(stalpi(), centura());
+  if (n > 5) { const s = scara(); s.position.set(LOC_SCARA[0].x, CASA.podea, SCARA.z); g.etaj = ZIDURI_ETAJ.map((z) => zid(z, ETAJ)); g.add(planseu(), s, ...g.etaj, stalpi(ETAJ), centura(ETAJ + RANDURI * CARAMIDA.h)); }
   return g;
 }

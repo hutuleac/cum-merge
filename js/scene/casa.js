@@ -8,7 +8,8 @@ export default scena3d({
   replici: ['casa-sapa', 'casa-incarca', 'casa-plin', 'casa-fier', 'casa-lung', 'casa-toarna', 'casa-tare',
     'casa-strat', 'casa-moale', 'casa-piatra', 'casa-apa', 'casa-folie', 'casa-plasa', 'casa-straturi', 'casa-podea',
     'casa-goluri', 'casa-golnu', 'casa-caramida', 'casa-cade', 'casa-tine', 'casa-ridica', 'casa-grinda', 'casa-gata',
-    'casa-scutura', 'casa-deschise', 'casa-colturi', 'casa-inel', 'casa-funda', 'casa-iar', 'casa-legata'],
+    'casa-scutura', 'casa-deschise', 'casa-colturi', 'casa-inel', 'casa-funda', 'casa-iar', 'casa-legata',
+    'casa-sprijin', 'casa-scurt', 'casa-prealung', 'casa-sprijinit', 'casa-scara', 'casa-cap', 'casa-urcat', 'casa-etajul'],
   incarca: () => import('../trei/casa.js'),
   modele: () => import('../trei/santier.js').then((m) => m.incarcaUtilajele()),
 });
