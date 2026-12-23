@@ -176,7 +176,8 @@ svg { display: block; }
 .bidon { fill: #2f7fc1; } .bidon-gol { fill: #d9ecec; } .picatura { fill: #fff; }
 
 /* Explicații și reparații făcute cu mâna */
-.urma { fill: none; stroke: #e2402f; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } .urma-cap { fill: #e2402f; }
+.urma { fill: none; stroke: #e2402f; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; } .urma-cap { fill: #e2402f; stroke: #fff; stroke-width: 5; }
+.urma-contur { fill: none; stroke: #fff; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; } #urma { pointer-events: none; }
 .bara-sus, .bara-departe { fill: none; stroke: #ef7d22; stroke-width: 20; stroke-linecap: round; } .bara-departe { stroke-width: 14; }
 .curge { pointer-events: none; } .curge circle { stroke: #23404a; stroke-width: 2; } .circuit { fill: none; stroke: none; }
 .furtun-pompa { fill: none; stroke: #2f3437; stroke-width: 11; stroke-linecap: round; } .pompa-corp { fill: #e2402f; } .pompa-talpa { fill: #4b585e; }

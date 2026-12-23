@@ -1,5 +1,5 @@
 // „Ce roți punem?”: roțile rotunde, egale și cu axul la mijloc merg lin; celelalte fac mașina să țopăie.
-import { amesteca, eGata } from '../logica.js';
+import { amesteca, eGata, mersLin } from '../logica.js';
 import { FORME, RUNDE, tura, unghiLa, salt } from '../roata.js';
 import { piese } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -86,7 +86,7 @@ export default {
     const cer = RUNDE[runda], ordine = amesteca(cer.piese), pereche = cer.piese.some((p) => p.spate !== p.fata);
     svg.innerHTML = `${FUNDAL}
       <g>${TAVI.map((x) => `<g transform="translate(${x} ${TAVA_Y})"><rect class="tava" x="-104" y="-76" width="208" height="164" rx="26"/></g>`).join('')}</g>
-      <g id="urma"><path class="urma"/><circle class="urma-cap" r="11"/></g>${CRICURI}${MASINA}
+      ${CRICURI}${MASINA}<g id="urma"><path class="urma-contur"/><path class="urma"/><circle class="urma-cap" r="17"/></g>
       <g>${ordine.map((p) => `<g class="piesa" data-forma="${p.id}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${pePiesa(p, pereche)}</g>`).join('')}</g>
       ${MANA}`;
 
@@ -173,7 +173,7 @@ export default {
       const p = montata, fata = FORME[p.fata], spate = FORME[p.spate];
       const sare = Math.max(salt(fata), salt(spate)) > 3, stramb = p.fata !== p.spate;
       probe.push(p.id);
-      const ultima = eGata(probe, cer.buna, cer.salt);
+      const ultima = eGata(probe, cer.buna, cer.salt ? lista.length : 0);
       const drum = sare ? 3.2 * Math.max(tura(fata), tura(spate)) : 2600;
       // Roțile la fel pornesc puțin decalate, ca mașina să se legene, nu doar să urce.
       const lag = sare && !stramb ? tura(fata) / (2 * (fata.laturi || 2)) : 0;
@@ -188,7 +188,7 @@ export default {
       mirat(sare || stramb);
 
       gsap.to(m, {
-        t: 1, duration: 4.8, ease: 'sine.inOut',
+        t: 1, duration: sare || stramb ? 8 : 5, ease: mersLin,
         onUpdate() {
           const d = m.t * drum, q = pe(p, d, lag * Math.min(1, m.t * 7, (1 - m.t) * 7));
           poz.y = q.y;
@@ -199,7 +199,8 @@ export default {
           mutaDecor(decor + d);
           const ax = { x: MIJLOC - AX, y: poz.y - AX * Math.sin((poz.rot * Math.PI) / 180) };
           urma.push([d, ax.y]);
-          $('#urma path').setAttribute('d', `M${urma.map(([e, y]) => `${(ax.x - (d - e)).toFixed(1)} ${y.toFixed(1)}`).join('L')}`);
+          const linie = `M${urma.map(([e, y]) => `${(ax.x - (d - e)).toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
+          svg.querySelectorAll('#urma path').forEach((el) => el.setAttribute('d', linie));
           $('#urma circle').setAttribute('transform', `translate(${ax.x} ${ax.y})`);
           sunet.bucla('motor', Math.sin(Math.PI * m.t));
           // Mașina a coborât și urcă din nou: roata a lovit drumul.
@@ -223,7 +224,7 @@ export default {
     }
 
     function inapoi(id) {
-      gsap.timeline({ delay: 1.3 })
+      gsap.timeline({ delay: 2 })
         .to('#urma', { autoAlpha: 0, duration: 0.2 })
         .to(poz, { y: CRIC, rot: 0, duration: 0.5, ease: 'power2.inOut', onUpdate: aseaza })
         .set('#cricuri', { autoAlpha: 1 })
@@ -232,7 +233,8 @@ export default {
         .call(() => {
           gsap.set(montata.el, { ...montata.acasa, scale: 1 });
           gsap.to(lista.map((q) => q.el), { autoAlpha: 1, duration: 0.25 });
-          cere(id === cer.buna ? 'roti-compara' : 'roti-altele');
+          // Când le-a încercat pe toate, cerința se repetă: acum poate alege.
+          cere(cer.salt && new Set(probe).size === lista.length ? 'roti-cere-salt' : id === cer.buna ? 'roti-compara' : 'roti-altele');
         });
     }
 
@@ -263,7 +265,9 @@ export default {
     });
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
-      if (stare === 'alege') monteaza(lista.find((p) => (p.id === cer.buna) === (cer.salt || probe.length > 0)));
+      if (stare !== 'alege') return;
+      const alta = lista.find((p) => p.id !== cer.buna && !probe.includes(p.id));
+      monteaza((cer.salt || !probe.length) && alta ? alta : lista.find((p) => p.id === cer.buna));
     };
     cere(cer.salt ? 'roti-cere-salt' : 'roti-cere');
   },

@@ -13,8 +13,15 @@ export function ruleaza({ laturi, colt, raza }, unghi) {
   };
 }
 
-// Gata când ultima probă e cu piesa bună și a existat o probă înainte. La `direct` ajunge piesa bună.
-export const eGata = (probe, buna = 'rotunda', direct = false) => (direct || probe.length > 1) && probe.at(-1) === buna;
+// Gata când ultima probă e cu piesa bună și a existat o probă înainte. Cu `toate`, întâi se încearcă atâtea piese diferite.
+export const eGata = (probe, buna = 'rotunda', toate = 0) => (toate ? new Set(probe).size >= toate : probe.length > 1) && probe.at(-1) === buna;
+// Pornește și oprește lin, dar la mijloc merge cu viteză constantă, ca ritmul salturilor să se vadă.
+export function mersLin(p, a = 0.12) {
+  const v = 1 / (1 - a);
+  if (p < a) return (v * p * p) / (2 * a);
+  if (p > 1 - a) return 1 - (v * (1 - p) ** 2) / (2 * a);
+  return v * (p - a / 2);
+}
 
 export function amesteca(lista, rnd = Math.random) {
   const a = [...lista];
