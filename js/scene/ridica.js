@@ -75,7 +75,7 @@ export default {
     }
     function mergi(x, altele) {
       const x0 = poz.x, u0 = poz.unghi;
-      sunet.vruum();
+      sunet.camion();
       gsap.to(poz, { x, ...altele, onUpdate() { poz.unghi = u0 + (((poz.x - x0) / RAZA) * 180) / Math.PI; aseaza(); } });
     }
 
@@ -132,7 +132,7 @@ export default {
       gsap.to(poz, { lasat: 7 * sus - 7, duration: 0.6, ease: 'back.out(3)', onUpdate: aseaza });
       if (sus === 3) dupa(1.1, () => {
         $('#cifre').replaceChildren();
-        sunet.frane();
+        sunet.aer();
         spune('ridica-jos');
         gsap.to(poz, { sus: 0, duration: 0.9, ease: 'bounce.out', onUpdate: aseaza, onComplete: sunet.buf });
         dupa(2.6, intreaba);
@@ -141,7 +141,7 @@ export default {
 
     function ridicaOsia() {
       $('#cifre').replaceChildren();
-      sunet.frane();
+      sunet.aer();
       spune(inAer === 2 ? 'ridica-sus-doua' : 'ridica-sus');
       gsap.to(poz, { sus: 34, duration: 1.1, ease: 'power2.inOut', onUpdate: aseaza });
       gsap.to('#marfa', { autoAlpha: 0, duration: 0.4, delay: 1.6 });

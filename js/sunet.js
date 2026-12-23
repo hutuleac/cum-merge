@@ -21,8 +21,8 @@ function magistrala() {
 
 // Câte variante are fiecare sunet înregistrat: sunete/<fel>-<n>.m4a. Sursele sunt în sunete/SURSE.md.
 export const MOSTRE = {
-  ia: 7, prinde: 8, pistol: 4, boing: 9, buf: 4, claxon: 6, vruum: 9, porneste: 4,
-  scrasnet: 6, pleosc: 7, fas: 4, tuse: 5, stranut: 3, tren: 1, trece: 2, broasca: 4, ciripit: 4,
+  ia: 7, prinde: 8, pistol: 4, boing: 9, buf: 4, claxon: 13, claxonMare: 9, sonerie: 5, vruum: 12, camion: 5, porneste: 8, nupleaca: 1, aer: 1,
+  scrasnet: 6, pleosc: 7, fas: 4, tuse: 5, stranut: 3, tren: 6, trece: 2, broasca: 4, ciripit: 4,
   hihi: 5, sus: 4, jos: 7, scartie: 3, bravo: 8, lemn: 7, poc: 4, pompa: 4, mac: 4,
   vaca: 3,
 };
@@ -93,7 +93,17 @@ export const mac = () => mostra('mac', () => { for (const i of [0, 0.2]) { nota(
 export const ciripit = () => mostra('ciripit', () => { for (const i of [0, 0.12, 0.3]) nota('sine', 2300, 3300, 0.08, 0.09, i); });
 export const hihi = () => mostra('hihi', () => { for (let i = 0; i < 4; i++) nota('triangle', 560 + 60 * (i % 2), 420, 0.16, 0.09, i * 0.12); }, { rar: 0.35 });
 // Claxonul e uneori o rață sau un scârțâit.
-export const claxon = () => (Math.random() < 0.25 ? mac() : mostra('claxon', () => { nota('square', 392, 388, 0.05, 0.16); nota('square', 494, 490, 0.05, 0.16); }, { rar: 0.2 }));
+const claxonDeMasina = () => mostra('claxon', () => { nota('square', 392, 388, 0.05, 0.16); nota('square', 494, 490, 0.05, 0.16); }, { rar: 0.2 });
+// Camioane, vapoare, trompe cu aer.
+export const claxonMare = () => mostra('claxonMare', claxonDeMasina, { rar: 0.4 });
+export const sonerie = () => mostra('sonerie', clopot, { rar: 0.2 });
+// Mașina claxonează de obicei ca o mașină; uneori, ca o rață sau ca o bicicletă.
+export const claxon = () => unul(claxonDeMasina, claxonDeMasina, claxonDeMasina, claxonDeMasina, mac, sonerie);
+// La joacă, atingi volanul și nu știi ce urmează.
+export const claxonDeJoaca = () => unul(claxonDeMasina, claxonDeMasina, claxonDeMasina, claxonMare, claxonMare, sonerie, mac);
+export const camion = () => mostra('camion', vruum, { rar: 0.5 });
+export const aer = () => mostra('aer', frane, { rar: 0.3 });
+const nupleaca = () => mostra('nupleaca', tuse, { rar: 1 });
 export const boing = () => mostra('boing', () => { nota('sine', 160, 420, 0.4, 0.12); nota('sine', 420, 180, 0.3, 0.2, 0.12); });
 export const stranut = () => mostra('stranut', tuse, { rar: 1 });
 export const porneste = () => mostra('porneste', vruum, { rar: 0.5 });
@@ -105,8 +115,8 @@ export const jos = () => mostra('jos', () => nota('sine', 1400, 300, 0.2, 0.6));
 export const scartie = () => mostra('scartie', cioc);
 export const trece = () => mostra('trece', pufait, { rar: 1 });
 export const bravo = () => mostra('bravo', () => { for (const [i, f] of [523, 659, 784, 1047].entries()) nota('triangle', f, f, 0.25, 0.25, i * 0.12); }, { rar: 1 });
-// Motorul care nu pornește: tușește, strănută sau râgâie.
-export const nuPorneste = () => unul(tuse, tuse, stranut);
+// Motorul care nu pornește: demarorul se chinuie, tușește, strănută sau râgâie.
+export const nuPorneste = () => unul(nupleaca, tuse, tuse, stranut);
 
 export const frane = () => suflu('highpass', 2500, 5000, 0.12, 0.45);
 export const cioc = () => nota('triangle', 240, 150, 0.12, 0.05);
@@ -175,7 +185,7 @@ export function bucla(fel, viteza) {
     pornite.set(fel, { surse, vol, areMostra: !!b.mostra });
   }
   const { surse, vol, areMostra } = pornite.get(fel);
-  if (areMostra) { if (b.surse) surse[0].playbackRate.setTargetAtTime(0.75 + 0.9 * viteza, t, 0.05); }
+  if (areMostra) { if (b.surse) surse[0].playbackRate.setTargetAtTime(0.75 + 1.25 * viteza, t, 0.05); }
   else b.surse?.forEach(([, jos, sus], i) => surse[i].frequency.setTargetAtTime(jos + (sus - jos) * viteza, t, 0.05));
   vol.gain.cancelScheduledValues(t);
   vol.gain.setTargetAtTime(b.volum * Math.min(1, 0.35 + viteza), t, 0.04);
