@@ -1,27 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citeste, salveaza, sterge } from '../js/progres.js';
+import { citeste, inceputa, terminata } from '../js/progres.js';
 
 const cutie = () => {
   const m = new Map();
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
 };
 
-test('continuă de unde a rămas, iar la final o ia de la capăt', () => {
+test('fiecare joc își ține minte locul, chiar dacă între timp s-a jucat altul', () => {
   const c = cutie();
-  assert.equal(citeste(c), null);
-  salveaza({ scena: 'cate', loc: { vehicul: 'platforma-3' } }, c);
-  assert.deepEqual(citeste(c), { scena: 'cate', loc: { vehicul: 'platforma-3' } });
-  sterge(c);
-  assert.equal(citeste(c), null);
+  assert.deepEqual(citeste('cate', 8, c), { facute: [], urmatoarea: 0 });
+  inceputa('cate', 0, c); terminata('cate', 0, c); inceputa('cate', 1, c);
+  inceputa('rampa', 0, c); terminata('rampa', 0, c);
+  assert.deepEqual(citeste('cate', 8, c), { facute: [0], urmatoarea: 1 });
+  assert.deepEqual(citeste('rampa', 8, c), { facute: [0], urmatoarea: 1 });
 });
 
-test('jocul merge și cu date stricate sau fără stocare', () => {
+test('o rundă sărită rămâne de jucat, iar cea întreruptă are întâietate', () => {
   const c = cutie();
-  c.setItem('cum-merge', '{stricat');
-  assert.equal(citeste(c), null);
-  const interzis = { getItem() { throw new Error(); }, setItem() { throw new Error(); }, removeItem() { throw new Error(); } };
-  assert.equal(citeste(interzis), null);
-  salveaza({ scena: 'cate' }, interzis);
-  sterge(interzis);
+  inceputa('drum', 4, c);
+  assert.equal(citeste('drum', 8, c).urmatoarea, 4);
+  terminata('drum', 4, c);
+  assert.deepEqual(citeste('drum', 8, c), { facute: [4], urmatoarea: 0 });
+});
+
+test('după toate rundele se poate relua de la prima, iar bulinele rămân pline', () => {
+  const c = cutie();
+  for (const r of [0, 1, 2]) terminata('motor', r, c);
+  assert.deepEqual(citeste('motor', 3, c), { facute: [0, 1, 2], urmatoarea: 0 });
+});
+
+test('jocul merge și cu date stricate, runde care nu mai există sau fără stocare', () => {
+  const c = cutie();
+  c.setItem('cum-merge-runde', '{stricat');
+  assert.deepEqual(citeste('cate', 8, c), { facute: [], urmatoarea: 0 });
+  c.setItem('cum-merge-runde', '{"cate":{"facute":[0,99,"x"],"acum":12}}');
+  assert.deepEqual(citeste('cate', 8, c), { facute: [0], urmatoarea: 1 });
+  const interzis = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
+  assert.deepEqual(citeste('cate', 8, interzis), { facute: [], urmatoarea: 0 });
+  inceputa('cate', 1, interzis);
 });

@@ -28,4 +28,8 @@ export async function spune(id, cerinta = true) {
   acum = buffer && canta(buffer);
 }
 
+export function taci() {
+  cerere++;
+  try { acum?.stop(); } catch { /* deja oprită */ }
+}
 export const repeta = () => ultima && spune(ultima);

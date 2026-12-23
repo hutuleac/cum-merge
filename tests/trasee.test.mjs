@@ -29,11 +29,14 @@ test('după o fundătură rămân doar bucățile din care se mai poate ajunge',
 });
 
 test('fiecare hartă se poate termina și cere cel puțin o curbă', () => {
+  assert.equal(HARTI.length, 8);
+  const lungimi = HARTI.map((h) => cale(h, []).length);
+  // Primele trei rămân scurte; de la a patra, cu ocoliș, dar cel mult 11 bucăți.
+  assert.ok(lungimi.slice(0, 3).every((n) => n <= 8) && lungimi.slice(3).every((n) => n >= 8 && n <= 11), lungimi.join());
   for (const h of HARTI) {
     const drum = cale(h, []);
     assert.equal(stare(h, drum).fel, 'gata');
     assert.ok(drum.some((b) => b !== 'drept'));
-    assert.ok(drum.length <= 8, `${drum.length} bucăți`);
   }
 });
 

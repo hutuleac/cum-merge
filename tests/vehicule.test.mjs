@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VEHICULE, REMORCI, DUBLE, RIDICABILE, locuri, puse, deCompletat, total, oferta, celMaiAproape } from '../js/vehicule.js';
+import { VEHICULE, RUNDE_CATE, REMORCI, DUBLE, RIDICABILE, locuri, puse, deCompletat, total, celMaiAproape } from '../js/vehicule.js';
 
 const dupa = Object.fromEntries(VEHICULE.map((v) => [v.id, v]));
 
@@ -9,6 +9,7 @@ test('numărul de roți e cel al vehiculului real', () => {
     masina: 4, 'camion-1-1': 4, autobuz: 4, 'platforma-2': 4,
     'camion-1-2': 6, 'platforma-3': 6,
     'camion-1-3': 8, 'camion-2-2': 8, 'platforma-4': 8, 'platforma-joasa': 10,
+    'autobuz-3': 6, 'camion-2-3': 10, 'platforma-6': 12, 'camion-2-4': 12,
   };
   assert.deepEqual(Object.fromEntries(VEHICULE.map((v) => [v.id, locuri(v).length])), asteptat);
 });
@@ -28,13 +29,9 @@ test('locurile sunt destul de depărtate pentru degete (128 px) și încap pe ec
   }
 });
 
-test('oferta are 3 vehicule diferite, de treapta cerută, întâi cele nejucate', () => {
-  for (const treapta of [1, 2]) {
-    const prima = oferta(treapta, new Set());
-    assert.equal(new Set(prima.map((v) => v.id)).size, 3);
-    for (const v of prima) assert.equal(locuri(v).length > 5, treapta === 2);
-  }
-  assert.ok(oferta(2, new Set(['camion-1-3'])).some((v) => v.id === 'camion-2-2'));
+test('în fiecare rundă de numărat vehiculele au toate același număr de roți, din ce în ce mai mare', () => {
+  assert.deepEqual(RUNDE_CATE.map((r) => [...new Set(r.map((v) => locuri(v).length))]), [[4], [4], [6], [6], [8], [8], [10], [12]]);
+  for (const r of RUNDE_CATE) assert.ok(new Set(r).size === r.length && r.length >= 2);
 });
 
 test('roata trasă merge la cel mai apropiat loc liber', () => {
@@ -43,26 +40,30 @@ test('roata trasă merge la cel mai apropiat loc liber', () => {
   assert.equal(celMaiAproape(l, { x: 20, y: -100 }), l[0]);
 });
 
-test('remorcile: camionul are deja 4 roți, iar totalul e 6, 8 sau 10', () => {
-  assert.deepEqual(REMORCI.map((v) => [v.id, puse(v).length, deCompletat(v).map((l) => l.cate), total(v)]), [
-    ['remorca-1', 4, [1, 1], 6],
-    ['remorca-2', 4, [1, 1, 1, 1], 8],
-    ['remorca-3', 4, [1, 1, 1, 1, 1, 1], 10],
+const peRunda = (runde, f) => runde.map((r) => { const v = [...new Set(r.vehicule.map((w) => JSON.stringify(f(w))))]; assert.equal(v.length, 1); return JSON.parse(v[0]); });
+
+test('remorcile: câte roți are camionul, câte lipsesc și totalul', () => {
+  const pe = [[4, 2, 6], [4, 4, 8], [4, 6, 10], [6, 6, 12]];
+  assert.deepEqual(peRunda(REMORCI, (v) => [puse(v).length, deCompletat(v).length, total(v)]), [...pe, ...pe]);
+  assert.deepEqual(REMORCI.map((r) => !!r.invers), [false, false, false, false, true, true, true, true]);
+});
+
+test('roțile duble se pun câte două, iar mai târziu amestecate cu cele simple', () => {
+  assert.deepEqual(peRunda(DUBLE, (v) => [puse(v).length, deCompletat(v).map((l) => l.cate).sort().join(''), total(v)]), [
+    [2, '22', 6], [0, '2222', 8], [2, '2222', 10], [0, '222222', 12],
+    [2, '1122', 8], [0, '112222', 10], [2, '112222', 12], [0, '11112222', 12],
   ]);
 });
 
-test('roțile duble se pun câte două', () => {
-  assert.deepEqual(DUBLE.map((v) => [v.id, puse(v).length, deCompletat(v).map((l) => l.cate), total(v)]), [
-    ['camion-dublu-1', 2, [2, 2], 6],
-    ['platforma-dubla', 0, [2, 2, 2, 2], 8],
-    ['camion-dublu-2', 2, [2, 2, 2, 2], 10],
-  ]);
+test('osia ridicată: câte roți se văd, câte rămân pe drum', () => {
+  assert.deepEqual(RIDICABILE.map((v) => [v.roti.length, v.roti.filter((r) => !r.ridicabila).length]), [[3, 2], [4, 3], [5, 4], [6, 5], [4, 2], [5, 3], [6, 4], [5, 4]]);
 });
 
-test('osia ridicată: pe drum rămâne o roată mai puțin, iar roțile nu se ating între ele', () => {
-  assert.deepEqual(RIDICABILE.map((v) => [v.roti.length, v.roti.filter((r) => !r.ridicabila).length]), [[3, 2], [4, 3], [5, 4]]);
-  for (const v of [...RIDICABILE.map((w) => w.roti), ...REMORCI.map((w) => w.osii), ...DUBLE.map((w) => w.osii)]) {
+test('roțile nu se ating între ele și încap pe vehicul', () => {
+  const vehicule = [...REMORCI, ...DUBLE].flatMap((r) => r.vehicule);
+  for (const v of [...RIDICABILE.map((w) => w.roti), ...vehicule.map((w) => w.osii)]) {
     const x = v.map((r) => r.x).sort((a, b) => a - b);
-    for (let i = 1; i < x.length; i++) assert.ok(x[i] - x[i - 1] >= 128);
+    for (let i = 1; i < x.length; i++) assert.ok(x[i] - x[i - 1] >= 128, x.join());
   }
+  for (const v of vehicule) assert.ok(v.lung <= 1000 && Math.min(...v.osii.map((o) => o.x)) - 46 >= -v.lung / 2, v.id);
 });

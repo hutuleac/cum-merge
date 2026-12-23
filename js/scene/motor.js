@@ -2,7 +2,11 @@
 import { inaltimePiston, timp, rotit, unghiDeget } from '../cilindru.js';
 import { MANA, URS, DRUM } from '../desen.js';
 import { desenRoata } from './roti.js';
-import { gest } from '../atinge.js';
+import { amesteca } from '../logica.js';
+import { gest, piese, apar } from '../atinge.js';
+import { BIDON } from '../reparatii.js';
+import * as cilindri from '../motor-cilindri.js';
+import * as deal from '../motor-deal.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, arataRotire, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
@@ -42,13 +46,25 @@ const DESEN = `
   <g id="acceleratie"><path class="sant" d="M${SANT.x0} ${SANT.y}H${SANT.x1}"/><path class="sageata mica" d="M${SANT.x1 + 40} ${SANT.y - 16}L${SANT.x1 + 60} ${SANT.y}L${SANT.x1 + 40} ${SANT.y + 16}"/><g id="maneta"><circle class="atins" r="80"/><circle class="maneta-bila" r="50"/><path class="segment" d="M-14 -20V20M0 -20V20M14 -20V20"/></g></g>
   <g id="inainte" class="piesa" transform="translate(930 ${SANT.y})"><circle class="verde" r="74"/><path class="sageata" d="M-18 -32 L34 0 L-18 32Z"/></g>${MANA}`;
 
+// Rundele: motorul cu un cilindru; fără benzină; îl montezi tu; doi cilindri; patru; roata dințată la deal.
+const RUNDE = [{}, { benzina: true }, { monteaza: true }, { cilindri: 2 }, { cilindri: 4 }, { deal: true }];
+const PIESE = {
+  piston: { loc: { x: C.x, y: 250 }, desen: '<rect class="piston" x="-64" y="-34" width="128" height="62" rx="8"/><path class="segment" d="M-62 -20H62M-62 -8H62"/>' },
+  biela: { loc: { x: C.x, y: 340 }, desen: '<path class="tija" d="M0 -56V44"/><circle class="maneta-bila" cy="44" r="19"/><circle class="piston" cy="-56" r="17"/>' },
+  bujia: { loc: BUJIE, desen: '<path class="bujie" d="M-13 -46H13V-6H20V14H-20V-6H-13Z"/><path class="supapa" d="M0 16V40"/>' },
+};
+
 let indiciu = null;
 
 export default {
   id: 'motor',
-  replici: ['motor-invarte', 'motor-scanteie', 'motor-maneta', 'motor-gata'],
+  runde: RUNDE.length,
+  replici: ['motor-invarte', 'motor-scanteie', 'motor-maneta', 'motor-gata', 'motor-benzina', 'motor-monteaza', ...cilindri.REPLICI, ...deal.REPLICI],
 
-  porneste(svg, { voce, gata }) {
+  porneste(svg, { voce, gata, runda }) {
+    const cer = RUNDE[runda];
+    if (cer.cilindri) { this.pas = cilindri.porneste(svg, { voce, gata, cilindri: cer.cilindri }); return; }
+    if (cer.deal) { this.pas = deal.porneste(svg, { voce, gata }); return; }
     svg.innerHTML = DESEN;
     const $ = (s) => svg.querySelector(s);
     const bobite = [...$('#bobite').children];
@@ -102,7 +118,8 @@ export default {
       repeta: voce.repeta,
       ascunde: ascundeMana,
       arata: () => {
-        if (stare === 'invarte') arataRotire(C, R);
+        if (pregatire) pregatire.arata();
+        else if (stare === 'invarte') arataRotire(C, R);
         else if (stare === 'scanteie') arataMana(BUJIE);
         else if (gsap.getProperty('#inainte', 'opacity') > 0.5) arataMana({ x: 930, y: SANT.y });
         else arataMana({ x: gsap.getProperty('#maneta', 'x'), y: SANT.y }, { x: SANT.x1, y: SANT.y });
@@ -212,15 +229,93 @@ export default {
 
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
-      if (stare === 'invarte') jumatate();
+      if (pregatire) pregatire.pas();
+      else if (stare === 'invarte') jumatate();
       else if (stare === 'scanteie') scanteie();
       else if (stare === 'gata') gata();
       else if (cat < 1) treapta();
     };
 
+    // ---- înainte de pornire: benzina sau montajul ----
+    let pregatire = null;
+    const incepe = () => { pregatire = null; $('#pregatire').remove(); cere('invarte', 'motor-invarte'); };
+    function benzina() {
+      const ACASA = { x: 860, y: 640 }, TURNAT = { x: 128, y: 92 };
+      gsap.set(['#gaz', '#bobite'], { opacity: 0 });
+      $('#pregatire').innerHTML = `<path id="curge" class="jet benzina" d="M190 92Q196 130 214 130H330V200"/><g id="bidonul"><rect class="atins" x="-80" y="-80" width="160" height="160"/>${BIDON}</g>`;
+      gsap.set('#bidonul', { ...ACASA, svgOrigin: '0 0' });
+      gsap.set('#curge', { autoAlpha: 0 });
+      let varsa = false, plin = false, singur = false;
+      const p = { t: 0 };
+      const umple = gsap.to(p, {
+        t: 1, duration: 2.4, ease: 'none', paused: true,
+        onUpdate() { sunet.bucla('apa', 0.5); gsap.set(['#gaz', '#bobite'], { opacity: p.t }); },
+        onComplete() { plin = true; toarna(false); sunet.pleosc(); gsap.to('#bidonul', { ...ACASA, rotation: 0, autoAlpha: 0, duration: 0.5, onComplete: incepe }); },
+      });
+      const toarna = (da) => { if (da === varsa) return; varsa = da; gsap.set('#curge', { autoAlpha: da ? 1 : 0 }); if (da) { indiciu.atins(); umple.play(); } else umple.pause(); };
+      const deUnulSingur = () => { if (singur || plin) return; singur = true; gsap.to('#bidonul', { ...TURNAT, rotation: 75, duration: 0.6, ease: 'power2.inOut', onComplete: () => toarna(true) }); };
+      gest(svg, $('#bidonul'), {
+        activ: () => !plin && !singur,
+        incepe() { gsap.killTweensOf('#bidonul'); sunet.ia(); },
+        misca(q) { const la = Math.hypot(q.x - 170, q.y - 110) < 150; gsap.set('#bidonul', la ? { ...TURNAT, rotation: 75 } : { ...q, rotation: 0 }); toarna(la); },
+        atinge: deUnulSingur,
+        lasa() { if (plin) return; toarna(false); gsap.to('#bidonul', { ...ACASA, rotation: 0, duration: 0.4 }); },
+      });
+      pregatire = { arata: () => arataMana(ACASA, TURNAT), pas: deUnulSingur };
+      // Fără benzină motorul doar tușește.
+      sunet.nuPorneste();
+      cere('pregatire', 'motor-benzina');
+    }
+    function montaj() {
+      const nume = amesteca(Object.keys(PIESE)), TAVI = [270, 566, 862];
+      gsap.set(['#gaz', '#bobite', '#piston', '#biela', '#bujia'], { opacity: 0 });
+      $('#pregatire').innerHTML = `${Object.entries(PIESE).map(([k, p]) => `<g class="umbra-piesa" data-loc="${k}" transform="translate(${p.loc.x} ${p.loc.y})">${p.desen}</g>`).join('')}
+        ${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="556" width="208" height="164" rx="26"/>`).join('')}
+        ${nume.map((k) => `<g class="piesa" data-piesa="${k}"><rect class="atins" x="-104" y="-82" width="208" height="164"/>${PIESE[k].desen}</g>`).join('')}`;
+      const lista = [...svg.querySelectorAll('[data-piesa]')].map((el, i) => ({ el, k: nume[i], acasa: { x: TAVI[i], y: 638 } }));
+      const pune = (p) => {
+        p.pusa = true;
+        gsap.to(p.el, {
+          ...PIESE[p.k].loc, duration: 0.35, ease: 'power2.out', overwrite: true,
+          onComplete() {
+            sunet.pistol();
+            gsap.set(p.el, { autoAlpha: 0 });
+            gsap.to(`#${p.k}`, { opacity: 1, duration: 0.2 });
+            svg.querySelector(`[data-loc="${p.k}"]`).remove();
+            if (!lista.every((q) => q.pusa) || p !== ultima) return;
+            gsap.to(['#gaz', '#bobite'], { opacity: 1, duration: 0.6 });
+            sunet.bravo();
+            gsap.delayedCall(0.9, incepe);
+          },
+        });
+        ultima = p;
+        indiciu.atins();
+      };
+      let ultima = null;
+      const aproape = (k, q) => Math.hypot(q.x - PIESE[k].loc.x, q.y - PIESE[k].loc.y);
+      piese(svg, lista, {
+        activ: (p) => stare === 'pregatire' && !p.pusa,
+        ridica: sunet.ia,
+        laTinta: ({ y }) => y < 520,
+        pus(p, loc) {
+          // Lăsată la locul altei piese, sare înapoi pe tavă.
+          const locuri = lista.filter((q) => !q.pusa).map((q) => q.k);
+          if (loc && locuri.sort((a, b) => aproape(a, loc) - aproape(b, loc))[0] !== p.k) { sunet.boing(); gsap.to(p.el, { ...p.acasa, duration: 0.5, ease: 'back.out(1.6)' }); return; }
+          pune(p);
+        },
+      });
+      const urmatoarea = () => lista.find((p) => !p.pusa);
+      pregatire = { arata: () => { const p = urmatoarea(); if (p) arataMana(p.acasa, PIESE[p.k].loc); }, pas: () => { const p = urmatoarea(); if (p) pune(p); } };
+      apar(lista);
+      cere('pregatire', 'motor-monteaza');
+    }
+
     aseaza();
-    cere('invarte', 'motor-invarte');
+    svg.querySelector('#mana').insertAdjacentHTML('beforebegin', '<g id="pregatire"></g>');
+    if (cer.benzina) benzina();
+    else if (cer.monteaza) montaj();
+    else incepe();
   },
 
-  opreste() { indiciu?.opreste(); },
+  opreste() { indiciu?.opreste(); cilindri.opreste(); deal.opreste(); },
 };

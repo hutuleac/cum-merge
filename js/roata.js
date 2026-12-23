@@ -1,0 +1,59 @@
+// Roți de orice formă care se rostogolesc fără să alunece. Fără DOM.
+// inaltime(u) e distanța de la ax la drum când roata s-a rotit cu u radiani;
+// cât a înaintat axul e integrala ei: la rostogolire, viteza axului e viteza unghiulară × înălțimea.
+import { ruleaza } from './logica.js';
+
+const poligon = (laturi, colt, raza) => {
+  const f = { laturi, colt, raza };
+  return { ...f, inaltime: (u) => ruleaza(f, u).inaltime };
+};
+
+export const FORME = {
+  rotunda: poligon(0, 0, 62),
+  patrata: poligon(4, 66, 12),
+  triunghi: poligon(3, 74, 12),
+  hexagon: poligon(6, 58, 12),
+  stea: poligon(5, 66, 9), // steaua se sprijină pe vârfuri, ca un pentagon
+  ovala: { a: 72, b: 42, inaltime: (u) => Math.hypot(42 * Math.cos(u), 72 * Math.sin(u)) },
+  descentrata: { raza: 56, e: 24, inaltime: (u) => 56 - 24 * Math.cos(u) },
+  mica: poligon(0, 0, 36),
+};
+
+const PASI = 720;
+// Drumul făcut la o tură, ca tabel, ca să aflăm rotirea din drum: roțile diferite fac același drum.
+function tabel(forma) {
+  if (!forma.tabel) {
+    const pas = (2 * Math.PI) / PASI, t = [0];
+    for (let i = 0; i < PASI; i++) t.push(t[i] + ((forma.inaltime(i * pas) + forma.inaltime((i + 1) * pas)) / 2) * pas);
+    forma.tabel = t;
+  }
+  return forma.tabel;
+}
+export const tura = (forma) => tabel(forma)[PASI];
+
+export function unghiLa(forma, drum) {
+  const t = tabel(forma), o = t[PASI], ture = Math.floor(drum / o), rest = drum - ture * o;
+  let a = 0, b = PASI;
+  while (b - a > 1) { const m = (a + b) >> 1; if (t[m] <= rest) a = m; else b = m; }
+  return ((ture * PASI + a + (rest - t[a]) / (t[b] - t[a])) * 2 * Math.PI) / PASI;
+}
+
+// Cât urcă și coboară axul la o tură.
+export function salt(forma) {
+  const h = Array.from({ length: PASI }, (_, i) => forma.inaltime((i * 2 * Math.PI) / PASI));
+  return Math.max(...h) - Math.min(...h);
+}
+
+// O piesă e o pereche: roata din spate și cea din față.
+const la = (spate, fata = spate) => ({ id: spate === fata ? spate : `${spate}-${fata}`, spate, fata });
+// `buna` încheie runda: merge lin și drept sau, la `salt`, sare cel mai tare.
+export const RUNDE = [
+  { piese: [la('rotunda'), la('patrata'), la('triunghi')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('rotunda'), la('hexagon'), la('triunghi')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('rotunda'), la('ovala'), la('patrata')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('rotunda'), la('descentrata'), la('ovala')], buna: 'rotunda', final: 'roti-gata-ax' },
+  { piese: [la('mica'), la('rotunda', 'mica'), la('mica', 'rotunda')], buna: 'mica', final: 'roti-gata-egale' },
+  { piese: [la('rotunda'), la('stea'), la('hexagon')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('rotunda'), la('rotunda', 'patrata'), la('triunghi', 'rotunda')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('hexagon'), la('patrata'), la('ovala')], buna: 'ovala', final: 'roti-gata-salt', salt: true },
+];

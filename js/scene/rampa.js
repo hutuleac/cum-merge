@@ -1,24 +1,25 @@
 // „Proba pe rampă”: cu cât rampa e mai înaltă, cu atât mașina merge mai departe. Trebuie oprită în garaj.
-import { coboara, amesteca } from '../logica.js';
+import { amesteca } from '../logica.js';
+import { RUNDE, VARF, BAZA, JOS, proba, oprire } from '../rampe.js';
 import { MANA, FUNDAL, DRUM } from '../desen.js';
 import { MASINA, MASINA_MICA, desenRoata } from './roti.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
-import { atingeri } from '../viu.js';
+import { atingeri, sapcaZboara } from '../viu.js';
 import * as sunet from '../sunet.js';
 
 const SCARA = 0.34, AX = 150 * SCARA, RAZA = 62 * SCARA;
-const VARF = 100, BAZA = 200, JOS = VARF + BAZA; // unde începe și unde se termină panta
-const INALTIMI = [80, 130, 180];
-const RUNDE = [1, 2, 0]; // rampa potrivită în fiecare rundă; nu câștigă mereu cea mai înaltă
 const TAVI = [270, 566, 862], TAVA_Y = 632, MIJLOC = 566;
-const proba = (h) => coboara({ h, baza: BAZA, mu: 0.22, g: 900 });
 
 const pana = (h, s = 1) => `<path class="rampa-lemn" d="M${-160 * s} 0 V${-h * s} H0 L${BAZA * s} 0Z"/><path class="scanduri" d="M${-120 * s} ${-h * s + 8} V-6 M${-60 * s} ${-h * s + 8} V-6 M0 ${-h * s + 8} V-6"/>`;
 const GARAJ_SPATE = `<rect class="garaj-spate" x="-104" y="-112" width="208" height="112"/>`;
 const GARAJ_FATA = `<path class="garaj" d="M-122 -118 H122 V0 H98 V-92 H-98 V0 H-122Z"/><path class="garaj-acoperis" d="M-142 -112 L0 -178 L142 -112Z"/><circle class="disc" cy="-134" r="15"/>`;
-const steag = (h) => `<path class="bat" d="M0 0V-96"/><path class="fanion" d="M0 -98H76V-46H0Z"/><g transform="translate(34 -52) scale(.17)">${pana(h)}</g>`;
+const cheie = (p) => `${p.h}-${p.drum}`;
+// O bucată de drum, pe tavă: asfalt, gheață sau nisip.
+const petic = (drum) => `<g class="suprafata ${drum}"><rect class="fond-drum" x="-84" y="-40" width="168" height="92" rx="14"/><path class="semne-drum" d="M-60 -18H-20M4 6H50M-46 30H0"/></g>`;
+const steag = (p, alegeDrumul) => `<path class="bat" d="M0 0V-96"/><path class="fanion" d="M0 -98H76V-46H0Z"/>${alegeDrumul ? `<g transform="translate(38 -74) scale(.38)">${petic(p.drum)}</g>` : `<g transform="translate(34 -52) scale(.17)">${pana(p.h)}</g>`}`;
+const SUPRAFATA = `<g id="suprafata" class="suprafata"><rect class="fond-drum" x="-2000" y="${DRUM}" width="5200" height="44"/><path class="semne-drum" d="${Array.from({ length: 34 }, (_, i) => `M${i * 92 - 900} ${DRUM + 12 + (i % 3) * 9}h${26 + (i % 4) * 9}`).join('')}"/></g>`;
 const BUTON = `<g id="pedala"><rect class="umbra" x="-150" y="-60" width="300" height="136" rx="40"/><rect class="verde" x="-150" y="-70" width="300" height="136" rx="40"/><path class="sageata" d="M-22 -36 L36 -2 L-22 32Z"/></g>`;
 
 // Cele trei rampe una sub alta; bara portocalie arată cât de sus și cât de departe.
@@ -32,17 +33,14 @@ let indiciu = null;
 
 export default {
   id: 'rampa',
-  replici: ['rampa-cere', 'rampa-porneste', 'rampa-scurt', 'rampa-lung', 'rampa-bine', 'rampa-cursa', 'rampa-gata'],
+  runde: RUNDE.length,
+  replici: ['rampa-cere', 'rampa-gheata', 'rampa-nisip', 'rampa-drum', 'rampa-aluneca', 'rampa-porneste', 'rampa-scurt', 'rampa-lung', 'rampa-bine', 'rampa-cursa', 'rampa-gata'],
 
-  urmatorul(loc) {
-    const runda = (loc?.runda ?? 0) + 1;
-    return runda < RUNDE.length ? { runda } : null;
-  },
-
-  porneste(svg, { voce, gata, loc, salveaza }) {
-    let runda = loc?.runda ?? 0, stare = 'asteapta', lista = [], aleasa = null, tinta = 0;
+  porneste(svg, { voce, gata, runda }) {
+    const cer = RUNDE[runda], buna = cer.piese[cer.buna], tinta = oprire(buna);
+    let stare = 'asteapta', lista = [], aleasa = null;
     const poz = { x: -160, h: 0, grade: 0 };
-    svg.innerHTML = `${FUNDAL}${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}
+    svg.innerHTML = `${FUNDAL}${SUPRAFATA}${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}
       <g id="garaj-spate">${GARAJ_SPATE}</g><g id="steaguri"></g><g id="rampa"></g><g id="mica">${MASINA}</g><g id="garaj-fata">${GARAJ_FATA}</g>
       ${BUTON}<g id="rampele"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
@@ -51,6 +49,9 @@ export default {
     gsap.set('#pedala', { x: MIJLOC, y: TAVA_Y, autoAlpha: 0 });
     gsap.set('#mana', { autoAlpha: 0 });
     atingeri(svg, { activ: () => stare === 'alege' || stare === 'pornire', mica: true });
+
+    const drumul = (d) => { $('#suprafata').setAttribute('class', `suprafata ${d}`); };
+    drumul(cer.alegeDrumul ? 'normal' : buna.drum);
 
     const sol = (x) => DRUM - (x <= VARF ? poz.h : x >= JOS ? 0 : (poz.h * (JOS - x)) / BAZA);
     function aseaza() {
@@ -83,27 +84,25 @@ export default {
     }
 
     function incepe() {
-      salveaza({ runda });
-      tinta = JOS + proba(INALTIMI[RUNDE[runda]]).distanta;
-      $('#steaguri').replaceChildren();
       for (const id of ['#garaj-spate', '#garaj-fata']) gsap.fromTo(id, { x: tinta, y: DRUM, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
-      const ordine = amesteca(INALTIMI);
-      $('#rampele').innerHTML = ordine.map((h) => `<g class="piesa" data-h="${h}"><rect class="atins" x="-104" y="-76" width="208" height="164"/><g transform="translate(-10 62)">${pana(h, 0.52)}</g></g>`).join('');
-      lista = [...$('#rampele').children].map((el, i) => ({ el, h: ordine[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
+      const ordine = amesteca(cer.piese);
+      $('#rampele').innerHTML = ordine.map((p) => `<g class="piesa" data-h="${p.h}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${cer.alegeDrumul ? petic(p.drum) : `<g transform="translate(-10 62)">${pana(p.h, 0.52)}</g>`}</g>`).join('');
+      lista = [...$('#rampele').children].map((el, i) => ({ el, ...ordine[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
       piese(svg, lista, { activ: () => stare === 'alege', ridica: sunet.ia, laTinta: ({ y }) => y < DRUM + 20, pus: monteaza });
-      Object.assign(poz, { x: -160, h: 0 });
-      mergi(VARF, { duration: 1, ease: 'power2.out', onComplete: () => { apar(lista); cere('rampa-cere'); } });
+      // Când alegi drumul, rampa e deja pusă.
+      if (cer.alegeDrumul) gsap.to(poz, { h: buna.h, duration: 0.5, delay: 1 });
+      mergi(VARF, { duration: 1.6, ease: 'power2.out', onComplete: () => { apar(lista); cere(cer.alegeDrumul ? 'rampa-drum' : buna.drum === 'normal' ? 'rampa-cere' : `rampa-${buna.drum}`); } });
     }
 
     // Rampa se ridică sub mașină.
     function monteaza(p) {
       stare = 'montare';
       indiciu.opreste();
-      aleasa = p.h;
+      aleasa = p;
       gsap.timeline()
         .to(p.el, { x: VARF + 20, y: DRUM - 40, duration: 0.3, ease: 'power2.out' })
         .to(lista.map((q) => q.el), { autoAlpha: 0, duration: 0.2 })
-        .call(sunet.prinde)
+        .call(() => { sunet.prinde(); drumul(p.drum); })
         .to(poz, { h: p.h, duration: 0.7, ease: 'back.out(1.4)', onUpdate: aseaza })
         .to('#pedala', { autoAlpha: 1, duration: 0.2 })
         .call(() => { stare = 'pornire'; voce.spune('rampa-porneste'); indiciu.asteapta(); });
@@ -114,8 +113,8 @@ export default {
       stare = 'merge';
       indiciu.opreste();
       gsap.to('#pedala', { autoAlpha: 0, duration: 0.2 });
-      sunet.vruum();
-      const c = proba(aleasa), m = { t: 0 };
+      if (aleasa.drum === 'gheata') { sunet.sus(); gsap.delayedCall(1, () => voce.spune('rampa-aluneca', false)); } else sunet.vruum();
+      const c = proba(aleasa.h, aleasa.drum), m = { t: 0 };
       gsap.to(m, {
         t: c.timp, duration: c.timp, ease: 'none',
         onUpdate() { poz.x = VARF + c.la(m.t); poz.grade = (((poz.x - VARF) / RAZA) * 180) / Math.PI; aseaza(); sunet.bucla('rulare', Math.sin((Math.PI * m.t) / c.timp)); },
@@ -124,23 +123,23 @@ export default {
     }
 
     function aOprit() {
-      if (aleasa === INALTIMI[RUNDE[runda]]) {
+      if (cheie(aleasa) === cheie(buna)) {
         sunet.claxon();
         voce.spune('rampa-bine', false);
-        gsap.fromTo('#sapca', { y: 0 }, { y: -40, duration: 0.25, yoyo: true, repeat: 3, ease: 'power2.out' });
-        gsap.delayedCall(2.4, runda === RUNDE.length - 1 ? cursa : maiDeparte);
+        sapcaZboara(svg, 0.3);
+        gsap.delayedCall(2.6, cer.cursa ? cursa : pleacaAcasa);
         return;
       }
       // Steagul arată până unde a dus-o rampa asta, ca să poată compara.
       const id = poz.x < tinta ? 'rampa-scurt' : 'rampa-lung';
-      if (!$(`#steaguri [data-h="${aleasa}"]`)) {
-        $('#steaguri').insertAdjacentHTML('beforeend', `<g data-h="${aleasa}" transform="translate(${poz.x} ${DRUM})"><g>${steag(aleasa)}</g></g>`);
+      if (!$(`#steaguri [data-p="${cheie(aleasa)}"]`)) {
+        $('#steaguri').insertAdjacentHTML('beforeend', `<g data-p="${cheie(aleasa)}" transform="translate(${poz.x} ${DRUM})"><g>${steag(aleasa, cer.alegeDrumul)}</g></g>`);
         gsap.from($('#steaguri').lastElementChild.firstElementChild, { scaleY: 0, transformOrigin: '0% 100%', duration: 0.4, ease: 'back.out(2)' });
       }
-      sunet.buf();
-      voce.spune(id);
+      if (poz.x < tinta) sunet.jos(); else sunet.scrasnet();
+      voce.spune(id, false);
       gsap.delayedCall(1.6, () => {
-        gsap.to(poz, { h: 0, duration: 0.4, onUpdate: aseaza });
+        if (!cer.alegeDrumul) gsap.to(poz, { h: 0, duration: 0.4, onUpdate: aseaza });
         mergi(VARF, {
           duration: 1.3, ease: 'power2.inOut', delay: 0.4,
           onComplete() {
@@ -153,13 +152,9 @@ export default {
       });
     }
 
-    function maiDeparte() {
+    function pleacaAcasa() {
       sunet.vruum();
-      gsap.to(poz, { h: 0, duration: 0.4 });
-      mergi(1500, {
-        duration: 1.4, ease: 'power2.in',
-        onComplete() { runda++; incepe(); },
-      });
+      mergi(1500, { duration: 1.4, ease: 'power2.in', onComplete: gata });
     }
 
     // Explicația de la final: toate trei pornesc deodată.
@@ -195,7 +190,7 @@ export default {
     $('#pedala').addEventListener('pointerdown', pleaca);
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
-      if (stare === 'alege') monteaza(lista.find((p) => p.h === INALTIMI[RUNDE[runda]]));
+      if (stare === 'alege') monteaza(lista.find((p) => cheie(p) === cheie(buna)));
       else pleaca();
     };
     incepe();

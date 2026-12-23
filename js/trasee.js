@@ -3,11 +3,17 @@
 const PASI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 export const BUCATI = { stanga: -1, drept: 0, dreapta: 1 };
 
-// start: garajul și direcția în care iese drumul; sina: coloana pe care e deja o cale ferată.
+// start: garajul și direcția în care iese drumul; sina: coloana pe care e deja o cale ferată;
+// vaca: la condus, o vacă stă pe drum până o atingi.
 export const HARTI = [
   { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 0, dir: 0 }, final: { c: 4, l: 2 }, balta: [[4, 0]], copaci: [[1, 2], [5, 1]], sina: null },
   { fel: 'sina', col: 6, lin: 3, start: { c: 0, l: 2, dir: 0 }, final: { c: 5, l: 1 }, balta: [[2, 1], [2, 2]], copaci: [[4, 2], [5, 0]], sina: null },
   { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 1, dir: 0 }, final: { c: 5, l: 1 }, balta: [[2, 1]], copaci: [[4, 1], [0, 2]], sina: 3 },
+  { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 2, dir: 0 }, final: { c: 5, l: 2 }, balta: [[2, 2]], copaci: [[3, 2], [4, 1], [0, 0]], sina: null, vaca: true },
+  { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 0, dir: 0 }, final: { c: 4, l: 0 }, balta: [[4, 1], [2, 1]], copaci: [[3, 0], [2, 0]], sina: null },
+  { fel: 'sina', col: 6, lin: 3, start: { c: 0, l: 2, dir: 0 }, final: { c: 4, l: 0 }, balta: [[2, 2]], copaci: [[2, 0], [4, 1], [3, 0]], sina: null, vaca: true },
+  { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 1, dir: 0 }, final: { c: 5, l: 2 }, balta: [[4, 1], [4, 2]], copaci: [[2, 0], [2, 1]], sina: null, vaca: true },
+  { fel: 'strada', col: 6, lin: 3, start: { c: 0, l: 0, dir: 0 }, final: { c: 0, l: 2 }, balta: [[1, 1]], copaci: [[0, 1], [4, 1], [2, 1]], sina: 3 },
 ];
 
 const e = (lista, c, l) => lista.some(([a, b]) => a === c && b === l);

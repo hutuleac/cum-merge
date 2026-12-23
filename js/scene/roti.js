@@ -1,9 +1,10 @@
-// „Ce roți punem?”: roata rotundă merge lin, celelalte fac mașina să țopăie.
-import { ruleaza, eGata, amesteca } from '../logica.js';
+// „Ce roți punem?”: roțile rotunde, egale și cu axul la mijloc merg lin; celelalte fac mașina să țopăie.
+import { amesteca, eGata } from '../logica.js';
+import { FORME, RUNDE, tura, unghiLa, salt } from '../roata.js';
 import { piese } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA, FUNDAL, URS, DRUM } from '../desen.js';
-import { atingeri } from '../viu.js';
+import { atingeri, sapcaZboara } from '../viu.js';
 import * as sunet from '../sunet.js';
 
 const CRIC = 392;      // axul, cât mașina stă pe cric
@@ -12,12 +13,7 @@ const MIJLOC = 566;
 const TAVI = [270, 566, 862];
 const TAVA_Y = 632;
 
-// colt + raza = raza cercului în care intră roata
-const ROTI = {
-  rotunda: { laturi: 0, colt: 0, raza: 62, ture: 7, timp: 4.6, spune: 'roti-lin' },
-  patrata: { laturi: 4, colt: 66, raza: 12, ture: 3, timp: 5, spune: 'roti-patrata' },
-  triunghi: { laturi: 3, colt: 74, raza: 12, ture: 3, timp: 4.8, spune: 'roti-triunghi' },
-};
+const SPUNE = { rotunda: 'roti-lin', mica: 'roti-lin', patrata: 'roti-patrata', triunghi: 'roti-triunghi', hexagon: 'roti-hexagon', stea: 'roti-stea', ovala: 'roti-ovala', descentrata: 'roti-descentrata', 'rotunda-mica': 'roti-stramb', 'mica-rotunda': 'roti-stramb' };
 
 // Conturul roții, cu o latură în jos, în jurul axului.
 function contur({ laturi, colt }, scara = 1) {
@@ -29,18 +25,30 @@ function contur({ laturi, colt }, scara = 1) {
   return p.join(' ');
 }
 
+const suruburi = (scara = 1) => [0, 1, 2, 3].map((i) => {
+  const a = (i * Math.PI) / 2 + Math.PI / 4;
+  return `<circle class="surub" cx="${(Math.cos(a) * 20 * scara).toFixed(1)}" cy="${(Math.sin(a) * 20 * scara).toFixed(1)}" r="${3.5 * scara}"/>`;
+}).join('');
+
 export function desenRoata(forma) {
-  const r = ROTI[forma];
+  const r = FORME[forma];
+  if (forma === 'mica') return `<circle class="cauciuc" r="36" stroke="none"/><circle class="janta" r="22" stroke="none"/>${suruburi(0.6)}<circle class="butuc" r="7"/>`;
+  if (forma === 'ovala') return `<ellipse class="cauciuc" rx="${r.a}" ry="${r.b}" stroke="none"/><ellipse class="janta" rx="${r.a - 20}" ry="${r.b - 15}" stroke="none"/>${suruburi(0.8)}<circle class="butuc" r="9"/>`;
+  // Cercul e în jurul mijlocului lui, dar osia trece mai jos.
+  if (forma === 'descentrata') return `<g transform="translate(0 ${-r.e})"><circle class="cauciuc" r="${r.raza}" stroke="none"/><circle class="janta" r="38" stroke="none"/>${suruburi()}</g><circle class="butuc" r="10"/>`;
+  if (forma === 'stea') {
+    const stea = (k) => Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 - Math.PI / 5 + (i * Math.PI) / 5, c = (i % 2 ? 0.52 : 1) * r.colt * k; return `${(Math.cos(a) * c).toFixed(1)},${(Math.sin(a) * c).toFixed(1)}`; }).join(' ');
+    return `<polygon class="cauciuc" points="${stea(1)}" stroke-width="${r.raza * 2}"/><polygon class="janta" points="${stea(0.5)}" stroke-width="12"/><circle class="butuc" r="10"/>`;
+  }
   const strat = (clasa, scara, raza) => (r.laturi
     ? `<polygon class="${clasa}" points="${contur(r, scara)}" stroke-width="${raza * 2}"/>`
     : `<circle class="${clasa}" r="${raza}" stroke="none"/>`);
-  const janta = r.laturi ? strat('janta', 0.55, 8) : strat('janta', 1, 39);
-  const suruburi = [0, 1, 2, 3].map((i) => {
-    const a = (i * Math.PI) / 2 + Math.PI / 4;
-    return `<circle class="surub" cx="${(Math.cos(a) * 20).toFixed(1)}" cy="${(Math.sin(a) * 20).toFixed(1)}" r="3.5"/>`;
-  }).join('');
-  return `${strat('cauciuc', 1, r.raza)}${janta}${suruburi}<circle class="butuc" r="10"/>`;
+  return `${strat('cauciuc', 1, r.raza)}${r.laturi ? strat('janta', 0.55, 8) : strat('janta', 1, 39)}${suruburi()}<circle class="butuc" r="10"/>`;
 }
+// Pe tavă: o roată sau, când contează și care e în față, perechea spate–față.
+const pePiesa = (p, pereche) => (pereche
+  ? [p.spate, p.fata].map((f, i) => `<g transform="translate(${i ? 49 : -49} ${f === 'triunghi' ? 16 : 6}) scale(.62)">${desenRoata(f)}</g>`).join('')
+  : `<g transform="translate(0 ${p.fata === 'triunghi' ? 22 : 6})">${desenRoata(p.fata)}</g>`);
 
 export const MASINA = `
   <g id="masina">
@@ -74,19 +82,20 @@ let indiciu = null;
 
 export default {
   id: 'roti',
-  replici: ['roti-cere', 'roti-porneste', 'roti-patrata', 'roti-triunghi', 'roti-altele', 'roti-lin', 'roti-compara', 'roti-gata'],
+  runde: RUNDE.length,
+  replici: ['roti-cere', 'roti-cere-salt', 'roti-porneste', 'roti-altele', 'roti-compara', 'roti-jumatate', ...new Set(Object.values(SPUNE)), 'roti-gata', 'roti-gata-ax', 'roti-gata-egale', 'roti-gata-salt'],
 
-  porneste(svg, { voce, gata }) {
-    const ordine = amesteca(Object.keys(ROTI));
+  porneste(svg, { voce, gata, runda }) {
+    const cer = RUNDE[runda], ordine = amesteca(cer.piese), pereche = cer.piese.some((p) => p.spate !== p.fata);
     svg.innerHTML = `${FUNDAL}
       <g>${TAVI.map((x) => `<g transform="translate(${x} ${TAVA_Y})"><rect class="tava" x="-104" y="-76" width="208" height="164" rx="26"/></g>`).join('')}</g>
       <g id="urma"><path class="urma"/><circle class="urma-cap" r="11"/></g>${CRICURI}${MASINA}${BUTON}
-      <g>${ordine.map((f) => `<g class="piesa" data-forma="${f}"><rect class="atins" x="-104" y="-76" width="208" height="164"/><g transform="translate(0 ${f === 'triunghi' ? 22 : 6})">${desenRoata(f)}</g></g>`).join('')}</g>
+      <g>${ordine.map((p) => `<g class="piesa" data-forma="${p.id}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${pePiesa(p, pereche)}</g>`).join('')}</g>
       ${MANA}`;
 
     const $ = (s) => svg.querySelector(s);
     const masina = $('#masina');
-    const lista = [...svg.querySelectorAll('.piesa')].map((el, i) => ({ el, forma: ordine[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
+    const lista = [...svg.querySelectorAll('.piesa')].map((el, i) => ({ el, ...ordine[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
     const probe = [];
     let stare = 'alege'; // alege → pornire → merge → alege
     let montata = null;
@@ -115,7 +124,7 @@ export default {
       repeta: voce.repeta,
       ascunde: () => { gsap.killTweensOf('#mana'); gsap.set('#mana', { autoAlpha: 0 }); },
       arata: () => {
-        const p = lista.find((q) => !probe.includes(q.forma)) ?? lista[0];
+        const p = lista.find((q) => !probe.includes(q.id)) ?? lista[0];
         const tl = gsap.timeline();
         if (stare === 'pornire') {
           tl.set('#mana', { x: MIJLOC, y: TAVA_Y + 40 }).to('#mana', { autoAlpha: 1, duration: 0.3 })
@@ -136,11 +145,18 @@ export default {
       indiciu.asteapta();
     }
 
+    // Cum stă mașina după `d` pixeli de drum; roțile din spate rămân în urmă cu `decalaj`.
+    function pe(p, d, decalaj) {
+      const uf = unghiLa(FORME[p.fata], d), us = unghiLa(FORME[p.spate], d - decalaj);
+      const f = FORME[p.fata].inaltime(uf), s = FORME[p.spate].inaltime(us);
+      return { y: DRUM - (f + s) / 2, rot: (Math.atan2(s - f, 2 * AX) * 180) / Math.PI, uf, us, inaltime: f };
+    }
+
     function monteaza(p) {
       stare = 'montare';
       indiciu.opreste();
       montata = p;
-      for (const id of ['#roata-spate', '#roata-fata']) $(id).innerHTML = `<g>${desenRoata(p.forma)}</g>`;
+      for (const [id, f] of [['#roata-spate', p.spate], ['#roata-fata', p.fata]]) $(id).innerHTML = `<g>${desenRoata(f)}</g>`;
       roteste('#roata-spate', -AX, 0);
       roteste('#roata-fata', AX, 0);
       // Piesa merge la osia cea mai apropiată; perechea ei apare la cealaltă.
@@ -158,7 +174,7 @@ export default {
         // Tăvile pleacă, mașina coboară de pe cric pe roți.
         .to(lista.map((q) => q.el), { autoAlpha: 0, duration: 0.2 }, '+=0.1')
         .set('#cricuri', { autoAlpha: 0 })
-        .to(poz, { y: DRUM - ruleaza(ROTI[p.forma], 0).inaltime, duration: 0.35, ease: 'bounce.out', onUpdate: aseaza })
+        .to(poz, { y: pe(p, 0, 0).y, rot: pe(p, 0, 0).rot, duration: 0.35, ease: 'bounce.out', onUpdate: aseaza })
         .to('#pedala', { autoAlpha: 1, duration: 0.2 })
         .call(() => {
           stare = 'pornire';
@@ -171,14 +187,15 @@ export default {
       if (stare !== 'pornire') return;
       stare = 'merge';
       indiciu.opreste();
-      const forma = montata.forma;
-      const r = ROTI[forma];
-      probe.push(forma);
-      const ultima = eGata(probe);
-      const pas = r.laturi ? (2 * Math.PI) / r.laturi : 0;
+      const p = montata, fata = FORME[p.fata], spate = FORME[p.spate];
+      const sare = Math.max(salt(fata), salt(spate)) > 3, stramb = p.fata !== p.spate;
+      probe.push(p.id);
+      const ultima = eGata(probe, cer.buna, cer.salt);
+      const drum = sare ? 3.2 * Math.max(tura(fata), tura(spate)) : 2600;
+      // Roțile la fel pornesc puțin decalate, ca mașina să se legene, nu doar să urce.
+      const lag = sare && !stramb ? tura(fata) / (2 * (fata.laturi || 2)) : 0;
       const m = { t: 0 };
-      const total = r.ture * 2 * Math.PI;
-      let laturi = 0;
+      let inainte = 0, coboara = false, k = 0;
       // Axul roții din spate lasă o urmă: dreaptă la roata rotundă, în valuri la celelalte.
       const urma = [];
       gsap.set('#urma', { autoAlpha: 1 });
@@ -186,47 +203,45 @@ export default {
       sunet.vruum();
       gsap.to('#pedala', { y: TAVA_Y + 8, duration: 0.1, yoyo: true, repeat: 1 });
       gsap.to('#pedala', { autoAlpha: 0, duration: 0.2, delay: 0.25 });
-      gsap.delayedCall(r.laturi ? 0.9 : 0.6, () => voce.spune(r.spune));
-      mirat(!!r.laturi);
+      gsap.delayedCall(sare ? 0.9 : 0.6, () => voce.spune(SPUNE[p.id] ?? 'roti-jumatate', false));
+      mirat(sare || stramb);
 
       gsap.to(m, {
-        t: 1, duration: r.timp, ease: r.laturi ? 'sine.inOut' : 'power1.inOut',
+        t: 1, duration: 4.8, ease: 'sine.inOut',
         onUpdate() {
-          const u = m.t * total;
-          // Roțile din spate rămân cu o jumătate de latură în urmă, ca mașina să se legene.
-          const decalaj = (pas / 2) * Math.min(1, m.t * 7, (1 - m.t) * 7);
-          const f = ruleaza(r, u), s = ruleaza(r, u - decalaj);
-          poz.y = DRUM - (f.inaltime + s.inaltime) / 2;
-          poz.rot = (Math.atan2(s.inaltime - f.inaltime, 2 * AX) * 180) / Math.PI;
+          const d = m.t * drum, q = pe(p, d, lag * Math.min(1, m.t * 7, (1 - m.t) * 7));
+          poz.y = q.y;
+          poz.rot = q.rot;
           aseaza();
-          roteste('#roata-fata', AX, (u * 180) / Math.PI - poz.rot);
-          roteste('#roata-spate', -AX, ((u - decalaj) * 180) / Math.PI - poz.rot);
-          mutaDecor(decor + f.drum);
+          roteste('#roata-fata', AX, (q.uf * 180) / Math.PI - q.rot);
+          roteste('#roata-spate', -AX, (q.us * 180) / Math.PI - q.rot);
+          mutaDecor(decor + d);
           const ax = { x: MIJLOC - AX, y: poz.y - AX * Math.sin((poz.rot * Math.PI) / 180) };
-          urma.push([s.drum, ax.y]);
-          $('#urma path').setAttribute('d', `M${urma.map(([d, y]) => `${(ax.x - (s.drum - d)).toFixed(1)} ${y.toFixed(1)}`).join('L')}`);
+          urma.push([d, ax.y]);
+          $('#urma path').setAttribute('d', `M${urma.map(([e, y]) => `${(ax.x - (d - e)).toFixed(1)} ${y.toFixed(1)}`).join('L')}`);
           $('#urma circle').setAttribute('transform', `translate(${ax.x} ${ax.y})`);
           sunet.bucla('motor', Math.sin(Math.PI * m.t));
-          const k = pas ? Math.floor(u / pas + 1e-6) : 0;
-          if (k > laturi) { laturi = k; hop(k); }
+          // Mașina a coborât și urcă din nou: roata a lovit drumul.
+          if (sare && poz.y < inainte - 0.2) { if (coboara) hop(++k); coboara = false; } else if (poz.y > inainte + 0.2) coboara = true;
+          inainte = poz.y;
         },
         onComplete() {
-          decor += ruleaza(r, total).drum;
+          decor += drum;
           mirat(false);
-          if (ultima) sfarsit(); else inapoi(forma);
+          if (ultima) sfarsit(); else inapoi(p.id);
         },
       });
     }
 
     // O latură a lovit drumul: bufnitură, ursul sare din scaun, șapca și mai sus.
     function hop(k) {
-      sunet.buf();
+      sunet.boing();
       if (k % 3 === 1) sunet.claxon();
       gsap.fromTo('#urs', { y: 0 }, { y: -20, duration: 0.13, yoyo: true, repeat: 1, ease: 'power2.out', overwrite: true });
       gsap.fromTo('#sapca', { y: 0 }, { y: -34, duration: 0.17, yoyo: true, repeat: 1, ease: 'power2.out', overwrite: true });
     }
 
-    function inapoi(forma) {
+    function inapoi(id) {
       gsap.timeline({ delay: 1.3 })
         .to('#urma', { autoAlpha: 0, duration: 0.2 })
         .to(poz, { y: CRIC, rot: 0, duration: 0.5, ease: 'power2.inOut', onUpdate: aseaza })
@@ -236,22 +251,24 @@ export default {
         .call(() => {
           gsap.set(montata.el, { ...montata.acasa, scale: 1 });
           gsap.to(lista.map((q) => q.el), { autoAlpha: 1, duration: 0.25 });
-          cere(forma === 'rotunda' ? 'roti-compara' : 'roti-altele');
+          cere(id === cer.buna ? 'roti-compara' : 'roti-altele');
         });
     }
 
     function sfarsit() {
       gsap.to('#urma', { autoAlpha: 0, duration: 0.4 });
-      voce.spune('roti-gata');
+      voce.spune(cer.final, false);
+      sapcaZboara(svg);
       sunet.vruum();
-      const raza = ROTI.rotunda.raza, x0 = poz.x;
+      const p = montata, x0 = poz.x;
       gsap.to(poz, {
-        x: 2600, duration: 2.4, ease: 'power2.in',
+        x: 2600, duration: 2.8, ease: 'power2.in',
         onUpdate() {
+          const q = pe(p, poz.x - x0, 0);
+          Object.assign(poz, { y: q.y, rot: q.rot });
           aseaza();
-          const grade = (((poz.x - x0) / raza) * 180) / Math.PI;
-          roteste('#roata-fata', AX, grade);
-          roteste('#roata-spate', -AX, grade);
+          roteste('#roata-fata', AX, (q.uf * 180) / Math.PI - q.rot);
+          roteste('#roata-spate', -AX, (q.us * 180) / Math.PI - q.rot);
         },
         onComplete: gata,
       });
@@ -266,10 +283,10 @@ export default {
     $('#pedala').addEventListener('pointerdown', pleaca);
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
-      if (stare === 'alege') monteaza(lista.find((p) => p.forma === (probe.length ? 'rotunda' : 'patrata')));
+      if (stare === 'alege') monteaza(lista.find((p) => (p.id === cer.buna) === (cer.salt || probe.length > 0)));
       else pleaca();
     };
-    cere('roti-cere');
+    cere(cer.salt ? 'roti-cere-salt' : 'roti-cere');
   },
 
   opreste() { indiciu?.opreste(); },

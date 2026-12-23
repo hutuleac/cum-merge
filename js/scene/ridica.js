@@ -10,7 +10,6 @@ import * as sunet from '../sunet.js';
 
 const RAZA = 62, PODIUM = 142; // înălțimea platformei camionului față de drum
 const MARFA = [[-300, '#e2402f'], [-105, '#2f7fc1'], [90, '#2f9e58']];
-let ultimul = null;
 
 const container = (culoare) => `<rect class="atins" x="-90" y="-70" width="180" height="140"/>
   <rect x="-82" y="-60" width="164" height="120" rx="10" fill="${culoare}"/><path class="nervuri" d="M-50 -46V46M-25 -46V46M0 -46V46M25 -46V46M50 -46V46"/>`;
@@ -33,27 +32,23 @@ let indiciu = null;
 
 export default {
   id: 'ridica',
-  replici: ['ridica-cere', 'ridica-sus', 'ridica-unde', 'ridica-numara', 'ridica-fara-3', 'ridica-fara-4', 'ridica-fara-5', ...NUMERE],
+  runde: RIDICABILE.length,
+  replici: ['ridica-cere', 'ridica-incarca', 'ridica-sus', 'ridica-sus-doua', 'ridica-jos', 'ridica-unde', 'ridica-numara', 'ridica-fara-3', 'ridica-fara-4', 'ridica-fara-5', 'ridica-fara-6',
+    'ridica-minus-4', 'ridica-minus-5', 'ridica-minus-6', 'ridica-plus-4', ...NUMERE],
 
-  urmatorul(loc) {
-    const v = RIDICABILE[RIDICABILE.findIndex((w) => w.id === loc?.vehicul) + 1];
-    return v && { vehicul: v.id };
-  },
-
-  porneste(svg, { voce, gata, loc, salveaza }) {
-    const v = RIDICABILE.find((w) => w.id === loc?.vehicul) ?? RIDICABILE.filter((w) => w !== ultimul)[Math.floor(Math.random() * (ultimul ? 2 : 3))];
-    ultimul = v;
-    salveaza({ vehicul: v.id });
+  porneste(svg, { voce, gata, runda }) {
+    const v = RIDICABILE[runda], { incarca } = v;
     svg.innerHTML = `${FUNDAL}${LAZI.map((x) => `<rect class="tava" x="${x - 104}" y="${LADA_Y - 84}" width="208" height="172" rx="26"/>`).join('')}
       <g id="camionul">${camion(v)}</g><g id="marfa">${MARFA.map(([, c]) => `<g class="piesa">${container(c)}</g>`).join('')}</g><g id="lazile"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     const dupa = (s, f) => gsap.delayedCall(s, f);
     const spune = (id) => voce.spune(id, false);
-    const inceput = v.roti.length;
-    const peDrum = v.roti.map((r, i) => ({ ...r, i })).filter((r) => !r.ridicabila);
-    const n = peDrum.length;
+    const jos = v.roti.filter((r) => !r.ridicabila), inAer = v.roti.length - jos.length;
+    // Câte ating drumul la început și câte la sfârșit.
+    const inainte = incarca ? jos : v.roti, peDrum = incarca ? v.roti : jos, n = peDrum.length;
+    const raspunsul = incarca ? `ridica-plus-${jos.length}` : `ridica-${inAer === 2 ? 'minus' : 'fara'}-${v.roti.length}`;
     const tavi = LAZI.map((x) => ({ x, y: LADA_Y }));
-    const poz = { x: -900, lasat: 14, sus: 0, unghi: 0 }; // lasat: arcurile sub greutate
+    const poz = { x: -900, lasat: incarca ? -7 : 14, sus: incarca ? 34 : 0, unghi: 0 }; // lasat: arcurile sub greutate
     const roti = [...$('#rotile').children];
     let stare = 'vine', lazi = [], tinuta = null;
 
@@ -61,6 +56,8 @@ export default {
     gsap.set('#mana', { autoAlpha: 0 });
 
     const marfa = [...$('#marfa').children].map((el, i) => ({ el, x: MARFA[i][0], acasa: { x: CX + MARFA[i][0], y: DRUM - PODIUM - 60 + 14 } }));
+    // La încărcat, containerele așteaptă în tăvi, iar locurile lor sunt pe camion.
+    if (incarca) marfa.forEach((m, i) => { m.loc = m.acasa; m.acasa = { ...tavi[i] }; });
     function aseaza() {
       $('#camionul').setAttribute('transform', `translate(${poz.x} ${DRUM})`);
       $('#sasiu-lateral').setAttribute('transform', `translate(0 ${poz.lasat})`);
@@ -69,6 +66,7 @@ export default {
         el.setAttribute('transform', `translate(${r.x} ${-RAZA - (r.ridicabila ? poz.sus : 0)})`);
         el.firstElementChild.setAttribute('transform', `rotate(${r.ridicabila && poz.sus ? 0 : poz.unghi})`);
       });
+      if (incarca) { marfa.filter((m) => m.jos).forEach((m) => { m.loc.y = DRUM - PODIUM - 60 + poz.lasat; if (!gsap.isTweening(m.el)) gsap.set(m.el, { y: m.loc.y }); }); return; }
       marfa.filter((m) => !m.jos && stare !== 'vine').forEach((m) => {
         m.acasa.y = DRUM - PODIUM - 60 + poz.lasat;
         if (m !== tinuta) gsap.set(m.el, { y: m.acasa.y });
@@ -87,7 +85,7 @@ export default {
       arata: () => {
         const tl = gsap.timeline();
         if (stare === 'descarca') {
-          const m = marfa.find((q) => !q.jos), t = tavi.find((q) => !q.facut);
+          const m = marfa.find((q) => !q.jos), t = incarca ? m.loc : tavi.find((q) => !q.facut);
           tl.set('#mana', m.acasa).to('#mana', { autoAlpha: 1, duration: 0.3 }).to('#mana', { x: t.x, y: t.y, duration: 1.2, ease: 'power1.inOut' }, '+=0.2').to('#mana', { autoAlpha: 0, duration: 0.3 });
         } else {
           for (const x of LAZI) tl.set('#mana', { x, y: LADA_Y + 40 }).to('#mana', { autoAlpha: 1, duration: 0.2 }).to('#mana', { y: '-=26', duration: 0.3, yoyo: true, repeat: 1 }).to('#mana', { autoAlpha: 0, duration: 0.2 }, '+=0.2');
@@ -123,17 +121,35 @@ export default {
       if (toate) dupa(1, ridicaOsia);
     }
 
+    // Invers: containerul se urcă pe camion, la cel mai apropiat loc liber.
+    function urca(m, unde) {
+      const l = celMaiAproape(marfa.map((q) => q.loc), unde ?? m.loc), alt = marfa.find((q) => q.loc === l);
+      [m.loc, alt.loc] = [l, m.loc];
+      l.facut = m.jos = true;
+      const sus = marfa.filter((q) => q.jos).length;
+      if (sus === 3) { stare = 'asteapta'; indiciu.opreste(); }
+      gsap.to(m.el, { x: l.x, y: DRUM - PODIUM - 60 + 7 * sus - 7, duration: 0.4, ease: 'power2.in', overwrite: true, onComplete() { sunet.buf(); aseaza(); } });
+      gsap.to(poz, { lasat: 7 * sus - 7, duration: 0.6, ease: 'back.out(3)', onUpdate: aseaza });
+      if (sus === 3) dupa(1.1, () => {
+        $('#cifre').replaceChildren();
+        sunet.frane();
+        spune('ridica-jos');
+        gsap.to(poz, { sus: 0, duration: 0.9, ease: 'bounce.out', onUpdate: aseaza, onComplete: sunet.buf });
+        dupa(2.6, intreaba);
+      });
+    }
+
     function ridicaOsia() {
       $('#cifre').replaceChildren();
       sunet.frane();
-      spune('ridica-sus');
+      spune(inAer === 2 ? 'ridica-sus-doua' : 'ridica-sus');
       gsap.to(poz, { sus: 34, duration: 1.1, ease: 'power2.inOut', onUpdate: aseaza });
       gsap.to('#marfa', { autoAlpha: 0, duration: 0.4, delay: 1.6 });
       dupa(2.6, intreaba);
     }
 
     function intreaba() {
-      const ordine = variante(n);
+      const ordine = variante(n, Math.random, 2, Math.max(6, n + 2));
       $('#lazile').innerHTML = ordine.map((c) => `<g class="piesa" data-cifra="${c}">${lada(c)}</g>`).join('');
       lazi = [...$('#lazile').children].map((el, i) => ({ el, cifra: ordine[i], acasa: { x: LAZI[i], y: LADA_Y } }));
       apar(lazi);
@@ -148,12 +164,13 @@ export default {
       if (p.cifra === n) {
         sunet.prinde();
         gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
-        numara(peDrum, () => { spune(`ridica-fara-${inceput}`); dupa(2.6, iesire); });
+        numara(peDrum, () => { sunet.bravo(); spune(raspunsul); dupa(2.6, iesire); });
         return;
       }
       // Osia din aer se leagănă, apoi numărăm împreună ce a rămas pe drum.
       spune('ridica-numara');
-      gsap.to(poz, { sus: 44, duration: 0.2, yoyo: true, repeat: 5, onUpdate: aseaza });
+      sunet.scartie();
+      if (!incarca) gsap.to(poz, { sus: 44, duration: 0.2, yoyo: true, repeat: 5, onUpdate: aseaza });
       dupa(2.4, () => numara(peDrum, () => cere('alege', 'ridica-unde')));
     }
 
@@ -161,28 +178,30 @@ export default {
       stare = 'pleaca';
       $('#cifre').replaceChildren();
       $('#lazile').replaceChildren();
+      if (incarca) marfa.forEach((m) => gsap.to(m.el, { x: `+=${2100 - CX}`, duration: 2.8, ease: 'power2.in' }));
       mergi(2100, { duration: 2.8, ease: 'power2.in', onComplete: gata });
     }
 
     piese(svg, marfa, {
       activ: (m) => stare === 'descarca' && !m.jos,
       ridica(m) { tinuta = m; sunet.ia(); },
-      laTinta: ({ y }) => y > DRUM,
-      pus: descarca,
+      laTinta: ({ y }) => (incarca ? y < DRUM : y > DRUM),
+      pus: incarca ? urca : descarca,
     });
 
     // Pentru probe: face singur pasul la care e jocul.
     this.pas = () => {
-      if (stare === 'descarca') marfa.filter((m) => !m.jos).forEach((m) => descarca(m));
+      if (stare === 'descarca') marfa.filter((m) => !m.jos).forEach((m) => (incarca ? urca : descarca)(m));
       else if (stare === 'alege') raspuns(lazi.find((p) => p.cifra === n));
     };
 
+    if (incarca) gsap.set(marfa.map((m) => m.el), { autoAlpha: 0 });
     aseaza();
     mergi(CX, {
       duration: 1.8, ease: 'power2.out',
       onComplete() {
         stare = 'asteapta';
-        numara(v.roti, () => cere('descarca', 'ridica-cere'));
+        numara(inainte, () => { if (incarca) apar(marfa); cere('descarca', incarca ? 'ridica-incarca' : 'ridica-cere'); });
       },
     });
   },

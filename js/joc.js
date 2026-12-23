@@ -1,6 +1,7 @@
-import { deblocheaza, opresteBucle } from './sunet.js';
+import { deblocheaza, opresteBucle, bravo } from './sunet.js';
 import * as voce from './voce.js';
 import * as progres from './progres.js';
+import { arataRunde } from './runde.js';
 import roti from './scene/roti.js';
 import cate from './scene/cate.js';
 import { remorca, perechi } from './aduna.js';
@@ -13,12 +14,12 @@ import { arataAcasa, REPLICI } from './acasa.js';
 
 const SCENE = [roti, cate, remorca, perechi, ridica, rampa, drum, defect, motor];
 const cereri = new URLSearchParams(location.search);
-// ?scena=cate pornește direct o scenă; ?proba arată butoanele de salt (pe laptop apar mereu).
+// ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
 const PROBA = cereri.has('proba') || ['localhost', '127.0.0.1'].includes(location.hostname);
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
-let scena = null, locAcum = null;
+let scena = null, runda = 0;
 
 // Oprește indiciile și toate animațiile și replicile programate.
 function opreste() {
@@ -27,54 +28,62 @@ function opreste() {
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 
-function porneste(aleasa, loc = null) {
+function porneste(aleasa, r) {
   opreste();
   svg.replaceChildren();
   scena = aleasa;
-  const salveaza = (l) => { locAcum = l; progres.salveaza({ scena: scena.id, loc: l }); };
-  salveaza(loc);
+  runda = r;
+  progres.inceputa(scena.id, runda);
   $('proba').hidden = !PROBA;
   $('repeta').hidden = !voce.ARE_VOCE;
-  $('acasa').hidden = false;
-  scena.porneste(svg, { voce, loc, salveaza, gata });
+  $('acasa').hidden = $('runde').hidden = false;
+  scena.porneste(svg, { voce, runda, gata });
 }
 
-// Final adevărat: după un joc ne întoarcem acasă și nimic nu pornește singur.
+// O rundă terminată o pornește pe următoarea. Ultima e final adevărat: ne întoarcem acasă și nimic nu pornește singur.
 function gata() {
-  progres.sterge();
+  progres.terminata(scena.id, runda);
+  if (runda + 1 < scena.runde) { porneste(scena, runda + 1); return; }
   acasa();
+  bravo();
+}
+
+function alegeRunda() {
+  opreste();
+  voce.taci();
+  $('proba').hidden = $('repeta').hidden = $('runde').hidden = true;
+  arataRunde(svg, { joc: scena.id, total: scena.runde, facute: progres.citeste(scena.id, scena.runde).facute, acum: runda, alege: (r) => porneste(scena, r) });
 }
 
 function acasa() {
   opreste();
   const venit = !!scena;
   scena = null;
-  $('proba').hidden = $('repeta').hidden = $('acasa').hidden = true;
+  $('proba').hidden = $('repeta').hidden = $('acasa').hidden = $('runde').hidden = true;
   arataAcasa(svg, (id) => {
-    // Un joc întrerupt continuă de unde a rămas.
-    const ramas = progres.citeste();
-    intra(SCENE.find((s) => s.id === id), ramas?.scena === id ? ramas.loc : null);
+    const s = SCENE.find((q) => q.id === id);
+    intra(s, progres.citeste(id, s.runde).urmatoarea);
   });
   if (venit) voce.spune('acasa-cere');
 }
 
-async function intra(aleasa, loc) {
+async function intra(aleasa, r) {
   // Jocul pornește chiar dacă sunetul nu răspunde.
   await Promise.race([deblocheaza().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
   voce.pregateste([...REPLICI, ...SCENE.flatMap((s) => s.replici)]);
-  porneste(aleasa, loc);
+  porneste(aleasa, r);
 }
 
 if (DIRECT) {
   $('start').hidden = false;
-  $('start').addEventListener('pointerup', () => { $('start').hidden = true; intra(DIRECT); });
+  $('start').addEventListener('pointerup', () => { $('start').hidden = true; intra(DIRECT, Math.max(0, Math.min(DIRECT.runde, Number(cereri.get('runda')) || 1) - 1)); });
 } else acasa();
 $('acasa').addEventListener('pointerup', acasa);
+$('runde').addEventListener('pointerup', alegeRunda);
 $('pas').addEventListener('click', () => scena?.pas());
 $('sari').addEventListener('click', () => {
   if (!scena) return;
-  const loc = scena.urmatorul?.(locAcum);
-  if (loc) porneste(scena, loc); else gata();
+  if (runda + 1 < scena.runde) porneste(scena, runda + 1); else acasa();
 });
 $('repeta').addEventListener('pointerup', async () => {
   await deblocheaza();

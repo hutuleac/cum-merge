@@ -10,7 +10,7 @@ Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte
 - Teste: `node --test`
 - Voce, pe Mac: `python3 tools/voce.py`, după orice schimbare în `audio/replici.json`
 - Joc cu voce pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
-- `?scena=<id>` pornește direct o scenă; `?proba` arată butoanele de salt (pe localhost apar mereu)
+- `?scena=<id>&runda=3` pornește direct o rundă; `?proba` arată butoanele de salt (pe localhost apar mereu)
 - Publicare: push pe `main`, apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
 
 ## Nu intră niciodată în repo
@@ -26,14 +26,21 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/scene/*.js` | `roti`, `cate`, `ridica`, `rampa`, `drum`, `defect`, `motor` |
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
-| `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js` | date și calcule, fără DOM, testate |
+| `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
+| `js/runde.js` | bulinele cu rundele unui joc |
+| `js/motor-cilindri.js`, `js/motor-deal.js` | rundele 4–6 din `motor` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
 | `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
-| `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, unde a rămas jocul |
+| `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
+| `sunete/` | înregistrările CC0, cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
-O scenă exportă `{ id, replici, porneste(svg, { voce, gata, loc, salveaza }), opreste() }`. Opțional, `urmatorul(loc)` dă vehiculul următor pentru butonul »; `porneste` setează `this.pas`, folosit de butonul ›. O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json`, iar prefixul lor în `tests/replici.test.mjs`. `gata()` duce mereu acasă.
+O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de butonul ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima duce acasă. O scenă nu pornește singură altă rundă.
+
+O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json`, iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului.
+
+Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sunet.js`) și sursa în `SURSE.md`. Doar CC0 sau domeniu public. Funcția alege o variantă la întâmplare și are o rezervă din calcule, până se încarcă fișierele.
 
 ## Reguli de joc
 
@@ -43,6 +50,7 @@ O scenă exportă `{ id, replici, porneste(svg, { voce, gata, loc, salveaza }), 
 - Cel mult 3 variante, cu poziția amestecată. Răspunsul nu e mereu cel din mijloc.
 - După 6 secunde repetă vocea, după 12 arată mâna. Mâna nu arată răspunsul.
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
+- Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.
 - Mecanismele sunt adevărate: rostogolirea se calculează, iar osiile sunt ca la vehiculele reale.
 
 ## Capcane găsite

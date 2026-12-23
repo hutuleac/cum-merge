@@ -9,7 +9,58 @@ export async function deblocheaza() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
   }
   if (ctx.state !== 'running') await ctx.resume();
+  incarcaMostre();
 }
+
+// Toate sunetele trec pe aici, ca să se audă mai încet cât vorbește vocea.
+let iesire;
+function magistrala() {
+  if (!iesire) { iesire = ctx.createGain(); iesire.connect(ctx.destination); }
+  return iesire;
+}
+
+// Câte variante are fiecare sunet înregistrat: sunete/<fel>-<n>.m4a. Sursele sunt în sunete/SURSE.md.
+export const MOSTRE = {
+  ia: 7, prinde: 8, pistol: 4, boing: 9, buf: 4, claxon: 6, vruum: 9, porneste: 4,
+  scrasnet: 6, pleosc: 7, fas: 4, tuse: 5, stranut: 3, tren: 1, trece: 2, broasca: 4, ciripit: 4,
+  hihi: 5, sus: 4, jos: 7, scartie: 3, bravo: 8, lemn: 7, poc: 4, pompa: 4, mac: 4,
+  vaca: 3,
+};
+const mostre = new Map(), ultimaMostra = {}, cand = {};
+let seIncarca = false;
+
+// Pe rând, câte patru, după ce jocul a pornit. Până se încarcă, se aude varianta din calcule.
+function incarcaMostre() {
+  if (seIncarca) return;
+  seIncarca = true;
+  const deLuat = Object.entries(MOSTRE).flatMap(([fel, n]) => Array.from({ length: n }, (_, i) => [i, fel])).sort((a, b) => a[0] - b[0]);
+  const urmatoarea = async () => {
+    for (let q = deLuat.shift(); q; q = deLuat.shift()) {
+      const [i, fel] = q, b = await incarca(`sunete/${fel}-${i + 1}.m4a`).catch(() => null);
+      if (b) mostre.set(fel, [...(mostre.get(fel) ?? []), b]);
+    }
+  };
+  for (let k = 0; k < 4; k++) urmatoarea();
+  for (const fel of ['motor', 'apa']) incarca(`sunete/bucla-${fel}.wav`).then((b) => { if (b) BUCLE[fel].mostra = b; }).catch(() => {});
+}
+
+// O variantă la întâmplare, alta decât cea dinainte. `rar`: câte secunde trec cel puțin între două la fel.
+function mostra(fel, altfel, { rar = 0.07, viteza = 1 } = {}) {
+  if (ctx?.state !== 'running') return;
+  const t = ctx.currentTime, lista = mostre.get(fel);
+  if (t - (cand[fel] ?? -9) < rar) return;
+  cand[fel] = t;
+  if (!lista) { altfel?.(); return; }
+  let i = Math.floor(Math.random() * lista.length);
+  if (i === ultimaMostra[fel]) i = (i + 1) % lista.length;
+  ultimaMostra[fel] = i;
+  const s = ctx.createBufferSource();
+  s.buffer = lista[i];
+  s.playbackRate.value = viteza * (0.96 + Math.random() * 0.08);
+  s.connect(magistrala());
+  s.start();
+}
+const unul = (...f) => f[Math.floor(Math.random() * f.length)]();
 
 function nota(tip, de, la, volum, durata, intarziere = 0) {
   if (ctx?.state !== 'running') return;
@@ -21,34 +72,48 @@ function nota(tip, de, la, volum, durata, intarziere = 0) {
   vol.gain.setValueAtTime(0.0001, t);
   vol.gain.exponentialRampToValueAtTime(volum, t + 0.015);
   vol.gain.exponentialRampToValueAtTime(0.0001, t + durata);
-  osc.connect(vol).connect(ctx.destination);
+  osc.connect(vol).connect(magistrala());
   osc.start(t);
   osc.stop(t + durata + 0.02);
 }
 
-export const ia = () => nota('triangle', 440, 560, 0.3, 0.2);
-export const prinde = () => { nota('triangle', 300, 180, 0.4, 0.15); nota('triangle', 520, 700, 0.3, 0.2, 0.1); };
-export const buf = () => nota('sine', 130, 45, 0.6, 0.18);
-export const claxon = () => { nota('square', 392, 388, 0.05, 0.16); nota('square', 494, 490, 0.05, 0.16); };
-export const vruum = () => { nota('sawtooth', 60, 190, 0.06, 1.1); nota('sawtooth', 91, 288, 0.035, 1.1); suflu('lowpass', 200, 900, 0.12, 1.1); };
-export const pleosc = () => { nota('sine', 700, 160, 0.4, 0.22); nota('sine', 300, 900, 0.25, 0.18, 0.16); };
-export const fas = () => { suflu('bandpass', 5200, 1500, 0.3, 0.8); nota('triangle', 500, 120, 0.12, 0.7); };
-export const tuse = () => { for (const i of [0, 0.22, 0.44]) nota('sawtooth', 95, 60, 0.1, 0.14, i); };
-export const tren = () => { nota('triangle', 660, 650, 0.2, 0.3); nota('triangle', 880, 870, 0.2, 0.5, 0.32); };
+export const ia = () => mostra('ia', () => nota('triangle', 440, 560, 0.3, 0.2));
+export const prinde = () => mostra('prinde', () => { nota('triangle', 300, 180, 0.4, 0.15); nota('triangle', 520, 700, 0.3, 0.2, 0.1); });
+export const buf = () => mostra('buf', () => nota('sine', 130, 45, 0.6, 0.18));
+export const vruum = () => mostra('vruum', () => { nota('sawtooth', 60, 190, 0.06, 1.1); nota('sawtooth', 91, 288, 0.035, 1.1); suflu('lowpass', 200, 900, 0.12, 1.1); }, { rar: 0.35 });
+export const pleosc = () => mostra('pleosc', () => { nota('sine', 700, 160, 0.4, 0.22); nota('sine', 300, 900, 0.25, 0.18, 0.16); });
+export const fas = () => mostra('fas', () => { suflu('bandpass', 5200, 1500, 0.3, 0.8); nota('triangle', 500, 120, 0.12, 0.7); }, { rar: 0.35 });
+export const tuse = () => mostra('tuse', () => { for (const i of [0, 0.22, 0.44]) nota('sawtooth', 95, 60, 0.1, 0.14, i); }, { rar: 0.35 });
+export const tren = () => mostra('tren', () => { nota('triangle', 660, 650, 0.2, 0.3); nota('triangle', 880, 870, 0.2, 0.5, 0.32); }, { rar: 0.35 });
+export const pistol = () => mostra('pistol', () => { for (let i = 0; i < 7; i++) nota('square', 150, 120, 0.05, 0.03, i * 0.045); suflu('bandpass', 1800, 2600, 0.12, 0.34); }, { rar: 0.12 });
+export const lemn = () => mostra('lemn', () => { nota('triangle', 420, 210, 0.4, 0.07); nota('triangle', 310, 160, 0.3, 0.08, 0.06); });
+export const poc = () => mostra('poc', () => { nota('sine', 170, 42, 0.6, 0.2); suflu('lowpass', 1600, 200, 0.3, 0.16); });
+export const pompa = () => mostra('pompa', () => { suflu('bandpass', 700, 2600, 0.35, 0.28); nota('sine', 150, 80, 0.3, 0.1, 0.22); });
+export const mac = () => mostra('mac', () => { for (const i of [0, 0.2]) { nota('sawtooth', 430, 260, 0.09, 0.13, i); nota('square', 640, 420, 0.03, 0.12, i); } });
+export const ciripit = () => mostra('ciripit', () => { for (const i of [0, 0.12, 0.3]) nota('sine', 2300, 3300, 0.08, 0.09, i); });
+export const hihi = () => mostra('hihi', () => { for (let i = 0; i < 4; i++) nota('triangle', 560 + 60 * (i % 2), 420, 0.16, 0.09, i * 0.12); }, { rar: 0.35 });
+// Claxonul e uneori o rață sau un scârțâit.
+export const claxon = () => (Math.random() < 0.25 ? mac() : mostra('claxon', () => { nota('square', 392, 388, 0.05, 0.16); nota('square', 494, 490, 0.05, 0.16); }, { rar: 0.2 }));
+export const boing = () => mostra('boing', () => { nota('sine', 160, 420, 0.4, 0.12); nota('sine', 420, 180, 0.3, 0.2, 0.12); });
+export const stranut = () => mostra('stranut', tuse, { rar: 1 });
+export const porneste = () => mostra('porneste', vruum, { rar: 0.5 });
+export const scrasnet = () => mostra('scrasnet', frane, { rar: 0.5 });
+export const vaca = () => mostra('vaca', () => nota('sawtooth', 150, 105, 0.12, 0.9), { rar: 0.6 });
+export const broasca = () => mostra('broasca', mac);
+export const sus = () => mostra('sus', () => nota('sine', 500, 1500, 0.2, 0.4));
+export const jos = () => mostra('jos', () => nota('sine', 1400, 300, 0.2, 0.6));
+export const scartie = () => mostra('scartie', cioc);
+export const trece = () => mostra('trece', pufait, { rar: 1 });
+export const bravo = () => mostra('bravo', () => { for (const [i, f] of [523, 659, 784, 1047].entries()) nota('triangle', f, f, 0.25, 0.25, i * 0.12); }, { rar: 1 });
+// Motorul care nu pornește: tușește, strănută sau râgâie.
+export const nuPorneste = () => unul(tuse, tuse, stranut);
 
-export const pistol = () => { for (let i = 0; i < 7; i++) nota('square', 150, 120, 0.05, 0.03, i * 0.045); suflu('bandpass', 1800, 2600, 0.12, 0.34); };
 export const frane = () => suflu('highpass', 2500, 5000, 0.12, 0.45);
-export const lemn = () => { nota('triangle', 420, 210, 0.4, 0.07); nota('triangle', 310, 160, 0.3, 0.08, 0.06); };
 export const cioc = () => nota('triangle', 240, 150, 0.12, 0.05);
 export const pufait = () => suflu('lowpass', 1300, 350, 0.22, 0.14);
 export const clopot = () => { nota('sine', 1180, 1170, 0.14, 0.4); nota('sine', 1770, 1760, 0.07, 0.3); };
-export const mac = () => { for (const i of [0, 0.2]) { nota('sawtooth', 430, 260, 0.09, 0.13, i); nota('square', 640, 420, 0.03, 0.12, i); } };
-export const ciripit = () => { for (const i of [0, 0.12, 0.3]) nota('sine', 2300, 3300, 0.08, 0.09, i); };
-export const hihi = () => { for (let i = 0; i < 4; i++) nota('triangle', 560 + 60 * (i % 2), 420, 0.16, 0.09, i * 0.12); };
-export const pompa = () => { suflu('bandpass', 700, 2600, 0.35, 0.28); nota('sine', 150, 80, 0.3, 0.1, 0.22); };
 export const clic = () => nota('square', 1500, 900, 0.05, 0.03);
 export const zap = () => { nota('square', 1900, 300, 0.05, 0.12); suflu('highpass', 6000, 3000, 0.15, 0.12); };
-export const poc = () => { nota('sine', 170, 42, 0.6, 0.2); suflu('lowpass', 1600, 200, 0.3, 0.16); };
 export const claxonSlab = () => nota('square', 300, 150, 0.03, 0.5);
 export const lumina = () => nota('sine', 700, 1400, 0.15, 0.25);
 
@@ -63,7 +128,7 @@ function suflu(filtru, de, la, volum, durata) {
   vol.gain.setValueAtTime(0.0001, t);
   vol.gain.exponentialRampToValueAtTime(volum, t + 0.02);
   vol.gain.exponentialRampToValueAtTime(0.0001, t + durata);
-  sursa.connect(f).connect(vol).connect(ctx.destination);
+  sursa.connect(f).connect(vol).connect(magistrala());
   sursa.start(t);
   sursa.stop(t + durata + 0.02);
 }
@@ -87,24 +152,31 @@ const BUCLE = {
   apa: { filtru: 'bandpass', taie: 1100, volum: 0.3 },
 };
 const pornite = new Map();
-let magistrala;
+
+function inregistrata(buffer) {
+  const s = ctx.createBufferSource();
+  s.buffer = buffer;
+  s.loop = true;
+  return s;
+}
 
 export function bucla(fel, viteza) {
   if (ctx?.state !== 'running') return;
   const b = BUCLE[fel], t = ctx.currentTime;
   if (!pornite.has(fel)) {
-    if (!magistrala) { magistrala = ctx.createGain(); magistrala.connect(ctx.destination); }
     const vol = ctx.createGain(), f = ctx.createBiquadFilter();
     vol.gain.value = 0;
     f.type = b.filtru;
-    f.frequency.value = b.taie;
-    f.connect(vol).connect(magistrala);
-    const surse = b.surse ? b.surse.map(([tip]) => { const o = ctx.createOscillator(); o.type = tip; return o; }) : [susur()];
+    f.frequency.value = b.mostra ? 6000 : b.taie;
+    if (b.mostra) f.type = 'lowpass';
+    f.connect(vol).connect(magistrala());
+    const surse = b.mostra ? [inregistrata(b.mostra)] : b.surse ? b.surse.map(([tip]) => { const o = ctx.createOscillator(); o.type = tip; return o; }) : [susur()];
     surse.forEach((s) => { s.connect(f); s.start(); });
-    pornite.set(fel, { surse, vol });
+    pornite.set(fel, { surse, vol, areMostra: !!b.mostra });
   }
-  const { surse, vol } = pornite.get(fel);
-  b.surse?.forEach(([, jos, sus], i) => surse[i].frequency.setTargetAtTime(jos + (sus - jos) * viteza, t, 0.05));
+  const { surse, vol, areMostra } = pornite.get(fel);
+  if (areMostra) { if (b.surse) surse[0].playbackRate.setTargetAtTime(0.75 + 0.9 * viteza, t, 0.05); }
+  else b.surse?.forEach(([, jos, sus], i) => surse[i].frequency.setTargetAtTime(jos + (sus - jos) * viteza, t, 0.05));
   vol.gain.cancelScheduledValues(t);
   vol.gain.setTargetAtTime(b.volum * Math.min(1, 0.35 + viteza), t, 0.04);
   vol.gain.setTargetAtTime(0, t + 0.12, 0.08);
@@ -126,11 +198,10 @@ export function canta(buffer) {
   sursa.buffer = buffer;
   sursa.connect(ctx.destination);
   sursa.start();
-  // Cât vorbește vocea, motorul se aude mai încet.
-  if (magistrala) {
-    magistrala.gain.cancelScheduledValues(ctx.currentTime);
-    magistrala.gain.setTargetAtTime(0.3, ctx.currentTime, 0.05);
-    magistrala.gain.setTargetAtTime(1, ctx.currentTime + buffer.duration, 0.1);
-  }
+  // Cât vorbește vocea, restul se aude mai încet.
+  const { gain } = magistrala();
+  gain.cancelScheduledValues(ctx.currentTime);
+  gain.setTargetAtTime(0.35, ctx.currentTime, 0.05);
+  gain.setTargetAtTime(1, ctx.currentTime + buffer.duration, 0.1);
   return sursa;
 }
