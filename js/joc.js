@@ -11,9 +11,10 @@ import rampa from './scene/rampa.js';
 import drum from './scene/drum.js';
 import defect from './scene/defect.js';
 import motor from './scene/motor.js';
+import desfa from './scene/desfa.js';
 import { arataAcasa, REPLICI } from './acasa.js';
 
-const SCENE = [roti, cate, remorca, perechi, ridica, rampa, drum, defect, motor];
+const SCENE = [roti, cate, remorca, perechi, ridica, rampa, drum, defect, motor, desfa];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
@@ -40,7 +41,7 @@ function porneste(aleasa, r) {
   $('repeta').hidden = !voce.ARE_VOCE;
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
   ajutat = 0;
-  scena.porneste(svg, { voce, runda, gata });
+  scena.porneste(svg, { voce, runda, gata, acasa });
 }
 
 // O rundă terminată o pornește pe următoarea. Ultima e final adevărat: ne întoarcem acasă și nimic nu pornește singur.

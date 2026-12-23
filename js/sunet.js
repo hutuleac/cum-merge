@@ -158,6 +158,7 @@ function susur() {
 // Sunete care țin cât se mișcă ceva. Se sting singure dacă nu mai primesc viteză (0…1).
 const BUCLE = {
   motor: { surse: [['sawtooth', 48, 130], ['sawtooth', 73, 197]], filtru: 'lowpass', taie: 750, volum: 0.09 },
+  electric: { surse: [['sine', 180, 720], ['triangle', 362, 1452]], filtru: 'lowpass', taie: 2600, volum: 0.05 },
   rulare: { filtru: 'lowpass', taie: 420, volum: 0.3 },
   apa: { filtru: 'bandpass', taie: 1100, volum: 0.3 },
 };
