@@ -3,6 +3,7 @@ import * as T from '../../lib/three.min.js';
 
 const mat = (color, metalness, roughness, plus) => new T.MeshStandardMaterial({ color, metalness, roughness, ...plus });
 export const M = {
+  vopseaRosie: mat('#b80d0a', 0.25, 0.24), vopseaAlbastra: mat('#1559a8', 0.45, 0.26), burta: mat('#1b2022', 0, 0.9, { side: 2 }), sticla: mat('#0d161a', 0.4, 0.1), far: mat('#dfe8ea', 0.5, 0.12),
   aluminiu: mat('#c3cacd', 0.85, 0.38), fier: mat('#6d787d', 0.75, 0.5), negru: mat('#23292c', 0.25, 0.55), cauciuc: mat('#1d2022', 0, 0.9),
   crom: mat('#f1f4f5', 1, 0.14), rugina: mat('#a0694a', 0.7, 0.55), rosu: mat('#c2140c', 0.15, 0.3), albastru: mat('#1f6fc0', 0.45, 0.28),
   portocaliu: mat('#f47a1c', 0.05, 0.45), alb: mat('#f3f1ea', 0, 0.4), galben: mat('#eea400', 0.1, 0.4), tava: mat('#e3bf86', 0, 0.75), otel: mat('#b4babd', 0.9, 0.36, { flatShading: true }),
@@ -30,3 +31,10 @@ export function profil(deseneaza, latime, m, tesit = 0.05) {
   return corp(g, m);
 }
 export const sir = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+// Din puncte [x, y, z] și triunghiuri, cu lumina netezită.
+export function suprafata({ puncte, fete }, m) {
+  const g = new T.BufferGeometry().setFromPoints(puncte.map((p) => new T.Vector3(...p)));
+  g.setIndex(fete);
+  g.computeVertexNormals();
+  return corp(g, m);
+}

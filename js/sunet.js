@@ -12,10 +12,27 @@ export async function deblocheaza() {
   incarcaMostre();
 }
 
+// Volumul întregului joc, voce și sunete: tare, încet, mut. Se ține minte pe dispozitiv.
+const VOLUME = [1, 0.3, 0], CHEIE = 'cum-merge-volum';
+export function volum(unde = globalThis.localStorage) {
+  try { const v = Number(unde.getItem(CHEIE)); return v in VOLUME ? v : 0; } catch { return treapta; }
+}
+let treapta = 0, general;
+export function schimbaVolumul(unde = globalThis.localStorage) {
+  treapta = (volum(unde) + 1) % VOLUME.length;
+  try { unde.setItem(CHEIE, treapta); } catch { /* rămâne doar până la închidere */ }
+  if (ctx) difuzor().gain.setTargetAtTime(VOLUME[treapta], ctx.currentTime, 0.02);
+  return treapta;
+}
+function difuzor() {
+  if (!general) { general = ctx.createGain(); general.gain.value = VOLUME[volum()]; general.connect(ctx.destination); }
+  return general;
+}
+
 // Toate sunetele trec pe aici, ca să se audă mai încet cât vorbește vocea.
 let iesire;
 function magistrala() {
-  if (!iesire) { iesire = ctx.createGain(); iesire.connect(ctx.destination); }
+  if (!iesire) { iesire = ctx.createGain(); iesire.connect(difuzor()); }
   return iesire;
 }
 
@@ -207,7 +224,7 @@ export function canta(buffer) {
   if (ctx?.state !== 'running') return null;
   const sursa = ctx.createBufferSource();
   sursa.buffer = buffer;
-  sursa.connect(ctx.destination);
+  sursa.connect(difuzor());
   sursa.start();
   // Cât vorbește vocea, restul se aude mai încet.
   const { gain } = magistrala();
