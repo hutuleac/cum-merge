@@ -71,3 +71,8 @@ export const CARAMIDA = '<rect x="-30" y="-15" width="60" height="30" rx="4" fil
 export const USA = '<rect x="-17" y="-34" width="34" height="68" rx="3" fill="none" stroke="#c98f4e" stroke-width="8"/>';
 export const GEAM = '<rect x="-25" y="-20" width="50" height="40" rx="3" fill="#cfe6f5" stroke="#c98f4e" stroke-width="8"/>';
 export const susJos = (x, sus) => la(x, 0, 1, sus ? linie('M0 28V-22M-15 -8L0 -26L15 -8') : linie('M0 -28V22M-15 8L0 26L15 8'), sus ? 'balon-sare' : 'balon-pleaca');
+// Capacul galben, un șurub văzut de sus și garnitura, pentru „Desfă motorul”.
+export const COLTURI = [[-31, -31], [31, -31], [-31, 31], [31, 31]];
+export const CAPAC = '<rect x="-46" y="-46" width="92" height="92" rx="24" fill="#f0b429" stroke="#23404a" stroke-width="5"/><circle r="24" fill="#ffd666" stroke="#23404a" stroke-width="4"/><path stroke="#23404a" stroke-width="8" stroke-linecap="round" d="M-12 0H12"/>';
+export const SURUB = '<path fill="#8d989d" stroke="#23404a" stroke-width="4" stroke-linejoin="round" d="M-12 0L-6 -10.5H6L12 0L6 10.5H-6Z"/>';
+export const GARNITURA = '<circle r="26" fill="none" stroke="#23404a" stroke-width="16"/><circle r="26" fill="none" stroke="#ef7d22" stroke-width="9"/>';

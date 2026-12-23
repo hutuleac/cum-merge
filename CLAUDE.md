@@ -95,6 +95,8 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Culorile de pe șantier se aleg mai închise decât par: soarele și cerul le deschid mult.
 - `scena3d({ modele })` spune ce modele încarcă jocul; fără el, cele trei mașini.
 - Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
+- „Desfă motorul”: rundele sunt date în `RUNDE` (`js/trei/date.js`): `lipsesc`, `capac`, `stiva`. Fiecare motor are trei `locuri`, privind în părți diferite; un loc nou cere o formă în `FORME` și o mufă în `MUFE` (`motoare.js`).
+- Pachetul three.js e redus: o clasă lipsă (de exemplu `Euler`) dă eroare abia în joc, nu la teste.
 - Un singur deget: rotire prin tragere sau atingere. Camera se apropie singură.
 - O mașină sau un motor trece prin `topeste()`, care lipește piesele pe materiale; altfel iPad-ul desenează sute de bucăți. Ce se învârte (`userData.invarte`, `roata`) rămâne separat.
 - Metalul turnat, periat și lacul sunt în `M` (`unelte.js`), cu granulație calculată, fără fișiere.

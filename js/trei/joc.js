@@ -1,7 +1,8 @@
-// „Desfă motorul”, runda 1: alegi mașina, rotești motorul, găsești locul gol și pui piesa.
+// „Desfă motorul”: alegi mașina, rotești motorul și găsești locul. Apoi, după rundă: pui piesele care lipsesc,
+// desfaci capacul prins în șuruburi sau scoți piesele una câte una și le pui la loc în ordine inversă.
 import { creeazaLumea } from './lume.js';
-import { MASINI, INCLINARE, vedem, spreNoi } from './date.js';
-import { motor, PIESE } from './motoare.js';
+import { MASINI, RUNDE, SURUBURI, INCLINARE, peTava, stiva, vedem, spreNoi } from './date.js';
+import { motor, bucataDinStiva, surubMare, PIESE } from './motoare.js';
 import { masina, LOC_MOTOR } from './masini.js';
 import { M, cilindru, grup } from './unelte.js';
 import { amesteca } from '../logica.js';
@@ -9,17 +10,20 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 
-const TAP = 10, MASA_Z = -3, TAVI = [-0.84, 0, 0.84], TAVA_Y = -0.53, MIC = 0.5, STRALUCIRE = '#ffb020';
+const TAP = 10, MASA_Z = -3, TAVA_Y = -0.53, MIC = 0.5, STRALUCIRE = '#ffb020';
 // Pe tavă, piesele se văd cam la fel de mari și stau pe mijloc.
-const MARIME = { ventilator: 0.68, filtru: 0.9, bujie: 0.95, cablu: 0.8 }, MUTA = { cablu: [0.09, 0.08], filtru: [0.05, 0.06], bujie: [0.07, 0.07] };
+const PAS_TAVA = { 3: 0.84, 4: 0.6, 5: 0.48 }, MARIME = { ventilator: 0.68, filtru: 0.9, bujie: 0.95, cablu: 0.8, buson: 1.1, siguranta: 1.05 }, MUTA = { cablu: [0.09, 0.08], filtru: [0.05, 0.06], bujie: [0.07, 0.07] };
 
-export function porneste(svg, panza, { voce, gata }) {
+export function porneste(svg, panza, { voce, gata, runda }) {
   const L = creeazaLumea(svg, panza), { T, scena, masa, ochi, tinta } = L;
   const suport = new T.Group(), rotitor = new T.Group();
   suport.position.set(0, 1.45, 0);
   suport.add(rotitor);
   scena.add(suport);
-  let stare = 'asteapta', ales = null, m = null, lista = [], tras = null, stins = null, merge = 0, vazut = 0;
+  const cer = RUNDE[runda];
+  // `loc`: locul la care lucrăm; `rest`: ce mai e de pus din tavă; `ordine`: ce urmează, când contează ordinea.
+  let stare = 'asteapta', ales = null, m = null, loc = null, lista = [], rest = [], ordine = null, stivuite = [], suruburi = [], stranse = 0, tras = null, stins = null, merge = 0, vazut = 0;
+  const goale = () => m.locuri.filter((l) => l.gol);
   const rot = { y: 0, x: 0 }, viteza = { y: 0 };
 
   // ---- mașinile ----
@@ -51,10 +55,11 @@ export function porneste(svg, panza, { voce, gata }) {
       if (stare === 'cauta' && !tras) { rot.y += viteza.y * s; viteza.y *= Math.exp(-3.5 * s); }
       rotitor.rotation.y = rot.y;
       suport.rotation.x = rot.x;
-      m.lumina.material.opacity = 0.55 + 0.4 * Math.sin(timp * 6);
+      for (const l of m.locuri) l.lumina.material.opacity = 0.55 + 0.4 * Math.sin(timp * 6);
       if (stare === 'cauta') {
-        vazut = vedem(ales.d.normala, rot.y, rot.x) > 0.62 && !tras ? vazut + s : 0;
-        if (vazut > 0.25) gasit();
+        const fata = goale().find((l) => vedem(l.normala, rot.y, rot.x) > 0.62);
+        vazut = fata && !tras ? vazut + s : 0;
+        if (vazut > 0.25) gasit(fata);
       }
       if (merge) {
         m.tot.traverse((o) => { const i = o.userData.invarte; if (i) o.rotation[i.axa] += i.viteza * merge * s; });
@@ -77,50 +82,174 @@ export function porneste(svg, panza, { voce, gata }) {
     sunet.prinde();
     if (o.d.electric) sunet.lumina(); else sunet.claxon();
     masini.filter((q) => q !== o).forEach((q) => gsap.to(q.position, { x: q.position.x < o.position.x ? -9 : 9, duration: 0.7, ease: 'power2.in', onComplete: () => { q.visible = false; } }));
-    m = motor(o.d);
+    pregateste(o.d);
     rotitor.add(m.tot);
-    rot.y = o.d.start;
+    rot.y = cer.lipsesc > 1 ? o.d.startMulte : cer.lipsesc ? o.d.start : spreNoi(m.locuri[o.d.capac.loc].normala, 0) + Math.PI - 0.4;
     m.tot.scale.setScalar(0.01);
     gsap.to(o.g.rotation, { y: -0.35, duration: 0.8 });
     gsap.to(o.position, { x: -2.9, z: -3.2, duration: 0.9, delay: 0.3, ease: 'power2.inOut' });
-    gsap.to(m.tot.scale, { x: 1, y: 1, z: 1, duration: 0.7, delay: 0.7, ease: 'back.out(1.5)', onStart: sunet.sus, onComplete: () => cere('cauta', 'desfa-cauta') });
+    gsap.to(m.tot.scale, { x: 1, y: 1, z: 1, duration: 0.7, delay: 0.7, ease: 'back.out(1.5)', onStart: sunet.sus, onComplete: cauta });
     gsap.to(ochi.position, { z: 8.2, duration: 1, delay: 0.3, ease: 'power2.inOut' });
     gsap.to(tinta, { y: 1.35, duration: 1, delay: 0.3 });
   }
 
-  // ---- 2. rotești până se vede locul gol ----
-  function gasit() {
+  // Motorul rundei: cu locuri goale, cu capac în șuruburi sau cu piesele una peste alta.
+  function pregateste(d) {
+    if (cer.lipsesc) {
+      m = motor(d, Array.from({ length: cer.lipsesc }, (_, i) => i));
+      rest = peTava(d, cer);
+      return;
+    }
+    const c = d.capac;
+    m = motor(d, [c.loc], { [c.loc]: c.raza + 0.32 });
+    const l = m.locuri[c.loc];
+    stivuite = (cer.stiva ? stiva(d) : ['capac']).map((fel) => {
+      const p = bucataDinStiva(fel, c, l.fel);
+      p.position.z = p.z;
+      l.add(p);
+      return p;
+    });
+    if (!cer.capac) return;
+    rest = peTava(d, cer);
+    suruburi = Array.from({ length: SURUBURI }, (_, i) => {
+      const s = surubMare(), a = Math.PI / 4 + (i * Math.PI) / 2, r = c.raza + 0.1;
+      s.strans = new T.Vector3(r * Math.cos(a), r * Math.sin(a), 0.08);
+      s.position.copy(s.strans);
+      l.add(s);
+      return s;
+    });
+  }
+
+  // ---- 2. rotești până se vede locul căutat ----
+  function cauta() {
+    if (!cer.lipsesc) cere('cauta', 'desfa-capac');
+    else if (goale().length < cer.lipsesc) cere('cauta', 'desfa-inca');
+    else cere('cauta', 'desfa-cauta');
+  }
+  function gasit(l) {
     stare = 'asteapta';
     indiciu.opreste();
-    viteza.y = 0;
+    viteza.y = vazut = 0;
+    loc = l;
     sunet.lumina();
-    const [x, y] = ales.d.loc;
-    gsap.to(rot, { y: spreNoi(ales.d.normala, rot.y) + 0.22, x: 0.1, duration: 0.7, ease: 'power2.inOut' });
+    // Unde ajunge locul, față de mijlocul motorului, după ce se întoarce spre noi.
+    const { x, y, z } = l.position, spre = spreNoi(l.normala, rot.y) + (cer.stiva ? 0.3 : cer.capac ? 0.05 : 0.22), lat = x * Math.cos(spre) + z * Math.sin(spre), iesit = z * Math.cos(spre) - x * Math.sin(spre), mare = l.raza > 0.5;
+    const adanc = cer.lipsesc ? 0 : ales.d.capac.adanc;
+    gsap.to(rot, { y: spre, x: 0.1 + l.normala[1] * 0.4, duration: 0.7, ease: 'power2.inOut' });
     // Camera se apropie singură: copilul nu are nevoie de două degete.
-    gsap.to(ochi.position, { x: -x * 0.6, y: 1.9 + y * 0.35, z: ales.d.id === 'sport' ? 8.6 : 7, duration: 0.9, ease: 'power2.inOut' });
-    gsap.to(tinta, { x: -x * 0.6, y: (ales.d.id === 'sport' ? 0.55 : 0.85) + y * 0.5, duration: 0.9, ease: 'power2.inOut', onComplete: ofera });
+    gsap.to(ochi.position, { x: lat * (cer.capac ? 1 : 0.8), y: 1.9 + y * 0.35, z: (mare ? 8.2 : 7) + Math.max(0, iesit - 1) + adanc, duration: 0.9, ease: 'power2.inOut' });
+    // Locul rămâne puțin deasupra mijlocului: sub balonul cu cerința și deasupra tăvii.
+    gsap.to(tinta, { x: lat * (cer.capac ? 1 : 0.8), y: suport.position.y + y - (cer.capac ? 0 : 0.2), duration: 0.9, ease: 'power2.inOut', onComplete: cer.capac ? laSuruburi : cer.stiva ? laScos : ofera });
+  }
+
+  // ---- 3a. capacul prins în șuruburi ----
+  function laSuruburi() { cere('desuruba', 'desfa-suruburi'); }
+  function desurubeaza(s) {
+    if (stare !== 'desuruba') return;
+    suruburi = suruburi.filter((q) => q !== s);
+    scoase.push(s);
+    const n = scoase.length;
+    lumineaza(null);
+    sunet.pistol();
+    voce.spune(`nr-${n}`, false);
+    gsap.to(s.rotation, { z: 4 * Math.PI, duration: 0.6, ease: 'none' });
+    gsap.to(s.position, { z: s.strans.z + 0.4, duration: 0.6, onComplete() {
+      masa.attach(s);
+      gsap.to(s.position, { x: -1.02 + (n % 2 ? 0 : 0.12), y: -0.02 - Math.floor((n - 1) / 2) * 0.12, z: MASA_Z, duration: 0.45, ease: 'power2.inOut', onComplete: sunet.cioc });
+      gsap.to(s.scale, { x: 0.4, y: 0.4, z: 0.4, duration: 0.45 });
+    } });
+    if (suruburi.length) { indiciu.asteapta(); return; }
+    stare = 'asteapta';
+    indiciu.opreste();
+    gsap.delayedCall(1.2, () => cere('scoate', 'desfa-ridica'));
+  }
+  const scoase = [];
+  function laStrans() { stranse = 0; suruburi = [...scoase]; suruburi.forEach((s, i) => {
+    loc.attach(s);
+    gsap.to(s.position, { x: s.strans.x, y: s.strans.y, z: s.strans.z + 0.35, duration: 0.5, delay: i * 0.1, ease: 'power2.inOut' });
+    gsap.to(s.rotation, { x: 0, y: 0, z: 0, duration: 0.5, delay: i * 0.1 });
+    gsap.to(s.scale, { x: 1, y: 1, z: 1, duration: 0.5, delay: i * 0.1 });
+  }); stare = 'asteapta'; gsap.delayedCall(0.95, () => cere('strange', 'desfa-strange')); }
+  function strange(s) {
+    if (stare !== 'strange') return;
+    suruburi = suruburi.filter((q) => q !== s);
+    lumineaza(null);
+    sunet.pistol();
+    voce.spune(`nr-${++stranse}`, false);
+    gsap.to(s.rotation, { z: -4 * Math.PI, duration: 0.6, ease: 'none' });
+    gsap.to(s.position, { z: s.strans.z, duration: 0.6 });
+    if (suruburi.length) { indiciu.asteapta(); return; }
+    stare = 'asteapta';
+    indiciu.opreste();
+    gsap.delayedCall(0.9, porneste3d);
+  }
+
+  // ---- 3b. scoți ce e deasupra; restul e prins dedesubt ----
+  function laScos() { cere('scoate', 'desfa-scoate'); }
+  function scoate() {
+    const p = stivuite.pop();
+    lumineaza(null);
+    sunet.ia();
+    if (p.fel === 'piulita') sunet.pistol();
+    if (cer.capac) {
+      stare = 'asteapta';
+      indiciu.opreste();
+      aseazaPeTava(p, { x: -0.98, y: 0.22 }, 0.62, false);
+      gsap.delayedCall(0.6, () => { capac = p; ofera(); });
+      return;
+    }
+    // Locurile de pe tavă sunt amestecate: șirul lor nu arată ordinea.
+    const k = tavi.pop();
+    aseazaPeTava(p, { x: (k - 1.5) * PAS_TAVA[4], y: TAVA_Y }, 0.88);
+    lista.push(p);
+    if (stivuite.length) { indiciu.asteapta(); return; }
+    stare = 'asteapta';
+    indiciu.opreste();
+    ordine = stiva(ales.d);
+    gsap.delayedCall(1, () => cere('potriveste', 'desfa-aduna'));
+  }
+  const INTORS = new T.Group(); // cum stau piesele pe tavă
+  INTORS.rotation.set(0.25, -0.5, 0);
+  const tavi = amesteca([0, 1, 2, 3]);
+  let capac = null;
+
+  // ---- 3c. pui piesele ----
+  // Locul unei piese pe tavă: cam la fel de mari toate și pe mijlocul farfuriei. `k` = mai mici, când sunt mai multe.
+  function aseazaPeTava(p, { x, y }, k, cuTava = true) {
+    const s = (p.mare ? 0.2 / p.mare : MIC * MARIME[p.fel]) * k, [mx, my] = p.mare ? [0, 0] : MUTA[p.fel] ?? [0, 0];
+    if (cuTava) {
+      p.tava = cilindru(0.265 * k, 0.02, M.tava, [x * 1.13, y * 1.13, MASA_Z - 0.4], 'z', 0.265 * k, 48);
+      masa.add(p.tava);
+    }
+    Object.assign(p, { s, acasa: new T.Vector3(x + mx * k, y + my * k, MASA_Z), unghi: INTORS.quaternion });
+    for (const o of [p.tava, p]) o?.traverse((q) => { q.castShadow = q.receiveShadow = false; });
+    if (p.parent) inapoi(p); // vine de pe motor
   }
   function ofera() {
-    lista = amesteca([ales.d.buna, ...ales.d.altele]).map((fel, i) => {
-      const p = grup(PIESE[fel]()), tava = cilindru(0.265, 0.02, M.tava, [TAVI[i] * 1.13, TAVA_Y * 1.13, MASA_Z - 0.4], 'z', 0.265, 48);
-      p.rotation.set(0.25, -0.5, 0);
-      p.position.set(TAVI[i] + (MUTA[fel]?.[0] ?? 0), TAVA_Y + (MUTA[fel]?.[1] ?? 0), MASA_Z);
-      const s = MIC * MARIME[fel];
-      for (const o of [tava, p]) o.traverse((q) => { q.castShadow = q.receiveShadow = false; });
-      Object.assign(p, { fel, tava, acasa: p.position.clone(), s, unghi: p.quaternion.clone() });
+    const n = rest.length, k = { 3: 1, 4: 0.88, 5: 0.76 }[n] ?? 1, pas = PAS_TAVA[n] ?? 0.84;
+    lista = amesteca(rest).map((fel, i) => {
+      const p = Object.assign(grup(PIESE[fel]()), { fel });
+      aseazaPeTava(p, { x: (i - (n - 1) / 2) * pas, y: TAVA_Y }, k);
+      p.position.copy(p.acasa);
+      p.quaternion.copy(p.unghi);
       p.scale.setScalar(0.01);
-      masa.add(tava, p);
-      gsap.to(p.scale, { x: s, y: s, z: s, duration: 0.4, delay: i * 0.12, ease: 'back.out(1.6)', onStart: sunet.ia });
+      masa.add(p);
+      gsap.to(p.scale, { x: p.s, y: p.s, z: p.s, duration: 0.4, delay: i * 0.12, ease: 'back.out(1.6)', onStart: sunet.ia });
       return p;
     });
     cere('potriveste', 'desfa-piesa');
   }
+  const ascunde = (o) => gsap.to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, onComplete: () => { o.visible = false; } });
+  function golesteTava() {
+    lista.forEach((p) => { ascunde(p.tava); ascunde(p); });
+    lista = [];
+  }
+  const buna = (p) => (ordine ? p.fel === ordine[0] : p === capac || p.fel === loc.fel);
 
-  // ---- 3. pui piesa ----
   // Din mână până la mufă, urmărind și felul în care e întors motorul.
   function zboara(p, dupa) {
-    m.loc.attach(p);
-    const de = p.position.clone(), q0 = p.quaternion.clone(), s0 = p.scale.x, t = { v: 0 }, zero = new T.Quaternion(), fata = new T.Vector3(0, 0, 0.55);
+    loc.attach(p);
+    const de = p.position.clone(), q0 = p.quaternion.clone(), s0 = p.scale.x, t = { v: 0 }, zero = new T.Quaternion(), fata = new T.Vector3(0, 0, (p.z ?? 0) + 0.55);
     gsap.to(t, {
       v: 1, duration: 0.5, ease: 'power2.inOut',
       onUpdate() { p.position.lerpVectors(de, fata, t.v); p.quaternion.slerpQuaternions(q0, zero, t.v); p.scale.setScalar(s0 + (1 - s0) * t.v); },
@@ -141,26 +270,43 @@ export function porneste(svg, panza, { voce, gata }) {
     lumineaza(null);
     gsap.killTweensOf(p.position);
     zboara(p, () => {
-      if (p.fel !== ales.d.buna) {
+      const zPus = p.z ?? 0;
+      if (!buna(p)) {
         // Împinge, nu intră, sare înapoi.
         sunet.scartie();
-        gsap.timeline().to(p.position, { z: 0.3, duration: 0.16, yoyo: true, repeat: 3, ease: 'power1.inOut' })
+        gsap.timeline().to(p.position, { z: zPus + 0.3, duration: 0.16, yoyo: true, repeat: 3, ease: 'power1.inOut' })
           .to(p.rotation, { z: 0.5, duration: 0.12, yoyo: true, repeat: 3 }, 0)
-          .call(() => { sunet.boing(); inapoi(p); voce.spune('desfa-nu', false); })
+          .call(() => { sunet.boing(); inapoi(p); voce.spune(ordine ? 'desfa-ordine' : 'desfa-nu', false); })
           .call(() => { stare = 'potriveste'; indiciu.asteapta(); }, null, '+=0.9');
         return;
       }
       sunet.pistol();
       gsap.to(p.rotation, { z: -Math.PI * 2, duration: 0.7, ease: 'power2.out' });
-      gsap.to(p.position, { z: 0, duration: 0.7, ease: 'power2.in', onComplete: porneste3d });
+      gsap.to(p.position, { z: zPus, duration: 0.7, ease: 'power2.in', onComplete: () => pusa(p) });
     });
+  }
+  function pusa(p) {
+    if (p.tava) ascunde(p.tava);
+    lista = lista.filter((q) => q !== p);
+    sunet.prinde();
+    if (ordine) {
+      ordine.shift();
+      if (ordine.length) { stare = 'potriveste'; indiciu.asteapta(); } else porneste3d();
+      return;
+    }
+    if (p === capac) { laStrans(); return; }
+    golesteTava();
+    if (cer.capac) { lista = [capac]; cere('potriveste', 'desfa-inchide'); return; }
+    loc.gol = loc.lumina.visible = false;
+    rest = rest.filter((fel) => fel !== p.fel);
+    if (!goale().length) { porneste3d(); return; }
+    gsap.to(ochi.position, { x: 0, y: 2.3, z: 8.2, duration: 0.8, ease: 'power2.inOut' });
+    gsap.to(tinta, { x: 0, y: 1.35, duration: 0.8, ease: 'power2.inOut', onComplete: cauta });
   }
 
   // ---- 4. motorul pornește și intră în mașină ----
   function porneste3d() {
-    sunet.prinde();
-    m.lumina.visible = false;
-    lista.forEach((p) => { for (const o of p.fel === ales.d.buna ? [p.tava] : [p.tava, p]) gsap.to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, onComplete: () => { o.visible = false; } }); });
+    m.locuri.forEach((l) => { l.lumina.visible = false; });
     gsap.to(ochi.position, { x: 0, y: 2.3, z: 8.8, duration: 0.9, delay: 0.3, ease: 'power2.inOut' });
     gsap.to(tinta, { x: 0, y: 1.2, duration: 0.9, delay: 0.3 });
     gsap.delayedCall(0.6, () => { if (!ales.d.electric) sunet.porneste(); voce.spune('desfa-merge', false); });
@@ -213,13 +359,15 @@ export function porneste(svg, panza, { voce, gata }) {
     start = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, t: e.timeStamp, miscat: false };
     if (stare === 'alege') lumineaza(L.ceAtinge(e, masini, 150));
     if (stare === 'cauta') { gsap.killTweensOf(rot); viteza.y = 0; tras = 'motor'; }
+    if (stare === 'desuruba' || stare === 'strange') { const s = L.ceAtinge(e, suruburi, 110); if (s) { tras = s; lumineaza(s); } }
+    if (stare === 'scoate') { const p = L.ceAtinge(e, [stivuite.at(-1)], 230); if (p) { tras = p; lumineaza(p); } }
     if (stare === 'potriveste') {
       const p = L.ceAtinge(e, lista, 110);
       if (p) { tras = p; sunet.ia(); lumineaza(p); gsap.killTweensOf(p.position); }
     }
   };
   svg.onpointermove = (e) => {
-    if (!start) { if (e.pointerType === 'mouse') lumineaza(stare === 'alege' ? L.ceAtinge(e, masini) : stare === 'potriveste' ? L.ceAtinge(e, lista) : null); return; }
+    if (!start) { if (e.pointerType === 'mouse') lumineaza(stare === 'alege' ? L.ceAtinge(e, masini) : stare === 'potriveste' ? L.ceAtinge(e, lista) : stare === 'desuruba' || stare === 'strange' ? L.ceAtinge(e, suruburi) : null); return; }
     if (e.pointerId !== start.id) return;
     start.miscat ||= Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP;
     if (!start.miscat) return;
@@ -229,7 +377,8 @@ export function porneste(svg, panza, { voce, gata }) {
       rot.x = Math.max(-INCLINARE, Math.min(INCLINARE, rot.x + ((e.clientY - (start.py ?? start.y)) / innerHeight) * 2));
       viteza.y = Math.max(-5, Math.min(5, (dx * 7000) / dt));
       if (Math.abs(rot.y - (start.auzit ?? rot.y)) > 0.35 || start.auzit === undefined) { start.auzit = rot.y; sunet.cioc(); }
-    } else if (tras?.isObject3D) {
+    } else if (tras?.isObject3D && (stare === 'potriveste' || stare === 'scoate')) {
+      if (tras.parent !== masa) masa.attach(tras);
       const q = L.peMasa(e, MASA_Z + 0.2);
       tras.position.set(q.x, q.y, MASA_Z + 0.2);
     }
@@ -243,7 +392,11 @@ export function porneste(svg, panza, { voce, gata }) {
     if (p === 'motor') { if (!miscat && !intrerupt && stare === 'cauta') sfertDeTura(); return; }
     if (!p) return;
     lumineaza(null);
-    const a = L.peEcran(p), b = L.peEcran(m.loc);
+    // Șuruburile și piesele de scos ies oricum, fie atinse, fie trase.
+    if (stare === 'desuruba') { desurubeaza(p); return; }
+    if (stare === 'strange') { strange(p); return; }
+    if (stare === 'scoate') { scoate(); return; }
+    const a = L.peEcran(p), b = L.peEcran(loc);
     if (!intrerupt && (!miscat || Math.hypot(a.x - b.x, a.y - b.y) < 190)) incearca(p); else inapoi(p);
   };
   svg.onpointerup = svg.onpointercancel = lasa;
@@ -253,7 +406,9 @@ export function porneste(svg, panza, { voce, gata }) {
     arata() {
       if (stare === 'alege') arataMana(L.peEcran(masini[Math.floor(Math.random() * 3)]));
       else if (stare === 'cauta') arataMana({ x: 380, y: 380 }, { x: 760, y: 380 });
-      else if (stare === 'potriveste') arataMana(L.peEcran(lista[Math.floor(Math.random() * lista.length)]), L.peEcran(m.loc));
+      else if (stare === 'potriveste') arataMana(L.peEcran(lista[Math.floor(Math.random() * lista.length)]), L.peEcran(loc));
+      else if (stare === 'desuruba' || stare === 'strange') arataMana(L.peEcran(suruburi[0]));
+      else if (stare === 'scoate') arataMana(L.peEcran(stivuite.at(-1)), { x: 566, y: 640 });
     },
   });
 
@@ -264,8 +419,11 @@ export function porneste(svg, panza, { voce, gata }) {
   return {
     pas() {
       if (stare === 'alege') alege(masini[1]);
-      else if (stare === 'cauta') { gsap.to(rot, { y: spreNoi(ales.d.normala, rot.y), duration: 0.8, overwrite: true }); }
-      else if (stare === 'potriveste') incearca(lista.find((p) => p.fel === ales.d.buna));
+      else if (stare === 'cauta') { const [l] = goale(); gsap.to(rot, { y: spreNoi(l.normala, rot.y), duration: 0.8, overwrite: true }); }
+      else if (stare === 'potriveste') incearca(lista.find(buna));
+      else if (stare === 'desuruba') desurubeaza(suruburi[0]);
+      else if (stare === 'strange') strange(suruburi[0]);
+      else if (stare === 'scoate') scoate();
     },
     opreste() {
       gsap.ticker.remove(cadru);
@@ -275,6 +433,6 @@ export function porneste(svg, panza, { voce, gata }) {
       L.inchide();
     },
     // Pentru probe automate.
-    stare: () => ({ stare, rot: { ...rot }, masini: masini.map((o) => ({ id: o.d.id, ...L.peEcran(o) })), piese: stare === 'potriveste' ? lista.map((p) => ({ fel: p.fel, buna: p.fel === ales.d.buna, ...L.peEcran(p) })) : [], loc: m && L.peEcran(m.loc) }),
+    stare: () => ({ stare, rot: { ...rot }, masini: masini.map((o) => ({ id: o.d.id, ...L.peEcran(o) })), piese: stare === 'potriveste' ? lista.map((p) => ({ fel: p.fel, buna: buna(p), ...L.peEcran(p) })) : [], suruburi: suruburi.map((s) => L.peEcran(s)), deScos: stare === 'scoate' ? L.peEcran(stivuite.at(-1)) : null, loc: loc && L.peEcran(loc) }),
   };
 }

@@ -68,6 +68,14 @@ export const CERINTE = {
 
   'desfa-alege': `${trei([b.ALBASTRA, b.GRI, b.ROSIE].map((c) => b.masina(c)), -120, 120, 1)}${deget(4, 8)}`,
   'desfa-cauta': `${la(0, 6, 0.75, b.MOTOR)}${golul(20, 10, 26, 26)}${b.invarte(58)}`,
+  'desfa-inca': `${la(0, 6, 0.75, b.MOTOR)}${golul(20, 10, 26, 26)}${b.invarte(58)}`,
+  'desfa-capac': `${la(0, 6, 0.75, b.MOTOR)}${la(18, 10, 0.4, b.CAPAC)}${b.invarte(58)}`,
+  'desfa-suruburi': `${la(-70, 0, 0.95, `${b.CAPAC}${b.COLTURI.map(([x, y]) => la(x, y, 1, b.SURUB)).join('')}`)}${sageata(22)}${la(112, 0, 1.5, b.SURUB, 'balon-pleaca')}`,
+  'desfa-ridica': `${la(-90, 4, 0.8, b.MOTOR)}${sageata(-2)}${la(100, 0, 0.9, b.CAPAC, 'balon-pleaca')}`,
+  'desfa-inchide': `${la(-110, 0, 0.9, b.CAPAC, 'balon-pleaca')}${sageata(-14)}${la(100, 4, 0.9, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
+  'desfa-strange': `${la(-120, 0, 1.5, b.SURUB, 'balon-pleaca')}${sageata(-44)}${la(70, 0, 0.95, `${b.CAPAC}${b.COLTURI.map(([x, y]) => golul(x, y, 20, 20)).join('')}`)}`,
+  'desfa-scoate': `${la(-130, 4, 0.8, b.MOTOR)}${sageata(-46)}${trei([b.CAPAC, b.dintata(24), b.GARNITURA], 28, 74, 0.72)}`,
+  'desfa-aduna': `${trei([b.dintata(24), b.GARNITURA, b.CAPAC], -180, 74, 0.72)}${sageata(46)}${la(136, 4, 0.8, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
   'desfa-piesa': `${piuliteLipsa}${sageata(46)}${la(142, 6, 0.95, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
 
   'curse-alege': masini(treiMasini),
