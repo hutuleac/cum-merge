@@ -9,9 +9,46 @@ button { border: 0; padding: 0; background: none; touch-action: none; }
 svg { display: block; }
 [hidden] { display: none !important; }
 
-#roata { position: absolute; top: 0; left: 0; width: 180px; height: 180px; border-radius: 50%; }
-#roata svg { width: 100%; height: 100%; transition: transform .12s; pointer-events: none; }
-#roata.tinuta svg { transform: scale(1.1); }
+#scena { width: 100%; height: 100%; touch-action: none; }
+
+#repeta {
+  position: absolute; width: 128px; height: 128px; padding: 28px;
+  top: env(safe-area-inset-top); left: env(safe-area-inset-left);
+}
+#repeta svg { width: 72px; padding: 12px; border-radius: 50%; background: #fff; fill: #23404a; stroke: #23404a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#repeta path + path { fill: none; }
+#repeta:active svg { transform: scale(.92); }
+
+#iarasi { position: absolute; inset: 0; margin: auto; width: 220px; height: 220px; }
+
+/* Atelierul */
+.perete { fill: #d9ecec; } .soclu { fill: #b9d6d8; }
+.rama { fill: #fff; } .cer { fill: #a9dcf3; } .deal { fill: #8ccf9b; } .cercevea { stroke: #fff; stroke-width: 10; }
+.cablu { stroke: #7fa3a8; stroke-width: 4; } .abajur { fill: #23606b; } .bec { fill: #fff3b8; }
+.drum { fill: #59656b; } .dunga { fill: #f2f4f4; }
+.banc { fill: #f3dfbd; } .muchie { fill: #dcbf90; } .tava { fill: #e6c996; }
+.cric { fill: none; stroke: #7b8a90; stroke-width: 12; stroke-linecap: round; } .talpa { fill: #4b585e; }
+
+/* Mașina */
+.caroserie { fill: #ffc52e; } .lucire { fill: none; stroke: #ffe28a; stroke-width: 9; stroke-linecap: round; }
+.usa { fill: none; stroke: #d99a10; stroke-width: 4; } .maner { fill: #d99a10; }
+.bara { fill: #8d9ca2; } .far { fill: #fffbe0; stroke: #d99a10; stroke-width: 4; } .stop { fill: #e2402f; }
+.geam { fill: #eafaff; stroke: #3b4a50; stroke-width: 6; stroke-linejoin: round; } .spatar { fill: #a8402c; }
+.volan { fill: none; stroke: #3b4a50; stroke-width: 6; stroke-linecap: round; } .volan.gros { stroke-width: 10; }
+.osie { fill: #7b8a90; } .loc { fill: none; stroke: #23606b; stroke-width: 5; stroke-dasharray: 13 12; stroke-linecap: round; }
+
+/* Roțile */
+.cauciuc { fill: #2f3437; stroke: #2f3437; stroke-linejoin: round; }
+.janta { fill: #e9edef; stroke: #e9edef; stroke-linejoin: round; } .surub { fill: #59656b; } .butuc { fill: #e2402f; }
+.piesa, #pedala { cursor: pointer; } .atins { fill: transparent; }
+
+/* Ursul */
+.blana { fill: #96603a; } .ureche, .bot { fill: #e3b98d; } .ochi { fill: #2a1b12; } .alb { fill: #fff; }
+.zambet { fill: none; stroke: #2a1b12; stroke-width: 4; stroke-linecap: round; } .gura { fill: #7a2318; }
+.sapca { fill: #e2402f; } .cozoroc { fill: #b52e20; } .fular { fill: #2f8fb3; }
+
+.umbra { fill: #1f7440; } .verde { fill: #2f9e58; } .sageata { fill: #fff; stroke: #fff; stroke-width: 12; stroke-linejoin: round; }
+#mana { pointer-events: none; } .manusa { fill: #fff; stroke: #23404a; stroke-width: 4; stroke-linejoin: round; }
 
 #start { position: absolute; inset: 0; width: 100%; height: 100%; background: #f6efe2; }
 #start svg { width: 240px; height: 240px; margin: auto; }
@@ -28,5 +65,4 @@ svg { display: block; }
 @keyframes roteste { 0%, 25% { transform: rotate(0); } 65%, 100% { transform: rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) {
   #roteste svg { animation: none; transform: rotate(90deg); }
-  #roata svg { transition: none; }
 }
