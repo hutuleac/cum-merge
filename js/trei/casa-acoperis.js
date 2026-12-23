@@ -1,6 +1,6 @@
 // Etapa 7: acoperișul. Forma care nu se strâmbă, folia, apoi țiglele de jos în sus; ploaia arată de ce.
 import { T, S, grup, cutie, cilindru, topeste, prinde, mutaPiese, creeazaBucati, vino as vinoLa, cade as cadeLa } from './santier.js';
-import { ferma, locFerma, frontoane, folieSus, sipci, randTigle, panta, coama, paletul, pePanta } from './casa-straturi.js';
+import { ferma, locFerma, frontoane, folieSus, sipci, randTigle, panta, coama, burlane, paletul, pePanta } from './casa-straturi.js';
 import { ursul } from './casa-urs.js';
 import { ACOPERIS, CASA, STREASINA, ETAJ, inaltAcoperis, ordineTigle, tinePloaia } from '../santier.js';
 import { amesteca } from '../logica.js';
@@ -151,6 +151,7 @@ export function acoperisul(A) {
     A.bine();
     ordineTigle(true).forEach((r, i) => cade(panta(randTigle(r)), 0.1 + i * 0.14, 1.1));
     cade(coama(), 1.4, 1);
+    cade(burlane(), 1.6, 1);
     gsap.delayedCall(1.9, () => { A.priveste([6.4, 9, 21.5], [0, 3.6, 0], 2); A.bravo('casa-acoperis', 4); });
   }
 

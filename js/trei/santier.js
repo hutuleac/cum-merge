@@ -4,7 +4,7 @@ import { corp, cutie, cilindru, grup, sir, topeste, suprafata, plasa, teava, bil
 import { F } from './pista.js';
 import { GROAPA, sapat, indoaie } from '../santier.js';
 import * as sunet from '../sunet.js';
-import { detaliu, incarcaTexturile, terenul, frunzis, maiViu } from './materiale.js';
+import { detaliu, incarcaTexturile, terenul, frunzis, maiViu, carouri } from './materiale.js';
 import { zboara } from './miscari.js';
 export { ceas, camp } from './materiale.js';
 export { creeazaBucati, suvoi } from './particule.js';
@@ -17,7 +17,7 @@ export const S = {
   folie: mat('#2468b8', 0.3, { side: 2 }), fier: mat('#84401f', 0.6, { metalness: 0.35 }), beton: cu('beton', 0.55, 1.3, '#a9a79f', 0.88), betonUd: cu('beton', 0.55, 0.9, '#6d716e', 0.28), scandura: cu('beton', 0.9, 1.5, '#c89150', 0.78), scandura2: cu('beton', 0.9, 1.5, '#9c6a37', 0.8),
   tabla: mat('#a9b3b7', 0.4, { metalness: 0.5 }), apa: mat('#58b4ee', 0.08, { transparent: true, opacity: 0.85 }), funda: mat('#e0457b', 0.5), galben: mat('#eeb01c', 0.42), frunza: mat('#5c8a3a', 0.9), toc: mat('#f0ece0', 0.45), usa: cu('beton', 0.8, 0.8, '#24609f', 0.42), usa2: cu('beton', 0.8, 0.8, '#2f74b8', 0.42),
   sticla: mat('#a9d8f0', 0.04, { transparent: true, opacity: 0.42, metalness: 0.1 }), tigla: cu('beton', 0.8, 1.6, '#9c3a22', 0.7, { side: 2 }), tigla2: cu('beton', 0.8, 1.6, '#b0482b', 0.7, { side: 2 }),
-  frunze: frunzis('#3f7a34'), frunze2: frunzis('#5c9440'), tufa: frunzis('#6fa33c'), negru: mat('#25292c', 0.7), portocaliu: mat('#f2701c', 0.5), nisip: cu('pamant', 0.8, 0.5, '#d3ad6d', 1), sac: cu('tencuiala', 0.8, 2, '#c9bda6', 0.95), deal: cu('iarba', 0.05, 0.8, '#5f8f45', 1), deal2: cu('iarba', 0.05, 0.8, '#6f9d50', 1), trunchi: cu('beton', 0.7, 1.8, '#7c5a3d', 0.95),
+  frunze: frunzis('#3f7a34'), frunze2: frunzis('#5c9440'), tufa: frunzis('#6fa33c'), negru: mat('#25292c', 0.7), portocaliu: mat('#f2701c', 0.5), nisip: cu('pamant', 0.8, 0.5, '#d3ad6d', 1), sac: cu('tencuiala', 0.8, 2, '#c9bda6', 0.95), deal: cu('iarba', 0.05, 0.8, '#5f8f45', 1), deal2: cu('iarba', 0.05, 0.8, '#6f9d50', 1), teava: mat('#d98a4a', 0.28, { metalness: 0.75 }), scurgere: mat('#8f979c', 0.55), alama: mat('#e2b13c', 0.3, { metalness: 0.7 }), rosu: mat('#d8382a', 0.4), maro: mat('#7a4320', 0.5), albastru: mat('#2b6fd0', 0.5), apaVie: mat('#3fb2ff', 0.1, { transparent: true, opacity: 0.72, emissive: '#1b7fd0', emissiveIntensity: 0.5 }), vata: cu('iarba', 0.9, 1.1, '#ecd27a', 1), plasaH: carouri('#d5dad8'), tencuiala: cu('tencuiala', 0.7, 1.6, '#ece6d8', 0.92), perete: cu('tencuiala', 0.7, 1, '#f1e4c9', 0.95), perete2: cu('tencuiala', 0.7, 1, '#f0d3b4', 0.95), parchet: cu('beton', 0.9, 1.6, '#bd8a55', 0.6), trunchi: cu('beton', 0.7, 1.8, '#7c5a3d', 0.95),
   // Locul unde vine o piesă.
   loc: mat('#ffc42e', 0.6, { transparent: true, opacity: 0.45, emissive: '#ffb020', emissiveIntensity: 0.6, depthWrite: false }),
 };
@@ -29,7 +29,15 @@ export async function incarcaUtilajele() {
   await Promise.all([incarcaTexturile(), ...['excavator', 'basculanta', 'betoniera'].map(async (id) => {
     modele[id] ??= (await l.loadAsync(`modele/${id}.glb`)).scene;
     modele[id].traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; maiViu(o.material); } });
-  })]);
+  }), modele.mobila ? null : l.loadAsync('modele/mobila.glb').then(({ scene }) => { modele.mobila = scene; })]);
+}
+// O piesă de mobilă, cu originea jos, pe mijloc.
+export function mobila(id, x = 0, y = 0, z = 0, unghi = 0) {
+  const o = modele.mobila.getObjectByName(id).clone(), g = grup(o);
+  o.traverse((q) => { if (q.isMesh) q.castShadow = q.receiveShadow = true; });
+  g.position.set(x, y, z);
+  g.rotation.y = unghi;
+  return g;
 }
 // Botul din fișier e spre +z; aici, spre +x. `p` sunt piesele care se mișcă, după nume.
 function utilaj(id, marime) {

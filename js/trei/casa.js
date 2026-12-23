@@ -9,12 +9,16 @@ import { stalpii } from './casa-stalpi.js';
 import { etajul } from './casa-etaj.js';
 import { acoperisul } from './casa-acoperis.js';
 import { ferestrele } from './casa-ferestre.js';
+import { apa } from './casa-apa.js';
+import { curentul } from './casa-curentul.js';
+import { hainaCasei } from './casa-haina.js';
+import { mutarea } from './casa-mutarea.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
-const PASI = [groapa, fundatia, podeaua, zidurile, stalpii, etajul, acoperisul, ferestrele];
+const PASI = [groapa, fundatia, podeaua, zidurile, stalpii, etajul, acoperisul, ferestrele, apa, curentul, hainaCasei, mutarea];
 
 export function porneste(svg, panza, { voce, gata, runda }) {
   const L = creeazaLumea(svg, panza, { departe: 260, umbre: 11, afara: true, podeaGoala: false }), { scena, ochi, tinta } = L;
@@ -22,7 +26,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   sol.pune(runda ? [1, 1, 1, 1] : [0, 0, 0, 0]);
   const facut = gataPana(runda);
   scena.add(teren(), smocuri(), sol.o, facut);
-  if (runda > 1) scena.add(recuzita());
+  if (runda > 1) scena.add(facut.recuzita = recuzita());
   L.lumineaza(0);
   camp.iarba.value = 0;
   camp.casa.value = runda > 3 ? 1 : 0;
@@ -43,6 +47,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     loc(o) { scena.add(o); return o; },
     sterge(o) { gsap.killTweensOf([o.position, o.scale, o.rotation]); o.removeFromParent(); o.traverse((q) => q.geometry?.dispose()); },
     bine(unde = tinta) { raspunsBun(); A.bucati.scantei(unde); },
+    // Fața casei se deschide sau se închide, ca la o casă de păpuși.
+    fata(k, durata = 1.4) { const u = { k: facut.stat ?? 0 }; facut.stat = k; sunet.scartie(); gsap.to(u, { k, duration: durata, ease: 'power2.inOut', onUpdate: () => facut.deschide(u.k) }); },
     bravo(id, dupa = 3) { rundaGata(svg, gata); voce.spune(id, false); gsap.delayedCall(dupa, gata); },
   };
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => etapa.arata(A.stare) });

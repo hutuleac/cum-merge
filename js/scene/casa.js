@@ -11,7 +11,8 @@ export default scena3d({
     'casa-scutura', 'casa-deschise', 'casa-colturi', 'casa-inel', 'casa-funda', 'casa-iar', 'casa-legata',
     'casa-sprijin', 'casa-scurt', 'casa-prealung', 'casa-sprijinit', 'casa-scara', 'casa-cap', 'casa-urcat', 'casa-etajul',
     'casa-rama', 'casa-patrat', 'casa-triunghi', 'casa-invelis', 'casa-tigle', 'casa-ploua', 'casa-acoperis',
-    'casa-potriveste', 'casa-preamare', 'casa-preamic', 'casa-bate', 'casa-acasa'],
+    'casa-potriveste', 'casa-preamare', 'casa-preamic', 'casa-bate', 'casa-acasa',
+    'casa-tevi', 'casa-stropi', 'casa-robinet', 'casa-dus', 'casa-scurgere', 'casa-inapoi', 'casa-curge', 'casa-opreste', 'casa-fir', 'casa-nufir', 'casa-intors', 'casa-porneste', 'casa-becuri', 'casa-frig', 'casa-iese', 'casa-aluneca', 'casa-vata', 'casa-tencuiala', 'casa-culoare', 'casa-vopseste', 'casa-colorata', 'casa-mobila', 'casa-altacamera', 'casa-seara', 'casa-desfa', 'casa-gradina'],
   incarca: () => import('../trei/casa.js'),
   modele: () => import('../trei/santier.js').then((m) => m.incarcaUtilajele()),
 });

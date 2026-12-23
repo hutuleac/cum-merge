@@ -1,6 +1,7 @@
 // Straturile casei, de jos în sus. Fiecare funcție întoarce stratul terminat, la locul lui.
 import { S, T, grup, cutie, cilindru, corp, sir, topeste, intins, prinde, suprafata, bila } from './santier.js';
 import { detaliu } from './materiale.js';
+import { casaIntreaga } from './casa-interior.js';
 import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, ZIDURI_ETAJ, ACOPERIS, COAMA, STREASINA, COLTURI, CENTURA, SUS_ZID, PLANSEU, ETAJ, SCARA, LOC_SCARA, GOL_SCARA, rand, grinzi, marime } from '../santier.js';
 
 const FUND = -GROAPA.adanc, LAT = 0.5, L = CASA.l + 0.2, A = CASA.a + 0.2; // fundația iese puțin de sub zid
@@ -186,7 +187,9 @@ export function randTigle(r, invers = false) {
   return suprafata({ puncte, fete }, r % 2 ? S.tigla : S.tigla2);
 }
 export const panta = (f) => { const g = grup(f); g.rotation.y = Math.PI; return g; };
-export const coama = () => topeste(grup(sir(14, (i) => cilindru(0.17, (2 * LX) / 14 + 0.03, S.tigla, [-LX + ((i + 0.5) * 2 * LX) / 14, COAMA + 0.2, 0], 'x', 0.15, 14)), [-1, 1].map((k) => [cilindru(0.09, 2 * LX, S.tabla, [0, pePanta(0, 0).y + 0.03, k * (ZS + 0.09)], 'x', 0.09, 12), cilindru(0.06, pePanta(0, 0).y, S.tabla, [LX - 0.42, pePanta(0, 0).y / 2, k * (CASA.a / 2 + 0.12)], 'y', 0.06, 10)])));
+export const coama = () => topeste(grup(sir(14, (i) => cilindru(0.17, (2 * LX) / 14 + 0.03, S.tigla, [-LX + ((i + 0.5) * 2 * LX) / 14, COAMA + 0.2, 0], 'x', 0.15, 14)), [-1, 1].map((k) => [cilindru(0.09, 2 * LX, S.tabla, [0, pePanta(0, 0).y + 0.03, k * (ZS + 0.09)], 'x', 0.09, 12)])));
+// Pe burlane coboară apa de pe acoperiș.
+export const burlane = () => topeste(grup([-1, 1].map((k) => cilindru(0.06, pePanta(0, 0).y, S.tabla, [LX - 0.42, pePanta(0, 0).y / 2, k * (CASA.a / 2 + 0.26)], 'y', 0.06, 10))));
 export const acoperisul = () => { const lemn = topeste(grup(ferme(), folieSus(), sipci(), coama(), amandoua(() => sir(ACOPERIS.randuri, (r) => randTigle(r))))); return grup(lemn, frontoane()); };
 
 // ---- ușa și geamurile ----
@@ -209,14 +212,24 @@ export const tamplarie = (g, sticla) => { const { l, h } = marime(g); return g.f
 // Unde stă o piesă de tâmplărie: golul `g` din zidul `id`, la parter sau la etaj.
 export const locGol = (id, g, jos) => { const [x, z, unghi] = LOC_ZID[id], m = (g.de + g.pana) / 2; return { x: x + m * Math.cos(unghi), y: jos + g.jos * CARAMIDA.h, z: z - m * Math.sin(unghi), unghi }; };
 
+// Tâmplăria unui zid, la locul ei, puțin mai în față decât mijlocul zidului.
+export const alZidului = (zid, jos, sticla) => zid.goluri.map((g) => { const q = locGol(zid.id, g, jos), o = tamplarie(g, sticla); o.position.set(q.x, q.y, q.z + (zid.id === 'fata' ? 0.06 : 0)); o.rotation.y = q.unghi; return Object.assign(o, { fel: g.fel }); });
+
 // Tot ce e gata înainte de etapa `n` (de la 0). Zidurile rămân separate, în `ziduri`: unele etape le mișcă.
 export function gataPana(n) {
-  const g = new T.Group();
+  const g = new T.Group(), pune = (unde, ...o) => { unde.push(...o); g.add(...o); }, jos = [], sus = [];
   if (n > 1) g.add(fundatie(), umplutura());
-  if (n > 2) g.add(placa());
-  if (n > 3) { g.ziduri = ZIDURI.map((z) => zid(z)); g.add(...g.ziduri); }
-  if (n > 4) g.add(stalpi(), centura());
-  if (n > 5) { const s = scara(); s.position.set(LOC_SCARA[0].x, CASA.podea, SCARA.z); g.etaj = ZIDURI_ETAJ.map((z) => zid(z, ETAJ)); g.add(planseu(), s, ...g.etaj, stalpi(ETAJ), centura(ETAJ + RANDURI * CARAMIDA.h)); }
-  if (n > 6) g.add(acoperisul());
+  if (n > 2) pune(jos, placa());
+  if (n > 3) { g.ziduri = ZIDURI.map((z) => zid(z)); pune(jos, ...g.ziduri); }
+  if (n > 4) pune(jos, stalpi(), centura());
+  if (n > 5) { const s = scara(); s.position.set(LOC_SCARA[0].x, CASA.podea, SCARA.z); g.etaj = ZIDURI_ETAJ.map((z) => zid(z, ETAJ)); pune(jos, s); pune(sus, planseu(), ...g.etaj, stalpi(ETAJ), centura(ETAJ + RANDURI * CARAMIDA.h)); }
+  if (n > 6) { g.acoperis = acoperisul(); g.add(g.acoperis, burlane()); }
+  if (n > 7) {
+    g.sticla = S.sticla.clone();
+    const [a, b] = [[ZIDURI, CASA.podea], [ZIDURI_ETAJ, ETAJ]].map(([lista, y]) => lista.map((z) => alZidului(z, y, g.sticla)));
+    pune(jos, ...a.slice(1).flat()); pune(sus, ...b.slice(1).flat());
+    g.usa = a[0].find((o) => o.fel === 'usa');
+    casaIntreaga(g, n, { jos, sus, fata: [g.ziduri[0], g.etaj[0], ...a[0], ...b[0]] });
+  }
   return g;
 }

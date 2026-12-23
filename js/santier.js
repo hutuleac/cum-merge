@@ -1,5 +1,5 @@
 // Șantierul casei, fără DOM: măsuri în metri, groapa, brațul excavatorului, rândurile de cărămidă.
-export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }, { id: 'acoperisul' }, { id: 'ferestrele' }];
+export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }, { id: 'acoperisul' }, { id: 'ferestrele' }, { id: 'apa' }, { id: 'curentul' }, { id: 'haina' }, { id: 'mutarea' }];
 
 // Casa, măsurată pe din afară. Podeaua e la `podea`; colțurile rămân goale, pentru stâlpii de beton de mai târziu.
 export const CASA = { l: 7.1, a: 5.1, zid: 0.3, podea: 0.28 };
@@ -101,3 +101,33 @@ export const ATINGERE = 520;
 export const STRATURI = ['piatra', 'folie', 'plasa'];
 // Ce se întâmplă dacă pui `strat` când sunt deja puse primele `n`.
 export const urmare = (strat, n) => (STRATURI[n] === strat ? 'bun' : n === 0 ? 'moale' : 'apa');
+
+// ---- apa ----
+// Țeava urcă pe zidul din spate, în stânga: o ramură la bucătărie, capătul la baie. `lipsuri`: ce bucată vine unde.
+export const TEVI = { x: -3, bucatarie: { x: -2.1, y: 2.05 }, baie: { x: -2.2, y: 4.9 }, coloana: -0.95, lipsuri: [{ fel: 'teu', y: 2.05 }, { fel: 'drept', y: 3.9 }, { fel: 'cot', y: 4.9 }] };
+// Țeava de la cadă la coloană: [x, y] la cele două capete. Apa murdară pleacă doar la vale.
+export const SCURGERI = { vale: [[-2.4, 2.58], [-0.95, 2.28]], deal: [[-2.4, 2.58], [-0.95, 2.86]] };
+export const curgeLaVale = ([[, a], [, b]]) => b < a;
+
+// ---- curentul ----
+// Un cerc: tablou → bec → înapoi la tablou. `goluri`: unde lipsesc firele, pe dus și pe întors; [de la x, până la x, y].
+export const CURENT = { tablou: { x: 2.65, y: 4.95 }, bec: { x: 1.2, y: 5.02 }, sus: 5.62, jos: 4.38, goluri: [{ fel: 'dus', de: 1.65, pana: 2.25, y: 5.62 }, { fel: 'intors', de: 1.65, pana: 2.25, y: 4.38 }] };
+// Ce punem în primul gol: doar metalul duce curentul.
+export const FIRE = { cupru: true, sfoara: false, furtun: false };
+export const seAprinde = (puse, pornit) => pornit && CURENT.goluri.every(({ fel }) => FIRE[puse[fel]] === true);
+
+// ---- haina casei, dinăuntru în afară ----
+export const HAINA = [{ id: 'izolatie', de: 0, gros: 0.12 }, { id: 'plasa', de: 0.12, gros: 0.015 }, { id: 'tencuiala', de: 0.135, gros: 0.03 }];
+export const urmareHaina = (id, n) => (HAINA[n].id === id ? 'bun' : id === 'plasa' ? 'cade' : 'frig');
+export const CULORI_CASA = ['#f0bf4c', '#7fb98f', '#e58a6c'];
+// Vopsitul: ce parte din fațadă a atins rola, pe o rețea de căsuțe.
+export const RETEA = { l: 18, h: 14 };
+export function vopseste(facut, u, v, raza) {
+  for (let i = 0; i < RETEA.l; i++) for (let j = 0; j < RETEA.h; j++) if (Math.abs((i + 0.5) / RETEA.l - u) < raza.l && Math.abs((j + 0.5) / RETEA.h - v) < raza.h) facut.add(j * RETEA.l + i);
+  return facut.size / (RETEA.l * RETEA.h);
+}
+
+// ---- mutarea ----
+// Camerele, cu mijlocul lor; ce mobilă stă în fiecare. `cere`: piesele pe care le așază copilul.
+export const CAMERE = { bucatarie: { x: -2, z: 0.5, jos: CASA.podea }, camera: { x: 1.2, z: 0.6, jos: CASA.podea }, dormitor: { x: 1.3, z: 0.4, jos: ETAJ } };
+export const MUTAT = [{ id: 'bedSingle', unde: 'dormitor' }, { id: 'loungeSofa', unde: 'camera' }, { id: 'kitchenFridge', unde: 'bucatarie' }];
