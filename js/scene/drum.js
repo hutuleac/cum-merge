@@ -1,5 +1,5 @@
 // „Construiește drumul”: bucată cu bucată până la destinație, apoi vehiculul pleacă singur.
-import { HARTI, stare as undeDuce, cale, celule, scurteaza, segmente, lungime, punct, aproapeDe } from '../trasee.js';
+import { HARTI, stare as undeDuce, cale, celule, inCopaci, loculVacii, scurteaza, segmente, lungime, punct, aproapeDe } from '../trasee.js';
 import { bucata, TRECERE, vehicul, TREN, GARAJ, CASA, GARA, BALTA, COPACI, VACA } from '../desen-drum.js';
 import { MANA, MAI_DEPARTE, DRUM } from '../desen.js';
 import { piese, apar, punctSvg } from '../atinge.js';
@@ -16,7 +16,10 @@ const PAS_VAGON = 86;
 const VITEZA = 230;
 const DINCOLO = 58; // cât intră vehiculul în baltă
 const TAP = 14;
-const ZONA = '<rect class="atins" x="-68" y="-68" width="136" height="136"/>';
+// O zonă de atins pătrată, cu latura dată pe ecran, oricât de mică e harta.
+const zona = (lat) => `<rect class="atins" x="${-lat / 2}" y="${-lat / 2}" width="${lat}" height="${lat}"/>`;
+const MERE = [[-34, -20], [22, -30], [2, 8], [36, 4]];
+const BALOANE = ['#e2402f', '#ffc42e', '#2f7fc1', '#3fbf62', '#f08cc0'];
 
 let indiciu = null;
 
@@ -27,23 +30,27 @@ export default {
 
   porneste(svg, { voce, gata, runda }) {
     const harta = HARTI[runda], eTren = harta.fel === 'sina';
+    // Hărțile mari se micșorează cu totul, ca să încapă în același loc; bancul rămâne la fel.
+    const k = Math.min(6 / harta.col, 3 / harta.lin), ZONA = zona(136 / k);
+    const peEcran = (p) => ({ x: X0 + (p.x - X0) * k, y: Y0 + (p.y - Y0) * k });
     const mijloc = (c, l) => ({ x: X0 + (c + 0.5) * L, y: Y0 + (l + 0.5) * L });
     const la = (c, l, desen, alt = '') => { const p = mijloc(c, l); return `<g transform="translate(${p.x} ${p.y})" ${alt}>${desen}</g>`; };
     const peHarta = (d) => { const p = punct(seg, d); return { ...p, x: p.x + X0, y: p.y + Y0 }; };
     // Capătul de drum din căsuța unei clădiri; la garaj începe chiar de la ușă.
     const iesire = (dir, x = 0) => `<g transform="rotate(${dir * 90})">${(eTren ? ['pietris', 'traverse'] : ['asfalt-margine', 'asfalt']).map((c) => `<path class="${c}" d="M${x} 0H70"/>`).join('')}${eTren ? `<path class="sina" d="M${x} -20H70M${x} 20H70"/>` : ''}</g>`;
     const patrate = Array.from({ length: harta.col * harta.lin }, (_, i) => la(i % harta.col, Math.floor(i / harta.col), '<rect class="patrat" x="-64" y="-64" width="128" height="128" rx="18"/>')).join('');
-    const sina = harta.sina === null ? '' : `<g transform="translate(${mijloc(harta.sina, 0).x} 0)"><path class="pietris" d="M0 -1500V544"/><path class="traverse" d="M0 -1500V544"/><path class="sina" d="M-20 -1500V544M20 -1500V544"/></g>`;
+    const sina = harta.sina === null ? '' : `<g transform="translate(${mijloc(harta.sina, 0).x} 0)"><path class="pietris" d="M0 -1500V760"/><path class="traverse" d="M0 -1500V760"/><path class="sina" d="M-20 -1500V760M20 -1500V760"/></g>`;
 
-    svg.innerHTML = `<rect class="iarba" x="-2000" y="-1500" width="5200" height="2200"/>${patrate}${sina}
+    svg.innerHTML = `<g transform="translate(${X0 * (1 - k)} ${Y0 * (1 - k)}) scale(${k})"><rect class="iarba" x="-2000" y="-1500" width="5200" height="2400"/>${patrate}${sina}
       ${harta.balta.map(([c, l]) => la(c, l, `<g>${BALTA}</g>${ZONA}`, 'data-viu="rata"')).join('')}${harta.copaci.map(([c, l]) => la(c, l, `<g>${COPACI}</g>${ZONA}`, 'data-viu="copac"')).join('')}${la(harta.final.c, harta.final.l, ZONA, 'data-viu="tinta"')}
       ${la(harta.start.c, harta.start.l, iesire(harta.start.dir, -110))}<g id="capat-final"></g>
       <g id="bucati"></g><g id="loc-liber"><rect class="aici" x="-62" y="-62" width="124" height="124" rx="18"/></g>
       <g id="stropi">${[0, 1, 2, 3, 4, 5].map(() => '<circle class="strop" r="9"/>').join('')}</g>
-      <g id="vehicul">${vehicul(harta.fel).map((d, i) => `<g>${i ? '' : '<rect class="atins" x="-70" y="-70" width="140" height="140"/>'}${d}</g>`).join('')}</g>
-      <g id="vaca">${VACA}<rect class="atins" x="-72" y="-72" width="144" height="144"/></g>
+      <g id="vehicul">${vehicul(harta.fel).map((d, i) => `<g>${i ? '' : zona(140 / k)}${d}</g>`).join('')}</g>
+      <g id="vaca">${VACA}${zona(144 / k)}</g>
       <g class="cladiri">${la(harta.final.c, harta.final.l, `<g id="tinta">${eTren ? GARA : CASA}</g>`)}${la(harta.start.c, harta.start.l, `<g transform="translate(-122 0)">${GARAJ}</g>`)}</g>
       <g id="trenul-mare">${TREN.map((d, i) => `<g transform="translate(0 ${-i * PAS_VAGON}) rotate(90)">${d}</g>`).join('')}</g>
+      <g id="baloane">${BALOANE.map((c) => `<g><path fill="none" stroke="#23404a" stroke-width="3" d="M0 26Q8 44 0 62"/><ellipse rx="20" ry="26" fill="${c}"/></g>`).join('')}</g></g>
       <rect class="banc" x="-2000" y="544" width="5200" height="2000"/><rect class="muchie" x="-2000" y="544" width="5200" height="10"/>
       <g id="tavile">${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 80}" width="208" height="172" rx="26"/>`).join('')}</g>
       <g id="piesele">${FELURI.map(() => '<g class="piesa"><rect class="atins" x="-104" y="-80" width="208" height="172"/><g class="desen"></g></g>').join('')}</g>
@@ -56,7 +63,7 @@ export default {
     const poz = { d: 0, bariera: 0 };
     let auzit = 0, puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', trecut = harta.sina === null, vine = false, indemn = 0;
 
-    gsap.set(['#mana', '#alegeri', '#vaca', '#stropi circle', '#loc-liber', '#piesele > g'], { autoAlpha: 0 });
+    gsap.set(['#mana', '#alegeri', '#vaca', '#stropi circle', '#baloane > g', '#loc-liber', '#piesele > g'], { autoAlpha: 0 });
     gsap.set('#trenul-mare', { x: harta.sina === null ? 0 : mijloc(harta.sina, 0).x, y: -160, autoAlpha: 0 });
 
     // Motorul sau aburii se aud după cât a mers vehiculul, nu după cât ține degetul apăsat.
@@ -82,8 +89,8 @@ export default {
       arata: () => {
         if (stare === 'pune') {
           const u = undeDuce(harta, puse), oferite = lista.filter(oferita);
-          arataMana(oferite[indemn++ % oferite.length].acasa, mijloc(u.c, u.l));
-        } else if (stare === 'condu' && laVaca()) arataMana(loculLa(vaca));
+          arataMana(oferite[indemn++ % oferite.length].acasa, peEcran(mijloc(u.c, u.l)));
+        } else if (stare === 'condu' && laVaca()) arataMana(peEcran(loculLa(vaca)));
         else if (stare === 'alege') arataMana({ x: indemn++ % 2 ? 712 : 420, y: TAVA_Y });
       },
     });
@@ -96,7 +103,7 @@ export default {
     function deseneaza() {
       seg = segmente(harta, puse, L);
       const peDrum = celule(harta, puse);
-      $('#bucati').innerHTML = peDrum.map((b, i) => la(b.c, b.l, `<g transform="rotate(${b.dir * 90})">${b.c === harta.sina ? TRECERE : bucata(harta.fel, b.fel)}</g>${i === peDrum.length - 1 && stare === 'pune' ? '<rect class="atins" x="-70" y="-70" width="140" height="140"/><g class="inapoi" transform="translate(46 -46)"><circle r="20"/><path d="M-8 -8L8 8M8 -8L-8 8"/></g>' : ''}`)).join('');
+      $('#bucati').innerHTML = peDrum.map((b, i) => la(b.c, b.l, `<g transform="rotate(${b.dir * 90})">${b.c === harta.sina ? TRECERE : bucata(harta.fel, b.fel)}</g>${i === peDrum.length - 1 && stare === 'pune' ? `${zona(140 / k)}<g class="inapoi" transform="translate(46 -46) scale(${1 / k})"><circle r="20"/><path d="M-8 -8L8 8M8 -8L-8 8"/></g>` : ''}`)).join('');
       if (stare === 'pune' && puse.length) $('#bucati').lastElementChild.addEventListener('pointerup', scoate);
       const u = undeDuce(harta, puse);
       lista.forEach((p) => {
@@ -146,19 +153,21 @@ export default {
     function fundatura(fel) {
       ascundeTavile();
       trecut = trecut || celule(harta, puse).some((b) => b.c === harta.sina);
-      const capat = lungime(seg) - L / 2;
+      const capat = lungime(seg) - L / 2, copaci = fel === 'blocat' && inCopaci(harta, puse), departe = capat / 420;
       dute(fel === 'balta' ? capat + DINCOLO : capat - 44, {
         delay: 0.3,
+        duration: Math.max(0.3, Math.min(2.6, departe)),
         onComplete() {
           const p = peHarta(poz.d);
           if (fel === 'balta') {
             sunet.pleosc();
             gsap.delayedCall(0.7, sunet.broasca);
             svg.querySelectorAll('#stropi circle').forEach((el, i) => gsap.fromTo(el, { x: p.x, y: p.y, autoAlpha: 1, scale: 1 }, { x: p.x + Math.cos(i) * 86, y: p.y + Math.sin(i) * 86, scale: 0.3, autoAlpha: 0, duration: 0.8, ease: 'power2.out' }));
-          } else { sunet.boing(); sunet.claxon(); }
+          } else if (copaci) cadMere(undeDuce(harta, puse)); else ametit(p);
           voce.spune(`drum-${fel}`, false);
           dute(0, {
             delay: 1.6,
+            duration: Math.max(0.3, Math.min(1.3, departe)), // înapoi repede, și de pe drumurile lungi
             onComplete() {
               puse = scurteaza(harta, puse.slice(0, -1));
               trecut = harta.sina === null;
@@ -168,6 +177,23 @@ export default {
           });
         },
       });
+    }
+    // Copacul scutură merele.
+    function cadMere({ c, l }) {
+      const p = mijloc(c, l);
+      sunet.boing();
+      gsap.delayedCall(0.3, sunet.poc);
+      $('#bucati').insertAdjacentHTML('beforeend', `<g id="mere" transform="translate(${p.x} ${p.y})">${MERE.map(([x, y]) => `<g transform="translate(${x} ${y})"><g><circle r="12" fill="#e2402f" stroke="#8f2318" stroke-width="3"/><path stroke="#5c3d1e" stroke-width="4" stroke-linecap="round" d="M0 -11L4 -18"/></g></g>`).join('')}</g>`);
+      gsap.from('#mere > g > g', { y: -70, duration: 0.7, stagger: 0.12, ease: 'bounce.out' });
+      const copac = svg.querySelectorAll('[data-viu="copac"] > g')[harta.copaci.findIndex(([a, b]) => a === c && b === l)];
+      gsap.fromTo(copac, { rotation: -9, transformOrigin: '50% 80%' }, { rotation: 9, duration: 0.11, repeat: 7, yoyo: true, onComplete: () => gsap.set(copac, { rotation: 0 }) });
+    }
+    // S-a lovit de margine sau de alt drum: stele în jurul capotei.
+    function ametit(p) {
+      sunet.boing();
+      sunet.claxon();
+      $('#bucati').insertAdjacentHTML('beforeend', `<g id="stele" transform="translate(${p.x} ${p.y})"><g>${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a}) translate(0 -62)" fill="#ffd84d" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M0 -14L4 -5L14 -4L6 3L9 13L0 7L-9 13L-6 3L-14 -4L-4 -5Z"/>`).join('')}</g></g>`);
+      gsap.to('#stele > g', { rotation: 360, svgOrigin: '0 0', duration: 1.5, ease: 'none', onComplete: () => $('#stele')?.remove() });
     }
     // Ca `cere`, dar lasă replica despre fundătură să se audă.
     function cere2() { stare = 'pune'; deseneaza(); indiciu.asteapta(); }
@@ -185,7 +211,7 @@ export default {
     let vaca = null, atinsaVaca = 0;
     const laVaca = () => vaca !== null && poz.d >= vaca - 96;
     function vineVaca() {
-      const i = Math.floor(celule(harta, puse).length / 2);
+      const i = loculVacii(harta, puse);
       vaca = seg.slice(0, i + 1).reduce((t, s) => t + s.lung, 0) + seg[i + 1].lung / 2;
       atinsaVaca = 0;
       const p = peHarta(vaca);
@@ -223,18 +249,20 @@ export default {
     // Vehiculul oprește în fața clădirii, nu peste ea.
     const sosire = () => lungime(seg) - 80;
 
-    // Până unde se poate merge: la barieră, cât timp trenul n-a trecut.
-    function limita() {
-      if (vaca !== null) return vaca - 92;
+    // Până unde se poate merge: la vacă sau la barieră, cât timp trenul n-a trecut; care vine prima.
+    const laVacaLimita = () => (vaca === null ? Infinity : vaca - 92);
+    function laBariera() {
       const i = celule(harta, puse).findIndex((b) => b.c === harta.sina);
-      return trecut || i < 0 ? sosire() : seg.slice(0, i + 1).reduce((t, s) => t + s.lung, 0) - 44;
+      return trecut || i < 0 ? Infinity : seg.slice(0, i + 1).reduce((t, s) => t + s.lung, 0) - 44;
     }
+    const limita = () => Math.min(laVacaLimita(), laBariera(), sosire());
 
     function laLimita() {
       if (stare !== 'condu' || poz.d < limita() - 6) return;
-      if (vaca !== null) {
+      if (laBariera() < laVacaLimita()) bariera();
+      else if (vaca !== null) {
         if (!claxonat) { claxonat = true; if (eTren) sunet.tren(); else sunet.claxon(); voce.spune('drum-vaca'); indiciu.asteapta(); }
-      } else if (trecut) ajuns(); else bariera();
+      } else ajuns();
     }
 
     let auzitTren = 0, claxonat = false;
@@ -265,6 +293,8 @@ export default {
       if (eTren) sunet.tren(); else sunet.claxon();
       voce.spune('drum-gata', false);
       gsap.fromTo('#tinta', { scale: 1, transformOrigin: '50% 100%' }, { scale: 1.18, duration: 0.2, repeat: 5, yoyo: true });
+      const p = mijloc(harta.final.c, harta.final.l);
+      svg.querySelectorAll('#baloane > g').forEach((el, i) => gsap.fromTo(el, { x: p.x + (i - 2) * 26, y: p.y - 20, autoAlpha: 1 }, { x: p.x + (i - 2) * 58, y: -180, duration: 2.6 + (i % 3) * 0.4, delay: 0.15 * i, ease: 'sine.in' }));
       gsap.to('#alegeri', { autoAlpha: 1, duration: 0.3, delay: 1 });
       gsap.delayedCall(1.2, () => { stare = 'alege'; indiciu.asteapta(); });
     }
@@ -303,7 +333,7 @@ export default {
       miscat ||= Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > TAP;
       if (!miscat) return;
       const q = punctSvg(svg, ev.clientX, ev.clientY);
-      poz.d = Math.min(limita(), aproapeDe(seg, { x: q.x - X0, y: q.y - Y0 }, poz.d));
+      poz.d = Math.min(limita(), aproapeDe(seg, { x: (q.x - X0) / k, y: (q.y - Y0) / k }, poz.d));
       aseaza();
       laLimita();
     });
@@ -316,7 +346,7 @@ export default {
     function singur() {
       if (stare !== 'condu' || vine || start) return;
       gsap.killTweensOf(poz, 'd');
-      dute(limita(), { duration: Math.max(0.3, (limita() - poz.d) / VITEZA), onComplete: laLimita });
+      dute(limita(), { duration: Math.max(0.3, ((limita() - poz.d) * k) / VITEZA), onComplete: laLimita });
     }
 
     const SUNA = { rata: sunet.mac, copac: sunet.ciripit, tinta: eTren ? sunet.tren : sunet.claxon };
