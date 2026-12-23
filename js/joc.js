@@ -105,7 +105,7 @@ $('ajutor').addEventListener('pointerup', () => {
 svg.addEventListener('pointerdown', () => { ajutat = 0; ascundeCerinta(svg); }, true);
 $('sari').addEventListener('pointerup', () => {
   if (!scena) return;
-  if (runda + 1 < scena.runde) porneste(scena, runda + 1); else acasa();
+  if (runda + 1 < scena.runde) porneste(scena, runda + 1); else alegeRunda();
 });
 // Alt copil, de la zero: trebuie ținut apăsat două secunde, ca un copil să nu șteargă din greșeală.
 // Pe ecranul de acasă șterge tot; pe ecranul cu buline, doar jocul acela.

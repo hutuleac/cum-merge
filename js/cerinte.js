@@ -25,7 +25,7 @@ const rampe = (culoare) => `${trei([26, 40, 54].map(b.pana), -176, 78, 0.95)}${s
 const defect = `${trei([POMPA, BEC, BIDON], -180, 76, 0.5)}${sageata(36)}${la(150, 24, 0.3, b.CU_ROTI)}${la(196, -26, 0.8, b.FUM)}`;
 const roataDintata = (final) => `${trei([12, 20, 30].map(b.dintata), -186, 66, 1)}${sageata(18)}${final}`;
 const masini = (lista, final = b.FINIS) => `${lista}${sageata(96)}${la(156, 0, 1, final)}`;
-const treiMasini = trei([b.ROSIE, b.ALBASTRA, b.GRI].map((c) => b.masina(c)), -178, 98, 0.9, 6);
+const treiMasini = trei([b.ALBASTRA, b.ROSIE, b.GRI].map((c) => b.masina(c)), -178, 98, 0.9, 6);
 const piuliteLipsa = trei([b.cauciuc('M0 -20V20'), '<circle r="30" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><circle r="10" fill="#23404a"/>', b.dintata(26)], -176, 72, 0.9);
 const STEAGURI = ['#d8352a', '#f0b429', '#2f7fe0'].map(b.stegulet);
 const strat = (puse, apa) => `${trei([b.PIETRE, b.FOLIE, b.PLASA], -186, 82, 0.85)}${sageata(50)}${la(158, 0, 0.8, b.straturi(puse, apa))}`;
@@ -66,19 +66,19 @@ export const CERINTE = {
   'motor-deal': roataDintata(`${la(136, 0, 0.85, b.deal(6))}${la(96, 8, 0.12, `<g transform="rotate(-20)">${b.CU_ROTI}</g>`, 'balon-pleaca')}${la(182, -14, 0.5, b.FINIS)}`),
   'motor-intrece': roataDintata(`${la(120, 24, 0.19, b.CU_ROTI, 'balon-pleaca')}${la(82, -28, 0.42, VACA)}${la(186, 0, 0.8, b.FINIS)}`),
 
-  'desfa-alege': `${trei([b.ROSIE, b.GRI, b.ALBASTRA].map((c) => b.masina(c)), -120, 120, 1)}${deget(4, 8)}`,
+  'desfa-alege': `${trei([b.ALBASTRA, b.GRI, b.ROSIE].map((c) => b.masina(c)), -120, 120, 1)}${deget(4, 8)}`,
   'desfa-cauta': `${la(0, 6, 0.75, b.MOTOR)}${golul(20, 10, 26, 26)}${b.invarte(58)}`,
   'desfa-piesa': `${piuliteLipsa}${sageata(46)}${la(142, 6, 0.95, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
 
   'curse-alege': masini(treiMasini),
-  'curse-maxim': masini(`${la(-120, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ROSIE, 8)}`, 'balon-pleaca')}${la(14, 0, 1, b.masina(b.GRI), 'balon-pleaca')}`),
-  'curse-remorca': masini(`${la(-176, 0, 1, b.masina(b.ALBASTRA), 'balon-pleaca')}${la(0, 0, 1, `<path fill="#c98f4e" stroke="#23404a" stroke-width="4" d="M-108 -14H-58V12H-108Z"/><circle cx="-82" cy="16" r="10" fill="#2f3437"/><path stroke="#23404a" stroke-width="5" d="M-58 8H-44"/>${b.masina(b.GRI)}`, 'balon-pleaca')}`),
+  'curse-maxim': masini(`${la(-120, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ALBASTRA, 8)}`, 'balon-pleaca')}${la(14, 0, 1, b.masina(b.GRI), 'balon-pleaca')}`),
+  'curse-remorca': masini(`${la(-176, 0, 1, b.masina(b.ROSIE), 'balon-pleaca')}${la(0, 0, 1, `<path fill="#c98f4e" stroke="#23404a" stroke-width="4" d="M-108 -14H-58V12H-108Z"/><circle cx="-82" cy="16" r="10" fill="#2f3437"/><path stroke="#23404a" stroke-width="5" d="M-58 8H-44"/>${b.masina(b.GRI)}`, 'balon-pleaca')}`),
   'curse-deal': `${treiMasini}${la(150, 0, 0.8, b.deal(6))}${la(190, -24, 0.5, b.FINIS)}`,
   'curse-semafor': `${b.SEMAFOR}${deget(62, 10)}`,
   'curse-frana-incet': `${la(-110, 0, 1.1, b.masina(b.ROSIE), 'balon-pleaca')}${sageata(0)}${la(110, 0, 1.1, golul(0, 0, 100, 50))}`,
   'curse-frana': `${la(-130, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ROSIE, 8)}`, 'balon-pleaca')}${sageata(-42)}${STEAGURI.map((d, i) => la(34 + i * 62, 0, 1, d)).join('')}${deget(98, 10)}`,
-  'curse-zapada': `${trei([b.cauciuc('M-14 -18L0 -26L14 -18M-14 0L0 -8L14 0M-14 18L0 10L14 18'), b.cauciuc('M-8 -26V26M8 -26V26'), b.cauciuc('')], -176, 66, 1)}${sageata(26)}${la(134, 4, 1.2, b.masina(b.ALBASTRA))}<path stroke="#9fd8f2" stroke-width="10" stroke-linecap="round" d="M70 42H200"/>`,
-  'curse-avans': `${STEAGURI.map((d, i) => la(-196 + i * 58, 0, 0.9, d)).join('')}${deget(-124, 10)}${sageata(-8)}${la(74, -20, 0.75, b.masina(b.GRI))}${la(74, 26, 0.75, b.masina(b.ALBASTRA))}${la(150, 0, 1, b.FINIS)}`,
+  'curse-zapada': `${trei([b.cauciuc('M-14 -18L0 -26L14 -18M-14 0L0 -8L14 0M-14 18L0 10L14 18'), b.cauciuc('M-8 -26V26M8 -26V26'), b.cauciuc('')], -176, 66, 1)}${sageata(26)}${la(134, 4, 1.2, b.masina(b.ROSIE))}<path stroke="#9fd8f2" stroke-width="10" stroke-linecap="round" d="M70 42H200"/>`,
+  'curse-avans': `${STEAGURI.map((d, i) => la(-196 + i * 58, 0, 0.9, d)).join('')}${deget(-124, 10)}${sageata(-8)}${la(74, -20, 0.75, b.masina(b.GRI))}${la(74, 26, 0.75, b.masina(b.ROSIE))}${la(150, 0, 1, b.FINIS)}`,
   'curse-drum': `${trei(['normal', 'gheata', 'nisip'].map(b.petic), -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,
 
   'casa-sapa': `${la(-60, 0, 1, b.cupa(false), 'balon-pleaca')}${sageata(4)}${la(130, 0, 0.9, b.GROAPA)}`,

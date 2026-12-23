@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HARTI, stare, cale, celule, deTrecut, inCopaci, loculVacii, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
+import { HARTI, stare, cale, celule, deTrecut, inCopaci, loculVacii, treceri, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
 
 const L = 140;
 const HARTA = { col: 4, lin: 2, start: { c: 0, l: 0, dir: 0 }, final: { c: 3, l: 1 }, balta: [[3, 0]], copaci: [], sina: null };
@@ -108,4 +108,15 @@ test('fără pisică drumul nu e gata, iar soluția trece pe la ea', () => {
   assert.equal(stare(h, ['drept', 'dreapta', 'stanga']).fel, 'ocolit');
   assert.equal(stare(h, ['dreapta', 'stanga', 'drept']).fel, 'gata');
   assert.deepEqual(cale(h, []), ['dreapta', 'stanga', 'drept']);
+});
+
+test('drumul oprește la fiecare trecere peste calea ferată, nu doar la prima', () => {
+  const h = HARTI[7], drum = ['drept', 'drept', 'drept', 'drept', 'dreapta', 'drept', 'dreapta', 'drept', 'drept'];
+  // Pe rândul de sus: jumătate de garaj și două căsuțe. Pe cel de jos: încă două drepte, o curbă, una dreaptă, o curbă, una dreaptă.
+  const prima = 2.5 * L, aDoua = 6.5 * L + (Math.PI * L) / 2;
+  const d = treceri(h, drum, L);
+  assert.equal(d.length, 2);
+  assert.ok(Math.abs(d[0] - prima) < 1e-6 && Math.abs(d[1] - aDoua) < 1e-6, d.join());
+  assert.equal(treceri(h, drum.slice(0, 5), L).length, 1);
+  assert.deepEqual(treceri(HARTI[0], ['drept'], L), []);
 });

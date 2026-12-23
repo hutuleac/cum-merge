@@ -99,6 +99,11 @@ export function segmente(harta, bucati, latura) {
   ];
 }
 export const lungime = (seg) => seg.reduce((t, s) => t + s.lung, 0);
+// La ce distanță începe fiecare trecere peste calea ferată; un drum o poate trece de mai multe ori.
+export function treceri(harta, bucati, latura) {
+  const seg = segmente(harta, bucati, latura);
+  return celule(harta, bucati).flatMap((b, i) => (b.c === harta.sina ? [lungime(seg.slice(0, i + 1))] : []));
+}
 
 // Locul și unghiul (în grade) la distanța d pe drum. Înainte de început, drumul continuă drept în spate.
 export function punct(seg, d) {

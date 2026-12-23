@@ -1,5 +1,5 @@
 // „Construiește drumul”: bucată cu bucată până la destinație, apoi vehiculul pleacă singur. Peste râu, cu pod; pisica se ia pe drum.
-import { HARTI, stare as undeDuce, cale, celule, inCopaci, loculVacii, scurteaza, segmente, lungime, punct, aproapeDe, deTrecut } from '../trasee.js';
+import { HARTI, stare as undeDuce, cale, celule, inCopaci, loculVacii, scurteaza, treceri, segmente, lungime, punct, aproapeDe, deTrecut } from '../trasee.js';
 import { bucata, TRECERE, vehicul, TREN, GARAJ, CASA, GARA, BALTA, COPACI, VACA, RAU, POD, PISICA } from '../desen-drum.js';
 import { MANA, MAI_DEPARTE, DRUM } from '../desen.js';
 import { piese, apar, punctSvg } from '../atinge.js';
@@ -63,7 +63,7 @@ export default {
     const lista = [...$('#piesele').children].map((el, i) => ({ el, fel: FELURI[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
     const vagoane = [...$('#vehicul').children];
     const poz = { d: 0, bariera: 0 };
-    let auzit = 0, puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', trecut = harta.sina === null, vine = false, indemn = 0;
+    let auzit = 0, puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', trecute = 0, vine = false, indemn = 0;
 
     gsap.set(['#mana', '#alegeri', '#vaca', '#pisica', '#stropi circle', '#baloane > g', '#loc-liber', '#piesele > g'], { autoAlpha: 0 });
     gsap.set('#trenul-mare', { x: harta.sina === null ? 0 : mijloc(harta.sina, 0).x, y: -160, autoAlpha: 0 });
@@ -157,11 +157,13 @@ export default {
     // Drumul nu mai are unde continua: mașina merge până acolo, vedem ce se întâmplă, apoi se întoarce.
     function fundatura(fel) {
       ascundeTavile();
-      trecut = trecut || celule(harta, puse).some((b) => b.c === harta.sina);
       const capat = lungime(seg) - L / 2, copaci = fel === 'blocat' && inCopaci(harta, puse), departe = capat / 420;
-      dute(fel === 'balta' ? capat + DINCOLO : capat - 44, {
-        delay: 0.3,
-        duration: Math.max(0.3, Math.min(2.6, departe)),
+      const tinta = fel === 'balta' ? capat + DINCOLO : capat - 44;
+      const timpPana = (d) => Math.max(0.3, Math.min(2.6, (d - poz.d) / 420));
+      // Și pe un drum înfundat, trenul trece la fiecare barieră întâlnită.
+      const pleaca = (delay) => (laBariera() < tinta ? dute(laBariera(), { delay, duration: timpPana(laBariera()), onComplete: () => bariera(() => pleaca(0)) }) : dute(tinta, {
+        delay,
+        duration: timpPana(tinta),
         onComplete() {
           const p = peHarta(poz.d);
           if (fel === 'balta') {
@@ -175,13 +177,14 @@ export default {
             duration: Math.max(0.3, Math.min(1.3, departe)), // înapoi repede, și de pe drumurile lungi
             onComplete() {
               puse = scurteaza(harta, puse.slice(0, -1));
-              trecut = harta.sina === null;
+              trecute = 0;
               gsap.to('#tavile', { autoAlpha: 1, duration: 0.2 });
               if (fel === 'ocolit') cere(); else cere2();
             },
           });
         },
-      });
+      }));
+      pleaca(0.3);
     }
     // Copacul scutură merele.
     function cadMere({ c, l }) {
@@ -286,12 +289,9 @@ export default {
     // Vehiculul oprește în fața clădirii, nu peste ea.
     const sosire = () => lungime(seg) - 80;
 
-    // Până unde se poate merge: la pisică, la vacă sau la barieră, cât timp trenul n-a trecut; care vine prima.
+    // Până unde se poate merge: la pisică, la vacă sau la barieră, dacă trenul n-a trecut încă pe acolo; care vine prima.
     const laVacaLimita = () => (vaca === null ? Infinity : vaca - 92);
-    function laBariera() {
-      const i = celule(harta, puse).findIndex((b) => b.c === harta.sina);
-      return trecut || i < 0 ? Infinity : seg.slice(0, i + 1).reduce((t, s) => t + s.lung, 0) - 44;
-    }
+    const laBariera = () => (treceri(harta, puse, L)[trecute] ?? Infinity) - 44;
     const limita = () => Math.min(laVacaLimita(), laBariera(), laPisica(), sosire());
 
     function laLimita() {
@@ -304,7 +304,7 @@ export default {
     }
 
     let auzitTren = 0, claxonat = false;
-    function bariera() {
+    function bariera(dupa = singur) {
       if (vine) return;
       vine = true;
       indiciu.opreste();
@@ -322,7 +322,7 @@ export default {
         .call(() => { clopot.kill(); becuri.forEach((b) => b.classList.remove('aprinsa')); })
         .set('#trenul-mare', { autoAlpha: 0 })
         .to(poz, { bariera: 0, duration: 0.6, onUpdate: aseaza })
-        .call(() => { trecut = true; vine = false; singur(); });
+        .call(() => { trecute++; vine = false; dupa(); });
     }
 
     function ajuns() {
@@ -343,7 +343,7 @@ export default {
       stare = 'asteapta';
       indiciu.opreste();
       gsap.set('#alegeri', { autoAlpha: 0 });
-      trecut = harta.sina === null;
+      trecute = 0;
       claxonat = false;
       urcata = !harta.pisica;
       asazaPisica();
