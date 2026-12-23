@@ -1,6 +1,6 @@
 // Șantierul: terenul cu groapă, utilajele și mutatul pieselor cu degetul. Aceleași pentru orice clădire.
 import * as T from '../../lib/three.min.js';
-import { corp, cutie, cilindru, grup, sir, topeste, suprafata, plasa, teava } from './unelte.js';
+import { corp, cutie, cilindru, grup, sir, topeste, suprafata, plasa, teava, bila } from './unelte.js';
 import { F, copac } from './pista.js';
 import { GROAPA, sapat, indoaie } from '../santier.js';
 import * as sunet from '../sunet.js';
@@ -8,7 +8,7 @@ import * as sunet from '../sunet.js';
 const mat = (color, roughness = 0.9, plus) => new T.MeshStandardMaterial({ color, metalness: 0, roughness, ...plus });
 export const S = {
   pamant: mat('#5a3b24', 1), pamantUd: mat('#40291a', 1), iarba: mat('#446631', 1), piatra: mat('#72736f', 1), piatra2: mat('#8f8b80', 1), folie: mat('#1f62ad', 0.35, { side: 2 }),
-  fier: mat('#7d3a1c', 0.7), beton: mat('#8b8b86', 0.85), betonUd: mat('#5d6361', 0.35), scandura: mat('#b07a3c', 0.8), scandura2: mat('#8a5a2a', 0.8), tabla: mat('#8d979b', 0.5), apa: mat('#4aa3e0', 0.1),
+  fier: mat('#7d3a1c', 0.7), beton: mat('#8b8b86', 0.85), betonUd: mat('#5d6361', 0.35), scandura: mat('#b07a3c', 0.8), scandura2: mat('#8a5a2a', 0.8), tabla: mat('#8d979b', 0.5), apa: mat('#4aa3e0', 0.1), funda: mat('#e0457b', 0.5),
   // Locul unde vine o piesă.
   loc: mat('#ffc42e', 0.6, { transparent: true, opacity: 0.45, emissive: '#ffb020', emissiveIntensity: 0.6, depthWrite: false }),
 };
@@ -84,6 +84,9 @@ export function betoniera(x, z, marime = 0.86) {
   return { ...u, gura: new T.Vector3(x - 4.1 * marime, 2.75 * marime, z), invarte(du) { unghi += du; u.p.drum.quaternion.setFromAxisAngle(axa, unghi); } };
 }
 
+// Furtunul pompei: urcă peste zid și se oprește deasupra locului unde curge betonul.
+export const furtun = (de, la) => teava([[de.x, de.y, de.z], [de.x + (la.x - de.x) * 0.1, la.y + 1.7, de.z + (la.z - de.z) * 0.1], [de.x + (la.x - de.x) * 0.55, la.y + 2.1, de.z + (la.z - de.z) * 0.55], [la.x, la.y + 1.3, la.z], [la.x, la.y + 0.35, la.z]], 0.13, S.tabla, 28, 10);
+
 // ---- terenul ----
 const zar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export const intins = (l, a, m, x, y, z) => { const o = corp(new T.PlaneGeometry(l, a), m, [x, y, z], [-Math.PI / 2, 0, 0]); o.castShadow = false; return o; };
@@ -140,8 +143,8 @@ export const jgheab = (de, la) => {
 };
 
 // ---- degetul ----
-// Piesele se trag pe un plan orizontal la `sus` sau se ating; `perete` (z) le ține în fața zidului. `tinte()` sunt locurile lor; `pus(p, loc)` le primește, cu loc null la atingere.
-export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, perete, rezerva = 100, aproape = 150 }) {
+// Piesele se trag pe un plan orizontal la `sus` sau se ating; `perete` (z) le ține în fața zidului, iar `tavan` spune cât de sus ajung. `tinte()` sunt locurile lor; `pus(p, loc)` le primește, cu loc null la atingere.
+export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, tavan = 4, perete, rezerva = 100, aproape = 150 }) {
   let p = null, start = null;
   const inapoi = (o) => { gsap.killTweensOf(o.position); gsap.to(o.position, { ...o.acasa, duration: 0.5, ease: 'back.out(1.2)' }); };
   return {
@@ -154,7 +157,7 @@ export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, perete, rez
     misca(e) {
       if (!start) return;
       start.miscat ||= Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12;
-      if (p && start.miscat) { const q = L.peSol(e, sus, perete); p.position.set(q.x, Math.min(q.y, 4), q.z); }
+      if (p && start.miscat) { const q = L.peSol(e, sus, perete); p.position.set(q.x, Math.min(q.y, tavan), q.z); }
     },
     sus(e) {
       if (!start) return;
@@ -170,4 +173,4 @@ export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, perete, rez
 }
 // Un corp nevăzut, care face piesele subțiri ușor de prins.
 export const prinde = (l, i, a, loc) => { const o = cutie(l, i, a, S.loc, loc); o.visible = false; return o; };
-export { grup, cutie, cilindru, corp, sir, topeste, T };
+export { grup, cutie, cilindru, corp, bila, sir, topeste, T };

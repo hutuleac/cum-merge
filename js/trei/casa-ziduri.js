@@ -13,7 +13,7 @@ const LOCURI = [[{ de: 2.5, tesut: false }, { de: 5.25, tesut: true }], [{ de: 2
 
 export function zidurile(A) {
   const { L, scena, voce } = A;
-  let piese = [], tinte = [], pePus = null;
+  let piese = [], tinte = [], pePus = null, tipare = [];
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus: (p, t) => pePus(p, t), atinsLoc: (t) => { const p = piese.find((o) => !o.pus); if (A.stare === 'caramida' && p) pePus(p, t); }, sus: 1.1, perete: 3.1, rezerva: 110, aproape: 150 });
   const seteaza = (p, t, f) => { piese = p; tinte = t; pePus = f; };
   const asaza = (o, x, y, z) => { o.acasa = { x, y, z }; o.position.set(x, y, z); scena.add(o); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, ease: 'back.out(1.6)' }); return o; };
@@ -36,6 +36,7 @@ export function zidurile(A) {
       return Object.assign(asaza(o, i ? 2.2 : -2.2, g.jos * H, 4.6), { g });
     });
     const locuri = FATA.goluri.map((g) => loc(g.pana - g.de, (g.sus - g.jos) * H, peFata(mijloc(g), (g.jos + g.sus) / 2), { g }));
+    tipare = lista;
     seteaza(lista, locuri, (p, t) => {
       A.sta();
       const q = t ?? locuri.find((o) => o.g === p.g), v = peFata(mijloc(q.g), q.g.jos), bun = q.g === p.g;
@@ -159,6 +160,9 @@ export function zidurile(A) {
     A.cere('grinzi', 'casa-grinda');
   }
   function final() {
+    // Grinzile țin singure: tiparele de lemn ies din goluri.
+    sunet.lemn();
+    tipare.forEach((o) => gsap.to(o.position, { z: '+=2.2', duration: 0.6, ease: 'power2.in', onComplete: () => A.sterge(o) }));
     // O plimbare scurtă în jurul zidurilor.
     const u = { a: 0.2 };
     gsap.to(u, { a: 0.95, duration: 2.6, ease: 'power1.inOut', onUpdate: () => L.ochi.position.set(15 * Math.sin(u.a), 6.5, 15 * Math.cos(u.a)) });

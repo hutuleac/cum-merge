@@ -71,6 +71,11 @@ export const CARAMIDA = '<rect x="-30" y="-15" width="60" height="30" rx="4" fil
 export const USA = '<rect x="-17" y="-34" width="34" height="68" rx="3" fill="none" stroke="#c98f4e" stroke-width="8"/>';
 export const GEAM = '<rect x="-25" y="-20" width="50" height="40" rx="3" fill="#cfe6f5" stroke="#c98f4e" stroke-width="8"/>';
 export const susJos = (x, sus) => la(x, 0, 1, sus ? linie('M0 28V-22M-15 -8L0 -26L15 -8') : linie('M0 -28V22M-15 8L0 26L15 8'), sus ? 'balon-sare' : 'balon-pleaca');
+export const stangaDreapta = `${linie('M-134 0H-190M-172 -16L-192 0L-172 16', '#2f8f5b', 9)}${linie('M134 0H190M172 -16L192 0L172 16', '#2f8f5b', 9)}`;
+export const FUNDA = '<path fill="#e0457b" stroke="#23404a" stroke-width="4" stroke-linejoin="round" d="M0 0L-42 -26V24ZM0 0L42 -26V24ZM0 4L-20 42H-6L0 12L8 42H22Z"/><circle r="10" fill="#f58ab0" stroke="#23404a" stroke-width="4"/>';
+export const INEL_FIER = linie('M-44 -26H44V26H-44ZM-30 -12H30V12H-30ZM-44 -26L-30 -12M44 -26L30 -12M44 26L30 12M-44 26L-30 12M0 -26V-12M0 26V12', '#c4552f', 5);
+// Casa văzută de sus, cu colțurile goale.
+export const PLAN = `${linie('M-56 -40H56M-56 40H56M-78 -20V20M78 -20V20', '#c4643c', 20)}${[[-78, -40], [78, -40], [-78, 40], [78, 40]].map(([x, y]) => golul(x, y, 28, 28)).join('')}`;
 // O bobină de cupru, văzută din lateral.
 export const BOBINA = `<rect x="-10" y="-34" width="20" height="68" rx="4" fill="#4d5a60"/>${linie('M-20 -20H20M-20 -7H20M-20 7H20M-20 20H20', '#c46a35', 9)}`;
 // Capacul galben, un șurub văzut de sus și garnitura, pentru „Desfă motorul”.

@@ -1,5 +1,5 @@
 // Etapele 1 și 2: groapa și fundația. Și turnatul betonului, folosit de mai multe etape.
-import { T, S, excavator, basculanta, betoniera, jgheab, mutaPiese, grup } from './santier.js';
+import { T, S, excavator, basculanta, betoniera, jgheab, furtun, mutaPiese, grup } from './santier.js';
 import { cofraj, carcasa, fundatie, umplutura, LOC_FIER, LUNGA, SCURTA } from './casa-straturi.js';
 import { ZONE, GROAPA, zonaLibera } from '../santier.js';
 import { amesteca } from '../logica.js';
@@ -83,16 +83,17 @@ export function groapa(A) {
 }
 
 // ---- betonul: betoniera vine, ții degetul apăsat și curge ----
-export function turnare(A, { nivel, sus, durata = 4, gata }) {
-  const { scena, bucati, L } = A, b = betoniera(16, -6.1), la = V(-2.1, sus + 0.35, -2.35), u = { x: 16 };
+// Cu `pompa`, oprește lângă casă, iar betonul urcă prin furtun până deasupra punctului `pompa`.
+export function turnare(A, { nivel, sus, durata = 4, gata, pompa }) {
+  const { scena, bucati, L } = A, b = betoniera(16, pompa ? -1.2 : -6.1), la = pompa ?? V(-2.1, sus + 0.35, -2.35), u = { x: 16 };
   let plin = 0, curge = 0, tine = false, j = null, ceas = 0, gura = null, invarte = 1;
   scena.add(b.tot);
   gsap.to(u, {
-    x: 1.45, duration: 2, ease: 'power2.out', onStart: sunet.camion, onUpdate: () => b.mergi(u.x),
+    x: pompa ? 8.2 : 1.45, duration: 2, ease: 'power2.out', onStart: sunet.camion, onUpdate: () => b.mergi(u.x),
     onComplete() {
       sunet.aer();
       gura = b.gura.clone().setX(u.x - (16 - b.gura.x));
-      j = jgheab(gura, la);
+      j = pompa ? furtun(gura, la) : jgheab(gura, la);
       scena.add(j);
       gsap.from(j.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.4 });
       A.cere('toarna', 'casa-toarna');
@@ -117,8 +118,8 @@ export function turnare(A, { nivel, sus, durata = 4, gata }) {
       nivel(plin);
       sunet.bucla('apa', 0.8);
       for (ceas += s; ceas > 0.03; ceas -= 0.03) {
-        bucati.arunca(S.betonUd, gura, la, { arc: -0.05, risipa: 0.1, durata: 0.4, marime: 1.1 });
-        bucati.arunca(S.betonUd, la, V(la.x, sus - 0.5 + plin * 0.4, la.z), { arc: 0, risipa: 0.25, durata: 0.22, marime: 1.3 });
+        if (!pompa) bucati.arunca(S.betonUd, gura, la, { arc: -0.05, risipa: 0.1, durata: 0.4, marime: 1.1 });
+        bucati.arunca(S.betonUd, pompa ? V(la.x, la.y + 0.3, la.z) : la, V(la.x, sus - 0.5 + plin * 0.4, la.z), { arc: 0, risipa: 0.25, durata: 0.22, marime: 1.3 });
       }
       if (plin >= 1) termina();
     },

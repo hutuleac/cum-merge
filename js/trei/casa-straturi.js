@@ -1,6 +1,6 @@
 // Straturile casei, de jos în sus. Fiecare funcție întoarce stratul terminat, la locul lui.
 import { S, T, grup, cutie, cilindru, corp, sir, topeste, intins, prinde } from './santier.js';
-import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, rand, grinzi } from '../santier.js';
+import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, COLTURI, CENTURA, SUS_ZID, rand, grinzi } from '../santier.js';
 
 const FUND = -GROAPA.adanc, LAT = 0.5, L = CASA.l + 0.2, A = CASA.a + 0.2; // fundația iese puțin de sub zid
 export const SUS_FUNDATIE = 0.1;
@@ -98,12 +98,43 @@ export function stiva() {
   g.add(prinde(1.9, 1.3, 1.3, [0, 0.6, 0]));
   return g;
 }
+// Un zid întreg, cu grinzile lui, din două bucăți. `inclina` îl apleacă în afară, de la bază.
+const AFARA = { fata: 1, dreapta: 1, spate: -1, stanga: -1 };
+export function zid(z, jos = CASA.podea) {
+  const [x, zz, unghi] = LOC_ZID[z.id], k = ZIDURI.findIndex((q) => q.id === z.id);
+  const caramizi = corp(T.mergeGeometries(sir(RANDURI, (r) => rand(z, r).flatMap(([a, b], i) => bucata(a, b, r * CARAMIDA.h, i + r * 3 + k))).flat()), argila);
+  const beton = topeste(grup(grinzi(z).map(({ de, pana, rand: r }) => cutie(pana - de, CARAMIDA.h - 0.01, GRZ + 0.01, S.beton, [(de + pana) / 2, (r + 0.5) * CARAMIDA.h, 0]))));
+  const corpul = grup(caramizi, beton), o = grup(corpul);
+  o.position.set(x, jos, zz);
+  o.rotation.y = unghi;
+  return Object.assign(o, { care: z.id, inclina(u) { corpul.rotation.x = u * AFARA[z.id]; } });
+}
 
-// Tot ce e gata înainte de etapa `n` (de la 0).
+// ---- stâlpii și centura ----
+// Fierul unui stâlp: patru bare legate cu etrieri, de la podea până în centură. Originea e la mijloc.
+export const INALT_FIER = SUS_ZID + CENTURA - CASA.podea - 0.06;
+export function fierStalp(h = INALT_FIER) {
+  const d = 0.09, n = Math.round(h / 0.28);
+  const g = topeste(grup([-d, d].flatMap((x) => [-d, d].map((z) => cilindru(0.026, h, S.fier, [x, 0, z], 'y', 0.026, 6))),
+    sir(n, (i) => { const y = -h / 2 + 0.1 + (i * (h - 0.2)) / (n - 1); return [-1, 1].flatMap((k) => [cutie(2 * d + 0.05, 0.035, 0.035, S.fier, [0, y, k * d]), cutie(0.035, 0.035, 2 * d + 0.05, S.fier, [k * d, y, 0])]); })));
+  g.add(prinde(0.8, h, 0.8));
+  return g;
+}
+// Fierul centurii: un inel peste toate zidurile. Originea e la baza lui.
+export const fierCentura = () => topeste(grup([0.05, 0.19].map((y) => [rama(CASA.l - 0.08, CASA.a - 0.08, 0.045, y, 0.045, S.fier), rama(CASA.l - 0.44, CASA.a - 0.44, 0.045, y, 0.045, S.fier)]),
+  sir(17, (i) => [-1, 1].map((k) => cutie(0.035, 0.18, 0.22, S.fier, [-3.36 + i * 0.42, 0.14, k * (CASA.a - GRZ) / 2]))), sir(11, (i) => [-1, 1].map((k) => cutie(0.22, 0.18, 0.035, S.fier, [k * (CASA.l - GRZ) / 2, 0.14, -2.1 + i * 0.42])))));
+export const stalpi = (jos = CASA.podea, m = S.beton) => turnat(topeste(grup(COLTURI.map(({ x, z }) => cutie(GRZ, SUS_ZID - CASA.podea, GRZ, m, [x, (SUS_ZID - CASA.podea) / 2, z])))), jos);
+export const centura = (jos = SUS_ZID, m = S.beton) => turnat(topeste(grup(rama(CASA.l, CASA.a, GRZ, 0, CENTURA, m))), jos);
+// Scândurile din jurul stâlpilor și al centurii, cât se întărește betonul.
+export const cofrajSus = (jos = CASA.podea) => topeste(grup(rama(CASA.l + 0.12, CASA.a + 0.12, 0.05, jos + SUS_ZID - CASA.podea - 0.03, CENTURA + 0.04, S.scandura),
+  COLTURI.map(({ x, z }) => { const i = Math.sign(x), j = Math.sign(z), h = SUS_ZID - CASA.podea; return [cutie(0.42, h, 0.05, S.scandura2, [x - i * 0.02, jos + h / 2, z + j * 0.18]), cutie(0.05, h, 0.42, S.scandura2, [x + i * 0.18, jos + h / 2, z - j * 0.02])]; })));
+
+// Tot ce e gata înainte de etapa `n` (de la 0). Zidurile rămân separate, în `ziduri`: unele etape le mișcă.
 export function gataPana(n) {
   const g = new T.Group();
   if (n > 1) g.add(fundatie(), umplutura());
   if (n > 2) g.add(placa());
-  if (n > 3) g.add(...sir(RANDURI, (r) => randul(r)), ...ZIDURI.flatMap((z) => grinzile(z.id)));
+  if (n > 3) { g.ziduri = ZIDURI.map((z) => zid(z)); g.add(...g.ziduri); }
+  if (n > 4) g.add(stalpi(), centura());
   return g;
 }

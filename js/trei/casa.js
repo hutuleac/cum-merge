@@ -5,22 +5,24 @@ import { gataPana } from './casa-straturi.js';
 import { groapa, fundatia } from './casa-jos.js';
 import { podeaua } from './casa-placa.js';
 import { zidurile } from './casa-ziduri.js';
+import { stalpii } from './casa-stalpi.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
-const PASI = [groapa, fundatia, podeaua, zidurile];
+const PASI = [groapa, fundatia, podeaua, zidurile, stalpii];
 
 export function porneste(svg, panza, { voce, gata, runda }) {
   const L = creeazaLumea(svg, panza, { departe: 90, umbre: 11, cer: '#bfe3f2', podeaGoala: false }), { scena, ochi, tinta } = L;
   const sol = pamant();
   sol.pune(runda ? [1, 1, 1, 1] : [0, 0, 0, 0]);
-  scena.add(teren(), sol.o, gataPana(runda));
+  const facut = gataPana(runda);
+  scena.add(teren(), sol.o, facut);
   L.lumineaza(0);
   let etapa = null;
   const A = {
-    L, scena, sol, voce, gata, stare: 'asteapta', bucati: creeazaBucati(scena),
+    L, scena, sol, facut, voce, gata, stare: 'asteapta', bucati: creeazaBucati(scena),
     // Așteaptă ceva de la copil; `sta` oprește indiciile cât se mișcă lucrurile.
     // `cerinta: false` e o reacție: la repetare se aude tot cerința dinainte.
     cere(nou, id, cerinta = true) { A.stare = nou; voce.spune(id, cerinta); indiciu.asteapta(); },

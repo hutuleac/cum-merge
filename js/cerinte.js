@@ -110,6 +110,11 @@ export const CERINTE = {
   'casa-goluri': `${la(-160, 0, 1, b.USA, 'balon-pleaca')}${la(-96, 0, 1, b.GEAM, 'balon-pleaca')}${sageata(-24)}<path fill="#cfc8b8" d="M24 32H206V46H24Z"/>${golul(72, 0, 40, 62)}${golul(154, -8, 60, 46)}`,
   // Rândul de sus e gol tot, ca să nu arate unde vine cărămida.
   'casa-caramida': `${la(-126, 0, 1, b.CARAMIDA, 'balon-pleaca')}${sageata(-42)}${la(110, 0, 1, `${b.caramizi(1)}${golul(1, 12, 156, 22)}`)}`,
+  'casa-scutura': `${b.stangaDreapta}${la(0, -6, 1, b.caramizi(3, -78), 'balon-pleaca')}${deget(60, 20)}`,
+  'casa-colturi': `${la(-128, 0, 1, `<g transform="rotate(90) scale(.8)">${b.FIER}</g>`, 'balon-pleaca')}${sageata(-56)}${la(84, 0, 1, b.PLAN)}`,
+  'casa-inel': `${trei([b.FUNDA, b.INEL_FIER], -160, 104, 0.85)}${sageata(24)}${la(140, 8, 0.8, `${b.caramizi(3)}${golul(0, -38, 170, 18)}`)}`,
+  'casa-funda': `${trei([b.FUNDA, b.INEL_FIER], -160, 104, 0.85)}${sageata(24)}${la(140, 8, 0.8, `${b.caramizi(3)}${golul(0, -38, 170, 18)}`)}`,
+  'casa-iar': `${b.stangaDreapta}${la(0, 0, 1, `${b.caramizi(3)}<path fill="none" stroke="#9aa19c" stroke-width="16" d="M-88 48V-30H92V48"/>`, 'balon-pleaca')}${deget(60, 20)}`,
   'casa-ridica': `${la(-126, 0, 1, b.CARAMIDA, 'balon-pleaca')}${sageata(-48)}${la(80, 0, 1, b.caramizi(4))}${b.susJos(190, true)}`,
   'casa-grinda': `${la(-140, 0, 1, '<rect x="-48" y="-9" width="96" height="18" rx="3" fill="#c98f4e" stroke="#8a5f2c" stroke-width="4"/>', 'balon-pleaca')}${sageata(-46)}${la(56, 14, 0.9, b.USA)}${la(150, 4, 0.9, b.GEAM)}${golul(56, -32, 70, 16)}${golul(150, -32, 80, 16)}`,
 
