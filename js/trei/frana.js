@@ -7,6 +7,7 @@ import { cutie, grup } from './unelte.js';
 import { RUNDE, oprire, franare, steaguri } from '../curse.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
+import { arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
@@ -18,11 +19,11 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   // Linia roșie: de aici frânează.
   const linie = grup(plan(0.5, 11.4, F.rosu, 0, 0.02, 0), cutie(0.14, 3, 0.14, F.alb, [0, 1.5, -7]), cutie(0.12, 1.1, 1.1, F.rosu, [0, 3, -7], [Math.PI / 4, 0, 0]));
   scena.add(pista({ lungime: 120, poarta: false }), linie);
-  const g = masina('berlina'), auto = grup(g), roti = [];
+  const g = masina('berlina'), auto = grup(g), roti = [], caroserie = g.getObjectByName('caroserie'), pe = arc(9, 0.35);
   g.traverse((o) => { if (o.userData.roata) roti.push(o); });
   const bot = new T.Box3().setFromObject(g).max.x;
   scena.add(auto);
-  let stare = 'asteapta', viteza = 0, t = 0, x = DE_LA, dupa = null, ales = null, locuri = [], cutii = [], dungi = [], lovit = false, prag = 0;
+  let stare = 'asteapta', viteza = 0, t = 0, x = DE_LA, dupa = null, ales = null, locuri = [], cutii = [], dungi = [], lovit = false, prag = 0, franeaza = false;
 
   const panou = creeazaPanou(svg, { start, incheie });
   function cere(nou, id) { stare = nou; voce.spune(id); indiciu.asteapta(); }
@@ -122,13 +123,15 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       if (inainte < 0 && t >= 0) { sunet.scrasnet(); }
       const p = t < 0 ? { x: viteza * t, v: viteza } : franare(viteza, t);
       pune(p.x);
-      auto.rotation.z += ((t >= 0 && p.v > 0 ? -0.022 : 0) - auto.rotation.z) * Math.min(1, s * 9);
+      franeaza = t >= 0 && p.v > 0;
       sunet.bucla('motor', t < 0 ? 0.25 + viteza / 45 : 0.12);
       prag += s;
       if (t >= 0 && p.v > 1 && viteza > 15 && prag > 0.05) { prag = 0; for (const z of [-0.8, 0.8]) fum.pufai({ x: x - 3.4, z }, 0.8); }
       if (cutii.length && !lovit && p.x > ales.metri + 0.2) loveste();
-      if (p.v <= 0) { stare = 'asteapta'; auto.rotation.z = 0; dupa(); }
+      if (p.v <= 0) { stare = 'asteapta'; dupa(); }
     }
+    // La oprire, caroseria mai dă o dată înapoi pe arcuri.
+    caroserie.rotation.z = pe.pas(s, franeaza ? -0.022 : 0);
     fum.cadru(s);
     L.deseneaza();
   }

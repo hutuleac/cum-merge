@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE, ZIDURI_ETAJ, LOC_SCARA, subGol, SPRIJINE, cumTine, ordineTigle, tinePloaia, inaltAcoperis, STREASINA, cumIntra, TEVI, SCURGERI, curgeLaVale, CURENT, seAprinde, HAINA, urmareHaina, vopseste, CAMERE, MUTAT, ETAJ } from '../js/santier.js';
+import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, brat, CILINDRI, EXCAVATOR, sapatura, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE, ZIDURI_ETAJ, LOC_SCARA, subGol, SPRIJINE, cumTine, ordineTigle, tinePloaia, inaltAcoperis, STREASINA, cumIntra, TEVI, SCURGERI, curgeLaVale, CURENT, seAprinde, HAINA, urmareHaina, vopseste, CAMERE, MUTAT, ETAJ } from '../js/santier.js';
 
 const aproape = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -83,6 +83,32 @@ test('brațul din model are măsurile din calcul', () => {
   assert.ok(copil('upper', 'boom') && copil('boom', 'arm') && copil('arm', 'bucket'));
   aproape(n('boom').translation[2], BRAT.umar[0], 0.01); aproape(n('upper').translation[1] + n('boom').translation[1], BRAT.umar[1], 0.01);
   for (const [p, m] of [['arm', BRAT.cot], ['bucket', BRAT.cupa]]) { aproape(n(p).translation[2], m[0], 0.01); aproape(n(p).translation[1], m[1], 0.01); }
+});
+
+test('cilindrii: tija rămâne în cămașă pe tot drumul cupei, iar pârghiile se închid', () => {
+  const { x, marime, cupa } = EXCAVATOR, camion = [-1.46, 3.5, -5.7], poz = [{ la: [-1.6, 1.5, 0.4], cupa: 0.2 }, { la: camion, cupa: 1.2 }, { la: camion, cupa: -0.9 }, ...ZONE.flatMap(sapatura)];
+  for (const a of poz) for (const b of poz) for (let k = 0; k <= 1; k += 0.1) {
+    const la = a.la.map((v, i) => v + (b.la[i] - v) * k), q = brat(Math.hypot(la[0] - x, la[2]) / marime, la[1] / marime + cupa, a.cupa + (b.cupa - a.cupa) * k);
+    for (const [id, c] of Object.entries(CILINDRI)) {
+      assert.ok(q.lungimi[id] > Math.max(c.camasa, c.tija) + 0.02, `${id} prea strâns: ${q.lungimi[id]}`);
+      assert.ok(q.lungimi[id] < c.camasa + c.tija - 0.04, `${id} iese din cămașă: ${q.lungimi[id]}`);
+    }
+    assert.ok(q.cot.every(Number.isFinite));
+  }
+});
+test('cupa ajunge în fiecare zonă fără să treacă de limitele cilindrilor', () => {
+  for (const z of ZONE) for (const { la } of sapatura(z)) {
+    const f = Math.hypot(la[0] - EXCAVATOR.x, la[2]) / EXCAVATOR.marime, s = la[1] / EXCAVATOR.marime + EXCAVATOR.cupa, a = brat(f, s, 0), b = indoaie(f, s);
+    aproape(a.strans, b.strans, 0.03); aproape(a.ridicat, b.ridicat, 0.03);
+  }
+});
+test('în repaus, cilindrii din calcul stau ca în model', () => {
+  const { j } = citeste('excavator'), q = brat(BRAT.umar[0] + BRAT.cot[0] + BRAT.cupa[0], BRAT.umar[1] + BRAT.cot[1] + BRAT.cupa[1], 0);
+  aproape(q.ridicat, 0, 1e-6); aproape(q.strans, 0, 1e-6);
+  for (const id of ['camasa-brat', 'tija-brat', 'camasa-maner', 'tija-maner', 'camasa-cupa']) {
+    const n = j.nodes.find((p) => p.extras?.piesa === id), u = -2 * Math.atan2(n.rotation[0], n.rotation[3]);
+    aproape(Math.cos(u - q.spre[id]), 1, id === 'camasa-cupa' ? 0.02 : 0.002);
+  }
 });
 
 test('apa: trei bucăți diferite, pe zid; scurgerea bună coboară, cealaltă urcă', () => {
