@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VEHICULE, RUNDE_CATE, REMORCI, DUBLE, RIDICABILE, locuri, puse, deCompletat, total, celMaiAproape } from '../js/vehicule.js';
+import { VEHICULE, RUNDE_CATE, REMORCI, DUBLE, RIDICABILE, locuri, puse, deCompletat, total, celMaiAproape, virare } from '../js/vehicule.js';
 
 const dupa = Object.fromEntries(VEHICULE.map((v) => [v.id, v]));
 
@@ -78,4 +78,14 @@ test('scăderile: vehiculul are exact roțile din socoteală, iar replica spune 
     for (const v of r.vehicule) assert.equal(locuri(v).length, r.din, v.id);
     assert.equal(replici[r.fac].toLowerCase(), `${cuvinte[r.din]} fără ${cuvinte[r.scoate]} fac ${cuvinte[r.din - r.scoate]}!`);
   }
+});
+
+test('la viraj, fiecare roată se întoarce cât îi trebuie, în jurul aceluiași punct', () => {
+  // Centrul virajului: în dreptul osiei din spate, la 400 în lateral.
+  const c = { x: 0, r: 400 };
+  const aprox = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+  aprox(virare({ x: 300, y: 100 }, c), 45);   // 300 / (400 − 100)
+  aprox(virare({ x: 0, y: 100 }, c), 0);      // osia din spate rămâne dreaptă
+  assert.ok(virare({ x: 300, y: 100 }, c) > virare({ x: 300, y: -100 }, c)); // roata dinăuntru mai mult
+  assert.ok(virare({ x: 165, y: 0 }, c) < virare({ x: 300, y: 0 }, c));      // a doua osie mai puțin
 });

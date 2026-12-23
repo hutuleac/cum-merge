@@ -3,7 +3,7 @@
 // La `invers` se știe totalul, iar tu alegi lada cu câte roți lipsesc.
 import { REMORCI, DUBLE, puse, deCompletat, total, celMaiAproape } from './vehicule.js';
 import { desenVehicul, roataSus, perecheSus } from './desen-sus.js';
-import { CX, CY, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, LAZI, lada, alegeTotalul, altul, intraVehiculul, pleaca } from './atelier.js';
+import { asazaVehiculul, salta, CX, CY, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, LAZI, lada, alegeTotalul, altul, intraVehiculul, pleaca } from './atelier.js';
 import { piese, apar } from './atinge.js';
 import { creeazaIndiciu } from './indiciu.js';
 import { MANA } from './desen.js';
@@ -26,7 +26,7 @@ function scenaDeAdunat(id, runde, replici) {
       const dupa = (s, f) => gsap.delayedCall(s, f);
       const spune = (r) => voce.spune(r, false);
       const poz = { x: CX, y: CY, rot: 0, s: 1 };
-      const aseaza = () => $('#vehicul').setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
+      const aseaza = () => asazaVehiculul(svg, poz);
       const { vehicule, invers } = runde[runda];
       let stare = '', v, goale = [], rezerva = [], lazi = [], raspundeTotalul;
 
@@ -162,7 +162,7 @@ function scenaDeAdunat(id, runde, replici) {
             gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
             gsap.fromTo('#total', { scale: 1.35, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.3 });
             rundaGata(svg, gata);
-            salta();
+            salta(poz, aseaza);
             spune(`${id}-suma-${total(v)}`);
             dupa(2.8, iesire);
             return;
@@ -180,11 +180,10 @@ function scenaDeAdunat(id, runde, replici) {
       function intreabaTotalul() {
         stare = 'total';
         raspundeTotalul = alegeTotalul(svg, [...puse(v).map((l) => ({ ...l, cate: 1 })), ...goale], {
-          voce, indiciu, corect: (t) => { rundaGata(svg, gata); salta(); stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
+          voce, indiciu, corect: (t) => { rundaGata(svg, gata); salta(poz, aseaza); stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
         });
       }
 
-      const salta = () => gsap.to(poz, { y: CY - 26, duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza });
       function iesire() {
         stare = 'pleaca';
         pleaca(svg, v, poz, aseaza, spune, gata);

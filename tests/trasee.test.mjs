@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HARTI, stare, cale, celule, deTrecut, inCopaci, loculVacii, treceri, scurteaza, segmente, lungime, punct, aproapeDe } from '../js/trasee.js';
+import { HARTI, stare, cale, celule, deTrecut, inCopaci, loculVacii, treceri, scurteaza, segmente, lungime, punct, aproapeDe, peAxe } from '../js/trasee.js';
 
 const L = 140;
 const HARTA = { col: 4, lin: 2, start: { c: 0, l: 0, dir: 0 }, final: { c: 3, l: 1 }, balta: [[3, 0]], copaci: [], sina: null };
@@ -119,4 +119,24 @@ test('drumul oprește la fiecare trecere peste calea ferată, nu doar la prima',
   assert.ok(Math.abs(d[0] - prima) < 1e-6 && Math.abs(d[1] - aDoua) < 1e-6, d.join());
   assert.equal(treceri(h, drum.slice(0, 5), L).length, 1);
   assert.deepEqual(treceri(HARTI[0], ['drept'], L), []);
+});
+
+test('în curbă, ambele osii stau pe drum', () => {
+  // Un colț cu raza 70: osiile la 70 de grade-lungime una de alta, pe același cerc.
+  const seg = [{ x: 0, y: 0, dir: 0, intoarce: 1, raza: 70, lung: 35 * Math.PI }];
+  const p = peAxe(seg, 60, 30), a = punct(seg, 30), b = punct(seg, 90);
+  assert.ok(Math.abs(p.x - (a.x + b.x) / 2) < 1e-9 && Math.abs(p.y - (a.y + b.y) / 2) < 1e-9);
+  assert.ok(Math.abs(p.unghi - (60 / 70) * (180 / Math.PI)) < 1e-6);   // coarda e paralelă cu tangenta de la mijloc
+  assert.ok(Math.abs(p.virare - (30 / 70) * (180 / Math.PI)) < 1e-6); // roțile din față privesc de-a lungul drumului
+});
+test('vehiculul nu se întoarce brusc nicăieri pe hartă', () => {
+  for (const harta of HARTI) {
+    const seg = segmente(harta, cale(harta, []), 140);
+    let u = peAxe(seg, 0, 34).unghi;
+    for (let d = 1; d < lungime(seg); d++) {
+      const v = peAxe(seg, d, 34).unghi, dif = ((v - u + 540) % 360) - 180;
+      assert.ok(Math.abs(dif) < 1.2, `${d}: ${dif}`); // la un pixel, cel mult 1/70 radiani, plus coarda
+      u = v;
+    }
+  }
 });

@@ -3,7 +3,7 @@
 import { amesteca, variante } from '../logica.js';
 import { SCADERI, locuri, celMaiAproape } from '../vehicule.js';
 import { desenVehicul, roataSus, roataMoaleSus } from '../desen-sus.js';
-import { CX, CY, LAZI, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, lada, altul, intraVehiculul, pleaca } from '../atelier.js';
+import { asazaVehiculul, CX, CY, LAZI, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, lada, altul, intraVehiculul, pleaca } from '../atelier.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
@@ -29,7 +29,7 @@ export default {
     const $ = (s) => svg.querySelector(s), dupa = (s, f) => gsap.delayedCall(s, f);
     const spune = (id) => voce.spune(id, false); // reacție, nu cerință
     const poz = { x: CX, y: CY, rot: 0, s: 1 };
-    const aseaza = () => $('#vehicul').setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
+    const aseaza = () => asazaVehiculul(svg, poz);
     const peEcran = (l) => ({ x: CX + l.x * RIDICAT, y: CY + l.y * RIDICAT });
     const v = altul(cer.vehicule), toate = locuri(v), scoase = amesteca(toate).slice(0, cer.scoate);
     const ramase = () => toate.filter((l) => !scoase.includes(l));

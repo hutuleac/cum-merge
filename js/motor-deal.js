@@ -1,6 +1,7 @@
 // Roata dințată de la motor: mică urcă dealul, încet; mare merge repede pe drum drept, dar nu urcă.
 import { DEAL, catUrca } from './cilindru.js';
-import { amesteca } from './logica.js';
+import { amesteca, mersLin } from './logica.js';
+import { peDrum, rulat } from './roata.js';
 import { FUNDAL, MANA, DRUM } from './desen.js';
 import { VACA } from './desen-drum.js';
 import { MASINA, desenRoata } from './scene/roti.js';
@@ -16,11 +17,15 @@ const MARIMI = [18, 30, 44], SPATE = 44, TAVI = [270, 566, 862], TAVA_Y = 632;
 const SCARA = 0.34, AX = 150 * SCARA, RAZA = 62 * SCARA, PLECARE = 200, FINIS = 930;
 const LUPA = { x: 330, y: 170 };
 
-const dintata = (r) => {
+export const dintata = (r) => {
   const n = Math.round(r / 2.4), p = Array.from({ length: n * 4 }, (_, i) => { const a = (i * Math.PI) / (2 * n), k = i % 4 < 2 ? r + 4 : r - 3; return `${(k * Math.cos(a)).toFixed(1)},${(k * Math.sin(a)).toFixed(1)}`; });
   return `<polygon class="pinion" points="${p.join(' ')}"/><circle class="butuc" r="${Math.max(5, r / 5)}"/>`;
 };
-const lant = (x1, r1, x2, r2) => `<path class="lant" d="M${x1} ${-r1 - 4}L${x2} ${-r2 - 4}M${x1} ${r1 + 4}L${x2} ${r2 + 4}"/>`;
+// Lanțul atinge ambele roți (tangenta comună) și le îmbracă pe partea din afară.
+function lant(x1, r1, x2, r2) {
+  const nx = (r1 - r2) / (x2 - x1), ny = Math.sqrt(1 - nx * nx), p = (x, r, s) => `${x + r * nx} ${s * r * ny}`;
+  return `<path class="lant" d="M${p(x1, r1, -1)}L${p(x2, r2, -1)}A${r2} ${r2} 0 ${r2 > r1 ? 1 : 0} 1 ${p(x2, r2, 1)}L${p(x1, r1, 1)}A${r1} ${r1} 0 ${r1 > r2 ? 1 : 0} 1 ${p(x1, r1, -1)}Z"/>`;
+}
 const COAMA = Array.from({ length: 41 }, (_, i) => { const f = i / 40; return `L${DEAL.x0 + f * (DEAL.x1 - DEAL.x0)} ${DRUM - (DEAL.urca * (1 - Math.cos(Math.PI * f))) / 2}`; }).join('');
 const DEALUL = `<g id="deal"><path class="deal-verde" d="M${DEAL.x0} ${DRUM}${COAMA}H3200V${DRUM + 44}H${DEAL.x0}Z"/><path class="deal-drum" d="M${DEAL.x0} ${DRUM + 7}${COAMA.replace(/ ([\d.]+)/g, (_, y) => ` ${+y + 7}`)}H3200"/></g>`;
 const STEAG = '<path class="bat" d="M0 0V-110"/><path class="fanion" d="M0 -112H70L52 -86L70 -60H0Z"/><path fill="#23404a" d="M8 -104H28V-86H8ZM28 -86H48V-68H28Z"/>';
@@ -34,7 +39,8 @@ export function porneste(svg, { voce, gata }) {
     ${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}
     <g id="vaca">${VACA}</g><g>${MASINA}</g><g id="piesele"></g>${MANA}`;
   const $ = (s) => svg.querySelector(s);
-  const poz = { x: -160, grade: 0 };
+  const poz = { x: -160, grade: [0, 0] }; // cât s-a rotit fiecare roată: spate, față
+  let stat = null;
   let stare = 'asteapta', eDeal = true, lista = [], aleasa = MARIMI[1];
 
   $('#osii').style.display = $('#mirat').style.display = 'none';
@@ -49,12 +55,16 @@ export function porneste(svg, { voce, gata }) {
     return DRUM - (DEAL.urca * (1 - Math.cos(Math.PI * f))) / 2;
   }
   function aseaza() {
-    const s = sol(poz.x - AX), f = sol(poz.x + AX);
-    $('#masina').setAttribute('transform', `translate(${poz.x} ${(s + f) / 2 - RAZA}) rotate(${(Math.atan2(f - s, 2 * AX) * 180) / Math.PI}) scale(${SCARA})`);
-    for (const [id, x] of [['#roata-spate', -150], ['#roata-fata', 150]]) $(id).setAttribute('transform', `translate(${x} 0) rotate(${poz.grade})`);
+    const p = peDrum((x) => -sol(x), poz.x, AX, RAZA), rot = (-p.unghi * 180) / Math.PI;
+    if (stat) poz.grade = poz.grade.map((g, i) => g + ((rulat(stat[i], p.roti[i]) / RAZA) * 180) / Math.PI);
+    stat = p.roti;
+    $('#masina').setAttribute('transform', `translate(${poz.x} ${-p.y}) rotate(${rot}) scale(${SCARA})`);
+    for (const [i, id, x] of [[0, '#roata-spate', -150], [1, '#roata-fata', 150]]) $(id).setAttribute('transform', `translate(${x} 0) rotate(${poz.grade[i] - rot})`);
+    const spate = poz.grade[0] / 3;
     // Lanțul leagă roțile dințate: cea mică se învârte de mai multe ori la o tură a celei mari.
-    $('#tm')?.setAttribute('transform', `translate(-52 0) rotate(${(poz.grade * SPATE) / aleasa / 3})`);
-    $('#ts')?.setAttribute('transform', `translate(48 0) rotate(${poz.grade / 3})`);
+    $('#tm')?.setAttribute('transform', `translate(-52 0) rotate(${(spate * SPATE) / aleasa})`);
+    $('#ts')?.setAttribute('transform', `translate(48 0) rotate(${spate})`);
+    $('#transmisia .lant')?.setAttribute('stroke-dashoffset', (-spate * Math.PI * SPATE) / 180);
   }
   function transmisia(r) {
     aleasa = r;
@@ -62,8 +72,7 @@ export function porneste(svg, { voce, gata }) {
     aseaza();
   }
   function mergi(x, altele, motor = 0.5) {
-    const x0 = poz.x, g0 = poz.grade;
-    return gsap.to(poz, { x, ...altele, onUpdate() { poz.grade = g0 + (((poz.x - x0) / RAZA) * 180) / Math.PI; aseaza(); if (motor) sunet.bucla('motor', motor); } });
+    return gsap.to(poz, { x, ...altele, onUpdate() { aseaza(); if (motor) sunet.bucla('motor', motor); } });
   }
 
   function cere(id) { stare = 'alege'; voce.spune(id); indiciu.asteapta(); }
@@ -99,15 +108,15 @@ export function porneste(svg, { voce, gata }) {
     const f = catUrca(r), pana = f === 1 ? FINIS - 60 : DEAL.x0 + f * (DEAL.x1 - DEAL.x0) - AX;
     sunet.vruum();
     if (f === 1) {
-      mergi(pana, { duration: 5, ease: 'power1.inOut', onComplete() { raspunsBun(); voce.spune('motor-deal-gata', false); sapcaZboara(svg); gsap.delayedCall(3, drumDrept); } }, 0.9);
+      mergi(pana, { duration: 5, ease: mersLin, onComplete() { raspunsBun(); voce.spune('motor-deal-gata', false); sapcaZboara(svg); gsap.delayedCall(3, drumDrept); } }, 0.9);
       return;
     }
     // Se oprește unde panta o învinge, tremură și alunecă înapoi.
     mergi(pana, {
-      duration: 1.6, ease: 'power2.out',
+      duration: 1.8, ease: 'sine.inOut',
       onComplete() {
         sunet.nuPorneste();
-        gsap.fromTo(poz, { x: pana - 3 }, { x: pana + 3, duration: 0.07, repeat: 9, yoyo: true, onUpdate: aseaza, onComplete() { sunet.jos(); mergi(PLECARE, { duration: 1.1, ease: 'power2.in', onComplete: () => { sunet.boing(); dinNou('motor-deal-nu'); } }, 0); } });
+        gsap.fromTo(poz, { x: pana - 3 }, { x: pana + 3, duration: 0.07, repeat: 9, yoyo: true, onUpdate: aseaza, onComplete() { sunet.jos(); mergi(PLECARE, { duration: 1.6, ease: 'sine.inOut', onComplete: () => { sunet.boing(); dinNou('motor-deal-nu'); } }, 0); } });
       },
     });
   }
@@ -133,10 +142,10 @@ export function porneste(svg, { voce, gata }) {
     const drum = FINIS - PLECARE, timpMasina = 88 / r, timpVaca = 2.6, castiga = timpMasina < timpVaca;
     sunet.vruum();
     if (castiga) sunet.scrasnet();
-    gsap.to('#vaca', { x: FINIS - 40 + (castiga ? 0 : 110), duration: timpVaca, ease: 'none' });
+    gsap.to('#vaca', { x: FINIS - 40 + (castiga ? 0 : 110), duration: timpVaca, ease: mersLin });
     gsap.to('#vaca', { y: DRUM - 74, duration: 0.16, repeat: Math.floor(timpVaca / 0.16) | 1, yoyo: true, ease: 'power1.out' });
     mergi(FINIS + (castiga ? 60 : -90), {
-      duration: castiga ? timpMasina : Math.max(timpMasina * ((drum - 90) / drum), timpVaca + 0.3), ease: 'none',
+      duration: castiga ? timpMasina : Math.max(timpMasina * ((drum - 90) / drum), timpVaca + 0.3), ease: mersLin,
       onComplete() {
         if (castiga) {
           rundaGata(svg, gata);

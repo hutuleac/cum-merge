@@ -57,3 +57,15 @@ export const RUNDE = [
   { piese: [la('rotunda'), la('rotunda', 'patrata'), la('triunghi', 'rotunda')], buna: 'rotunda', final: 'roti-gata' },
   { piese: [la('hexagon'), la('patrata'), la('ovala')], buna: 'ovala', final: 'roti-gata-salt', salt: true },
 ];
+
+// Cum stă o mașină cu două roți rotunde pe un drum oarecare. `sol(x)` e înălțimea drumului, cu + în sus.
+// Fiecare roată atinge drumul fără să intre în el, iar osiile rămân la 2 × ax una de alta.
+// Întoarce mijlocul dintre osii, înclinarea (radiani, + cu botul în sus) și roțile: spate, față.
+export function peDrum(sol, x, ax, raza) {
+  const osie = (c) => { let h = -Infinity; for (let i = -40; i <= 40; i++) { const e = (i / 40) * raza; h = Math.max(h, sol(c + e) + Math.sqrt(raza * raza - e * e)); } return h; };
+  let unghi = 0, a = 0, b = 0, c = ax;
+  for (let i = 0; i < 8; i++) { c = ax * Math.cos(unghi); a = osie(x - c); b = osie(x + c); unghi = Math.atan2(b - a, 2 * c); }
+  return { y: (a + b) / 2, unghi, roti: [x - c, x + c].map((q) => ({ x: q, panta: (osie(q + 0.5) - osie(q - 0.5)) })) };
+}
+// Cât a rulat o roată între două locuri: pe pantă, mai mult decât pe orizontală.
+export const rulat = (de, la) => (la.x - de.x) * Math.hypot(1, (de.panta + la.panta) / 2);

@@ -115,6 +115,12 @@ export function punct(seg, d) {
   return { x: s.x + dx * inainte - dy * lateral, y: s.y + dy * inainte + dx * lateral, unghi: s.dir * 90 + (s.intoarce * a * 180) / Math.PI };
 }
 
+// Un vehicul cu ambele osii pe drum, la `jumatate` în fața și în spatele lui d. `virare`: cât se întorc roțile din față.
+export function peAxe(seg, d, jumatate) {
+  const s = punct(seg, d - jumatate), f = punct(seg, d + jumatate), unghi = (Math.atan2(f.y - s.y, f.x - s.x) * 180) / Math.PI;
+  return { x: (s.x + f.x) / 2, y: (s.y + f.y) / 2, unghi, virare: ((((f.unghi - unghi + 180) % 360) + 360) % 360) - 180 };
+}
+
 // Locul de pe drum cel mai aproape de deget, căutat doar în jurul vehiculului, ca să nu sară pe altă bucată.
 export function aproapeDe(seg, deget, acum, raza = 160) {
   let bun = acum, min = Infinity;

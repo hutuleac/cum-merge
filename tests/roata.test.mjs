@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FORME, RUNDE, tura, unghiLa, salt } from '../js/roata.js';
+import { FORME, RUNDE, tura, unghiLa, salt, peDrum, rulat } from '../js/roata.js';
 import { ruleaza } from '../js/logica.js';
 
 const aproape = (a, b, e = 0.05) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
@@ -35,4 +35,23 @@ test('piesa bună merge lin și drept; la ultima rundă sare vizibil mai tare de
     if (r.salt) assert.ok(buna > 1.3 * Math.max(...altele));
     else { aproape(buna, 0); assert.ok(Math.min(...altele) > 10); }
   }
+});
+
+// Panta 3-4-5: coboară 3 la fiecare 4. Centrul roții stă la o rază de pantă, măsurat perpendicular.
+const PANTA = (x) => -0.75 * x;
+test('pe pantă, roțile ating drumul fără să intre în el', () => {
+  const p = peDrum(PANTA, 100, 50, 20);
+  assert.ok(Math.abs(p.unghi - Math.atan(-0.75)) < 0.01);
+  // Pe verticală, centrul e la raza / cos = 20 / 0,8 = 25 deasupra drumului: −75 + 25.
+  assert.ok(Math.abs(p.y - -50) < 0.1, `${p.y}`);
+  assert.ok(Math.abs(p.roti[1].x - p.roti[0].x - 80) < 0.5); // 100 × cos
+});
+test('pe drum drept, mașina stă la o rază de drum', () => {
+  const p = peDrum(() => 0, 10, 50, 20);
+  assert.ok(Math.abs(p.y - 20) < 0.01 && Math.abs(p.unghi) < 1e-9);
+});
+test('pe pantă, roata face mai mult drum decât se vede pe orizontală', () => {
+  const a = peDrum(PANTA, 100, 50, 20).roti[0], b = peDrum(PANTA, 180, 50, 20).roti[0];
+  assert.ok(Math.abs(rulat(a, b) - 100) < 0.5); // 80 / 0,8
+  assert.ok(Math.abs(rulat(b, a) + 100) < 0.5);
 });

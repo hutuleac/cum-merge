@@ -50,7 +50,8 @@ export default {
     const raspunsul = incarca ? `ridica-plus-${jos.length}` : `ridica-${inAer === 2 ? 'minus' : 'fara'}-${v.roti.length}`;
     const tavi = LAZI.map((x) => ({ x, y: LADA_Y }));
     const poz = { x: -900, lasat: incarca ? -7 : 14, sus: incarca ? 34 : 0, unghi: 0 }; // lasat: arcurile sub greutate
-    const roti = [...$('#rotile').children];
+    const roti = [...$('#rotile').children], grade = roti.map(() => 0); // cât s-a rotit fiecare roată
+    let rulat = 0;
     let stare = 'vine', lazi = [], tinuta = null;
 
     $('#mirat').style.display = 'none';
@@ -60,12 +61,15 @@ export default {
     // La încărcat, containerele așteaptă în tăvi, iar locurile lor sunt pe camion.
     if (incarca) marfa.forEach((m, i) => { m.loc = m.acasa; m.acasa = { ...tavi[i] }; });
     function aseaza() {
+      // O roată ridicată nu se mai învârte: rămâne cum era.
+      v.roti.forEach((r, i) => { if (!r.ridicabila || !poz.sus) grade[i] += poz.unghi - rulat; });
+      rulat = poz.unghi;
       $('#camionul').setAttribute('transform', `translate(${poz.x} ${DRUM})`);
       $('#sasiu-lateral').setAttribute('transform', `translate(0 ${poz.lasat})`);
       roti.forEach((el, i) => {
         const r = v.roti[i];
         el.setAttribute('transform', `translate(${r.x} ${-RAZA - (r.ridicabila ? poz.sus : 0)})`);
-        el.firstElementChild.setAttribute('transform', `rotate(${r.ridicabila && poz.sus ? 0 : poz.unghi})`);
+        el.firstElementChild.setAttribute('transform', `rotate(${grade[i]})`);
       });
       if (incarca) { marfa.filter((m) => m.jos).forEach((m) => { m.loc.y = DRUM - PODIUM - 60 + poz.lasat; if (!gsap.isTweening(m.el)) gsap.set(m.el, { y: m.loc.y }); }); return; }
       marfa.filter((m) => !m.jos && stare !== 'vine').forEach((m) => {
@@ -116,7 +120,7 @@ export default {
       t.facut = m.jos = true;
       const toate = marfa.every((q) => q.jos);
       if (toate) { stare = 'asteapta'; indiciu.opreste(); }
-      gsap.to(m.el, { x: t.x, y: t.y, duration: 0.45, ease: 'power2.in', overwrite: true, onComplete: sunet.buf });
+      gsap.to(m.el, { x: t.x, y: t.y, scale: 1, autoAlpha: 1, duration: 0.45, ease: 'power2.in', overwrite: true, onComplete: sunet.buf });
       // Camionul se ușurează și se ridică puțin pe arcuri.
       gsap.to(poz, { lasat: 14 - 7 * marfa.filter((q) => q.jos).length, duration: 0.6, ease: 'back.out(3)', onUpdate: aseaza });
       if (toate) dupa(1, ridicaOsia);
@@ -129,13 +133,13 @@ export default {
       l.facut = m.jos = true;
       const sus = marfa.filter((q) => q.jos).length;
       if (sus === 3) { stare = 'asteapta'; indiciu.opreste(); }
-      gsap.to(m.el, { x: l.x, y: DRUM - PODIUM - 60 + 7 * sus - 7, duration: 0.4, ease: 'power2.in', overwrite: true, onComplete() { sunet.buf(); aseaza(); } });
+      gsap.to(m.el, { x: l.x, y: DRUM - PODIUM - 60 + 7 * sus - 7, scale: 1, autoAlpha: 1, duration: 0.4, ease: 'power2.in', overwrite: true, onComplete() { sunet.buf(); aseaza(); } });
       gsap.to(poz, { lasat: 7 * sus - 7, duration: 0.6, ease: 'back.out(3)', onUpdate: aseaza });
       if (sus === 3) dupa(1.1, () => {
         $('#cifre').replaceChildren();
         sunet.aer();
         spune('ridica-jos');
-        gsap.to(poz, { sus: 0, duration: 0.9, ease: 'bounce.out', onUpdate: aseaza, onComplete: sunet.buf });
+        gsap.to(poz, { sus: 0, duration: 0.9, ease: 'power2.inOut', onUpdate: aseaza, onComplete: sunet.buf });
         dupa(2.6, intreaba);
       });
     }

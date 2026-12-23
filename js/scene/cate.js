@@ -2,7 +2,7 @@
 import { variante } from '../logica.js';
 import { RUNDE_CATE, locuri, celMaiAproape } from '../vehicule.js';
 import { desenVehicul, roataSus } from '../desen-sus.js';
-import { CX, CY, LAZI, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, lada, alegeTotalul, altul, intraVehiculul, pleaca } from '../atelier.js';
+import { asazaVehiculul, salta, CX, CY, LAZI, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, lada, alegeTotalul, altul, intraVehiculul, pleaca } from '../atelier.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA } from '../desen.js';
@@ -27,7 +27,7 @@ export default {
     const dupa = (s, f) => gsap.delayedCall(s, f);
     const spune = (id) => voce.spune(id, false); // reacție, nu cerință
     const poz = { x: CX, y: CY, rot: 0, s: 1 };
-    const aseaza = () => $('#vehicul').setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
+    const aseaza = () => asazaVehiculul(svg, poz);
 
     let stare = '';     // asteapta → numara → alege-lada → completeaza → pleaca
     let v, toate, active, n, inDouaParti, gresite, lazi, asezate, rezerva, raspundeTotalul;
@@ -139,7 +139,7 @@ export default {
     function intreabaTotalul() {
       stare = 'alege-total';
       raspundeTotalul = alegeTotalul(svg, toate.map((l) => ({ x: l.x, y: l.y, cate: 1 })), {
-        voce, indiciu, corect: () => { stare = 'asteapta'; rundaGata(svg, gata); salta(); dupa(0.5, () => { spune(`cate-suma-${n}`); dupa(2.6, iesire); }); },
+        voce, indiciu, corect: () => { stare = 'asteapta'; rundaGata(svg, gata); salta(poz, aseaza); dupa(0.5, () => { spune(`cate-suma-${n}`); dupa(2.6, iesire); }); },
       });
     }
 
@@ -231,8 +231,6 @@ export default {
       dupa(1.8 + n * 0.9 + 0.3, () => cere('alege-lada', `cate-unde-${n}`));
     }
 
-    // Prin `poz`: `aseaza` rescrie locul vehiculului la fiecare cadru.
-    const salta = () => gsap.to(poz, { y: CY - 26, duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza });
     function corect(p) {
       arataTotal(n);
       active.forEach((l) => l.el.setAttribute('class', 'ocupat'));
@@ -240,14 +238,14 @@ export default {
       if (!inDouaParti) {
         spune('cate-toate');
         rundaGata(svg, gata);
-        salta();
+        salta(poz, aseaza);
         dupa(2.2, iesire);
         return;
       }
       gsap.to(p.el, { x: CX, y: LADA_Y, duration: 0.4, overwrite: true });
       spune(`nr-${n}`);
       raspunsBun();
-      salta();
+      salta(poz, aseaza);
       dupa(1.1, () => {
         active = toate.filter((l) => l.parte === 1);
         active.forEach((l) => { l.facut = 0; l.el.setAttribute('class', 'activ'); });

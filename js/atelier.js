@@ -1,6 +1,7 @@
 // Atelierul văzut de sus: podeaua, sosirea vehiculului și plecarea lui.
 import { desenTractor } from './desen-sus.js';
 import { variante } from './logica.js';
+import { virare, osiaFixa } from './vehicule.js';
 import { piese, apar } from './atinge.js';
 import * as sunet from './sunet.js';
 
@@ -10,9 +11,9 @@ export const NUMERE = Array.from({ length: 12 }, (_, i) => `nr-${i + 1}`);
 export const REPLICI_TOTAL = ['total-cate', 'total-numara'];
 export const REPLICI_PLECARE = ['cate-vira', 'cate-vira-doua', 'cate-tractor'];
 
-export const PODEA = `
+export const PODEA = `<g id="podea">
   <rect class="podea" x="-2000" y="-1500" width="5200" height="4000"/>
-  <path class="marcaj" d="M-2000 250H3200M-2000 494H3200"/>`;
+  <path class="marcaj" d="M-2000 250H3200M-2000 494H3200"/></g>`;
 export const BANC = `<g id="bancul"><rect class="banc" x="-2000" y="544" width="5200" height="2000"/><rect class="muchie" x="-2000" y="544" width="5200" height="10"/></g>`;
 
 export const lada = (n) => `<rect class="atins" x="-110" y="-84" width="220" height="180"/>
@@ -28,6 +29,17 @@ export function altul(lista, rnd = Math.random) {
   ultimele.set(lista, v);
   return v;
 }
+
+// Unde stă vehiculul. Roțile rulează cât înaintează el, nu și când se mișcă doar privirea noastră (`privirea`).
+export function asazaVehiculul(svg, poz) {
+  if (!poz.privirea) poz.rulat = (poz.rulat ?? 0) + (poz.x - (poz.fost ?? poz.x)) / poz.s;
+  poz.fost = poz.x;
+  const el = svg.querySelector('#vehicul');
+  el.setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
+  el.style.strokeDashoffset = -(poz.rulat % 1500);
+}
+// Văzut de sus, un salt de bucurie e spre noi: vehiculul se vede mai mare, nu alunecă în lateral.
+export const salta = (poz, aseaza) => gsap.to(poz, { s: 1.05, duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza });
 
 // Vehiculul intră singur din stânga și oprește la mijloc.
 export function intraVehiculul(poz, aseaza) {
@@ -88,20 +100,31 @@ export function pleaca(svg, v, poz, aseaza, spune, gata) {
   svg.querySelector('#degete').replaceChildren(); // altfel ar acoperi următoarea alegere
   gsap.to('#total', { autoAlpha: 0, duration: 0.3 });
   gsap.to('#bancul', { y: 260, duration: 0.5 });
+  // Bancul coboară și ne mutăm privirea: podeaua se mișcă odată cu vehiculul, altfel el ar aluneca în lateral.
+  poz.privirea = true;
+  const priveste = () => { aseaza(); svg.querySelector('#podea').setAttribute('transform', `translate(${poz.x - poz.s * CX} ${poz.y - poz.s * CY}) scale(${poz.s})`); };
+  const privit = { ease: 'power2.inOut', onUpdate: priveste, onComplete() { poz.privirea = false; } };
   const osiiCareVireaza = v.osii.filter((o) => o.vireaza).length;
   const tl = gsap.timeline();
   if (!osiiCareVireaza) {
-    svg.querySelector('#vehicul .tractor').innerHTML = desenTractor(v.lung / 2);
+    const tractor = svg.querySelector('#vehicul .tractor');
+    tractor.innerHTML = desenTractor(v.lung / 2);
     spune('cate-tractor');
-    tl.to(poz, { s: 0.72, x: CX - 68, y: 372, duration: 0.6, ease: 'power2.inOut', onUpdate: aseaza }, 0)
-      .fromTo('#vehicul .tractor', { x: 1300 }, { x: 0, duration: 1.7, ease: 'power2.out' }, 0.2)
+    tl.to(poz, { s: 0.72, x: CX - 68, y: 372, duration: 0.6, ...privit }, 0)
+      .fromTo(tractor, { x: 1300 }, { x: 0, duration: 1.7, ease: 'power2.out', onUpdate() { tractor.style.strokeDashoffset = -gsap.getProperty(tractor, 'x'); }, onComplete() { tractor.style.strokeDashoffset = ''; } }, 0.2)
       .call(sunet.buf);
   } else {
-    tl.to(poz, { y: 372, duration: 0.5, ease: 'power2.inOut', onUpdate: aseaza }, 0);
+    tl.to(poz, { y: 372, duration: 0.5, ...privit }, 0);
   }
   const viraj = { g: 0 };
   const roti = [...svg.querySelectorAll('#vehicul .vireaza')];
-  const vireaza = () => roti.forEach((r) => r.setAttribute('transform', `rotate(${viraj.g})`));
+  // Roata dinăuntrul virajului se întoarce mai mult, iar a doua osie mai puțin. `g` e unghiul osiei din față.
+  const locul = (r) => { const m = r.parentElement.transform.baseVal.consolidate().matrix; return { x: m.e, y: m.f }; };
+  const locuri = roti.map(locul), x0 = osiiCareVireaza ? osiaFixa(v) : v.lung / 2 - 75, inFata = Math.max(...locuri.map((l) => l.x));
+  const vireaza = () => {
+    const raza = Math.abs(viraj.g) < 0.01 ? 1e9 : (inFata - x0) / Math.tan((viraj.g * Math.PI) / 180);
+    roti.forEach((r, i) => r.setAttribute('transform', `rotate(${virare(locuri[i], { x: x0, r: raza })})`));
+  };
   tl.call(() => spune(osiiCareVireaza > 1 ? 'cate-vira-doua' : 'cate-vira'), null, '+=0.3')
     .to(viraj, { g: 24, duration: 0.6, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.3')
     .to(viraj, { g: -24, duration: 0.9, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')

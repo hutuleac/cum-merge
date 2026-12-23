@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inaltimePiston, timp, rotit, unghiDeget, DECALAJE, cineAprinde, urmatoareaScanteie, catUrca } from '../js/cilindru.js';
+import { inaltimePiston, timp, rotit, unghiDeget, DECALAJE, cineAprinde, urmatoareaScanteie, catUrca, MOTOR, supapa } from '../js/cilindru.js';
 
 const aproape = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
 
@@ -51,4 +51,18 @@ test('când un cilindru aprinde, are pistonul sus și benzina strânsă', () => 
 test('doar roata dințată mică urcă dealul până sus', () => {
   assert.equal(catUrca(18), 1);
   assert.ok(catUrca(44) < catUrca(30) && catUrca(30) < 0.5);
+});
+
+test('pistonul nu intră în chiulasă, iar sus rămâne loc pentru benzina strânsă', () => {
+  const { ax, r, biela, cap, chiulasa } = MOTOR, loc = (u) => ax - inaltimePiston(u, r, biela) - cap - chiulasa;
+  aproape(loc(0), 16);
+  aproape(loc(180), 16 + 2 * r);
+});
+
+test('supapele: închise când pistonul e sus sau jos, deschise complet la mijlocul timpului lor', () => {
+  for (const u of [0, 180, 360, 540, 720]) for (const t of [0, 3]) aproape(supapa(u, t), 0);
+  aproape(supapa(90, 0), 1);
+  aproape(supapa(630, 3), 1);
+  aproape(supapa(630, 0), 0);
+  aproape(supapa(270, 3), 0);
 });

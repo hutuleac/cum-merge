@@ -109,7 +109,7 @@ function insurubeaza({ svg, lucru, lupa, activ, indemn, gata }) {
   let facut = 0, gataRotit = false, u0 = 0, sfert = 0;
   $('#fir-curent').style.opacity = 0;
   function pune() {
-    facut = Math.min(TURE, facut);
+    facut = Math.max(-90, Math.min(TURE, facut)); // învârtit invers, becul iese puțin din filet
     $('#becul').setAttribute('transform', `translate(0 ${-40 * (1 - facut / TURE)})`);
     const a = (p.a * Math.PI) / 180;
     $('#luciu').setAttribute('cx', 26 * Math.sin(a));
@@ -141,7 +141,7 @@ function insurubeaza({ svg, lucru, lupa, activ, indemn, gata }) {
       // Lângă mijloc unghiul sare; acolo nu socotim.
       if (aproape(q, lupa, 18) || Math.abs(d) > 90) return;
       p.a += d;
-      facut += Math.abs(d);
+      facut += d;
       pune();
     },
     atinge: tura,
@@ -185,7 +185,8 @@ function leaga({ svg, lucru, capota, activ, indemn, gata }) {
   function explica() {
     cabluri();
     urmareste.kill();
-    for (const c of ['rosu', 'negru']) curge($(`#cablu-${c}`), { n: 8, raza: 6, durata: 1.2, ture: 2, culoare: () => '#ffd84d' }).eventCallback('onStart', sunet.lumina);
+    // Curentul pleacă din baterie prin cablul roșu și se întoarce prin cel negru.
+    for (const c of ['rosu', 'negru']) curge($(`#cablu-${c}`), { invers: c === 'rosu', n: 8, raza: 6, durata: 1.2, ture: 2, culoare: () => '#ffd84d' }).eventCallback('onStart', sunet.lumina);
     gsap.killTweensOf('#liniute rect');
     gsap.set('#liniute rect', { opacity: 0.15 });
     $('#liniute').classList.remove('goala');

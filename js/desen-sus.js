@@ -1,7 +1,7 @@
 // Desenele vehiculelor văzute de sus, cu fața spre dreapta, în jurul lui (0, 0).
 
 export const roataSus = () => `<rect class="cauciuc-sus" x="-46" y="-23" width="92" height="46" rx="12"/>
-  <path class="profil" d="${[-30, -15, 0, 15, 30].map((x) => `M${x} -17V-5M${x} 5V17`).join('')}"/>`;
+  <path class="rulaj" d="M-44 -11H44M-44 11H44"/>`; // liniile rulează cu `stroke-dashoffset`, pus pe tot vehiculul
 
 // Dezumflată: aceeași roată, lățită, cu marginile revărsate și cuiul în ea.
 export const roataMoaleSus = () => `<path fill="#6b767c" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M-44 -27Q-20 -38 4 -33T44 -28Q57 -14 53 2T46 27Q24 38 0 33T-44 28Q-58 14 -53 -2T-44 -27Z"/>
