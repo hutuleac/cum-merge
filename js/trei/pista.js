@@ -20,7 +20,7 @@ const tabla = (x0, y0, z0, randuri, coloane, pas, spre) => sir(randuri * coloane
   return spre === 'sus' ? plan(pas, pas, m, x0 + r * pas, y0, z0 + c * pas) : cutie(0.12, pas, pas, m, [x0, y0 + r * pas, z0 + c * pas]);
 });
 
-function copac(x, z, h, m, nins) {
+export function copac(x, z, h, m, nins) {
   const coroana = [[0, 0.62, 0, 0.27], [0.12, 0.5, 0.1, 0.2], [-0.13, 0.52, -0.06, 0.19]].map(([a, b, c, r]) => {
     const o = corp(new T.SphereGeometry(r * h, 9, 7), m, [x + a * h, b * h, z + c * h]);
     o.scale.y = 1.15;

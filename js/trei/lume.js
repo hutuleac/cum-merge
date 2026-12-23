@@ -80,8 +80,14 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
       const d = spre(e).ray.direction.clone().transformDirection(ochi.matrixWorldInverse);
       return { x: (d.x * z) / d.z, y: (d.y * z) / d.z };
     },
+    // Unde cade degetul pe un plan orizontal, la înălțimea `sus`.
+    peSol(e, sus = 0) {
+      const { origin: o, direction: d } = spre(e).ray, t = (sus - o.y) / d.y;
+      return { x: o.x + d.x * t, z: o.z + d.z * t };
+    },
+    // Un obiect sau un punct din scenă, în unități SVG.
     peEcran(o) {
-      const v = o.getWorldPosition(new T.Vector3());
+      const v = o.isVector3 ? o.clone() : o.getWorldPosition(new T.Vector3());
       ochi.updateMatrixWorld();
       v.project(ochi);
       const p = punctSvg(svg, ((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
