@@ -9,6 +9,7 @@ import { creeazaIndiciu } from './indiciu.js';
 import { MANA } from './desen.js';
 import { variante } from './logica.js';
 import * as sunet from './sunet.js';
+import { raspunsBun, rundaGata } from './sarbatoare.js';
 
 const roataPusa = (l) => `<g transform="translate(${l.x} ${l.y})"><g class="${l.vireaza ? 'vireaza' : ''}">${roataSus()}</g></g>`;
 
@@ -124,7 +125,7 @@ function scenaDeAdunat(id, runde, replici) {
           onComplete() {
             sunet.pistol();
             l.el.setAttribute('class', 'ocupat');
-            if (ultima) dupa(0.6, intreabaTotalul);
+            if (ultima) { raspunsBun(svg, { x: CX + l.x, y: CY + l.y }); dupa(0.9, intreabaTotalul); }
           },
         });
       }
@@ -160,7 +161,8 @@ function scenaDeAdunat(id, runde, replici) {
             goale.forEach((l) => l.el.setAttribute('class', 'ocupat'));
             gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
             gsap.fromTo('#total', { scale: 1.35, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.3 });
-            sunet.bravo();
+            rundaGata(svg, gata);
+            salta();
             spune(`${id}-suma-${total(v)}`);
             dupa(2.8, iesire);
             return;
@@ -178,10 +180,11 @@ function scenaDeAdunat(id, runde, replici) {
       function intreabaTotalul() {
         stare = 'total';
         raspundeTotalul = alegeTotalul(svg, [...puse(v).map((l) => ({ ...l, cate: 1 })), ...goale], {
-          voce, indiciu, corect: (t) => { sunet.bravo(); stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
+          voce, indiciu, corect: (t) => { rundaGata(svg, gata); salta(); stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
         });
       }
 
+      const salta = () => gsap.to(poz, { y: CY - 26, duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza });
       function iesire() {
         stare = 'pleaca';
         pleaca(svg, v, poz, aseaza, spune, gata);

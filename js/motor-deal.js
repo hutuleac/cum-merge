@@ -9,6 +9,7 @@ import { creeazaIndiciu } from './indiciu.js';
 import { arataMana, ascundeMana } from './mana.js';
 import { atingeri, sapcaZboara } from './viu.js';
 import * as sunet from './sunet.js';
+import { raspunsBun, rundaGata } from './sarbatoare.js';
 
 export const REPLICI = ['motor-deal', 'motor-deal-nu', 'motor-deal-gata', 'motor-intrece', 'motor-vaca', 'motor-rapid-gata'];
 const MARIMI = [18, 30, 44], SPATE = 44, TAVI = [270, 566, 862], TAVA_Y = 632;
@@ -98,7 +99,7 @@ export function porneste(svg, { voce, gata }) {
     const f = catUrca(r), pana = f === 1 ? FINIS - 60 : DEAL.x0 + f * (DEAL.x1 - DEAL.x0) - AX;
     sunet.vruum();
     if (f === 1) {
-      mergi(pana, { duration: 5, ease: 'power1.inOut', onComplete() { sunet.bravo(); voce.spune('motor-deal-gata', false); sapcaZboara(svg); gsap.delayedCall(3, drumDrept); } }, 0.9);
+      mergi(pana, { duration: 5, ease: 'power1.inOut', onComplete() { raspunsBun(svg, { x: poz.x, y: sol(poz.x) - 120 }); voce.spune('motor-deal-gata', false); sapcaZboara(svg); gsap.delayedCall(3, drumDrept); } }, 0.9);
       return;
     }
     // Se oprește unde panta o învinge, tremură și alunecă înapoi.
@@ -138,8 +139,7 @@ export function porneste(svg, { voce, gata }) {
       duration: castiga ? timpMasina : Math.max(timpMasina * ((drum - 90) / drum), timpVaca + 0.3), ease: 'none',
       onComplete() {
         if (castiga) {
-          sunet.claxon();
-          sunet.bravo();
+          rundaGata(svg, gata);
           voce.spune('motor-rapid-gata', false);
           sapcaZboara(svg);
           gsap.delayedCall(3.4, gata);

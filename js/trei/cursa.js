@@ -10,6 +10,7 @@ import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const CULORI = { sport: '#1f5fae', berlina: '#c8201c', otel: '#aeb6ba' }, FRANA = 9;
 const BARA = { x: 356, y: 52, lat: 400 };
@@ -295,7 +296,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sosite.push(o);
     if (sosite.length === 1) {
       // Încetinitor când trece prima pe sub poartă, ca să se vadă cât de departe sunt celelalte.
-      sunet.bravo();
+      raspunsBun(svg, L.peEcran(o));
       ritm = 0.12;
       const u = { v: 0.12 };
       gsap.to(u, { v: 1, duration: 0.6, delay: 1.3, onUpdate: () => { ritm = u.v; } });
@@ -313,9 +314,11 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     const impreuna = r.id === 'avans' && Math.abs(masini[0].drum.durata - masini[1].drum.durata) < 0.02, ghicit = r.id === 'avans' ? impreuna : a_mea === castiga;
     gsap.delayedCall(0.9, () => {
       voce.spune(r.id === 'avans' ? (ghicit ? 'curse-impreuna' : 'curse-avans-nu') : ghicit ? 'curse-ghicit' : r.alege === 'roata' ? 'curse-aluneca' : r.relief ? 'curse-trage' : 'curse-ajunge', false);
-      if (impreuna) { sunet.bravo(); masini.forEach((o, i) => gsap.delayedCall(i * 0.35, () => { sare(o, 0.6); claxoneaza(o); })); return; }
+      // Alegerea nu e greșită: sosirea s-a sărbătorit deja; dacă a ghicit, încă o dată, mai tare.
+      if (ghicit) rundaGata(svg);
+      if (impreuna) { masini.forEach((o, i) => gsap.delayedCall(i * 0.35, () => { sare(o, 0.6); claxoneaza(o); })); return; }
       if (ghicit && !castiga.tras && !r.relief) { invarteSe(castiga); return; }
-      if (ghicit) { sunet.bravo(); sare(castiga); claxoneaza(castiga); return; }
+      if (ghicit) { sare(castiga); claxoneaza(castiga); return; }
       sunet.tuse();
       sare(a_mea);
       gsap.delayedCall(0.5, () => claxoneaza(a_mea));

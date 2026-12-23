@@ -8,6 +8,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { atingeri, sapcaZboara } from '../viu.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const SCARA = 0.34, AX = 150 * SCARA, RAZA = 62 * SCARA;
 const TAVI = [270, 566, 862], TAVA_Y = 632;
@@ -118,6 +119,7 @@ export default {
         sunet.claxon();
         voce.spune('rampa-bine', false);
         sapcaZboara(svg, 0.3);
+        if (cer.cursa) raspunsBun(svg, { x: poz.x, y: DRUM - 120 }); else rundaGata(svg, gata);
         gsap.delayedCall(2.6, cer.cursa ? cursa : pleacaAcasa);
         return;
       }
@@ -173,11 +175,10 @@ export default {
         onStart: sunet.lemn,
         onUpdate() { benzi.forEach((b) => arata(b, VARF + b.c.la(m.t))); sunet.bucla('rulare', Math.sin((Math.PI * m.t) / timp)); },
         onComplete() {
-          sunet.claxon();
+          rundaGata(svg, gata);
           voce.spune('rampa-gata', false);
           gsap.fromTo('#cursa .bara-sus, #cursa .bara-departe', { opacity: 1 }, { opacity: 0.35, duration: 0.35, repeat: 5, yoyo: true });
           gsap.delayedCall(4, gata);
-          $('#cursa').addEventListener('pointerup', gata, { once: true });
         },
       });
     }

@@ -10,6 +10,7 @@ import * as deal from '../motor-deal.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, arataRotire, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const C = { x: 330, y: 386 };           // axul manivelei
 const R = 58, BIELA = 150;
@@ -207,6 +208,7 @@ export default {
           if (repede > 2 && stare === 'maneta') {
             stare = 'gata';
             voce.spune('motor-gata');
+            rundaGata(svg);
             gsap.to('#inainte', { autoAlpha: 1, duration: 0.3 });
           }
         },
@@ -284,7 +286,7 @@ export default {
             svg.querySelector(`[data-loc="${p.k}"]`).remove();
             if (!lista.every((q) => q.pusa) || p !== ultima) return;
             gsap.to(['#gaz', '#bobite'], { opacity: 1, duration: 0.6 });
-            sunet.bravo();
+            raspunsBun(svg, PIESE[p.k].loc);
             gsap.delayedCall(0.9, incepe);
           },
         });

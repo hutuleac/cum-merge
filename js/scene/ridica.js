@@ -7,6 +7,7 @@ import { CX, LAZI, LADA_Y, NUMERE, lada } from '../atelier.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const RAZA = 62, PODIUM = 142; // înălțimea platformei camionului față de drum
 const MARFA = [[-300, '#e2402f'], [-105, '#2f7fc1'], [90, '#2f9e58']];
@@ -163,8 +164,9 @@ export default {
       gsap.to(p.el, { ...p.acasa, duration: 0.3 });
       if (p.cifra === n) {
         sunet.prinde();
+        raspunsBun(svg, p.acasa);
         gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
-        numara(peDrum, () => { sunet.bravo(); spune(raspunsul); dupa(2.6, iesire); });
+        numara(peDrum, () => { rundaGata(svg, gata); if (!incarca) gsap.to(poz, { lasat: '-=16', duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza }); spune(raspunsul); dupa(2.6, iesire); });
         return;
       }
       // Osia din aer se leagănă, apoi numărăm împreună ce a rămas pe drum.

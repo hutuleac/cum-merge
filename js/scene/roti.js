@@ -6,6 +6,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { MANA, FUNDAL, URS, DRUM } from '../desen.js';
 import { atingeri, sapcaZboara } from '../viu.js';
 import * as sunet from '../sunet.js';
+import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const CRIC = 392;      // axul, cât mașina stă pe cric
 const AX = 150;        // distanța de la mijlocul mașinii la fiecare ax
@@ -210,7 +211,9 @@ export default {
         onComplete() {
           decor += drum;
           mirat(false);
-          if (ultima) sfarsit(); else inapoi(p.id);
+          if (ultima) { sfarsit(); return; }
+          if (p.id === cer.buna && !cer.salt) raspunsBun(svg, { x: MIJLOC, y: CRIC - 60 });
+          inapoi(p.id);
         },
       });
     }
@@ -241,6 +244,7 @@ export default {
     function sfarsit() {
       gsap.to('#urma', { autoAlpha: 0, duration: 0.4 });
       voce.spune(cer.final, false);
+      rundaGata(svg, gata);
       sapcaZboara(svg);
       sunet.vruum();
       const p = montata, x0 = poz.x;
