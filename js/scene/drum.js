@@ -1,7 +1,8 @@
 // „Construiește drumul”: bucată cu bucată până la destinație, apoi vehiculul pleacă singur. Peste râu, cu pod; pisica se ia pe drum.
-import { HARTI, stare as undeDuce, cale, celule, inCopaci, loculVacii, scurteaza, treceri, segmente, lungime, punct, aproapeDe, deTrecut } from '../trasee.js';
+import { HARTI, stare as undeDuce, cale, celule, inCopaci, loculVacii, scurteaza, treceri, segmente, lungime, punct, peAxe, aproapeDe, deTrecut } from '../trasee.js';
 import { bucata, TRECERE, vehicul, TREN, GARAJ, CASA, GARA, BALTA, COPACI, VACA, RAU, POD, PISICA } from '../desen-drum.js';
 import { MANA, MAI_DEPARTE, DRUM } from '../desen.js';
+import { pornesteLin } from '../logica.js';
 import { piese, apar, punctSvg } from '../atinge.js';
 import { creeazaTragere } from '../tragere.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -14,6 +15,8 @@ const L = 140, X0 = 146, Y0 = 88; // căsuțele și colțul hărții
 const TAVI = [270, 566, 862], TAVA_Y = 640;
 const FELURI = ['stanga', 'drept', 'dreapta'];
 const PAS_VAGON = 86;
+const OSII = { strada: 34.5, sina: 25 }; // de la mijlocul vehiculului la fiecare osie
+const LA_VACA = 112; // mașina oprește cu botul în fața ei
 const VITEZA = 230;
 const DINCOLO = 58; // cât intră vehiculul în baltă
 const TAP = 14;
@@ -77,8 +80,9 @@ export default {
     function aseaza() {
       suna();
       vagoane.forEach((el, i) => {
-        const p = peHarta(poz.d - i * PAS_VAGON);
-        el.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.unghi})`);
+        const p = peAxe(seg, poz.d - i * PAS_VAGON, OSII[harta.fel]);
+        el.setAttribute('transform', `translate(${p.x + X0} ${p.y + Y0}) rotate(${p.unghi})`);
+        el.querySelectorAll('.vireaza').forEach((r) => r.setAttribute('transform', `rotate(${p.virare})`));
       });
       svg.querySelectorAll('.brat').forEach((el) => el.setAttribute('transform', `rotate(${(1 - poz.bariera) * 90})`));
     }
@@ -163,8 +167,11 @@ export default {
       const pleaca = (delay) => (laBariera() < tinta ? dute(laBariera(), { delay, duration: timpPana(laBariera()), onComplete: () => bariera(() => pleaca(0)) }) : dute(tinta, {
         delay,
         duration: timpPana(tinta),
+        ...(fel === 'blocat' && { ease: pornesteLin }),
         onComplete() {
           const p = peHarta(poz.d);
+          // S-a lovit: sare puțin înapoi.
+          if (fel === 'blocat') dute(tinta - 14, { duration: 0.35, ease: 'power2.out' });
           if (fel === 'balta') {
             sunet.pleosc();
             gsap.delayedCall(0.7, sunet.broasca);
@@ -248,7 +255,7 @@ export default {
 
     // O vacă stă pe la jumătatea drumului. La prima atingere dansează, la a doua pleacă pe iarbă.
     let vaca = null, atinsaVaca = 0;
-    const laVaca = () => vaca !== null && poz.d >= vaca - 96;
+    const laVaca = () => vaca !== null && poz.d >= vaca - LA_VACA - 4;
     function vineVaca() {
       const i = loculVacii(harta, puse);
       vaca = seg.slice(0, i + 1).reduce((t, s) => t + s.lung, 0) + seg[i + 1].lung / 2;
@@ -290,7 +297,7 @@ export default {
     const sosire = () => lungime(seg) - 80;
 
     // Până unde se poate merge: la pisică, la vacă sau la barieră, dacă trenul n-a trecut încă pe acolo; care vine prima.
-    const laVacaLimita = () => (vaca === null ? Infinity : vaca - 92);
+    const laVacaLimita = () => (vaca === null ? Infinity : vaca - LA_VACA);
     const laBariera = () => (treceri(harta, puse, L)[trecute] ?? Infinity) - 44;
     const limita = () => Math.min(laVacaLimita(), laBariera(), laPisica(), sosire());
 

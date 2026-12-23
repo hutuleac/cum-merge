@@ -28,11 +28,11 @@ const RUNDE = [['roata'], ['apa'], ['bec'], ['baterie'], ['roata', 'bec'], ['apa
 const SUB_CAPOTA = `<g id="lupa"><path class="lupa-raza" d="M${MIJLOC - 190} ${DRUM - RAZA - 84} L${LUPA.x + 104} ${LUPA.y + 62} L${LUPA.x + 20} ${LUPA.y + 122}Z"/>
   <g transform="translate(${LUPA.x} ${LUPA.y})"><circle class="lupa-fond" r="126"/>
     <rect class="motor" x="-46" y="22" width="78" height="62" rx="8"/><path class="motor-linii" d="M-32 22V6H-14V22M0 22V6H18V22M-36 44H22M-36 62H22"/>
-    <path class="furtun" d="M32 40 H46 M32 72 H46"/>
+    <path class="furtun" fill="none" d="M32 40H39V-34H46M32 72H46"/>
     <rect class="radiator" x="46" y="-46" width="44" height="124" rx="8"/><rect id="nivel" class="apa" x="52" y="-40" width="32" height="112" rx="4"/><path class="motor-linii" d="M52 -18H84M52 4H84M52 26H84M52 48H84"/>
     <path class="borna" d="M-88 -58H-74V-48H-88ZM-42 -58H-28V-48H-42Z"/><rect class="baterie" x="-100" y="-50" width="84" height="56" rx="8"/>
     <g id="liniute">${[0, 1, 2, 3].map((i) => `<rect x="${-92 + i * 18}" y="-40" width="13" height="36" rx="3"/>`).join('')}</g>
-    <path id="circuit" class="circuit" d="M68 -30V72H-26V42H68V-30"/><circle class="lupa-rama" r="126"/></g></g>`;
+    <path id="circuit" class="circuit" d="M68 -34V72H-26V40H39V-34H68"/><circle class="lupa-rama" r="126"/></g></g>`;
 
 // Roata cu pană: cauciucul e tăiat de drum la 62 − 18p sub ax și se umflă pe margini.
 const ROATA_MOALE = `<path id="moale" class="cauciuc" stroke-width="1"/><ellipse id="burta" class="cauciuc"/>${desenRoata('rotunda').replace(/<circle class="cauciuc"[^>]*>/, '')}`;
@@ -57,7 +57,8 @@ export default {
       <g id="piesele"></g><g id="lucru"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     let lista = [];
-    const poz = { x: -340, y: DRUM - RAZA, rot: 0, grade: 0, pana: 0 };
+    // Vine de la un număr întreg de sferturi de tură: roata se oprește dreaptă, deci pana nu îi sucește janta.
+    const poz = { x: MIJLOC - 5 * Math.PI * RAZA, y: DRUM - RAZA, rot: 0, grade: 0, pana: 0 };
     let stare = 'vine', reparatie = null;
 
     $('#osii').style.display = 'none';
@@ -71,8 +72,10 @@ export default {
       const jos = LASATA * poz.pana, rot = poz.rot + (Math.atan2(jos, 2 * AX) * 180) / Math.PI;
       $('#masina').setAttribute('transform', `translate(${poz.x} ${poz.y + jos / 2}) rotate(${rot})`);
       $('#raza').setAttribute('transform', `translate(${poz.x} ${poz.y})`);
-      $('#roata-spate').setAttribute('transform', `translate(${-AX} 0) rotate(${poz.grade})`);
-      $('#roata-fata').setAttribute('transform', `translate(${AX} 0) rotate(${poz.pana ? -rot : poz.grade})`);
+      // Când tremură doar caroseria, roțile rămân pe drum.
+      const r = (poz.rot * Math.PI) / 180, dx = AX * Math.cos(r), dy = AX * Math.sin(r);
+      $('#roata-spate').setAttribute('transform', `translate(${-dx} ${dy}) rotate(${poz.grade - poz.rot})`);
+      $('#roata-fata').setAttribute('transform', `translate(${dx} ${-dy}) rotate(${poz.pana ? -rot : poz.grade - poz.rot})`);
       if ($('#moale')) {
         const m = moale(Math.max(0, poz.pana));
         $('#moale').setAttribute('d', m.d);

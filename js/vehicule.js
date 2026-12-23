@@ -40,6 +40,15 @@ export function locuri(v) {
   return [0, 1].flatMap((parte) => x.map((o) => ({ x: o.x, y: parte ? -105 : 105, parte, vireaza: o.vireaza })));
 }
 
+// La viraj toate roțile se învârt în jurul aceluiași punct, aflat în dreptul osiei care nu virează:
+// c.x e locul ei, c.r e cât de departe în lateral e punctul (+ spre dreapta vehiculului). Întoarce grade.
+export const virare = (loc, c) => (Math.atan((loc.x - c.x) / (c.r - loc.y)) * 180) / Math.PI;
+// Osia în dreptul căreia se întoarce vehiculul: mijlocul celor fixe; la un camion cu remorcă, doar ale camionului.
+export function osiaFixa(v) {
+  const x = v.osii.filter((o) => !o.vireaza && (!v.remorca || o.gata)).map((o) => o.x);
+  return x.reduce((a, b) => a + b, 0) / x.length;
+}
+
 export function celMaiAproape(lista, p) {
   const dist = (l) => Math.hypot(l.x - p.x, l.y - p.y);
   return lista.filter((l) => !l.facut).sort((a, b) => dist(a) - dist(b))[0];

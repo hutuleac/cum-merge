@@ -23,6 +23,9 @@ export function mersLin(p, a = 0.12) {
   return v * (p - a / 2);
 }
 
+// Pornește lin și ajunge cu viteză: pentru un drum care se termină cu o lovitură.
+export const pornesteLin = (p, a = 0.25) => { const v = 1 / (1 - a / 2); return p < a ? (v * p * p) / (2 * a) : v * (p - a / 2); };
+
 export function amesteca(lista, rnd = Math.random) {
   const a = [...lista];
   for (let i = a.length - 1; i > 0; i--) {

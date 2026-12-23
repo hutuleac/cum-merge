@@ -7,6 +7,11 @@ export const inaltimePiston = (unghi, r, l) => r * Math.cos(unghi * RAD) + Math.
 // Patru timpi în două ture: 0 trage aer și benzină, 1 strânge, 2 scânteie, 3 scoate fumul.
 export const timp = (unghi) => Math.floor((((unghi % 720) + 720) % 720) / 180);
 
+// Măsurile motorului mare: sub chiulasă rămâne mereu loc, fiindcă acolo se strânge benzina.
+export const MOTOR = { ax: 386, r: 58, biela: 150, cap: 14, chiulasa: 148 };
+// Cât de deschisă e o supapă, 0…1, dacă lucrează în timpul `care`. Cama o ridică și o lasă lin; cu pistonul sus e închisă.
+export const supapa = (unghi, care) => (timp(unghi) === care ? Math.sin((((unghi % 180) + 180) % 180) * RAD) : 0);
+
 // Cât s-a rotit degetul între două unghiuri, pe drumul scurt.
 export const rotit = (de, la) => ((((la - de + 180) % 360) + 360) % 360) - 180;
 

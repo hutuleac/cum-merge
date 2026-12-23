@@ -1,6 +1,7 @@
 // „Proba pe rampă”: cu cât rampa e mai înaltă, cu atât mașina merge mai departe. Trebuie oprită în garaj.
 import { amesteca } from '../logica.js';
 import { RUNDE, VARF, BAZA, JOS, proba, oprire } from '../rampe.js';
+import { peDrum, rulat } from '../roata.js';
 import { MANA, FUNDAL, DRUM } from '../desen.js';
 import { MASINA, MASINA_MICA, desenRoata } from './roti.js';
 import { piese, apar } from '../atinge.js';
@@ -16,6 +17,9 @@ const TAVI = [270, 566, 862], TAVA_Y = 632;
 const pana = (h, s = 1) => `<path class="rampa-lemn" d="M${-160 * s} 0 V${-h * s} H0 L${BAZA * s} 0Z"/><path class="scanduri" d="M${-120 * s} ${-h * s + 8} V-6 M${-60 * s} ${-h * s + 8} V-6 M0 ${-h * s + 8} V-6"/>`;
 const GARAJ_SPATE = `<rect class="garaj-spate" x="-104" y="-112" width="208" height="112"/>`;
 const GARAJ_FATA = `<path class="garaj" d="M-122 -118 H122 V0 H98 V-92 H-98 V0 H-122Z"/><path class="garaj-acoperis" d="M-142 -112 L0 -178 L142 -112Z"/><circle class="disc" cy="-134" r="15"/>`;
+// Rampa înaltă de h, apoi drumul drept.
+const panta = (h) => (x) => (x <= VARF ? h : x >= JOS ? 0 : (h * (JOS - x)) / BAZA);
+const GRADE = 180 / Math.PI;
 const cheie = (p) => `${p.h}-${p.drum}`;
 // O bucată de drum, pe tavă: asfalt, gheață sau nisip.
 const petic = (drum) => `<g class="suprafata ${drum}"><rect class="fond-drum" x="-84" y="-40" width="168" height="92" rx="14"/><path class="semne-drum" d="M-60 -18H-20M4 6H50M-46 30H0"/></g>`;
@@ -39,7 +43,8 @@ export default {
   porneste(svg, { voce, gata, runda }) {
     const cer = RUNDE[runda], buna = cer.piese[cer.buna], tinta = oprire(buna);
     let stare = 'asteapta', lista = [], aleasa = null;
-    const poz = { x: -160, h: 0, grade: 0 };
+    const poz = { x: -160, h: 0, grade: [0, 0] }; // cât s-a rotit fiecare roată: spate, față
+    let stat = null;
     svg.innerHTML = `${FUNDAL}${SUPRAFATA}${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}
       <g id="garaj-spate">${GARAJ_SPATE}</g><g id="steaguri"></g><g id="rampa"></g><g id="mica">${MASINA}</g><g id="garaj-fata">${GARAJ_FATA}</g>
       <g id="rampele"></g>${MANA}`;
@@ -52,18 +57,17 @@ export default {
     const drumul = (d) => { $('#suprafata').setAttribute('class', `suprafata ${d}`); };
     drumul(cer.alegeDrumul ? 'normal' : buna.drum);
 
-    const sol = (x) => DRUM - (x <= VARF ? poz.h : x >= JOS ? 0 : (poz.h * (JOS - x)) / BAZA);
     function aseaza() {
-      const s = sol(poz.x - AX), f = sol(poz.x + AX);
-      const rot = (Math.atan2(f - s, 2 * AX) * 180) / Math.PI;
-      $('#masina').setAttribute('transform', `translate(${poz.x} ${(s + f) / 2 - RAZA}) rotate(${rot}) scale(${SCARA})`);
-      $('#roata-spate').setAttribute('transform', `translate(-150 0) rotate(${poz.grade})`);
-      $('#roata-fata').setAttribute('transform', `translate(150 0) rotate(${poz.grade})`);
+      const p = peDrum(panta(poz.h), poz.x, AX, RAZA), rot = -p.unghi * GRADE;
+      if (stat && stat.x !== poz.x) poz.grade = poz.grade.map((g, i) => g + (rulat(stat.roti[i], p.roti[i]) / RAZA) * GRADE);
+      stat = { x: poz.x, roti: p.roti };
+      $('#masina').setAttribute('transform', `translate(${poz.x} ${DRUM - p.y}) rotate(${rot}) scale(${SCARA})`);
+      $('#roata-spate').setAttribute('transform', `translate(-150 0) rotate(${poz.grade[0] - rot})`);
+      $('#roata-fata').setAttribute('transform', `translate(150 0) rotate(${poz.grade[1] - rot})`);
       $('#rampa').innerHTML = poz.h > 1 ? `<g transform="translate(${VARF} ${DRUM})">${pana(poz.h)}</g>` : '';
     }
     function mergi(x, altele) {
-      const x0 = poz.x, g0 = poz.grade;
-      return gsap.to(poz, { x, ...altele, onUpdate() { poz.grade = g0 + (((poz.x - x0) / RAZA) * 180) / Math.PI; aseaza(); } });
+      return gsap.to(poz, { x, ...altele, onUpdate: aseaza });
     }
 
     indiciu = creeazaIndiciu({
@@ -109,7 +113,7 @@ export default {
       const c = proba(aleasa.h, aleasa.drum), m = { t: 0 };
       gsap.to(m, {
         t: c.timp, duration: c.timp, ease: 'none',
-        onUpdate() { poz.x = VARF + c.la(m.t); poz.grade = (((poz.x - VARF) / RAZA) * 180) / Math.PI; aseaza(); sunet.bucla('rulare', Math.sin((Math.PI * m.t) / c.timp)); },
+        onUpdate() { poz.x = VARF + c.la(m.t); aseaza(); sunet.bucla('rulare', Math.sin((Math.PI * m.t) / c.timp)); },
         onComplete: aOprit,
       });
     }
@@ -160,11 +164,13 @@ export default {
       svg.insertAdjacentHTML('beforeend', CURSA);
       gsap.from('#cursa', { autoAlpha: 0, duration: 0.4 });
       voce.spune('rampa-cursa', false);
-      const benzi = BENZI.map(([h]) => ({ c: proba(h), h, el: $(`#cursa [data-h="${h}"]`) }));
-      const arata = ({ el, h }, x) => {
-        const sol = (q) => -(q <= VARF ? h : q >= JOS ? 0 : (h * (JOS - q)) / BAZA), s = sol(x - AX), f = sol(x + AX);
-        el.querySelector('.alearga').setAttribute('transform', `translate(${x} ${(s + f) / 2 - RAZA}) rotate(${(Math.atan2(f - s, 2 * AX) * 180) / Math.PI})`);
-        el.querySelectorAll('.roata').forEach((r) => r.setAttribute('transform', `rotate(${(((x - VARF) / RAZA) * 180) / Math.PI})`));
+      const benzi = BENZI.map(([h]) => ({ c: proba(h), h, grade: [0, 0], el: $(`#cursa [data-h="${h}"]`) }));
+      const arata = (b, x) => {
+        const { el, h } = b, p = peDrum(panta(h), x, AX, RAZA), rot = -p.unghi * GRADE;
+        if (b.roti) b.grade = b.grade.map((g, i) => g + (rulat(b.roti[i], p.roti[i]) / RAZA) * GRADE);
+        b.roti = p.roti;
+        el.querySelector('.alearga').setAttribute('transform', `translate(${x} ${-p.y}) rotate(${rot})`);
+        el.querySelectorAll('.roata').forEach((r, i) => r.setAttribute('transform', `rotate(${b.grade[i] - rot})`));
         el.querySelector('.bara-departe').setAttribute('d', `M${JOS} 16H${Math.max(JOS, x)}`);
       };
       benzi.forEach((b) => arata(b, VARF));

@@ -1,5 +1,5 @@
 // „Cum merge motorul?”: întâi îl învârți cu mâna, apoi îi dai scânteie, apoi merge singur.
-import { inaltimePiston, timp, rotit, unghiDeget } from '../cilindru.js';
+import { inaltimePiston, timp, rotit, unghiDeget, supapa, MOTOR } from '../cilindru.js';
 import { MANA, MAI_DEPARTE, URS, DRUM } from '../desen.js';
 import { desenRoata } from './roti.js';
 import { amesteca } from '../logica.js';
@@ -12,10 +12,9 @@ import { arataMana, arataRotire, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
-const C = { x: 330, y: 386 };           // axul manivelei
-const R = 58, BIELA = 150;
-const CHIULASA = 148;                   // capacul cilindrului
-const CAP = 34;                         // de la bolț la fața pistonului
+const C = { x: 330, y: MOTOR.ax };      // axul manivelei
+const { r: R, biela: BIELA, chiulasa: CHIULASA, cap: CAP } = MOTOR; // capacul cilindrului; de la bolț la fața pistonului
+const PISTON = (x) => `<rect class="piston" x="${x - 64}" y="${-CAP}" width="128" height="42" rx="8"/><path class="segment" d="M${x - 62} -5H${x + 62}M${x - 62} 5H${x + 62}"/>`;
 const ROATA = { x: 880, y: DRUM - 100 }, SCARA = 100 / 62, PINION = 34;
 const BUJIE = { x: C.x, y: 88 };
 const SANT = { x0: 270, x1: 700, y: 644 };
@@ -38,7 +37,7 @@ const DESEN = `
   <rect id="gaz" x="${C.x - 66}" y="${CHIULASA}" width="132" height="10"/><g id="bobite">${BOBITE.map(() => '<circle r="5"/>').join('')}</g>
   <g id="supapa-in"><path class="supapa" d="M${C.x - 40} 96V${CHIULASA + 4}M${C.x - 58} ${CHIULASA + 4}H${C.x - 22}"/></g><g id="supapa-out"><path class="supapa" d="M${C.x + 40} 96V${CHIULASA + 4}M${C.x + 22} ${CHIULASA + 4}H${C.x + 58}"/></g>
   <rect class="chiulasa" x="${C.x - 78}" y="112" width="156" height="34" rx="6"/>
-  <g id="piston"><rect class="piston" x="${C.x - 64}" y="${-CAP}" width="128" height="62" rx="8"/><path class="segment" d="M${C.x - 62} -20H${C.x + 62}M${C.x - 62} -8H${C.x + 62}"/></g>
+  <g id="piston">${PISTON(C.x)}</g>
   <g id="fumul">${[0, 1, 2].map(() => '<circle class="fum" r="13"/>').join('')}</g>
   <g id="manivela"><circle class="volant" cx="${C.x}" cy="${C.y}" r="88"/><path id="lant" class="lant" d="M${C.x} ${C.y - PINION}L${ROATA.x} ${ROATA.y - PINION}A${PINION} ${PINION} 0 0 1 ${ROATA.x} ${ROATA.y + PINION}L${C.x} ${C.y + PINION}A${PINION} ${PINION} 0 0 1 ${C.x} ${C.y - PINION}"/><circle class="pinion" cx="${C.x}" cy="${C.y}" r="${PINION}"/>
     <path id="biela" class="tija"/><circle id="bila" class="maneta-bila" r="21"/><circle class="atins" cx="${C.x}" cy="${C.y}" r="126"/></g>
@@ -50,8 +49,9 @@ const DESEN = `
 // Rundele: motorul cu un cilindru; fără benzină; îl montezi tu; doi cilindri; patru; roata dințată la deal.
 const RUNDE = [{}, { benzina: true }, { monteaza: true }, { cilindri: 2 }, { cilindri: 4 }, { deal: true }];
 const PIESE = {
-  piston: { loc: { x: C.x, y: 250 }, desen: '<rect class="piston" x="-64" y="-34" width="128" height="62" rx="8"/><path class="segment" d="M-62 -20H62M-62 -8H62"/>' },
-  biela: { loc: { x: C.x, y: 340 }, desen: '<path class="tija" d="M0 -56V44"/><circle class="maneta-bila" cy="44" r="19"/><circle class="piston" cy="-56" r="17"/>' },
+  // Locurile sunt cele adevărate, cu pistonul jos: așa pornește motorul.
+  piston: { loc: { x: C.x, y: C.y + R - BIELA }, desen: PISTON(0) },
+  biela: { loc: { x: C.x, y: C.y + R - BIELA / 2 }, scara: 0.84, desen: `<path class="tija" d="M0 ${-BIELA / 2}V${BIELA / 2}"/><circle class="maneta-bila" cy="${BIELA / 2}" r="21"/><circle class="piston" cy="${-BIELA / 2}" r="17"/>` },
   bujia: { loc: BUJIE, desen: '<path class="bujie" d="M-13 -46H13V-6H20V14H-20V-6H-13Z"/><path class="supapa" d="M0 16V40"/>' },
 };
 
@@ -85,15 +85,17 @@ export default {
       $('#bila').setAttribute('cy', bila.y);
       const loc = bolt - CAP - CHIULASA;
       $('#gaz').setAttribute('height', Math.max(0, loc));
-      $('#gaz').setAttribute('fill', CULORI[t]);
+      // Fără scânteie nu arde nimic: cât îl învârți cu mâna, benzina doar se strânge și se întinde la loc.
+      const ars = stare !== 'invarte' && stare !== 'pregatire', plin = ars ? t : [0, 1, 1, 0][t];
+      $('#gaz').setAttribute('fill', CULORI[plin]);
       bobite.forEach((b, i) => {
         b.setAttribute('cx', C.x - 58 + BOBITE[i][0] * 116);
         b.setAttribute('cy', CHIULASA + 6 + BOBITE[i][1] * Math.max(0, loc - 12));
-        b.setAttribute('fill', ['#ef7d22', '#ef7d22', '#fff3b8', '#6a767c'][t]);
+        b.setAttribute('fill', ['#ef7d22', '#ef7d22', '#fff3b8', '#6a767c'][plin]);
       });
       // Supapa din stânga lasă benzina înăuntru, cea din dreapta scoate fumul.
-      $('#supapa-in').setAttribute('transform', `translate(0 ${t === 0 ? 16 : 0})`);
-      $('#supapa-out').setAttribute('transform', `translate(0 ${t === 3 ? 16 : 0})`);
+      $('#supapa-in').setAttribute('transform', `translate(0 ${16 * supapa(m.unghi, 0)})`);
+      $('#supapa-out').setAttribute('transform', `translate(0 ${16 * supapa(m.unghi, 3)})`);
       $('#roata-mare').setAttribute('transform', `rotate(${m.unghi})`);
       $('#roata-mica').setAttribute('transform', `rotate(${m.unghi * 2})`);
       $('#lant').setAttribute('stroke-dashoffset', -a * PINION);
@@ -273,7 +275,7 @@ export default {
       gsap.set(['#gaz', '#bobite', '#piston', '#biela', '#bujia'], { opacity: 0 });
       $('#pregatire').innerHTML = `${Object.entries(PIESE).map(([k, p]) => `<g class="umbra-piesa" data-loc="${k}" transform="translate(${p.loc.x} ${p.loc.y})">${p.desen}</g>`).join('')}
         ${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="556" width="208" height="164" rx="26"/>`).join('')}
-        ${nume.map((k) => `<g class="piesa" data-piesa="${k}"><rect class="atins" x="-104" y="-82" width="208" height="164"/>${PIESE[k].desen}</g>`).join('')}`;
+        ${nume.map((k) => `<g class="piesa" data-piesa="${k}"><rect class="atins" x="-104" y="-82" width="208" height="164"/><g transform="scale(${PIESE[k].scara ?? 1})">${PIESE[k].desen}</g></g>`).join('')}`;
       const lista = [...svg.querySelectorAll('[data-piesa]')].map((el, i) => ({ el, k: nume[i], acasa: { x: TAVI[i], y: 638 } }));
       const pune = (p) => {
         p.pusa = true;
@@ -302,7 +304,7 @@ export default {
         pus(p, loc) {
           // Lăsată la locul altei piese, sare înapoi pe tavă.
           const locuri = lista.filter((q) => !q.pusa).map((q) => q.k);
-          if (loc && locuri.sort((a, b) => aproape(a, loc) - aproape(b, loc))[0] !== p.k) { sunet.boing(); gsap.to(p.el, { ...p.acasa, duration: 0.5, ease: 'back.out(1.6)' }); return; }
+          if (loc && aproape(p.k, loc) > 90 && locuri.sort((a, b) => aproape(a, loc) - aproape(b, loc))[0] !== p.k) { sunet.boing(); gsap.to(p.el, { ...p.acasa, duration: 0.5, ease: 'back.out(1.6)' }); return; }
           pune(p);
         },
       });

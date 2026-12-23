@@ -2,6 +2,7 @@
 import { inaltimePiston, timp, DECALAJE, cineAprinde, urmatoareaScanteie } from './cilindru.js';
 import { MANA, URS, DRUM } from './desen.js';
 import { desenRoata } from './scene/roti.js';
+import { dintata } from './motor-deal.js';
 import { creeazaIndiciu } from './indiciu.js';
 import { arataMana, ascundeMana } from './mana.js';
 import { sapcaZboara } from './viu.js';
@@ -11,11 +12,13 @@ import { rundaGata } from './sarbatoare.js';
 export const REPLICI = ['motor-care-2', 'motor-care-4', 'motor-pe-rand'];
 const AX = 420, R = 52, BIELA = 132, CHIULASA = 164, CAP = 30, SEMI = 58;
 const CULORI = ['#8fd0ee', '#2f8fd0', '#ff8a2b', '#a9b3b6']; // trage, strânge, arde, scoate fum
-const VOLANT = { x: 880, y: 400 };
+// Roata stă pe drum, cu butucul la înălțimea arborelui. Arborele o învârte prin două roți dințate în unghi drept, ca la mașini.
+const ROATA = { x: 880, raza: DRUM - AX, coroana: 39, pinion: 13 }, GRADE = 180 / Math.PI;
+const BRAT = 30; // de la mijlocul bielei la brațul arborelui cotit
 
 const cilindru = (x) => `<g class="cil" transform="translate(${x} 0)">
   <path class="cilindru" d="M${-SEMI - 6} ${CHIULASA}H${SEMI + 6}V330H${-SEMI - 6}Z"/><rect class="gaz" x="${-SEMI}" y="${CHIULASA}" width="${2 * SEMI}" height="10"/>
-  <path class="biela tija"/><g class="pist"><rect class="piston" x="${-SEMI + 2}" y="${-CAP}" width="${2 * SEMI - 4}" height="54" rx="8"/><path class="segment" d="M${-SEMI + 4} -16H${SEMI - 4}M${-SEMI + 4} -5H${SEMI - 4}"/></g>
+  <path class="cot"/><path class="biela tija"/><g class="pist"><rect class="piston" x="${-SEMI + 2}" y="${-CAP}" width="${2 * SEMI - 4}" height="54" rx="8"/><path class="segment" d="M${-SEMI + 4} -16H${SEMI - 4}M${-SEMI + 4} -5H${SEMI - 4}"/></g>
   <rect class="chiulasa" x="${-SEMI - 12}" y="${CHIULASA - 30}" width="${2 * SEMI + 24}" height="30" rx="6"/><circle class="fus" r="17"/>
   <g class="bujia"><circle class="aura" cy="96" r="52"/><path class="bujie" d="M-13 62H13V102H20V${CHIULASA - 30}H-20V102H-13Z"/><path class="scanteie" transform="translate(0 ${CHIULASA + 26})" d="M6 -26L-18 4H-2L-10 30L20 -6H4Z"/><rect class="atins" x="-74" y="0" width="148" height="${CHIULASA}"/></g></g>`;
 
@@ -25,10 +28,12 @@ export const opreste = () => indiciu?.opreste();
 export function porneste(svg, { voce, gata, cilindri }) {
   const decalaje = DECALAJE[cilindri], x = cilindri === 2 ? [270, 470] : [200, 356, 512, 668], cate = cilindri === 2 ? 4 : 6;
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="2000"/><rect class="soclu" x="-2000" y="440" width="5200" height="60"/>
-    <rect class="drum" x="-2000" y="${DRUM}" width="5200" height="44"/><rect class="banc" x="-2000" y="544" width="5200" height="2000"/><rect class="muchie" x="-2000" y="544" width="5200" height="10"/>
-    <rect class="carter" x="${x[0] - 80}" y="330" width="${x.at(-1) - x[0] + 160}" height="${cilindri === 2 ? 160 : 160}" rx="24"/><path class="arbore" d="M${x[0] - 60} ${AX}H${VOLANT.x}"/>
+    <rect class="drum" x="-2000" y="${DRUM}" width="5200" height="44"/><g id="dungi">${Array.from({ length: 40 }, (_, i) => `<rect class="dunga" x="${(i - 14) * 130}" y="${DRUM + 19}" width="70" height="7" rx="3.5"/>`).join('')}</g><rect class="banc" x="-2000" y="544" width="5200" height="2000"/><rect class="muchie" x="-2000" y="544" width="5200" height="10"/>
+    <rect class="carter" x="${x[0] - 80}" y="330" width="${x.at(-1) - x[0] + 160}" height="${cilindri === 2 ? 160 : 160}" rx="24"/>
+    <g transform="translate(${ROATA.x} ${AX})"><g id="volantul"><g transform="scale(${ROATA.raza / 62})">${desenRoata('rotunda')}</g>${dintata(ROATA.coroana)}</g></g>
+    <path class="arbore" d="M${x[0] - 60} ${AX}${x.map((q) => `H${q - BRAT}M${q + BRAT} ${AX}`).join('')}H${ROATA.x - ROATA.coroana - 18}"/>
+    <path id="pinionul" class="dinti-pinion" d="M${ROATA.x - ROATA.coroana - 8} ${AX - ROATA.pinion - 3}V${AX + ROATA.pinion + 3}"/>
     ${x.map(cilindru).join('')}
-    <g transform="translate(${VOLANT.x} ${VOLANT.y}) scale(1.6)"><g id="volantul">${desenRoata('rotunda')}</g></g>
     <g id="sofer" transform="translate(566 822) scale(1.05)">${URS}</g>
     <g id="fumul">${[0, 1, 2].map(() => '<circle class="fum" r="15"/>').join('')}</g>${MANA}`;
   const $ = (s) => svg.querySelector(s);
@@ -44,11 +49,15 @@ export function porneste(svg, { voce, gata, cilindri }) {
       el.querySelector('.pist').setAttribute('transform', `translate(0 ${bolt})`);
       el.querySelector('.biela').setAttribute('d', `M0 ${bolt}V${fus}`);
       el.querySelector('.fus').setAttribute('cy', fus);
+      el.querySelector('.cot').setAttribute('d', `M${-BRAT} ${AX}V${fus}H${BRAT}V${AX}`);
       const gaz = el.querySelector('.gaz');
       gaz.setAttribute('height', Math.max(0, bolt - CAP - CHIULASA));
       gaz.setAttribute('fill', CULORI[timp(u)]);
     });
-    $('#volantul').setAttribute('transform', `rotate(${m.u})`);
+    const roata = (m.u * ROATA.pinion) / ROATA.coroana;
+    $('#volantul').setAttribute('transform', `rotate(${roata})`);
+    $('#pinionul').setAttribute('stroke-dashoffset', (m.u / GRADE) * ROATA.pinion);
+    $('#dungi').setAttribute('transform', `translate(${-(((roata / GRADE) * ROATA.raza) % 130)} 0)`);
     // Când merge singur, scânteile vin la timpul lor.
     const k = Math.floor(m.u / 180);
     if (k !== aprinse) { aprinse = k; const c = cineAprinde(k * 180, decalaje); if (stare === 'merge' && c >= 0) aprinde(c, true); }
@@ -98,7 +107,10 @@ export function porneste(svg, { voce, gata, cilindri }) {
     gsap.to(p, {
       t: 1, duration: 6, ease: 'power1.in',
       onUpdate() { m.u = de + p.t * 7200; aseaza(); sunet.bucla('motor', p.t); $('#sofer').setAttribute('transform', `translate(566 ${822 + 4 * p.t * Math.sin(this.time() * 40)}) scale(1.05)`); },
-      onComplete() { stare = 'gata'; sapcaZboara(svg); rundaGata(svg, gata); gsap.delayedCall(2.6, gata); },
+      onComplete() { stare = 'gata'; sapcaZboara(svg); rundaGata(svg, gata); gsap.delayedCall(2.6, gata);
+        // Fără scântei se oprește încet, din turația la care a ajuns (2400° pe secundă).
+        gsap.to(m, { u: '+=2880', duration: 2.4, ease: 'power1.out', onUpdate: aseaza });
+      },
     });
   }
 

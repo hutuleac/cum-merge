@@ -122,7 +122,7 @@ svg { display: block; }
 /* „Câte roți?”, văzut de sus */
 .podea { fill: #d9e6e6; } .marcaj { fill: none; stroke: #f7fbfb; stroke-width: 10; stroke-dasharray: 60 40; }
 #degete { cursor: pointer; }
-.cauciuc-sus { fill: #2f3437; } .profil { stroke: #6a767c; stroke-width: 5; stroke-linecap: round; }
+.cauciuc-sus { fill: #2f3437; } .rulaj { stroke: #6a767c; stroke-width: 12; stroke-dasharray: 5 10; } .profil { stroke: #6a767c; stroke-width: 5; stroke-linecap: round; }
 .sasiu { fill: #5b686e; } .punte { fill: #d8a868; stroke: #8a5f2c; stroke-width: 6; } .rampa { fill: #8d9ca2; }
 .scanduri { fill: none; stroke: #8a5f2c; stroke-width: 5; stroke-opacity: .55; }
 .parbriz { fill: #24505c; } .lumina { fill: #fff; fill-opacity: .22; } .trapa { fill: #fff; fill-opacity: .4; }
@@ -199,7 +199,7 @@ svg { display: block; }
 .sasiu-motor { stroke: #2f7fc1; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; fill: none; } .pinion { fill: #7b8a90; stroke: #4b585e; stroke-width: 5; } .sant { stroke: #dcbf90; stroke-width: 34; stroke-linecap: round; } .fum { fill: #8d9ca2; }
 #manivela, #bujia, #maneta { cursor: pointer; }
 .jet.benzina { fill: none; stroke: #ef7d22; } .umbra-piesa { opacity: .22; pointer-events: none; } #pregatire { cursor: pointer; } .bujia { cursor: pointer; }
-.arbore { stroke: #4b585e; stroke-width: 24; stroke-linecap: round; } .fus { fill: #ffd84d; stroke: #23404a; stroke-width: 5; } rect.carter { stroke-width: 8; } .deal-verde { fill: #8ccf9b; } .deal-drum { fill: none; stroke: #59656b; stroke-width: 14; } #transmisia .lant { stroke: #dfe6e8; stroke-width: 8; }
+.cot { fill: none; stroke: #4b585e; stroke-width: 14; stroke-linejoin: round; } .dinti-pinion { stroke: #7b8a90; stroke-width: 24; stroke-dasharray: 5 3; } .arbore { fill: none; stroke: #4b585e; stroke-width: 24; stroke-linecap: round; } .fus { fill: #ffd84d; stroke: #23404a; stroke-width: 5; } rect.carter { stroke-width: 8; } .deal-verde { fill: #8ccf9b; } .deal-drum { fill: none; stroke: #59656b; stroke-width: 14; } #transmisia .lant { stroke: #dfe6e8; stroke-width: 8; }
 
 /* Cerința desenată */
 #balon { pointer-events: none; } .balon-fond { fill: #fff; stroke: #23404a; stroke-width: 4; }
