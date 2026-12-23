@@ -9,15 +9,15 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | Scena | Ce face copilul | Ce exersează |
 |---|---|---|
 | **Ce roți punem?** | Pune roți rotunde, pătrate, ovale sau inegale și vezi cum merge mașina | Forme, cauză și efect |
-| **Câte roți?** | Alege un vehicul, numără locurile goale și găsește lada cu cifra potrivită; la cele mari pune și pe cealaltă parte și alege totalul | Numărat, cifre, adunare |
+| **Câte roți?** | Vine un vehicul fără roți: numără locurile goale și găsește lada cu cifra potrivită; la cele mari pune și pe cealaltă parte și alege totalul | Numărat, cifre, adunare |
 | **Ce remorcă tragem?** | Camionul are patru roți; pune roțile remorcii și alege totalul | Adunare |
 | **Roți duble** | Pune roțile câte două și alege totalul | Numărat din doi în doi |
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj, pe asfalt, gheață sau nisip | Predicție, cauză și efect |
-| **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, apoi conduce mașina sau trenul | Planificare, orientare |
+| **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, trece râuri și bariere, apoi mașina sau trenul pleacă pe drum | Planificare, orientare |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | Învârte manivela și dă scânteia, montează motorul, aprinde doi și patru cilindri, alege roata dințată | Cauză și efect, mecanisme |
-| **Desfă motorul** (3D) | Alege mașina, rotește motorul cu degetul, găsește locul gol și pune piesa potrivită | Privit din toate părțile, potrivirea formelor, tipuri de motoare |
+| **Desfă motorul** (3D) | Alege mașina, rotește motorul și pune piesele care lipsesc; apoi desface capacul cu șuruburi, scoate piesele și le pune la loc | Privit din toate părțile, potrivirea formelor, ordinea pașilor, tipuri de motoare |
 | **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce | Predicție, distanță, viteză și frânare, greutate, aderență |
 | **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, apoi ridică zidurile | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 
@@ -41,7 +41,7 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti&runda=3`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor` sau `desfa` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse` sau `casa` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost` și pe o tabletă din aceeași rețea Wi-Fi, cu `python3 tools/tableta.py`.
 
