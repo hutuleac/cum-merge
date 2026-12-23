@@ -174,7 +174,7 @@ export default {
       const el = roataNoua(x, y);
       if (l.vireaza) el.firstElementChild.classList.add('vireaza');
       asezate.push(el);
-      return gsap.to(el, { x: l.x, y: l.y, duration: 0.45, delay: intarziere, ease: 'power2.out', onComplete: sunet.prinde });
+      return gsap.to(el, { x: l.x, y: l.y, duration: 0.45, delay: intarziere, ease: 'power2.out', onComplete: sunet.pistol });
     }
     function arataTotal(t) {
       $('#total text').textContent = t;

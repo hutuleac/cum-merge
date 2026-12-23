@@ -1,10 +1,11 @@
 // „Proba pe rampă”: cu cât rampa e mai înaltă, cu atât mașina merge mai departe. Trebuie oprită în garaj.
 import { coboara, amesteca } from '../logica.js';
 import { MANA, FUNDAL, DRUM } from '../desen.js';
-import { MASINA, desenRoata } from './roti.js';
+import { MASINA, MASINA_MICA, desenRoata } from './roti.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
+import { atingeri } from '../viu.js';
 import * as sunet from '../sunet.js';
 
 const SCARA = 0.34, AX = 150 * SCARA, RAZA = 62 * SCARA;
@@ -20,11 +21,18 @@ const GARAJ_FATA = `<path class="garaj" d="M-122 -118 H122 V0 H98 V-92 H-98 V0 H
 const steag = (h) => `<path class="bat" d="M0 0V-96"/><path class="fanion" d="M0 -98H76V-46H0Z"/><g transform="translate(34 -52) scale(.17)">${pana(h)}</g>`;
 const BUTON = `<g id="pedala"><rect class="umbra" x="-150" y="-60" width="300" height="136" rx="40"/><rect class="verde" x="-150" y="-70" width="300" height="136" rx="40"/><path class="sageata" d="M-22 -36 L36 -2 L-22 32Z"/></g>`;
 
+// Cele trei rampe una sub alta; bara portocalie arată cât de sus și cât de departe.
+const BENZI = [[80, 176], [130, 372], [180, 620]];
+const CURSA = `<g id="cursa"><rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>${BENZI.map(([h, y]) => `
+  <rect class="drum" x="-2000" y="${y}" width="5200" height="26"/><g transform="translate(120 ${y}) scale(.85)" data-h="${h}">
+    <g transform="translate(${VARF} 0)">${pana(h)}<path class="bara-sus" d="M-130 -6V${-h + 6}"/></g>
+    <path class="bara-departe" d="M${JOS} 16H${JOS}"/><g class="alearga"><g transform="scale(${SCARA})">${MASINA_MICA}</g></g></g>`).join('')}</g>`;
+
 let indiciu = null;
 
 export default {
   id: 'rampa',
-  replici: ['rampa-cere', 'rampa-porneste', 'rampa-scurt', 'rampa-lung', 'rampa-bine', 'rampa-gata'],
+  replici: ['rampa-cere', 'rampa-porneste', 'rampa-scurt', 'rampa-lung', 'rampa-bine', 'rampa-cursa', 'rampa-gata'],
 
   urmatorul(loc) {
     const runda = (loc?.runda ?? 0) + 1;
@@ -42,6 +50,7 @@ export default {
     for (const id of ['#roata-spate', '#roata-fata']) $(id).innerHTML = desenRoata('rotunda');
     gsap.set('#pedala', { x: MIJLOC, y: TAVA_Y, autoAlpha: 0 });
     gsap.set('#mana', { autoAlpha: 0 });
+    atingeri(svg, { activ: () => stare === 'alege' || stare === 'pornire', mica: true });
 
     const sol = (x) => DRUM - (x <= VARF ? poz.h : x >= JOS ? 0 : (poz.h * (JOS - x)) / BAZA);
     function aseaza() {
@@ -109,7 +118,7 @@ export default {
       const c = proba(aleasa), m = { t: 0 };
       gsap.to(m, {
         t: c.timp, duration: c.timp, ease: 'none',
-        onUpdate() { poz.x = VARF + c.la(m.t); poz.grade = (((poz.x - VARF) / RAZA) * 180) / Math.PI; aseaza(); },
+        onUpdate() { poz.x = VARF + c.la(m.t); poz.grade = (((poz.x - VARF) / RAZA) * 180) / Math.PI; aseaza(); sunet.bucla('rulare', Math.sin((Math.PI * m.t) / c.timp)); },
         onComplete: aOprit,
       });
     }
@@ -119,7 +128,7 @@ export default {
         sunet.claxon();
         voce.spune('rampa-bine', false);
         gsap.fromTo('#sapca', { y: 0 }, { y: -40, duration: 0.25, yoyo: true, repeat: 3, ease: 'power2.out' });
-        gsap.delayedCall(2.4, maiDeparte);
+        gsap.delayedCall(2.4, runda === RUNDE.length - 1 ? cursa : maiDeparte);
         return;
       }
       // Steagul arată până unde a dus-o rampa asta, ca să poată compara.
@@ -145,13 +154,41 @@ export default {
     }
 
     function maiDeparte() {
-      const ultima = runda === RUNDE.length - 1;
-      if (ultima) voce.spune('rampa-gata', false);
       sunet.vruum();
       gsap.to(poz, { h: 0, duration: 0.4 });
       mergi(1500, {
-        duration: ultima ? 3 : 1.4, ease: 'power2.in',
-        onComplete() { if (ultima) gata(); else { runda++; incepe(); } },
+        duration: 1.4, ease: 'power2.in',
+        onComplete() { runda++; incepe(); },
+      });
+    }
+
+    // Explicația de la final: toate trei pornesc deodată.
+    function cursa() {
+      stare = 'cursa';
+      svg.insertAdjacentHTML('beforeend', CURSA);
+      gsap.from('#cursa', { autoAlpha: 0, duration: 0.4 });
+      voce.spune('rampa-cursa', false);
+      const benzi = BENZI.map(([h]) => ({ c: proba(h), h, el: $(`#cursa [data-h="${h}"]`) }));
+      const arata = ({ el, h }, x) => {
+        const sol = (q) => -(q <= VARF ? h : q >= JOS ? 0 : (h * (JOS - q)) / BAZA), s = sol(x - AX), f = sol(x + AX);
+        el.querySelector('.alearga').setAttribute('transform', `translate(${x} ${(s + f) / 2 - RAZA}) rotate(${(Math.atan2(f - s, 2 * AX) * 180) / Math.PI})`);
+        el.querySelectorAll('.roata').forEach((r) => r.setAttribute('transform', `rotate(${(((x - VARF) / RAZA) * 180) / Math.PI})`));
+        el.querySelector('.bara-departe').setAttribute('d', `M${JOS} 16H${Math.max(JOS, x)}`);
+      };
+      benzi.forEach((b) => arata(b, VARF));
+      gsap.fromTo('#cursa .bara-sus', { opacity: 0.2 }, { opacity: 1, duration: 0.35, repeat: 3, yoyo: true, delay: 0.6 });
+      const m = { t: 0 }, timp = benzi.at(-1).c.timp;
+      gsap.to(m, {
+        t: timp, duration: timp, ease: 'none', delay: 2.6,
+        onStart: sunet.lemn,
+        onUpdate() { benzi.forEach((b) => arata(b, VARF + b.c.la(m.t))); sunet.bucla('rulare', Math.sin((Math.PI * m.t) / timp)); },
+        onComplete() {
+          sunet.claxon();
+          voce.spune('rampa-gata', false);
+          gsap.fromTo('#cursa .bara-sus, #cursa .bara-departe', { opacity: 1 }, { opacity: 0.35, duration: 0.35, repeat: 5, yoyo: true });
+          gsap.delayedCall(4, gata);
+          $('#cursa').addEventListener('pointerup', gata, { once: true });
+        },
       });
     }
 

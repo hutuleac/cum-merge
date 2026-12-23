@@ -1,4 +1,4 @@
-import { deblocheaza } from './sunet.js';
+import { deblocheaza, opresteBucle } from './sunet.js';
 import * as voce from './voce.js';
 import * as progres from './progres.js';
 import roti from './scene/roti.js';
@@ -8,9 +8,10 @@ import ridica from './scene/ridica.js';
 import rampa from './scene/rampa.js';
 import drum from './scene/drum.js';
 import defect from './scene/defect.js';
+import motor from './scene/motor.js';
 import { arataAcasa, REPLICI } from './acasa.js';
 
-const SCENE = [roti, cate, remorca, perechi, ridica, rampa, drum, defect];
+const SCENE = [roti, cate, remorca, perechi, ridica, rampa, drum, defect, motor];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate pornește direct o scenă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
@@ -22,6 +23,7 @@ let scena = null, locAcum = null;
 // Oprește indiciile și toate animațiile și replicile programate.
 function opreste() {
   scena?.opreste();
+  opresteBucle();
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 

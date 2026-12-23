@@ -98,7 +98,7 @@ svg { display: block; }
 .disc { fill: #ffd84d; stroke: #23404a; stroke-width: 4; }
 
 /* Ecranul de acasă */
-.card-umbra { fill: #23404a; fill-opacity: .16; } .card-nume { font: 700 21px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
+.card-umbra { fill: #23404a; fill-opacity: .16; } .card-nume { font: 700 18.5px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
 .cheie { stroke: #7b8a90; stroke-width: 15; stroke-linecap: round; } .cheie-cap { fill: none; stroke: #7b8a90; stroke-width: 11; }
 
 /* „Proba pe rampă” */
@@ -130,3 +130,25 @@ svg { display: block; }
 .semn { stroke: #fff; stroke-width: 9; stroke-linecap: round; }
 .bec-sticla { fill: #fff3b8; stroke: #d9b23c; stroke-width: 5; } .fir { fill: none; stroke: #8a6a1c; stroke-width: 5; stroke-linejoin: round; } .bec-soclu { fill: #b9c4c8; }
 .bidon { fill: #2f7fc1; } .bidon-gol { fill: #d9ecec; } .picatura { fill: #fff; }
+
+/* Explicații și reparații făcute cu mâna */
+.urma { fill: none; stroke: #e2402f; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } .urma-cap { fill: #e2402f; }
+.bara-sus, .bara-departe { fill: none; stroke: #ef7d22; stroke-width: 20; stroke-linecap: round; } .bara-departe { stroke-width: 14; }
+.curge { pointer-events: none; } .curge circle { stroke: #23404a; stroke-width: 2; } .circuit { fill: none; stroke: none; }
+.furtun-pompa { fill: none; stroke: #2f3437; stroke-width: 11; stroke-linecap: round; } .pompa-corp { fill: #e2402f; } .pompa-talpa { fill: #4b585e; }
+.pompa-tija { stroke: #b9c4c8; stroke-width: 11; } .pompa-maner { stroke: #2f3437; stroke-width: 15; stroke-linecap: round; } .pompa-maner.mare { stroke-width: 24; }
+#zona, #bidonul { cursor: pointer; } .jet { stroke: #3da5dc; stroke-width: 13; stroke-linecap: round; }
+.soclu-bec { fill: #9aa8ae; } .fir-curent { fill: none; stroke: #b98a50; stroke-width: 5; stroke-linejoin: round; } .luciu { fill: #fff; }
+.aprins .bec-sticla { fill: #ffe45c; stroke: #fff; stroke-width: 9; } .sageata-rotire { fill: none; stroke: #ffd84d; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.cablu-gros { fill: none; stroke-width: 13; stroke-linecap: round; } .cleste { fill: none; stroke: #b9c4c8; stroke-width: 11; stroke-linecap: round; }
+.cablu-gros.rosu { stroke: #e2402f; } .cablu-gros.negru { stroke: #1f2a2f; } .cleste-corp.rosu, .borna-mare.rosu { fill: #e2402f; } .cleste-corp.negru, .borna-mare.negru { fill: #1f2a2f; }
+.stalp-brat { stroke: #23404a; stroke-width: 6; } .lumina-rosie { fill: #7d3128; stroke: #23404a; stroke-width: 3; } .lumina-rosie.aprinsa { fill: #ff4b33; stroke: #fff; }
+
+/* „Cum merge motorul?” */
+.cilindru { fill: #dfe6e8; stroke: #5b686e; stroke-width: 12; stroke-linejoin: round; } .chiulasa { fill: #7b8a90; } .carter { fill: #c4d2d6; stroke: #5b686e; stroke-width: 10; }
+.piston { fill: #9aa8ae; stroke: #4b585e; stroke-width: 5; } .segment { stroke: #4b585e; stroke-width: 5; } .tija { stroke: #4b585e; stroke-width: 22; stroke-linecap: round; }
+.volant { fill: #e2402f; stroke: #a8402c; stroke-width: 7; } .maneta-bila { fill: #ffd84d; stroke: #23404a; stroke-width: 5; } .teava { fill: none; stroke: #9aa8ae; stroke-width: 34; } .teava.evacuare { stroke: #b98a6a; }
+.supapa { stroke: #4b585e; stroke-width: 7; stroke-linecap: round; } .bujie { fill: #fff; stroke: #4b585e; stroke-width: 5; } .bujie-fir { fill: none; stroke: #23404a; stroke-width: 8; stroke-linecap: round; }
+.scanteie { fill: #ffd84d; stroke: #ef7d22; stroke-width: 4; stroke-linejoin: round; } .aura { fill: #ffd84d; fill-opacity: .5; } .lant { fill: none; stroke: #2f3437; stroke-width: 11; stroke-dasharray: 13 7; }
+.sasiu-motor { stroke: #2f7fc1; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; fill: none; } .pinion { fill: #7b8a90; stroke: #4b585e; stroke-width: 5; } .sant { stroke: #dcbf90; stroke-width: 34; stroke-linecap: round; } .fum { fill: #8d9ca2; }
+#manivela, #bujia, #maneta { cursor: pointer; }

@@ -14,7 +14,7 @@ export function bucata(tip, fel) {
   return `<path class="asfalt-margine" d="${d(0)}"/><path class="asfalt" d="${d(0)}"/><path class="asfalt-linie" d="${d(0)}"/>`;
 }
 
-const bariera = (x, y, s) => `<g transform="translate(${x} ${y})"><circle class="stalp" r="9"/><g class="brat"><path class="bariera" d="M0 0V${66 * s}"/><path class="bariera-dungi" d="M0 ${8 * s}V${62 * s}"/></g></g>`;
+const bariera = (x, y, s) => `<g transform="translate(${x} ${y})"><path class="stalp-brat" d="M-17 ${-15 * s}H17"/><circle class="lumina-rosie" cx="-17" cy="${-15 * s}" r="9"/><circle class="lumina-rosie" cx="17" cy="${-15 * s}" r="9"/><circle class="stalp" r="9"/><g class="brat"><path class="bariera" d="M0 0V${66 * s}"/><path class="bariera-dungi" d="M0 ${8 * s}V${62 * s}"/></g></g>`;
 // Drumul peste șine, cu scânduri între ele și câte o barieră de fiecare parte.
 export const TRECERE = `${bucata('strada', 'drept')}<path class="scandura" d="M0 -40V40"/><path class="sina" d="M-20 -70V70M20 -70V70"/>${bariera(-54, -40, 1)}${bariera(54, 40, -1)}`;
 

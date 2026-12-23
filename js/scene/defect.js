@@ -5,6 +5,8 @@ import { MASINA, desenRoata } from './roti.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
+import { atingeri } from '../viu.js';
+import { REPARATII, BEC, BIDON, POMPA } from '../reparatii.js';
 import * as sunet from '../sunet.js';
 
 const MIJLOC = 500, AX = 150, RAZA = 62, TAVI = [270, 566, 862], TAVA_Y = 632;
@@ -12,9 +14,9 @@ const LASATA = 18; // cât coboară axul când cauciucul e dezumflat
 const LUPA = { x: 850, y: 208 }; // ce se vede sub capotă
 
 const PIESE = {
-  roata: { desen: `<g transform="translate(0 6)">${desenRoata('rotunda')}</g>`, loc: { x: MIJLOC + AX, y: DRUM - RAZA } },
-  bec: { desen: '<circle class="bec-sticla" cy="-14" r="42"/><path class="fir" d="M-14 16 L-12 -14 L-4 -4 L4 -14 L12 -4 L14 16"/><path class="bec-soclu" d="M-20 26H20V56Q0 70 -20 56Z"/><path class="fir" d="M-20 36H20M-20 47H20"/>', loc: { x: MIJLOC + 226, y: DRUM - RAZA - 40 } },
-  apa: { desen: '<path class="bidon" d="M-46 -34 Q-46 -46 -34 -46 H8 L22 -62 H42 V-40 L50 -28 V56 Q50 68 38 68 H-34 Q-46 68 -46 56Z"/><path class="bidon-gol" d="M-30 -30 H0 V-14 H-30Z"/><path class="picatura" d="M2 -4 Q26 26 2 40 Q-22 26 2 -4Z"/>', loc: { x: LUPA.x + 62, y: LUPA.y } },
+  roata: { desen: POMPA, loc: { x: MIJLOC + AX, y: DRUM - RAZA } },
+  bec: { desen: BEC, loc: { x: MIJLOC + 226, y: DRUM - RAZA - 40 } },
+  apa: { desen: BIDON, loc: { x: LUPA.x + 62, y: LUPA.y } },
   baterie: { desen: '<path class="borna" d="M-46 -44H-22V-30H-46ZM22 -44H46V-30H22Z"/><rect class="baterie" x="-68" y="-32" width="136" height="88" rx="12"/><path class="semn" d="M-48 12H-20M20 12H48M34 -2V26"/>', loc: { x: LUPA.x - 58, y: LUPA.y - 20 } },
 };
 const DEFECTE = ['roata', 'apa', 'bec', 'baterie'];
@@ -26,16 +28,20 @@ const SUB_CAPOTA = `<g id="lupa"><path class="lupa-raza" d="M${MIJLOC + 170} ${D
     <rect class="radiator" x="46" y="-46" width="44" height="124" rx="8"/><rect id="nivel" class="apa" x="52" y="-40" width="32" height="112" rx="4"/><path class="motor-linii" d="M52 -18H84M52 4H84M52 26H84M52 48H84"/>
     <path class="borna" d="M-88 -58H-74V-48H-88ZM-42 -58H-28V-48H-42Z"/><rect class="baterie" x="-100" y="-50" width="84" height="56" rx="8"/>
     <g id="liniute">${[0, 1, 2, 3].map((i) => `<rect x="${-92 + i * 18}" y="-40" width="13" height="36" rx="3"/>`).join('')}</g>
-    <circle class="lupa-rama" r="126"/></g></g>`;
+    <path id="circuit" class="circuit" d="M68 -30V72H-26V42H68V-30"/><circle class="lupa-rama" r="126"/></g></g>`;
 
-// Cauciucul stă turtit pe drum, la RAZA − LASATA sub ax.
-const PANA = `<path class="cauciuc" d="M-60 44Q-76 34 -59 18A62 62 0 1 1 59 18Q76 34 60 44Z"/>${desenRoata('rotunda').replace(/<circle class="cauciuc"[^>]*>/, '')}`;
+// Roata cu pană: cauciucul e tăiat de drum la 62 − 18p sub ax și se umflă pe margini.
+const ROATA_MOALE = `<path id="moale" class="cauciuc" stroke-width="1"/><ellipse id="burta" class="cauciuc"/>${desenRoata('rotunda').replace(/<circle class="cauciuc"[^>]*>/, '')}`;
+function moale(p) {
+  const h = RAZA - LASATA * p, c = Math.sqrt(RAZA * RAZA - h * h);
+  return { d: `M${-c} ${h}A${RAZA} ${RAZA} 0 1 1 ${c} ${h}Z`, rx: c + 20 * p, ry: 14 * p, cy: h - 14 * p };
+}
 
 let indiciu = null;
 
 export default {
   id: 'defect',
-  replici: ['defect-cere', 'defect-altceva', 'defect-gata', ...DEFECTE.map((d) => `defect-${d}`)],
+  replici: ['defect-cere', 'defect-altceva', 'defect-gata', ...DEFECTE.flatMap((d) => [`defect-${d}`, REPARATII[d].cere])],
 
   urmatorul(loc) {
     const runda = (loc?.runda ?? 0) + 1;
@@ -48,12 +54,12 @@ export default {
     const oferta = amesteca([defect, ...amesteca(Object.keys(PIESE).filter((p) => p !== defect)).slice(0, 2)]);
     svg.innerHTML = `${FUNDAL}<rect id="noapte" x="-2000" y="-1500" width="5200" height="2044"/>
       <path id="raza" class="raza" d="M236 -46 L820 -110 V62 H400Z"/>${MASINA}${SUB_CAPOTA}<g id="abur">${[0, 1, 2, 3].map(() => '<circle class="abur" r="20"/>').join('')}</g>
-      ${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}
-      <g id="piesele">${oferta.map((p) => `<g class="piesa" data-piesa="${p}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${PIESE[p].desen}</g>`).join('')}</g>${MANA}`;
+      <g id="tavile">${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}</g>
+      <g id="piesele">${oferta.map((p) => `<g class="piesa" data-piesa="${p}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${PIESE[p].desen}</g>`).join('')}</g><g id="lucru"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     const lista = [...$('#piesele').children].map((el, i) => ({ el, piesa: oferta[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
     const poz = { x: -340, y: DRUM - RAZA, rot: 0, grade: 0, pana: 0 };
-    let stare = 'vine';
+    let stare = 'vine', reparatie = null;
 
     $('#osii').style.display = 'none';
     for (const id of ['#roata-spate', '#roata-fata']) $(id).innerHTML = desenRoata('rotunda');
@@ -68,11 +74,16 @@ export default {
       $('#raza').setAttribute('transform', `translate(${poz.x} ${poz.y})`);
       $('#roata-spate').setAttribute('transform', `translate(${-AX} 0) rotate(${poz.grade})`);
       $('#roata-fata').setAttribute('transform', `translate(${AX} 0) rotate(${poz.pana ? -rot : poz.grade})`);
+      if ($('#moale')) {
+        const m = moale(Math.max(0, poz.pana));
+        $('#moale').setAttribute('d', m.d);
+        for (const a of ['rx', 'ry', 'cy']) $('#burta').setAttribute(a, Math.max(0, m[a]));
+      }
     }
     function mergi(x, altele) {
       const x0 = poz.x, g0 = poz.grade;
       sunet.vruum();
-      gsap.to(poz, { x, ...altele, onUpdate() { poz.grade = g0 + (((poz.x - x0) / RAZA) * 180) / Math.PI; aseaza(); } });
+      gsap.to(poz, { x, ...altele, onUpdate() { poz.grade = g0 + (((poz.x - x0) / RAZA) * 180) / Math.PI; aseaza(); sunet.bucla('motor', 0.5); } });
     }
     const tremura = () => gsap.fromTo(poz, { rot: -0.8 }, { rot: 0.8, duration: 0.07, repeat: 9, yoyo: true, onUpdate: aseaza, onComplete() { poz.rot = 0; aseaza(); } });
 
@@ -84,22 +95,15 @@ export default {
     }
 
     const strica = {
-      roata() { sunet.fas(); $('#roata-fata').innerHTML = PANA; gsap.to(poz, { pana: 1, duration: 0.7, ease: 'bounce.out', onUpdate: aseaza }); },
-      apa() { sunet.fas(); gsap.to('#nivel', { scaleY: 0.06, transformOrigin: '50% 100%', duration: 0.8 }); abureste(); },
+      roata() { sunet.fas(); $('#roata-fata').innerHTML = ROATA_MOALE; gsap.to(poz, { pana: 1, duration: 0.7, ease: 'bounce.out', onUpdate: aseaza }); },
+      apa() { sunet.fas(); gsap.to('#nivel', { scaleY: 0.06, transformOrigin: '50% 100%', duration: 0.8 }); gsap.to('#lupa .motor', { fill: '#ef5a3c', duration: 0.8 }); abureste(); },
       bec() { gsap.timeline().to('#raza', { autoAlpha: 0, duration: 0.08, repeat: 4, yoyo: true }).set('#raza', { autoAlpha: 0 }).call(sunet.buf); $('#masina .far').classList.add('stins'); },
       baterie() { sunet.tuse(); tremura(); $('#masina .far').classList.add('stins'); $('#liniute').classList.add('goala'); gsap.fromTo('#liniute rect:first-child', { opacity: 1 }, { opacity: 0.15, duration: 0.5, repeat: -1, yoyo: true }); },
     };
-    const repara = {
-      roata() { $('#roata-fata').innerHTML = desenRoata('rotunda'); gsap.to(poz, { pana: 0, duration: 0.5, ease: 'back.out(2)', onUpdate: aseaza }); },
-      apa() { gsap.to('#nivel', { scaleY: 1, duration: 0.9 }); gsap.killTweensOf('#abur circle'); gsap.to('#abur circle', { autoAlpha: 0, duration: 0.3 }); },
-      bec() { $('#masina .far').classList.remove('stins'); gsap.to('#raza', { autoAlpha: 1, duration: 0.2 }); },
-      baterie() { $('#masina .far').classList.remove('stins'); $('#liniute').classList.remove('goala'); gsap.killTweensOf('#liniute rect'); gsap.set('#liniute rect', { opacity: 1 }); },
-    };
-
     indiciu = creeazaIndiciu({
       repeta: voce.repeta,
       ascunde: ascundeMana,
-      arata: () => arataMana(lista[Math.floor(Math.random() * 3)].acasa, { x: MIJLOC + 60, y: DRUM - 110 }),
+      arata: () => (reparatie ? reparatie.arata() : arataMana(lista[Math.floor(Math.random() * 3)].acasa, { x: MIJLOC + 60, y: DRUM - 110 })),
     });
     svg.onpointerdown = () => indiciu.atins();
 
@@ -115,10 +119,10 @@ export default {
       indiciu.opreste();
       const bine = p.piesa === defect;
       gsap.timeline()
-        .to(p.el, { ...PIESE[p.piesa].loc, scale: p.piesa === 'roata' ? 1 : 0.6, duration: 0.45, ease: 'power2.out' })
+        .to(p.el, { ...PIESE[p.piesa].loc, scale: 0.6, duration: 0.45, ease: 'power2.out' })
         .call(sunet.prinde)
         .to(p.el, { autoAlpha: 0, duration: 0.25 }, '+=0.35')
-        .call(() => { if (bine) reparata(); else totNu(p); });
+        .call(() => { if (bine) cuMana(); else totNu(p); });
     }
 
     function totNu(p) {
@@ -131,10 +135,34 @@ export default {
       gsap.delayedCall(1.4, () => { stare = 'alege'; indiciu.asteapta(); });
     }
 
+    // Piesa e cea bună; acum copilul o pune la treabă.
+    function cuMana() {
+      gsap.to([...lista.map((q) => q.el), '#tavile'], { autoAlpha: 0, duration: 0.25 });
+      // Întâi se răcește: nu deschizi un radiator din care iese abur.
+      gsap.to('#abur', { autoAlpha: 0, duration: 0.6, onComplete: () => gsap.killTweensOf('#abur circle') });
+      gsap.delayedCall(defect === 'apa' ? 0.9 : 0.3, () => {
+        reparatie = REPARATII[defect].fa({
+          svg, lucru: $('#lucru'), poz, aseaza, lupa: LUPA,
+          roata: { x: MIJLOC + AX, y: DRUM - RAZA }, capota: { x: MIJLOC + 120, y: DRUM - RAZA - 88 },
+          activ: () => stare === 'repara', indemn: () => indiciu.atins(), gata: reparata,
+        });
+        gsap.fromTo('#lucru', { opacity: 0 }, { opacity: 1, duration: 0.3 });
+        stare = 'repara';
+        voce.spune(REPARATII[defect].cere);
+        indiciu.asteapta();
+      });
+    }
+
     function reparata() {
-      repara[defect]();
+      if (stare !== 'repara') return;
+      stare = 'reparata';
+      indiciu.opreste();
+      if (defect === 'roata') { poz.pana = 0; $('#roata-fata').innerHTML = desenRoata('rotunda'); }
+      $('#masina .far').classList.remove('stins');
+      if (defect === 'bec') gsap.to('#raza', { autoAlpha: 1, duration: 0.2 });
+      if (defect === 'baterie') { sunet.vruum(); tremura(); }
       mirat(false);
-      gsap.to(lista.map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
+      gsap.to('#lucru', { autoAlpha: 0, duration: 0.4, delay: 1.2 });
       voce.spune(`defect-${defect}`, false);
       gsap.fromTo('#sapca', { y: 0 }, { y: -34, duration: 0.2, yoyo: true, repeat: 3, ease: 'power2.out', delay: 0.4 });
       gsap.delayedCall(0.9, sunet.claxon);
@@ -149,7 +177,11 @@ export default {
     const scena = this;
     piese(svg, lista, { activ: () => stare === 'alege', ridica: sunet.ia, laTinta: ({ y }) => y < DRUM + 20, pus: monteaza });
     // Pentru probe: face singur pasul la care e jocul.
-    this.pas = () => { if (stare === 'alege') monteaza(lista.find((p) => p.piesa === defect)); };
+    this.pas = () => { if (stare === 'repara') reparatie.pas(); else if (stare === 'alege') monteaza(lista.find((p) => p.piesa === defect)); };
+
+    // Atingerea unei părți o și încearcă: farul ars nu clipește, claxonul fără baterie abia se aude.
+    const mort = { far: sunet.clic, claxon: sunet.claxonSlab };
+    atingeri(svg, { activ: () => ['alege', 'repara'].includes(stare), altfel: defect === 'baterie' ? mort : defect === 'bec' ? { far: mort.far } : {} });
 
     aseaza();
     if (defect === 'bec') gsap.set(['#noapte', '#raza'], { autoAlpha: 1 });

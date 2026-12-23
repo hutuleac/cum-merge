@@ -6,6 +6,7 @@ import { piese, apar, punctSvg } from '../atinge.js';
 import { creeazaTragere } from '../tragere.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
+import { jucarie } from '../viu.js';
 import * as sunet from '../sunet.js';
 
 const L = 140, X0 = 146, Y0 = 88; // căsuțele și colțul hărții
@@ -15,6 +16,7 @@ const PAS_VAGON = 86;
 const VITEZA = 230;
 const DINCOLO = 58; // cât intră vehiculul în baltă
 const TAP = 14;
+const ZONA = '<rect class="atins" x="-68" y="-68" width="136" height="136"/>';
 
 let indiciu = null;
 
@@ -39,7 +41,7 @@ export default {
     const sina = harta.sina === null ? '' : `<g transform="translate(${mijloc(harta.sina, 0).x} 0)"><path class="pietris" d="M0 -1500V544"/><path class="traverse" d="M0 -1500V544"/><path class="sina" d="M-20 -1500V544M20 -1500V544"/></g>`;
 
     svg.innerHTML = `<rect class="iarba" x="-2000" y="-1500" width="5200" height="2200"/>${patrate}${sina}
-      ${harta.balta.map(([c, l]) => la(c, l, BALTA)).join('')}${harta.copaci.map(([c, l]) => la(c, l, COPACI)).join('')}
+      ${harta.balta.map(([c, l]) => la(c, l, `<g>${BALTA}</g>${ZONA}`, 'data-viu="rata"')).join('')}${harta.copaci.map(([c, l]) => la(c, l, `<g>${COPACI}</g>${ZONA}`, 'data-viu="copac"')).join('')}${la(harta.final.c, harta.final.l, ZONA, 'data-viu="tinta"')}
       ${la(harta.start.c, harta.start.l, iesire(harta.start.dir, -110))}<g id="capat-final"></g>
       <g id="bucati"></g><g id="loc-liber"><rect class="aici" x="-62" y="-62" width="124" height="124" rx="18"/></g>
       <g id="stropi">${[0, 1, 2, 3, 4, 5].map(() => '<circle class="strop" r="9"/>').join('')}</g>
@@ -56,12 +58,20 @@ export default {
     const lista = [...$('#piesele').children].map((el, i) => ({ el, fel: FELURI[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
     const vagoane = [...$('#vehicul').children];
     const poz = { d: 0, bariera: 0 };
-    let puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', trecut = harta.sina === null, vine = false, indemn = 0;
+    let auzit = 0, puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', trecut = harta.sina === null, vine = false, indemn = 0;
 
     gsap.set(['#mana', '#alegeri', '#stropi circle', '#loc-liber', '#piesele > g'], { autoAlpha: 0 });
     gsap.set('#trenul-mare', { x: harta.sina === null ? 0 : mijloc(harta.sina, 0).x, y: -160, autoAlpha: 0 });
 
+    // Motorul sau aburii se aud după cât a mers vehiculul, nu după cât ține degetul apăsat.
+    function suna() {
+      const mers = Math.abs(poz.d - auzit);
+      if (!eTren) { if (mers > 0.5) sunet.bucla('motor', Math.min(1, mers / 9)); auzit = poz.d; }
+      else if (mers > 44) { sunet.pufait(); if (Math.floor(poz.d / L) !== Math.floor(auzit / L)) sunet.cioc(); auzit = poz.d; }
+    }
+
     function aseaza() {
+      suna();
       vagoane.forEach((el, i) => {
         const p = peHarta(poz.d - i * PAS_VAGON);
         el.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.unghi})`);
@@ -122,7 +132,7 @@ export default {
       gsap.killTweensOf(p.el, 'x,y,scale');
       gsap.set(p.el, { ...p.acasa, scale: 1 });
       puse.push(p.fel);
-      sunet.prinde();
+      sunet.lemn();
       const { fel } = undeDuce(harta, puse);
       if (fel !== 'liber') { stare = 'asteapta'; indiciu.opreste(); }
       deseneaza();
@@ -196,17 +206,23 @@ export default {
       if (trecut) ajuns(); else bariera();
     }
 
+    let auzitTren = 0;
     function bariera() {
       if (vine) return;
       vine = true;
       indiciu.opreste();
       voce.spune('drum-bariera', false);
       sunet.tren();
+      // Clopotul și luminile roșii merg cât bariera e jos.
+      const becuri = svg.querySelectorAll('.lumina-rosie');
+      let bate = 0;
+      const clopot = gsap.to({}, { duration: 0.4, repeat: -1, onRepeat() { sunet.clopot(); bate++; becuri.forEach((b, i) => b.classList.toggle('aprinsa', (i + bate) % 2 === 0)); } });
       gsap.timeline()
         .to(poz, { bariera: 1, duration: 0.6, onUpdate: aseaza })
         .set('#trenul-mare', { y: -120, autoAlpha: 1 })
         .call(sunet.tren, null, '+=0.4')
-        .to('#trenul-mare', { y: 900, duration: 3.2, ease: 'none' })
+        .to('#trenul-mare', { y: 900, duration: 3.2, ease: 'none', onUpdate() { const t = Math.floor(this.progress() * 18); if (t !== auzitTren) { auzitTren = t; sunet.pufait(); } } })
+        .call(() => { clopot.kill(); becuri.forEach((b) => b.classList.remove('aprinsa')); })
         .set('#trenul-mare', { autoAlpha: 0 })
         .to(poz, { bariera: 0, duration: 0.6, onUpdate: aseaza })
         .call(() => { trecut = true; vine = false; voce.spune('drum-condu-masina'); indiciu.asteapta(); });
@@ -271,6 +287,9 @@ export default {
       if (stare !== 'condu' || vine) return;
       dute(limita(), { duration: Math.max(0.3, (limita() - poz.d) / VITEZA), onComplete: laLimita });
     }
+
+    const SUNA = { rata: sunet.mac, copac: sunet.ciripit, tinta: eTren ? sunet.tren : sunet.claxon };
+    svg.querySelectorAll('[data-viu]').forEach((z) => jucarie(z.lastElementChild, z.dataset.viu === 'tinta' ? $('#tinta') : z.firstElementChild, SUNA[z.dataset.viu]));
 
     piese(svg, lista, {
       activ: (p) => stare === 'pune' && oferita(p),

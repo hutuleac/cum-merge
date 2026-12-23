@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { inaltimePiston, timp, rotit, unghiDeget } from '../js/cilindru.js';
+
+const aproape = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+
+test('pistonul e sus la 0°, jos la 180°, iar la 90° îl ține biela', () => {
+  aproape(inaltimePiston(0, 50, 130), 180);
+  aproape(inaltimePiston(180, 50, 130), 80);
+  aproape(inaltimePiston(90, 50, 130), 120); // √(130² − 50²)
+  aproape(inaltimePiston(-90, 50, 130), 120);
+});
+
+test('un ciclu are patru timpi și ține două ture', () => {
+  assert.deepEqual([10, 190, 370, 550, 730].map(timp), [0, 1, 2, 3, 0]);
+  assert.equal(timp(-10), 3);
+});
+
+test('rotirea trece lin peste ±180°', () => {
+  assert.equal(rotit(170, -170), 20);
+  assert.equal(rotit(-170, 170), -20);
+  assert.equal(rotit(10, 40), 30);
+});
+
+test('unghiul degetului pornește de sus, în sensul acelor de ceas', () => {
+  aproape(unghiDeget({ x: 0, y: -10 }, { x: 0, y: 0 }), 0);
+  aproape(unghiDeget({ x: 10, y: 0 }, { x: 0, y: 0 }), 90);
+  aproape(unghiDeget({ x: -10, y: 0 }, { x: 0, y: 0 }), -90);
+});

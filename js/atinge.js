@@ -50,3 +50,27 @@ export function piese(svg, lista, { activ, ridica, laTinta, pus }) {
     for (const tip of ['pointerup', 'pointercancel', 'lostpointercapture']) p.el.addEventListener(tip, lasa);
   }
 }
+
+// Un gest cu un singur deget pe `el`: misca(punct) cât trage, atinge() la o simplă atingere.
+export function gest(svg, el, { activ, incepe, misca, atinge, lasa }) {
+  const tragere = creeazaTragere();
+  let start = null, miscat = false;
+  el.addEventListener('pointerdown', (e) => {
+    if (!activ() || !tragere.incepe(e.pointerId, 0, 0, { x: 0, y: 0 })) return;
+    el.setPointerCapture(e.pointerId);
+    start = { x: e.clientX, y: e.clientY };
+    miscat = false;
+    incepe?.(punctSvg(svg, e.clientX, e.clientY));
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!start || !tragere.muta(e.pointerId, 0, 0)) return;
+    miscat ||= Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP;
+    if (miscat && activ()) misca?.(punctSvg(svg, e.clientX, e.clientY));
+  });
+  const gata = (e) => {
+    if (!tragere.termina(e.pointerId)) return;
+    start = null;
+    if (e.type === 'pointerup' && !miscat && activ()) atinge(); else lasa?.();
+  };
+  for (const tip of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(tip, gata);
+}

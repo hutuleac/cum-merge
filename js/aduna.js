@@ -125,7 +125,7 @@ function scenaDeAdunat(id, vehicule) {
         gsap.to(el, {
           x: l.x, y: l.y, duration: 0.45, ease: 'power2.out',
           onComplete() {
-            sunet.prinde();
+            sunet.pistol();
             l.el.setAttribute('class', 'ocupat');
             if (ultima) dupa(0.6, intreabaTotalul);
           },

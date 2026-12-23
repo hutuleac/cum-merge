@@ -15,7 +15,8 @@ Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu cite
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj | Predicție, cauză și efect |
 | **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, apoi conduce mașina sau trenul | Planificare, orientare |
-| **Ce s-a stricat?** | Vede semnul, alege piesa și repară mașina | Observație, deducție |
+| **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
+| **Cum merge motorul?** | Învârte manivela, dă scânteia, apoi trage maneta | Cauză și efect, mecanisme |
 
 Jocurile se aleg din ecranul de acasă, după desen.
 
@@ -35,7 +36,7 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum` sau `defect` pornește direct o scenă.
+- `?scena=roti`, `cate`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect` sau `motor` pornește direct o scenă.
 - `?proba` arată două butoane: › face pasul curent, » sare la următorul. Pe `localhost` apar mereu.
 - Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost` și pe o tabletă din aceeași rețea Wi-Fi, cu `python3 tools/tableta.py`.
 
