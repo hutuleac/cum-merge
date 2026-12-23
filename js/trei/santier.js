@@ -166,7 +166,7 @@ export const jgheab = (de, la) => {
 
 // ---- degetul ----
 // Piesele se trag pe un plan orizontal la `sus` sau se ating; `perete` (z) le ține în fața zidului, iar `tavan` spune cât de sus ajung. `tinte()` sunt locurile lor; `pus(p, loc)` le primește, cu loc null la atingere.
-export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, tavan = 4, perete, rezerva = 100, aproape = 150 }) {
+export function mutaPiese(L, { piese, tinte, pus, atinsLoc, aleasa, sus = 1, tavan = 4, perete, rezerva = 100, aproape = 150 }) {
   let p = null, start = null;
   const inapoi = (o) => { const d = Math.hypot(o.position.x - o.acasa.x, o.position.z - o.acasa.z); zboara(o, o.acasa, 0.5, Math.min(1.1, d * 0.2)); };
   return {
@@ -187,7 +187,12 @@ export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, tavan = 4, 
       p = start = null;
       if (!o) { const l = !rupt && !miscat && atinsLoc && L.ceAtinge(e, tinte(), aproape); if (l) atinsLoc(l); return; }
       if (rupt) { inapoi(o); return; }
-      if (!miscat) { pus(o, null); return; }
+      if (!miscat) {
+        // Cu o piesă deja aleasă, atingerea e a locului, dacă e mai aproape de el decât de piesa din fața lui.
+        const l = aleasa?.() && L.ceAtinge(e, [o, ...tinte()], aproape, true);
+        if (l && l !== o) atinsLoc(l); else pus(o, null);
+        return;
+      }
       const a = L.peEcran(o), l = tinte().map((q) => { const b = L.peEcran(q); return { q, d: Math.hypot(a.x - b.x, a.y - b.y) }; }).sort((u, v) => u.d - v.d)[0];
       if (l && l.d < aproape) pus(o, l.q); else inapoi(o);
     },

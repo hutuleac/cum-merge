@@ -22,12 +22,14 @@ const tine = (c) => { try { localStorage.setItem(CHEIE, c); } catch { /* fără 
 const W = CASA.l + 0.33, JOS = 0.12, H = STREASINA - 0.12 - JOS;
 
 export function hainaCasei(A) {
-  const { L, scena, bucati, voce } = A, urs = ursul(), puse = [], taie = new T.Plane(V(0, -1, 0), JOS);
+  const { L, scena, bucati, voce, facut } = A, urs = ursul(), puse = [], taie = new T.Plane(V(0, -1, 0), JOS);
   let piese = [], tinte = [], pePus = null, cald = 0, ceas = 0, rola = null, stratul = null, desen = null, facute = null, tras = false;
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte, pus: (p) => pePus(p), sus: 0.8, tavan: 6, perete: 3.4, rezerva: 110, aproape: 330 });
   L.cerul.vreme('frig');
   A.priveste([5.6, 5.6, 25], [0, 3.1, 0.6]);
   scena.add(urs, ...interiorul(false), ...interiorul(true), parchet());
+  // Tencuiala de înăuntru le acoperă, iar becurile stinse ar costa degeaba.
+  for (const o of [facut.tevi, facut.fire, facut.robinet, facut.lampi]) o.visible = false;
   urs.position.set(1.15, ETAJ + 0.25, 1.75);
   const fatada = new T.Group();
   fatada.position.set(0, 3, CASA.a / 2);

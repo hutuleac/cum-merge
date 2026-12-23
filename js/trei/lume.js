@@ -73,8 +73,8 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
     // Umbrele urmăresc acțiunea când scena e mai mare decât ele.
     lumineaza(x, y = 0) { soare.target.position.set(x, y, 0); soare.position.set(x + umbre * 0.58, y + umbre * 1.17, umbre * 0.83); },
     // Primul obiect din listă atins de deget. `rezerva` = cât de departe de el mai socotim atingerea, în unități SVG.
-    ceAtinge(e, obiecte, rezerva = 0) {
-      const r = spre(e), direct = obiecte.map((o) => ({ o, d: r.intersectObject(o, true)[0]?.distance ?? Infinity })).sort((a, b) => a.d - b.d)[0];
+    ceAtinge(e, obiecte, rezerva = 0, dupaMijloc = false) {
+      const r = spre(e), direct = !dupaMijloc && obiecte.map((o) => ({ o, d: r.intersectObject(o, true)[0]?.distance ?? Infinity })).sort((a, b) => a.d - b.d)[0];
       if (direct && direct.d < Infinity) return direct.o;
       const p = punctSvg(svg, e.clientX, e.clientY);
       const langa = obiecte.map((o) => { const q = this.peEcran(o); return { o, d: Math.hypot(q.x - p.x, q.y - p.y) }; }).sort((a, b) => a.d - b.d)[0];
