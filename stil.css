@@ -198,3 +198,9 @@ svg { display: block; }
 #manivela, #bujia, #maneta { cursor: pointer; }
 .jet.benzina { fill: none; stroke: #ef7d22; } .umbra-piesa { opacity: .22; pointer-events: none; } #pregatire { cursor: pointer; } .bujia { cursor: pointer; }
 .arbore { stroke: #4b585e; stroke-width: 24; stroke-linecap: round; } .fus { fill: #ffd84d; stroke: #23404a; stroke-width: 5; } rect.carter { stroke-width: 8; } .deal-verde { fill: #8ccf9b; } .deal-drum { fill: none; stroke: #59656b; stroke-width: 14; } #transmisia .lant { stroke: #dfe6e8; stroke-width: 8; }
+
+/* Cerința desenată */
+#balon { pointer-events: none; } .balon-fond { fill: #fff; stroke: #23404a; stroke-width: 4; }
+.balon-sageata { fill: none; stroke: #23404a; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.balon-gol { fill: #fff3b8; stroke: #23606b; stroke-width: 4; stroke-dasharray: 8 7; } .balon-plin { fill: #2f3437; } .balon-sasiu { fill: #8fb9c9; }
+.balon-val { fill: none; stroke: #e2402f; stroke-width: 7; stroke-linecap: round; }

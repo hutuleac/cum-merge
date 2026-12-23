@@ -40,6 +40,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
 | `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
+| `js/cerinte.js` | cerința ca desen, în balonul de sus; id-uri ca replicile, apare singură la `voce.spune(id)` |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
 | `modele/` | cele trei mașini (GLB, CC BY 4.0) și utilajele (CC0), cu autorii în `SURSE.md` |
@@ -58,7 +59,8 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Răspunsul nu e mereu cel din mijloc.
-- După 6 secunde repetă vocea, după 12 arată mâna. Mâna nu arată răspunsul.
+- Online nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
+- După 6 secunde repetă vocea, după 12 arată mâna; în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
 - Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.

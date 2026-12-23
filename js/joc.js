@@ -1,4 +1,5 @@
-import { arataAcum } from './indiciu.js';
+import { arataAcum, arataDevreme } from './indiciu.js';
+import { arataCerinta, ascundeCerinta } from './cerinte.js';
 import { deblocheaza, opresteBucle, bravo, ia, volum, puneVolumul } from './sunet.js';
 import * as voce from './voce.js';
 import * as progres from './progres.js';
@@ -23,6 +24,12 @@ const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
 const PROBA = cereri.has('proba') || ['localhost', '127.0.0.1'].includes(location.hostname);
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
+// Cerința se aude (dacă există voce) și se vede. Reacțiile doar se aud.
+let ceruta = null;
+const replici = {
+  spune(id, cerinta = true) { voce.spune(id, cerinta); if (cerinta) { ceruta = id; arataCerinta(svg, id); } },
+  repeta() { voce.repeta(); if (scena && ceruta) arataCerinta(svg, ceruta); },
+};
 let scena = null, runda = 0, ajutat = 0, ceas = null, ascunde = null;
 
 // Oprește indiciile și toate animațiile și replicile programate.
@@ -43,7 +50,9 @@ function porneste(aleasa, r) {
   $('repeta').classList.remove('mic');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
   ajutat = 0;
-  scena.porneste(svg, { voce, runda, gata, acasa });
+  ceruta = null;
+  arataDevreme(runda === 0);
+  scena.porneste(svg, { voce: replici, runda, gata, acasa });
 }
 
 // O rundă terminată o pornește pe următoarea. Ultima e final adevărat: ne întoarcem acasă și nimic nu pornește singur.
@@ -96,7 +105,7 @@ $('ajutor').addEventListener('pointerup', () => {
   voce.spune(`ajutor-${scena.id}`, false);
   arataAcum();
 });
-svg.addEventListener('pointerdown', () => { ajutat = 0; }, true);
+svg.addEventListener('pointerdown', () => { ajutat = 0; ascundeCerinta(svg); }, true);
 $('sari').addEventListener('pointerup', () => {
   if (!scena) return;
   if (runda + 1 < scena.runde) porneste(scena, runda + 1); else acasa();
@@ -141,7 +150,7 @@ arataVolumul(volum());
 $('repeta').addEventListener('pointerup', async () => {
   tineVolumul();
   await deblocheaza();
-  voce.repeta();
+  replici.repeta();
 });
 const dupaDeget = (e) => { const r = $('volum').getBoundingClientRect(), m = 26; arataVolumul(puneVolumul(Math.max(0, Math.min(1, (r.bottom - m - e.clientY) / (r.height - 2 * m))))); tineVolumul(); };
 $('volum').addEventListener('pointerdown', (e) => { $('volum').setPointerCapture(e.pointerId); dupaDeget(e); });
