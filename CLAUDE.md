@@ -27,7 +27,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
-| `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js`, `date.js` (calcule, testate) |
+| `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js`, `caroserie.js` (suprafața caroseriei și ce se așază pe ea, testate), `date.js` (calcule, testate) |
 | `js/runde.js` | bulinele cu rundele unui joc |
 | `js/motor-cilindri.js`, `js/motor-deal.js` | rundele 4–6 din `motor` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
@@ -52,6 +52,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - După 6 secunde repetă vocea, după 12 arată mâna. Mâna nu arată răspunsul.
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
+- Butonul cu trei bare schimbă volumul (tare, încet, mut), oriunde, și se ține minte. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată.
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
 - Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.
@@ -75,6 +76,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
 - Un singur deget: rotire prin tragere sau atingere. Camera se apropie singură.
 - Mașinile seamănă după siluetă, fără sigle și nume de mărci.
+- Caroseria se face din secțiuni (`caroserie()`), nu dintr-o siluetă extrudată. Farurile, geamurile și îmbinările se pun cu `asaza()`, care le lipește de suprafață; puse „din ochi” se îngroapă în ea.
 
 ## Verificare înainte de push
 

@@ -1,5 +1,5 @@
 import { arataAcum } from './indiciu.js';
-import { deblocheaza, opresteBucle, bravo } from './sunet.js';
+import { deblocheaza, opresteBucle, bravo, ia, volum, schimbaVolumul } from './sunet.js';
 import * as voce from './voce.js';
 import * as progres from './progres.js';
 import { arataRunde } from './runde.js';
@@ -128,6 +128,14 @@ for (const tip of ['pointerup', 'pointercancel', 'pointerleave']) $('reset').add
 $('repeta').addEventListener('pointerup', async () => {
   await deblocheaza();
   voce.repeta();
+});
+// Tare, încet, mut, apoi iar tare. Se aude pe loc cât de tare a rămas.
+const arataVolumul = (v) => { $('volum').dataset.volum = v; $('volum').setAttribute('aria-label', `Sunet: ${['tare', 'încet', 'oprit'][v]}`); };
+arataVolumul(volum());
+$('volum').addEventListener('pointerup', async () => {
+  arataVolumul(schimbaVolumul());
+  await deblocheaza();
+  ia();
 });
 // Repornește sunetul după blocarea ecranului, la orice ridicare de deget.
 addEventListener('pointerup', () => { if (scena) deblocheaza(); }, true);
