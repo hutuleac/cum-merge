@@ -2,7 +2,7 @@
 import { variante } from '../logica.js';
 import { VEHICULE, oferta, locuri, celMaiAproape } from '../vehicule.js';
 import { desenVehicul, roataSus } from '../desen-sus.js';
-import { CX, CY, LAZI, LADA_Y, RANDURI, PODEA, BANC, NUMERE, REPLICI_PLECARE, lada, parcheaza, aduLaMijloc, pleaca } from '../atelier.js';
+import { CX, CY, LAZI, LADA_Y, RANDURI, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, lada, alegeTotalul, parcheaza, aduLaMijloc, pleaca } from '../atelier.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA } from '../desen.js';
@@ -18,7 +18,7 @@ export default {
     'cate-alege', 'cate-numara', 'cate-parte', 'cate-unde-3', 'cate-unde-4', 'cate-unde-5',
     'cate-lipsa-una', 'cate-lipsa', 'cate-plus-una', 'cate-plus', 'cate-din-nou', 'cate-toate', 'cate-cealalta',
     'cate-suma-3', 'cate-suma-4', 'cate-suma-5',
-    ...REPLICI_PLECARE, ...NUMERE,
+    ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE,
   ],
 
   // Pentru probe: vehiculul următor, din toate zece.
@@ -36,7 +36,7 @@ export default {
     const aseaza = () => $('#vehicul').setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
 
     let stare = '';     // alege-vehicul → numara → alege-lada → completeaza → pleaca
-    let v, toate, active, n, inDouaParti, gresite, lazi, asezate, rezerva;
+    let v, toate, active, n, inDouaParti, gresite, lazi, asezate, rezerva, raspundeTotalul;
 
     gsap.set('#mana', { autoAlpha: 0 });
     indiciu = creeazaIndiciu({
@@ -52,7 +52,7 @@ export default {
           return;
         }
         const puncte = stare === 'alege-vehicul' ? [[CX, RANDURI[1] + 40]]
-          : stare === 'alege-lada' ? LAZI.map((x) => [x, LADA_Y + 40]) // toate trei: nu arată răspunsul
+          : stare === 'alege-lada' || stare === 'alege-total' ? LAZI.map((x) => [x, LADA_Y + 40]) // toate trei: nu arată răspunsul
             : active.filter((l) => !l.facut).slice(0, 1).map((l) => [CX + l.x, CY + l.y + 30]);
         for (const [x, y] of puncte) tl.set('#mana', { x, y }).to('#mana', { autoAlpha: 1, duration: 0.2 }).to('#mana', apasa).to('#mana', { autoAlpha: 0, duration: 0.2 }, '+=0.2');
       },
@@ -146,14 +146,18 @@ export default {
       gsap.killTweensOf(p.el);
       p.el.style.display = 'none';
       l.facut = active.filter((a) => a.facut).length + 1;
-      const total = n + l.facut;
       const ultima = l.facut === n;
       if (ultima) { stare = 'asteapta'; indiciu.opreste(); }
       zboara(de.x, l, 0, de.y).then(() => {
         l.el.setAttribute('class', 'ocupat');
-        arataTotal(total);
-        spune(`nr-${total}`);
-        if (ultima) dupa(1, () => { spune(`cate-suma-${n}`); dupa(2.6, iesire); });
+        if (ultima) dupa(0.6, intreabaTotalul);
+      });
+    }
+
+    function intreabaTotalul() {
+      stare = 'alege-total';
+      raspundeTotalul = alegeTotalul(svg, toate.map((l) => ({ x: l.x, y: l.y, cate: 1 })), {
+        voce, indiciu, corect: () => { stare = 'asteapta'; dupa(0.5, () => { spune(`cate-suma-${n}`); dupa(2.6, iesire); }); },
       });
     }
 
@@ -274,6 +278,7 @@ export default {
       if (stare === 'alege-vehicul') svg.querySelector('.rand').dispatchEvent(new Event('pointerdown'));
       else if (stare === 'numara') active.filter((l) => !l.facut).forEach(atinsLoc);
       else if (stare === 'alege-lada') raspuns(lazi.find((p) => p.cifra === n));
+      else if (stare === 'alege-total') raspundeTotalul();
       else if (stare === 'completeaza') active.filter((l) => !l.facut).forEach(atinsLoc);
     };
 

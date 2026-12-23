@@ -68,3 +68,21 @@ test('variantele: trei cifre vecine, una singură corectă, răspunsul nu e mere
 test('variantele pentru 2 rămân cifre cunoscute', () => {
   assert.deepEqual([...variante(2)].sort(), [2, 3, 4]);
 });
+
+test('variantele pentru total: cifre vecine între 4 și 12, răspunsul nu e mereu la mijloc', () => {
+  let s = 5;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (const n of [6, 8, 10]) {
+    const locuri = [0, 0, 0], ranguri = new Set();
+    for (let i = 0; i < 3000; i++) {
+      const v = variante(n, rnd, 4, 12);
+      const o = [...v].sort((a, b) => a - b);
+      assert.deepEqual(o, [o[0], o[0] + 1, o[0] + 2]);
+      assert.ok(o[0] >= 4 && o[2] <= 12);
+      locuri[v.indexOf(n)]++;
+      ranguri.add(o.indexOf(n));
+    }
+    for (const k of locuri) assert.ok(k > 900 && k < 1100, `poziții: ${locuri}`);
+    assert.equal(ranguri.size, 3);
+  }
+});

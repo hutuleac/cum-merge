@@ -91,4 +91,5 @@ svg { display: block; }
 
 /* „Osia care se ridică” */
 .nervuri { fill: none; stroke: #000; stroke-opacity: .18; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.disc ~ .cifra.mica { font-size: 36px; }
 .disc { fill: #ffd84d; stroke: #23404a; stroke-width: 4; }

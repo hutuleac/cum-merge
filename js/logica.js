@@ -25,9 +25,9 @@ export function amesteca(lista, rnd = Math.random) {
   return a;
 }
 
-// Trei cifre vecine, între 2 și 6, care îl conțin pe n (3–5), în ordine amestecată.
-export function variante(n, rnd = Math.random) {
-  const prime = [n - 2, n - 1, n].filter((a) => a >= 2 && a + 2 <= 6);
+// Trei cifre vecine, între min și max, care îl conțin pe n, în ordine amestecată.
+export function variante(n, rnd = Math.random, min = 2, max = 6) {
+  const prime = [n - 2, n - 1, n].filter((a) => a >= min && a + 2 <= max);
   const a = prime[Math.floor(rnd() * prime.length)];
   return amesteca([a, a + 1, a + 2], rnd);
 }
