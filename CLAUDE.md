@@ -52,7 +52,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - După 6 secunde repetă vocea, după 12 arată mâna. Mâna nu arată răspunsul.
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
-- Butonul cu trei bare schimbă volumul (tare, încet, mut), oriunde, și se ține minte. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
+- Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată.
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
 - Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.
@@ -71,10 +71,12 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 ## 3D
 
-- `lib/three.min.js` e three.js 0.188.0 (MIT), redus la ce folosim. Ca să adaugi o clasă, exporteaz-o dintr-un fișier mic și refă pachetul: `npx esbuild intrare.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.min.js`.
+- `lib/three.min.js` e three.js 0.188.0 (MIT), redus la ce folosim. Ca să adaugi o clasă, exporteaz-o dintr-un fișier mic (împreună cu toate cele de acum, plus `RoundedBoxGeometry` și `mergeGeometries` din `three/addons`) și refă pachetul: `npx esbuild intrare.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.min.js`.
 - Se încarcă abia când e ales jocul. Scena din `js/scene/` nu importă three.js direct: testele o deschid în Node.
 - Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
 - Un singur deget: rotire prin tragere sau atingere. Camera se apropie singură.
+- O mașină sau un motor trece prin `topeste()`, care lipește piesele pe materiale; altfel iPad-ul desenează sute de bucăți. Ce se învârte (`userData.invarte`, `roata`) rămâne separat.
+- Metalul turnat, periat și lacul sunt în `M` (`unelte.js`), cu granulație calculată, fără fișiere.
 - Mașinile seamănă după siluetă, fără sigle și nume de mărci.
 - Caroseria se face din secțiuni (`caroserie()`), nu dintr-o siluetă extrudată. Farurile, geamurile și îmbinările se pun cu `asaza()`, care le lipește de suprafață; puse „din ochi” se îngroapă în ea.
 

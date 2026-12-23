@@ -1,5 +1,5 @@
 // Trei mașini recognoscibile după siluetă. Fără sigle și nume de mărci. Botul e spre +x.
-import { M, cutie, cilindru, inel, grup, profil, corp, sir, suprafata } from './unelte.js';
+import { M, cutie, cilindru, inel, grup, profil, corp, sir, suprafata, topeste } from './unelte.js';
 import { caroserie, curba, asaza, patru, intre, oval, cerc, linie } from './caroserie.js';
 import * as T from '../../lib/three.min.js';
 
@@ -50,7 +50,7 @@ function sport() {
   const C = jos.vopsea, K = sus.vopsea;
   const g0 = curba([[-1.02, 0.94], [-0.8, 0.905], [0.52, 0.875]]), g1 = curba([[-1.02, 0.95], [-0.75, 1.03], [-0.35, 1.095], [0, 1.105], [0.2, 1.065], [0.52, 0.885]]);
   const parti = LATERALE.flatMap((d) => [
-    pe(K, d, intre(-1.02, 0.52, g0, g1), M.sticla, 0.007, 30, 5),
+    pe(K, d, intre(-1.02, 0.52, g0, g1), M.lucios, 0.007, 30, 5),
     pe(K, d, linie([[-0.42, 0.89], [-0.46, 1.085]], 0.035), v, 0.012, 6, 1),
     pe(C, d, linie([[0.56, 0.7], [0.58, 0.5], [0.5, 0.25], [-0.36, 0.25], [-0.5, 0.45], [-0.45, 0.7]], 0.011), M.negru, 0.003, 40, 1),
     pe(C, d, patru([-0.36, 0.665], [-0.17, 0.665], [-0.17, 0.695], [-0.36, 0.695]), M.crom, 0.014, 4, 2),
@@ -58,15 +58,15 @@ function sport() {
   ]);
   const fata = oglinda((s, og) => [
     pe(C, '+x', og(oval(0.565, 0.6, 0.125, 0.113)), M.negru, 0.004, 32, 4),
-    pe(C, '+x', og(oval(0.565, 0.6, 0.112, 0.101)), M.far, 0.016, 32, 5),
+    pe(C, '+x', og(oval(0.565, 0.6, 0.112, 0.101)), M.oglinda, 0.016, 32, 5),
     ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => pe(C, '+x', og(oval(0.565 + a * 0.045, 0.6 + b * 0.04, 0.026, 0.022)), M.lumina, 0.021, 14, 2)),
     pe(C, '+x', og(patru([0.36, 0.23], [0.6, 0.25], [0.6, 0.36], [0.4, 0.33])), M.negru),
     pe(C, '+x', og(linie([[0.4, 0.385], [0.6, 0.405]], 0.022)), M.lumina, 0.008, 8, 1),
     pe(C, '-x', og(patru([0.4, 0.3], [0.62, 0.32], [0.62, 0.38], [0.44, 0.36])), M.negru),
   ]);
   return grup(suprafata(C, v), suprafata(jos.burta, M.burta), suprafata(K, v), parti, fata,
-    pe(K, '+x', patru([-0.57, 0.88], [0.57, 0.88], [0.47, 1.13], [-0.47, 1.13]), M.sticla, 0.007, 20, 10),
-    pe(K, '+y', patru([-0.58, -0.44], [-0.58, 0.44], [-1.2, 0.38], [-1.2, -0.38]), M.sticla, 0.007, 14, 12),
+    pe(K, '+x', patru([-0.57, 0.88], [0.57, 0.88], [0.47, 1.13], [-0.47, 1.13]), M.lucios, 0.007, 20, 10),
+    pe(K, '+y', patru([-0.58, -0.44], [-0.58, 0.44], [-1.2, 0.38], [-1.2, -0.38]), M.lucios, 0.007, 14, 12),
     sir(6, (i) => pe(K, '+y', linie([[-1.31 - i * 0.05, -0.34], [-1.31 - i * 0.05, 0.34]], 0.024), M.negru, 0.005, 10, 1)),
     pe(C, '+x', patru([-0.3, 0.23], [0.3, 0.23], [0.34, 0.31], [-0.34, 0.31]), M.negru),
     pe(C, '+y', linie([[0.98, -0.42], [1.78, -0.33], [1.78, 0.33], [0.98, 0.42]], 0.01), M.negru, 0.003, 36, 1),
@@ -101,7 +101,7 @@ function berlina() {
   const C = jos.vopsea, K = sus.vopsea;
   const g0 = curba([[-1.3, 1.03], [-1.24, 0.985], [-1.14, 0.915], [-1.05, 0.905], [0.62, 0.885]]), g1 = curba([[-1.3, 1.04], [-1.18, 1.115], [-0.95, 1.185], [-0.4, 1.235], [0, 1.215], [0.2, 1.145], [0.62, 0.895]]);
   const parti = LATERALE.flatMap((d) => [
-    pe(K, d, intre(-1.3, 0.62, g0, g1), M.sticla, 0.007, 44, 5),
+    pe(K, d, intre(-1.3, 0.62, g0, g1), M.lucios, 0.007, 44, 5),
     pe(K, d, linie([[-1.3, 1.035], [-1.14, 0.912], [-1.05, 0.898], [0.62, 0.878]], 0.018), M.crom, 0.011, 36, 1),
     pe(K, d, linie([[-0.31, 0.9], [-0.35, 1.23]], 0.05), M.negru, 0.01, 6, 1),
     pe(C, d, linie([[0.6, 0.83], [0.66, 0.5], [0.6, 0.25], [-0.3, 0.25], [-0.31, 0.83]], 0.01), M.negru, 0.003, 40, 1),
@@ -113,16 +113,16 @@ function berlina() {
     pe(C, '+x', og(patru([0.02, 0.43], [0.24, 0.43], [0.3, 0.655], [0.02, 0.67])), M.crom, 0.012, 8, 8),
     pe(C, '+x', og(patru([0.042, 0.452], [0.225, 0.452], [0.275, 0.635], [0.042, 0.648])), M.negru, 0.018, 8, 8),
     ...sir(5, (i) => pe(C, '+x', og(linie([[0.07 + i * 0.035, 0.46], [0.075 + i * 0.043, 0.632]], 0.009)), M.fier, 0.023, 6, 1)),
-    pe(C, '+x', og(patru([0.34, 0.535], [0.71, 0.555], [0.735, 0.645], [0.33, 0.64])), M.sticla, 0.008, 18, 6),
-    ...[0.44, 0.6].flatMap((z) => [pe(C, '+x', og(cerc(z, 0.592, 0.043, 0.04, 0.3)), M.lumina, 0.013, 24, 1), pe(C, '+x', og(oval(z, 0.592, 0.022, 0.02)), M.far, 0.013, 16, 2)]),
+    pe(C, '+x', og(patru([0.34, 0.535], [0.71, 0.555], [0.735, 0.645], [0.33, 0.64])), M.lucios, 0.008, 18, 6),
+    ...[0.44, 0.6].flatMap((z) => [pe(C, '+x', og(cerc(z, 0.592, 0.043, 0.04, 0.3)), M.lumina, 0.013, 24, 1), pe(C, '+x', og(oval(z, 0.592, 0.022, 0.02)), M.oglinda, 0.013, 16, 2)]),
     pe(C, '+x', og(patru([0.5, 0.25], [0.68, 0.27], [0.68, 0.4], [0.6, 0.38])), M.negru),
     pe(C, '-x', og(patru([0.34, 0.69], [0.74, 0.67], [0.745, 0.83], [0.32, 0.82])), M.stop, 0.009, 18, 6),
     pe(C, '-x', og(linie([[0.38, 0.765], [0.72, 0.755]], 0.012)), M.alb, 0.013, 14, 1),
     cilindru(0.05, 0.14, M.crom, [-1.99, 0.3, s * 0.5], 'x'),
   ]);
   return grup(suprafata(C, v), suprafata(jos.burta, M.burta), suprafata(K, v), parti, fata,
-    pe(K, '+x', patru([-0.64, 0.92], [0.64, 0.92], [0.53, 1.255], [-0.53, 1.255]), M.sticla, 0.007, 20, 10),
-    pe(K, '-x', patru([-0.58, 1.0], [0.58, 1.0], [0.5, 1.22], [-0.5, 1.22]), M.sticla, 0.007, 20, 10),
+    pe(K, '+x', patru([-0.64, 0.92], [0.64, 0.92], [0.53, 1.255], [-0.53, 1.255]), M.lucios, 0.007, 20, 10),
+    pe(K, '-x', patru([-0.58, 1.0], [0.58, 1.0], [0.5, 1.22], [-0.5, 1.22]), M.lucios, 0.007, 20, 10),
     pe(C, '+x', patru([-0.42, 0.25], [0.42, 0.25], [0.46, 0.36], [-0.46, 0.36]), M.negru),
     pe(C, '-x', patru([-0.6, 0.3], [0.6, 0.3], [0.56, 0.38], [-0.56, 0.38]), M.negru),
     pe(C, '-x', patru([-0.22, 0.58], [0.22, 0.58], [0.22, 0.68], [-0.22, 0.68]), M.alb),
@@ -140,6 +140,6 @@ function otel() {
   return grup(caroserie, lateral, parbriz, praguri, cutie(0.04, 0.045, 1.76, M.lumina, [2.28, 0.87, 0]), cutie(0.04, 0.045, 1.76, M.stop, [-2.28, 1.08, 0]), cutie(0.08, 0.2, 1.6, M.negru, [2.22, 0.56, 0]), cutie(0.08, 0.2, 1.6, M.negru, [-2.25, 0.62, 0]), roti(0.45, 0.3, xs, 0.76, 7, M.fier));
 }
 
-export const MODELE = { sport, berlina, otel };
+export const MODELE = Object.fromEntries(Object.entries({ sport, berlina, otel }).map(([id, f]) => [id, () => topeste(f())]));
 // Unde stă motorul în mașina adevărată: în spate, în față, respectiv la osia din spate.
 export const LOC_MOTOR = { sport: [-1.5, 0.6, 0], berlina: [1.35, 0.6, 0], otel: [-1.42, 0.5, 0] };

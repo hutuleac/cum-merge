@@ -21,7 +21,7 @@ function camera() {
 export function creeazaLumea(svg, panza) {
   if (!randare) {
     randare = new T.WebGLRenderer({ canvas: panza, antialias: true });
-    randare.toneMapping = 4; // ACES: metalul luminos nu se arde
+    randare.toneMapping = 7; // neutru: culorile lacului rămân pline, nu se spală spre alb
     randare.toneMappingExposure = 0.95;
     randare.shadowMap.enabled = true;
     const p = new T.PMREMGenerator(randare);
