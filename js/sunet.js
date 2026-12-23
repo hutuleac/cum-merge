@@ -12,20 +12,21 @@ export async function deblocheaza() {
   incarcaMostre();
 }
 
-// Volumul întregului joc, voce și sunete: tare, încet, mut. Se ține minte pe dispozitiv.
-const VOLUME = [1, 0.3, 0], CHEIE = 'cum-merge-volum';
+// Volumul întregului joc, voce și sunete, de la 0 (mut) la 1. Se ține minte pe dispozitiv.
+const CHEIE = 'cum-merge-sunet';
+let nivel = 1, general;
 export function volum(unde = globalThis.localStorage) {
-  try { const v = Number(unde.getItem(CHEIE)); return v in VOLUME ? v : 0; } catch { return treapta; }
+  try { const v = parseFloat(unde.getItem(CHEIE)); return v >= 0 && v <= 1 ? v : 1; } catch { return nivel; }
 }
-let treapta = 0, general;
-export function schimbaVolumul(unde = globalThis.localStorage) {
-  treapta = (volum(unde) + 1) % VOLUME.length;
-  try { unde.setItem(CHEIE, treapta); } catch { /* rămâne doar până la închidere */ }
-  if (ctx) difuzor().gain.setTargetAtTime(VOLUME[treapta], ctx.currentTime, 0.02);
-  return treapta;
+export function puneVolumul(v, unde = globalThis.localStorage) {
+  nivel = v < 0.04 ? 0 : Math.min(1, v);
+  try { unde.setItem(CHEIE, nivel); } catch { /* rămâne doar până la închidere */ }
+  if (ctx) difuzor().gain.setTargetAtTime(taria(nivel), ctx.currentTime, 0.02);
+  return nivel;
 }
+const taria = (v) => v * v; // urechea aude jumătatea abia pe la un sfert din putere
 function difuzor() {
-  if (!general) { general = ctx.createGain(); general.gain.value = VOLUME[volum()]; general.connect(ctx.destination); }
+  if (!general) { general = ctx.createGain(); general.gain.value = taria(volum()); general.connect(ctx.destination); }
   return general;
 }
 

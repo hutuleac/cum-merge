@@ -19,9 +19,11 @@
 <canvas id="trei" hidden></canvas>
 <svg id="scena" viewBox="0 0 1133 744" role="application" aria-label="Atelierul de mașini"></svg>
 
-<button id="repeta" aria-label="Mai spune o dată" hidden>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>
+<button id="repeta" aria-label="Mai spune o dată și arată volumul">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="taie" d="M4 4l16 16"/></svg>
 </button>
+
+<div id="volum" role="slider" tabindex="0" aria-label="Volum" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
 
 <button id="acasa" aria-label="Acasă" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5V14h3v5.5H18V10"/></svg>
@@ -33,10 +35,6 @@
 
 <button id="ajutor" aria-label="Ajutor" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 9a3.8 3.8 0 1 1 5.6 3.4c-1.2.7-1.8 1.3-1.8 2.8M12 19v.1"/></svg>
-</button>
-
-<button id="volum" aria-label="Sunet: tare">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="incet" d="M5 19v-4"/><path class="incet" d="M12 19v-9"/><path class="tare" d="M19 19V5"/><path class="mut" d="M4 4l16 16"/></svg>
 </button>
 
 <button id="sari" aria-label="Sari la runda următoare" hidden>

@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { volum, schimbaVolumul } from '../js/sunet.js';
+import { volum, puneVolumul } from '../js/sunet.js';
 
-test('volumul trece prin tare, încet, mut, apoi iar tare, și se ține minte', () => {
+test('volumul se ține minte, rămâne între 0 și 1, iar aproape de zero înseamnă mut', () => {
   const m = new Map(), c = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) };
-  assert.equal(volum(c), 0);
-  assert.deepEqual([1, 2, 3, 4].map(() => { const v = schimbaVolumul(c); assert.equal(volum(c), v); return v; }), [1, 2, 0, 1]);
-  m.set('cum-merge-volum', 'stricat');
-  assert.equal(volum(c), 0);
+  assert.equal(volum(c), 1);
+  for (const [cerut, ramas] of [[0.5, 0.5], [0.02, 0], [-1, 0], [3, 1]]) { assert.equal(puneVolumul(cerut, c), ramas); assert.equal(volum(c), ramas); }
+  m.set([...m.keys()][0], 'stricat');
+  assert.equal(volum(c), 1);
 });
 
-test('fără memorie pe dispozitiv, butonul tot trece prin toate treptele', () => {
+test('merge și când dispozitivul nu lasă nimic salvat', () => {
   const plina = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
-  const prima = volum(plina);
-  assert.deepEqual([1, 2, 3].map(() => schimbaVolumul(plina)), [1, 2, 3].map((k) => (prima + k) % 3));
+  puneVolumul(0.3, plina);
+  assert.equal(volum(plina), 0.3);
 });

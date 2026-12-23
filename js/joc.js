@@ -1,5 +1,5 @@
 import { arataAcum } from './indiciu.js';
-import { deblocheaza, opresteBucle, bravo, ia, volum, schimbaVolumul } from './sunet.js';
+import { deblocheaza, opresteBucle, bravo, ia, volum, puneVolumul } from './sunet.js';
 import * as voce from './voce.js';
 import * as progres from './progres.js';
 import { arataRunde } from './runde.js';
@@ -38,7 +38,7 @@ function porneste(aleasa, r) {
   runda = r;
   progres.inceputa(scena.id, runda);
   $('proba').hidden = !PROBA;
-  $('repeta').hidden = !voce.ARE_VOCE;
+  $('repeta').classList.remove('mic');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
   ajutat = 0;
   scena.porneste(svg, { voce, runda, gata, acasa });
@@ -55,7 +55,7 @@ function gata() {
 function alegeRunda() {
   opreste();
   voce.taci();
-  $('proba').hidden = $('repeta').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  $('proba').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   arataReset(true);
   arataRunde(svg, { joc: scena.id, total: scena.runde, facute: progres.citeste(scena.id, scena.runde).facute, acum: runda, alege: (r) => porneste(scena, r) });
 }
@@ -64,7 +64,8 @@ function acasa() {
   opreste();
   const venit = !!scena;
   scena = null;
-  $('proba').hidden = $('repeta').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  $('proba').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  $('repeta').classList.add('mic');
   arataReset(true);
   arataAcasa(svg, (id) => {
     const s = SCENE.find((q) => q.id === id);
@@ -125,18 +126,30 @@ $('reset').addEventListener('pointerdown', () => {
   }, 2000);
 });
 for (const tip of ['pointerup', 'pointercancel', 'pointerleave']) $('reset').addEventListener(tip, lasaReset);
+// Difuzorul mare: repetă cerința și arată pentru câteva secunde volumul.
+let inchide = null;
+function arataVolumul(v) {
+  $('volum').style.setProperty('--v', v);
+  $('volum').setAttribute('aria-valuenow', Math.round(v * 100));
+  $('repeta').classList.toggle('mut', !v);
+}
+const ascundeVolumul = () => { clearTimeout(inchide); $('volum').hidden = true; };
+function tineVolumul() { clearTimeout(inchide); $('volum').hidden = false; inchide = setTimeout(ascundeVolumul, 4000); }
+arataVolumul(volum());
 $('repeta').addEventListener('pointerup', async () => {
+  tineVolumul();
   await deblocheaza();
   voce.repeta();
 });
-// Tare, încet, mut, apoi iar tare. Se aude pe loc cât de tare a rămas.
-const arataVolumul = (v) => { $('volum').dataset.volum = v; $('volum').setAttribute('aria-label', `Sunet: ${['tare', 'încet', 'oprit'][v]}`); };
-arataVolumul(volum());
-$('volum').addEventListener('pointerup', async () => {
-  arataVolumul(schimbaVolumul());
-  await deblocheaza();
-  ia();
+const dupaDeget = (e) => { const r = $('volum').getBoundingClientRect(), m = 26; arataVolumul(puneVolumul(Math.max(0, Math.min(1, (r.bottom - m - e.clientY) / (r.height - 2 * m))))); tineVolumul(); };
+$('volum').addEventListener('pointerdown', (e) => { $('volum').setPointerCapture(e.pointerId); dupaDeget(e); });
+$('volum').addEventListener('pointermove', (e) => { if ($('volum').hasPointerCapture(e.pointerId)) dupaDeget(e); });
+$('volum').addEventListener('pointerup', async () => { await deblocheaza(); if (volum()) ia(); });
+$('volum').addEventListener('keydown', (e) => {
+  const pas = { ArrowUp: 0.1, ArrowRight: 0.1, ArrowDown: -0.1, ArrowLeft: -0.1 }[e.key];
+  if (pas) { arataVolumul(puneVolumul(volum() + pas)); tineVolumul(); }
 });
+svg.addEventListener('pointerdown', ascundeVolumul, true);
 // Repornește sunetul după blocarea ecranului, la orice ridicare de deget.
 addEventListener('pointerup', () => { if (scena) deblocheaza(); }, true);
 
