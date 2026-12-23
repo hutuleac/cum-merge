@@ -47,7 +47,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `modele/` | cele trei mașini (GLB, CC BY 4.0) și utilajele (CC0), cu autorii în `SURSE.md` |
 | `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
-O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima duce acasă. O scenă nu pornește singură altă rundă.
+O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima arată bulinele jucate, care sar; de acolo copilul alege. O scenă nu pornește singură altă rundă.
 
 O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json` (inclusiv `ajutor-<id>`), iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului.
 

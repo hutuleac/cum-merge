@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amesteca, coboara, eAcasa, eGata, ruleaza, variante } from '../js/logica.js';
+import { amesteca, coboara, eAcasa, eGata, mersLin, ruleaza, variante } from '../js/logica.js';
 
 const aproape = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
 
@@ -33,7 +33,20 @@ test('scena se termină cu roata rotundă, după o comparație', () => {
   assert.equal(eGata(['rotunda', 'triunghi', 'rotunda']), true);
   assert.equal(eGata(['rotunda', 'rotunda']), true); // fără blocaj
   assert.equal(eGata(['patrata', 'mica'], 'mica'), true);
-  assert.equal(eGata(['ovala'], 'ovala', true), true); // „care sare cel mai tare?” se poate ghici din prima
+  // „Care sare cel mai tare?”: întâi se încearcă toate trei.
+  assert.equal(eGata(['ovala'], 'ovala', 3), false);
+  assert.equal(eGata(['ovala', 'hexagon', 'ovala'], 'ovala', 3), false);
+  assert.equal(eGata(['hexagon', 'patrata', 'ovala'], 'ovala', 3), true);
+  assert.equal(eGata(['ovala', 'hexagon', 'patrata'], 'ovala', 3), false);
+  assert.equal(eGata(['ovala', 'hexagon', 'patrata', 'ovala'], 'ovala', 3), true);
+});
+
+test('mersul are viteză constantă la mijloc și ajunge exact la capăt', () => {
+  aproape(mersLin(0), 0);
+  aproape(mersLin(0.5), 0.5);
+  aproape(mersLin(1), 1);
+  aproape(mersLin(0.3) - mersLin(0.2), mersLin(0.8) - mersLin(0.7));
+  aproape(mersLin(0.12 - 1e-12), mersLin(0.12 + 1e-12)); // fără salt între etape
 });
 
 test('amestecarea păstrează piesele și echilibrează pozițiile', () => {

@@ -51,20 +51,20 @@ function porneste(aleasa, r) {
   scena.porneste(svg, { voce: replici, runda, gata, acasa });
 }
 
-// O rundă terminată o pornește pe următoarea. Ultima e final adevărat: ne întoarcem acasă și nimic nu pornește singur.
+// O rundă terminată o pornește pe următoarea. După ultima, bulinele sar de bucurie și nimic nu pornește singur.
 function gata() {
   progres.terminata(scena.id, runda);
   if (runda + 1 < scena.runde) { porneste(scena, runda + 1); return; }
-  acasa();
+  alegeRunda(true);
   bravo();
 }
 
-function alegeRunda() {
+function alegeRunda(final = false) {
   opreste();
   voce.taci();
   $('proba').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   arataReset(true);
-  arataRunde(svg, { joc: scena.id, total: scena.runde, facute: progres.citeste(scena.id, scena.runde).facute, acum: runda, alege: (r) => porneste(scena, r) });
+  arataRunde(svg, { joc: scena.id, total: scena.runde, facute: progres.citeste(scena.id, scena.runde).facute, acum: final ? -1 : runda, final, alege: (r) => porneste(scena, r) });
 }
 
 function acasa() {
@@ -90,7 +90,7 @@ async function intra(aleasa, r) {
 }
 
 $('acasa').addEventListener('pointerup', acasa);
-$('runde').addEventListener('pointerup', alegeRunda);
+$('runde').addEventListener('pointerup', () => alegeRunda());
 $('pas').addEventListener('click', () => scena?.pas());
 // Ajutorul: întâi explică și arată gestul; la a doua atingere face pasul, ca nimeni să nu rămână blocat.
 $('ajutor').addEventListener('pointerup', () => {
