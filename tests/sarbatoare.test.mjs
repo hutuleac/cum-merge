@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { locul, tasnire, ploaie, baloane, DURATA } from '../js/sarbatoare.js';
+import { locul, tasnire, ploaie, baloane, eBonus, DURATA } from '../js/sarbatoare.js';
 
 const Z = { x0: -80, y0: 0, x1: 1213, y1: 744 };
 
@@ -20,4 +20,13 @@ test('ploaia începe deasupra ecranului și la sfârșit a ieșit toată; baloan
 
 test('confetti pornesc toate din locul atins', () => {
   for (const p of tasnire({ x: 300, y: 400 }, 24)) { const q = locul(p, 0); assert.deepEqual([q.x, q.y], [300, 400]); }
+});
+
+test('bonusul vine rar și niciodată de două ori la rând', () => {
+  assert.equal(eBonus(() => 0.9), false);
+  assert.equal(eBonus(() => 0), true);
+  assert.equal(eBonus(() => 0), false);
+  assert.equal(eBonus(() => 0), true);
+  eBonus(() => 0.9);
+  assert.equal(eBonus(() => 0.2), false);
 });
