@@ -2,7 +2,7 @@
 import { creeazaLumea } from './lume.js';
 import { MASINI, INCLINARE, vedem, spreNoi } from './date.js';
 import { motor, PIESE } from './motoare.js';
-import { MODELE, LOC_MOTOR } from './masini.js';
+import { masina, LOC_MOTOR } from './masini.js';
 import { M, cilindru, grup } from './unelte.js';
 import { amesteca } from '../logica.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -24,7 +24,7 @@ export function porneste(svg, panza, { voce, gata }) {
 
   // ---- mașinile ----
   const masini = amesteca(MASINI).map((d, i) => {
-    const g = grup(MODELE[d.id]()), talpa = cilindru(1.12, 0.1, M.tava, [0, 0.05, 0], 'y', 1.08, 64), tot = grup(talpa, g);
+    const g = grup(masina(d.id)), talpa = cilindru(1.12, 0.1, M.tava, [0, 0.05, 0], 'y', 1.08, 64), tot = grup(talpa, g);
     g.position.y = 0.1;
     g.scale.setScalar(0.5);
     tot.position.set((i - 1) * 2.36, 0, 0.4);

@@ -27,7 +27,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: alegerea vehiculului, întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
-| `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js`, `caroserie.js` (suprafața caroseriei și ce se așază pe ea, testate), `date.js` (calcule, testate) |
+| `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js` (încarcă modelele), `date.js` (calcule, testate) |
 | `js/runde.js` | bulinele cu rundele unui joc |
 | `js/motor-cilindri.js`, `js/motor-deal.js` | rundele 4–6 din `motor` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
@@ -35,6 +35,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
+| `modele/` | cele trei mașini (GLB, CC BY 4.0), cu autorii în `SURSE.md` |
 | `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
 O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima duce acasă. O scenă nu pornește singură altă rundă.
@@ -71,14 +72,14 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 ## 3D
 
-- `lib/three.min.js` e three.js 0.188.0 (MIT), redus la ce folosim. Ca să adaugi o clasă, exporteaz-o dintr-un fișier mic (împreună cu toate cele de acum, plus `RoundedBoxGeometry` și `mergeGeometries` din `three/addons`) și refă pachetul: `npx esbuild intrare.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.min.js`.
+- `lib/three.min.js` e three.js 0.188.0 (MIT), redus la ce folosim. Ca să adaugi o clasă, exporteaz-o dintr-un fișier mic (împreună cu toate cele de acum, plus `RoundedBoxGeometry`, `mergeGeometries`, `GLTFLoader` și `MeshoptDecoder` din `three/addons`) și refă pachetul: `npx esbuild intrare.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.min.js`.
 - Se încarcă abia când e ales jocul. Scena din `js/scene/` nu importă three.js direct: testele o deschid în Node.
 - Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
 - Un singur deget: rotire prin tragere sau atingere. Camera se apropie singură.
 - O mașină sau un motor trece prin `topeste()`, care lipește piesele pe materiale; altfel iPad-ul desenează sute de bucăți. Ce se învârte (`userData.invarte`, `roata`) rămâne separat.
 - Metalul turnat, periat și lacul sunt în `M` (`unelte.js`), cu granulație calculată, fără fișiere.
-- Mașinile seamănă după siluetă, fără sigle și nume de mărci.
-- Caroseria se face din secțiuni (`caroserie()`), nu dintr-o siluetă extrudată. Farurile, geamurile și îmbinările se pun cu `asaza()`, care le lipește de suprafață; puse „din ochi” se îngroapă în ea.
+- Mașinile sunt modele CC BY, fără sigle, autocolante și plăcuțe cu text. Un model nou: bot spre +x, roți pe y = 0, câte un nod pe roată cu `extras.roata` = raza, autorul în `SURSE.md`. Culorile se schimbă în `MATERIALE`, după numele materialului.
+- Nu simplifica tabla unei mașini care are două straturi (lac și ornamente): se străpung și apar pete.
 
 ## Verificare înainte de push
 

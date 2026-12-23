@@ -49,6 +49,8 @@ Fără reclame, fără cont. Progresul se ține doar pe dispozitiv.
 
 Sunetele sunt CC0 sau din domeniul public; sursele sunt în [sunete/SURSE.md](sunete/SURSE.md).
 
+Mașinile din jocul 3D sunt modele CC BY 4.0 făcute de Karol Miklas / Lionsharp Studios, Martin Trafas și PolyDucky, modificate; detalii în [modele/SURSE.md](modele/SURSE.md).
+
 Jocul 3D folosește [three.js](https://threejs.org), licență MIT.
 
 Animațiile folosesc [GSAP](https://gsap.com), sub [licența lui standard](https://gsap.com/standard-license).
