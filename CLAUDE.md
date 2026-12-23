@@ -51,7 +51,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Cel mult 3 variante, cu poziția amestecată. Răspunsul nu e mereu cel din mijloc.
 - După 6 secunde repetă vocea, după 12 arată mâna. Mâna nu arată răspunsul.
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
-- Butonul ↺ de pe ecranul de acasă, ținut două secunde, șterge progresul de la toate jocurile.
+- Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată.
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
 - Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.

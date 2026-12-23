@@ -21,7 +21,7 @@ const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
 const PROBA = cereri.has('proba') || ['localhost', '127.0.0.1'].includes(location.hostname);
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
-let scena = null, runda = 0, ajutat = 0;
+let scena = null, runda = 0, ajutat = 0, ceas = null, ascunde = null;
 
 // Oprește indiciile și toate animațiile și replicile programate.
 function opreste() {
@@ -31,7 +31,7 @@ function opreste() {
 }
 
 function porneste(aleasa, r) {
-  $('reset').hidden = true;
+  arataReset(false);
   opreste();
   svg.replaceChildren();
   scena = aleasa;
@@ -56,6 +56,7 @@ function alegeRunda() {
   opreste();
   voce.taci();
   $('proba').hidden = $('repeta').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  arataReset(true);
   arataRunde(svg, { joc: scena.id, total: scena.runde, facute: progres.citeste(scena.id, scena.runde).facute, acum: runda, alege: (r) => porneste(scena, r) });
 }
 
@@ -64,7 +65,7 @@ function acasa() {
   const venit = !!scena;
   scena = null;
   $('proba').hidden = $('repeta').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
-  $('reset').hidden = false;
+  arataReset(true);
   arataAcasa(svg, (id) => {
     const s = SCENE.find((q) => q.id === id);
     intra(s, progres.citeste(id, s.runde).urmatoarea);
@@ -79,10 +80,6 @@ async function intra(aleasa, r) {
   porneste(aleasa, r);
 }
 
-if (DIRECT) {
-  $('start').hidden = false;
-  $('start').addEventListener('pointerup', () => { $('start').hidden = true; intra(DIRECT, Math.max(0, Math.min(DIRECT.runde, Number(cereri.get('runda')) || 1) - 1)); });
-} else acasa();
 $('acasa').addEventListener('pointerup', acasa);
 $('runde').addEventListener('pointerup', alegeRunda);
 $('pas').addEventListener('click', () => scena?.pas());
@@ -102,16 +99,32 @@ $('sari').addEventListener('pointerup', () => {
   if (runda + 1 < scena.runde) porneste(scena, runda + 1); else acasa();
 });
 // Alt copil, de la zero: trebuie ținut apăsat două secunde, ca un copil să nu șteargă din greșeală.
-let ceas = null, ascunde = null;
-const textReset = $('reset').querySelector('span'), CUM = textReset.textContent;
-const vorbesteReset = (text) => { textReset.textContent = text; $('reset').classList.add('spune'); clearTimeout(ascunde); ascunde = setTimeout(() => $('reset').classList.remove('spune'), 3000); };
+// Pe ecranul de acasă șterge tot; pe ecranul cu buline, doar jocul acela.
+const textReset = $('reset').querySelector('span');
+const lasaReset = () => { clearTimeout(ceas); $('reset').classList.remove('tine'); };
+function vorbesteReset(text) {
+  textReset.textContent = text;
+  $('reset').classList.add('spune');
+  clearTimeout(ascunde);
+  ascunde = setTimeout(() => $('reset').classList.remove('spune'), 3000);
+}
+function arataReset(da) {
+  lasaReset();
+  $('reset').classList.remove('spune');
+  $('reset').hidden = !da;
+}
 $('reset').addEventListener('pointerdown', () => {
-  vorbesteReset(CUM);
+  lasaReset();
+  vorbesteReset(scena ? 'Ține apăsat: jocul acesta o ia de la zero' : 'Ține apăsat: toate jocurile o iau de la zero');
   $('reset').classList.add('tine');
-  clearTimeout(ceas);
-  ceas = setTimeout(() => { progres.sterge(); $('reset').classList.remove('tine'); bravo(); vorbesteReset('Gata, de la zero!'); }, 2000);
+  ceas = setTimeout(() => {
+    if (scena) { progres.stergeJoc(scena.id); runda = 0; alegeRunda(); } else progres.sterge();
+    lasaReset();
+    bravo();
+    vorbesteReset('Gata, de la zero!');
+  }, 2000);
 });
-for (const tip of ['pointerup', 'pointercancel', 'pointerleave']) $('reset').addEventListener(tip, () => { clearTimeout(ceas); $('reset').classList.remove('tine'); });
+for (const tip of ['pointerup', 'pointercancel', 'pointerleave']) $('reset').addEventListener(tip, lasaReset);
 $('repeta').addEventListener('pointerup', async () => {
   await deblocheaza();
   voce.repeta();
@@ -133,3 +146,9 @@ const arataButonul = () => { $('ecran').hidden = !cere || instalat || !!eComplet
 arataButonul();
 $('ecran').addEventListener('click', () => cere.call(radacina));
 for (const tip of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(tip, arataButonul);
+
+// La sfârșit, după ce toate butoanele sunt gata.
+if (DIRECT) {
+  $('start').hidden = false;
+  $('start').addEventListener('pointerup', () => { $('start').hidden = true; intra(DIRECT, Math.max(0, Math.min(DIRECT.runde, Number(cereri.get('runda')) || 1) - 1)); });
+} else acasa();
