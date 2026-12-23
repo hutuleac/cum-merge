@@ -28,6 +28,8 @@
   "cate-tractor": "Vine camionul și o trage!",
   "nr-1": "Unu.", "nr-2": "Doi.", "nr-3": "Trei.", "nr-4": "Patru.", "nr-5": "Cinci.",
   "nr-6": "Șase.", "nr-7": "Șapte.", "nr-8": "Opt.", "nr-9": "Nouă.", "nr-10": "Zece.",
+  "total-cate": "Câte roți are cu totul?",
+  "total-numara": "Hai să le numărăm pe toate!",
   "remorca-alege": "Ce remorcă tragem?",
   "remorca-cere": "Camionul are patru. Pune la remorcă!",
   "remorca-suma-6": "Patru și încă două fac șase!",

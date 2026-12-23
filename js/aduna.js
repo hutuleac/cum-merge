@@ -1,8 +1,8 @@
-// Scene de adunare: vehiculul are deja câteva roți, iar tu numeri mai departe pe măsură ce le pui.
+// Scene de adunare: vehiculul are deja câteva roți, iar tu le pui pe celelalte și alegi totalul.
 // remorca: din unu în unu; perechi: roți duble, din doi în doi.
 import { REMORCI, DUBLE, puse, deCompletat, celMaiAproape } from './vehicule.js';
 import { desenVehicul, roataSus, perecheSus } from './desen-sus.js';
-import { CX, CY, LADA_Y, RANDURI, PODEA, BANC, NUMERE, REPLICI_PLECARE, parcheaza, aduLaMijloc, pleaca } from './atelier.js';
+import { CX, CY, LADA_Y, RANDURI, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, LAZI, alegeTotalul, parcheaza, aduLaMijloc, pleaca } from './atelier.js';
 import { piese, apar } from './atinge.js';
 import { creeazaIndiciu } from './indiciu.js';
 import { MANA } from './desen.js';
@@ -14,7 +14,7 @@ function scenaDeAdunat(id, vehicule) {
   let indiciu = null;
   return {
     id,
-    replici: [`${id}-alege`, `${id}-cere`, `${id}-suma-6`, `${id}-suma-8`, `${id}-suma-10`, ...REPLICI_PLECARE, ...NUMERE],
+    replici: [`${id}-alege`, `${id}-cere`, `${id}-suma-6`, `${id}-suma-8`, `${id}-suma-10`, ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE],
 
     urmatorul(loc) {
       const v = vehicule[vehicule.findIndex((w) => w.id === loc?.vehicul) + 1];
@@ -28,7 +28,7 @@ function scenaDeAdunat(id, vehicule) {
       const spune = (r) => voce.spune(r, false);
       const poz = { x: CX, y: CY, rot: 0, s: 1 };
       const aseaza = () => $('#vehicul').setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
-      let stare = '', v, goale = [], rezerva = [], suma = 0;
+      let stare = '', v, goale = [], rezerva = [], raspundeTotalul;
 
       gsap.set('#mana', { autoAlpha: 0 });
       indiciu = creeazaIndiciu({
@@ -38,6 +38,8 @@ function scenaDeAdunat(id, vehicule) {
           const tl = gsap.timeline();
           if (stare === 'alege') {
             tl.set('#mana', { x: CX, y: RANDURI[1] + 40 }).to('#mana', { autoAlpha: 1, duration: 0.2 }).to('#mana', { y: '-=26', duration: 0.3, yoyo: true, repeat: 1 });
+          } else if (stare === 'total') {
+            for (const x of LAZI) tl.set('#mana', { x, y: LADA_Y + 40 }).to('#mana', { autoAlpha: 1, duration: 0.2 }).to('#mana', { y: '-=26', duration: 0.3, yoyo: true, repeat: 1 }).to('#mana', { autoAlpha: 0, duration: 0.2 }, '+=0.2');
           } else {
             const p = rezerva.find((q) => !q.pusa), l = goale.find((g) => !g.facut);
             tl.set('#mana', p.acasa).to('#mana', { autoAlpha: 1, duration: 0.3 }).to('#mana', { x: CX + l.x, y: CY + l.y, duration: 1.3, ease: 'power1.inOut' }, '+=0.2');
@@ -85,7 +87,6 @@ function scenaDeAdunat(id, vehicule) {
       }
 
       function arataSuma(n) {
-        suma = n;
         $('#total text').textContent = n;
         gsap.set('#total', { autoAlpha: 1 });
         gsap.fromTo('#total', { scale: 1.35, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.3 });
@@ -126,9 +127,15 @@ function scenaDeAdunat(id, vehicule) {
           onComplete() {
             sunet.prinde();
             l.el.setAttribute('class', 'ocupat');
-            arataSuma(suma + l.cate);
-            if (ultima) dupa(1, () => { spune(`${id}-suma-${suma}`); dupa(2.6, iesire); });
+            if (ultima) dupa(0.6, intreabaTotalul);
           },
+        });
+      }
+
+      function intreabaTotalul() {
+        stare = 'total';
+        raspundeTotalul = alegeTotalul(svg, [...puse(v).map((l) => ({ ...l, cate: 1 })), ...goale], {
+          voce, indiciu, corect: (t) => { stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
         });
       }
 
@@ -140,6 +147,7 @@ function scenaDeAdunat(id, vehicule) {
       // Pentru probe: face singur pasul la care e jocul.
       this.pas = () => {
         if (stare === 'alege') alege(vehicule[0], RANDURI[0]);
+        else if (stare === 'total') raspundeTotalul();
         else if (stare === 'pune') goale.filter((l) => !l.facut).forEach(atinsLoc);
       };
 

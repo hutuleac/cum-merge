@@ -1,5 +1,7 @@
 // Atelierul văzut de sus: podeaua, alegerea vehiculului și plecarea lui.
 import { desenTractor } from './desen-sus.js';
+import { variante } from './logica.js';
+import { piese, apar } from './atinge.js';
 import * as sunet from './sunet.js';
 
 export const CX = 566, CY = 290;
@@ -8,6 +10,7 @@ export const RANDURI = [128, 372, 616];
 // Roțile duble ies mai mult în afară, deci vehiculul e mai mic pe banda lui.
 const scara = (v) => (v.osii.some((o) => o.dubla) ? 0.62 : 0.76);
 export const NUMERE = Array.from({ length: 10 }, (_, i) => `nr-${i + 1}`);
+export const REPLICI_TOTAL = ['total-cate', 'total-numara'];
 export const REPLICI_PLECARE = ['cate-vira', 'cate-vira-doua', 'cate-tractor'];
 
 export const PODEA = `
@@ -18,7 +21,7 @@ export const BANC = `<g id="bancul"><rect class="banc" x="-2000" y="544" width="
 export const lada = (n) => `<rect class="atins" x="-110" y="-84" width="220" height="180"/>
   <rect class="lada" x="-96" y="-72" width="192" height="156" rx="14"/>
   <path class="scanduri" d="M-96 -20H96M-96 32H96"/>
-  <rect class="eticheta" x="-54" y="-60" width="108" height="132" rx="16"/><text class="cifra" y="8" dy=".35em">${n}</text>`;
+  <rect class="eticheta" x="-72" y="-60" width="144" height="132" rx="16"/><text class="cifra" y="8" dy=".35em">${n}</text>`;
 
 // Trei vehicule pe trei benzi; ales(vehicul, y) la atingere.
 export function parcheaza(svg, trei, desen, ales) {
@@ -42,6 +45,51 @@ export function aduLaMijloc(svg, v, poz, aseaza, y) {
   aseaza();
   gsap.to(poz, { y: CY, s: 1, duration: 0.6, ease: 'power2.inOut', onUpdate: aseaza });
   gsap.to('#bancul', { y: 0, duration: 0.6, ease: 'power2.inOut' });
+}
+
+// După ce toate roțile sunt puse, copilul alege totalul. Jocul nu îl spune înainte.
+// locuri: [{ x, y, cate }], în ordinea numărării. La greșeală le numărăm împreună, cu cifra pe roți.
+// Întoarce funcția care răspunde corect (pentru probe).
+export function alegeTotalul(svg, locuri, { voce, indiciu, corect }) {
+  const total = locuri.reduce((t, l) => t + l.cate, 0);
+  const cutie = svg.querySelector('#lazile');
+  let activ = false;
+  const ordine = variante(total, Math.random, 4, 12);
+  cutie.innerHTML = ordine.map((c) => `<g class="piesa" data-cifra="${c}">${lada(c)}</g>`).join('');
+  const lazi = [...cutie.children].map((el, i) => ({ el, cifra: ordine[i], acasa: { x: LAZI[i], y: LADA_Y } }));
+  const intreaba = () => { activ = true; voce.spune('total-cate'); indiciu.asteapta(); };
+
+  function numara() {
+    svg.querySelector('#cifre')?.remove();
+    svg.querySelector('#vehicul').insertAdjacentHTML('beforeend', '<g id="cifre"></g>');
+    voce.spune('total-numara', false);
+    let n = 0;
+    locuri.forEach((l, i) => gsap.delayedCall(1.8 + i * 0.75, () => {
+      n += l.cate;
+      svg.querySelector('#cifre').insertAdjacentHTML('beforeend', `<g transform="translate(${l.x} ${l.y})"><circle class="disc" r="27"/><text class="cifra mica" dy=".35em">${n}</text></g>`);
+      voce.spune(`nr-${n}`, false);
+    }));
+    gsap.delayedCall(1.8 + locuri.length * 0.75 + 0.5, intreaba);
+  }
+
+  function raspuns(p) {
+    activ = false;
+    indiciu.opreste();
+    gsap.to(p.el, { ...p.acasa, duration: 0.3 });
+    if (p.cifra !== total) { numara(); return; }
+    sunet.prinde();
+    svg.querySelector('#cifre')?.remove();
+    gsap.to(lazi.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
+    svg.querySelector('#total text').textContent = total;
+    gsap.set('#total', { autoAlpha: 1 });
+    gsap.fromTo('#total', { scale: 1.35, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.3 });
+    corect(total);
+  }
+
+  apar(lazi);
+  piese(svg, lazi, { activ: () => activ, ridica: sunet.ia, laTinta: ({ y }) => y < 500, pus: raspuns });
+  intreaba();
+  return () => { if (activ) raspuns(lazi.find((p) => p.cifra === total)); };
 }
 
 // Roțile din față virează, apoi vehiculul iese. Platformele sunt luate de un cap tractor.
