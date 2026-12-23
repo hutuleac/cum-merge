@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE, ZIDURI_ETAJ, LOC_SCARA, subGol, SPRIJINE, cumTine } from '../js/santier.js';
+import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE, ZIDURI_ETAJ, LOC_SCARA, subGol, SPRIJINE, cumTine, ordineTigle, tinePloaia, inaltAcoperis, STREASINA } from '../js/santier.js';
 
 const aproape = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -46,6 +46,11 @@ test('planșeul: un singur sprijin ajunge exact, iar scara încape doar sub gol'
   assert.deepEqual(SPRIJINE.map(cumTine), ['scurt', 'bun', 'lung']);
   assert.deepEqual(LOC_SCARA.map((l) => subGol(l.x)), LOC_SCARA.map((l) => l.bun));
   assert.equal(LOC_SCARA.filter((l) => l.bun).length, 1);
+});
+test('țiglele: de jos în sus țin ploaia, de sus în jos nu', () => {
+  assert.deepEqual(ordineTigle(true), [0, 1, 2, 3, 4, 5, 6]);
+  assert.equal(tinePloaia(ordineTigle(true)), true); assert.equal(tinePloaia(ordineTigle(false)), false); assert.equal(tinePloaia([0, 2, 1]), false);
+  aproape(inaltAcoperis(CASA.a / 2), STREASINA, 1e-9); aproape(inaltAcoperis(0) - STREASINA, 1.785, 1e-9);
 });
 test('scuturatul: trei atingeri sau un dus-întors cu degetul ajung', () => {
   let c = 0; for (let i = 0; i < 2; i++) c = zguduie(c, ATINGERE);

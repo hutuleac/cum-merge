@@ -30,6 +30,8 @@ const piuliteLipsa = trei([b.cauciuc('M0 -20V20'), '<circle r="30" fill="#aab4b8
 const STEAGURI = ['#d8352a', '#f0b429', '#2f7fe0'].map(b.stegulet);
 const strat = (puse, apa) => `${trei([b.PIETRE, b.FOLIE, b.PLASA], -186, 82, 0.85)}${sageata(50)}${la(158, 0, 0.8, b.straturi(puse, apa))}`;
 const PIATRA = '#c9c6bb', FOLIA = '#2f7fe0';
+const RAMA = `${trei([b.PATRAT, b.TRIUNGHI], -178, 92, 0.9)}${sageata(-14)}${la(118, 0, 1, `${b.ETAJ}${golul(0, -26, 104, 40)}`)}`;
+const TIGLE = `${la(-140, 0, 1, b.TIGLA, 'balon-pleaca')}${sageata(-56)}${la(92, 0, 1, b.PANTA)}`;
 const SPRIJIN = `${trei([50, 78, 104].map(b.sprijin), -186, 44, 0.8)}${sageata(-34)}${la(112, 0, 1, b.PLACA)}${golul(112, 14, 22, 58)}`;
 const SCARA = `${la(-128, 0, 0.9, b.SCARA, 'balon-pleaca')}${sageata(-42)}${la(104, 0, 1, b.PARTER)}${golul(64, 22, 52, 34)}${golul(144, 22, 52, 34)}`;
 
@@ -118,6 +120,8 @@ export const CERINTE = {
   'casa-funda': `${trei([b.FUNDA, b.INEL_FIER], -160, 104, 0.85)}${sageata(24)}${la(140, 8, 0.8, `${b.caramizi(3)}${golul(0, -38, 170, 18)}`)}`,
   'casa-iar': `${b.stangaDreapta}${la(0, 0, 1, `${b.caramizi(3)}<path fill="none" stroke="#9aa19c" stroke-width="16" d="M-88 48V-30H92V48"/>`, 'balon-pleaca')}${deget(60, 20)}`,
   'casa-sprijin': SPRIJIN, 'casa-scurt': SPRIJIN, 'casa-prealung': SPRIJIN, 'casa-scara': SCARA, 'casa-cap': SCARA,
+  'casa-rama': RAMA, 'casa-patrat': RAMA, 'casa-tigle': TIGLE, 'casa-ploua': TIGLE,
+  'casa-invelis': `${la(-128, 0, 1, b.FOLIE, 'balon-pleaca')}${sageata(-50)}${la(94, 0, 1, b.FERME)}`,
   'casa-ridica': `${la(-126, 0, 1, b.CARAMIDA, 'balon-pleaca')}${sageata(-48)}${la(80, 0, 1, b.caramizi(4))}${b.susJos(190, true)}`,
   'casa-grinda': `${la(-140, 0, 1, '<rect x="-48" y="-9" width="96" height="18" rx="3" fill="#c98f4e" stroke="#8a5f2c" stroke-width="4"/>', 'balon-pleaca')}${sageata(-46)}${la(56, 14, 0.9, b.USA)}${la(150, 4, 0.9, b.GEAM)}${golul(56, -32, 70, 16)}${golul(150, -32, 80, 16)}`,
 

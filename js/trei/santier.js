@@ -8,7 +8,7 @@ import * as sunet from '../sunet.js';
 const mat = (color, roughness = 0.9, plus) => new T.MeshStandardMaterial({ color, metalness: 0, roughness, ...plus });
 export const S = {
   pamant: mat('#5a3b24', 1), pamantUd: mat('#40291a', 1), iarba: mat('#446631', 1), piatra: mat('#72736f', 1), piatra2: mat('#8f8b80', 1), folie: mat('#1f62ad', 0.35, { side: 2 }),
-  fier: mat('#7d3a1c', 0.7), beton: mat('#8b8b86', 0.85), betonUd: mat('#5d6361', 0.35), scandura: mat('#b07a3c', 0.8), scandura2: mat('#8a5a2a', 0.8), tabla: mat('#8d979b', 0.5), apa: mat('#4aa3e0', 0.1), funda: mat('#e0457b', 0.5), galben: mat('#e0a020', 0.5),
+  fier: mat('#7d3a1c', 0.7), beton: mat('#8b8b86', 0.85), betonUd: mat('#5d6361', 0.35), scandura: mat('#b07a3c', 0.8), scandura2: mat('#8a5a2a', 0.8), tabla: mat('#8d979b', 0.5), apa: mat('#4aa3e0', 0.1), funda: mat('#e0457b', 0.5), galben: mat('#e0a020', 0.5), frunza: mat('#5c8a3a', 0.9), tigla: mat('#6f2415', 0.75, { side: 2 }), tigla2: mat('#7d2b1a', 0.75, { side: 2 }),
   // Locul unde vine o piesă.
   loc: mat('#ffc42e', 0.6, { transparent: true, opacity: 0.45, emissive: '#ffb020', emissiveIntensity: 0.6, depthWrite: false }),
 };
@@ -173,4 +173,4 @@ export function mutaPiese(L, { piese, tinte, pus, atinsLoc, sus = 1, tavan = 4, 
 }
 // Un corp nevăzut, care face piesele subțiri ușor de prins.
 export const prinde = (l, i, a, loc) => { const o = cutie(l, i, a, S.loc, loc); o.visible = false; return o; };
-export { grup, cutie, cilindru, corp, bila, sir, topeste, T };
+export { grup, cutie, cilindru, corp, bila, suprafata, sir, topeste, T };

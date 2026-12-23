@@ -7,12 +7,13 @@ import { podeaua } from './casa-placa.js';
 import { zidurile } from './casa-ziduri.js';
 import { stalpii } from './casa-stalpi.js';
 import { etajul } from './casa-etaj.js';
+import { acoperisul } from './casa-acoperis.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
-const PASI = [groapa, fundatia, podeaua, zidurile, stalpii, etajul];
+const PASI = [groapa, fundatia, podeaua, zidurile, stalpii, etajul, acoperisul];
 
 export function porneste(svg, panza, { voce, gata, runda }) {
   const L = creeazaLumea(svg, panza, { departe: 90, umbre: 11, cer: '#bfe3f2', podeaGoala: false }), { scena, ochi, tinta } = L;
