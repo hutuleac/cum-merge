@@ -1,7 +1,20 @@
-// Unde a rămas jocul: doar scena și vehiculul, doar pe acest dispozitiv.
-const CHEIE = 'cum-merge';
+// Ce s-a jucat, separat pentru fiecare joc, doar pe acest dispozitiv: { [joc]: { facute: [runde], acum: runda | null } }.
+const CHEIE = 'cum-merge-runde';
 const incearca = (f) => { try { return f(); } catch { return null; } };
+const tot = (unde) => { const t = incearca(() => JSON.parse(unde.getItem(CHEIE))); return t && typeof t === 'object' ? t : {}; };
 
-export const citeste = (unde = globalThis.localStorage) => incearca(() => JSON.parse(unde.getItem(CHEIE)));
-export const salveaza = (stare, unde = globalThis.localStorage) => incearca(() => unde.setItem(CHEIE, JSON.stringify(stare)));
-export const sterge = (unde = globalThis.localStorage) => incearca(() => unde.removeItem(CHEIE));
+export function citeste(joc, total, unde = globalThis.localStorage) {
+  const j = tot(unde)[joc] ?? {}, buna = (r) => Number.isInteger(r) && r >= 0 && r < total;
+  const facute = Array.isArray(j.facute) ? j.facute.filter(buna) : [];
+  const libera = Array.from({ length: total }, (_, i) => i).find((i) => !facute.includes(i));
+  // Întâi runda întreruptă, apoi prima nejucată; după ce le-a jucat pe toate, de la început.
+  return { facute, urmatoarea: buna(j.acum) ? j.acum : libera ?? 0 };
+}
+
+function scrie(joc, schimba, unde) {
+  const t = tot(unde);
+  t[joc] = schimba({ facute: [], acum: null, ...t[joc] });
+  incearca(() => unde.setItem(CHEIE, JSON.stringify(t)));
+}
+export const inceputa = (joc, runda, unde = globalThis.localStorage) => scrie(joc, (j) => ({ ...j, acum: runda }), unde);
+export const terminata = (joc, runda, unde = globalThis.localStorage) => scrie(joc, (j) => ({ facute: [...new Set([...j.facute, runda])], acum: null }), unde);

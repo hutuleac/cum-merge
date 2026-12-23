@@ -13,8 +13,8 @@ export function ruleaza({ laturi, colt, raza }, unghi) {
   };
 }
 
-// Gata când ultima probă e cu roata rotundă și a existat o probă înainte.
-export const eGata = (probe) => probe.length > 1 && probe.at(-1) === 'rotunda';
+// Gata când ultima probă e cu piesa bună și a existat o probă înainte. La `direct` ajunge piesa bună.
+export const eGata = (probe, buna = 'rotunda', direct = false) => (direct || probe.length > 1) && probe.at(-1) === buna;
 
 export function amesteca(lista, rnd = Math.random) {
   const a = [...lista];

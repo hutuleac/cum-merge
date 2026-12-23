@@ -3,6 +3,7 @@
 Dă în rețea doar fișierele jocului. Se oprește cu Ctrl+C.
 """
 import socket
+import subprocess
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -10,7 +11,7 @@ from pathlib import Path
 RADACINA = Path(__file__).resolve().parent.parent
 PORT = 8124
 FISIERE = {RADACINA / f for f in ("index.html", "stil.css", "manifest.webmanifest")}
-DOSARE = [RADACINA / d for d in ("js", "lib", "audio", "icons")]
+DOSARE = [RADACINA / d for d in ("js", "lib", "audio", "sunete", "icons")]
 
 
 class Joc(SimpleHTTPRequestHandler):
@@ -37,10 +38,17 @@ def adresa():
         return s.getsockname()[0]
 
 
+def nume():
+    """Numele .local nu se schimbă odată cu IP-ul, deci tableta găsește și progresul salvat."""
+    r = subprocess.run(["scutil", "--get", "LocalHostName"], capture_output=True, text=True)
+    return f"{r.stdout.strip()}.local" if r.returncode == 0 else None
+
+
 if __name__ == "__main__":
     ip = adresa()
     with ThreadingHTTPServer((ip, PORT), partial(Joc, directory=RADACINA)) as server:
-        print(f"Pe tabletă, în Safari: http://{ip}:{PORT}/", flush=True)
+        print(f"Pe tabletă, în Safari: http://{nume() or ip}:{PORT}/", flush=True)
+        print(f"Dacă nu merge: http://{ip}:{PORT}/ (progresul ține de adresă)", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

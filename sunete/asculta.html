@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ascultă sunetele</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.4 system-ui, sans-serif; margin: 0 auto; padding: 24px 24px 120px; max-width: 1100px; }
+  section { display: grid; grid-template-columns: 210px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #8884; align-items: center; }
+  .rand { display: flex; flex-wrap: wrap; gap: 10px; }
+  .s { display: flex; border: 1px solid #8886; border-radius: 12px; overflow: hidden; }
+  button { font: inherit; border: 0; background: none; color: inherit; min-width: 48px; min-height: 48px; cursor: pointer; }
+  .s button + button { border-left: 1px solid #8886; }
+  .scos { opacity: .4; text-decoration: line-through; }
+  footer { position: fixed; inset: auto 0 0; padding: 14px 24px; background: Canvas; border-top: 1px solid #8886; }
+  @media (max-width: 640px) { section { grid-template-columns: 1fr; } }
+</style>
+<h1>Ascultă sunetele</h1>
+<p>Apasă numărul ca să asculți și ✕ la cele de scos. Lista de jos o trimiți în conversație.</p>
+<main></main>
+<footer>De scos: <strong id="lista">nimic</strong></footer>
+<script type="module">
+import { MOSTRE } from '../js/sunet.js';
+const NUME = { ia: 'iei o piesă', prinde: 'piesa se prinde', pistol: 'roata se strânge', boing: 'mașina țopăie', buf: 'cade ceva greu', claxon: 'claxon', vruum: 'pleacă mașina', porneste: 'motorul pornește', scrasnet: 'scrâșnet de roți', pleosc: 'în baltă', fas: 'se dezumflă', tuse: 'motorul nu pornește', stranut: 'strănut', tren: 'fluierul trenului', trece: 'trece trenul', broasca: 'broasca', ciripit: 'păsări', hihi: 'ursul râde', sus: 'șapca zboară', jos: 'alunecă înapoi', scartie: 'scârțâit', bravo: 'ai reușit', lemn: 'pui o bucată de drum', poc: 'scânteia în motor', pompa: 'pompa', mac: 'rața (făcută din calcule)', vaca: 'vaca (făcută din calcule)' };
+const scoase = new Set(), acum = new Audio();
+const fisiere = Object.entries(MOSTRE).map(([fel, n]) => [NUME[fel] ?? fel, Array.from({ length: n }, (_, i) => `${fel}-${i + 1}.m4a`)]);
+fisiere.push(['în buclă: motor, apă', ['bucla-motor.wav', 'bucla-apa.wav']]);
+for (const [nume, lista] of fisiere) {
+  const s = document.createElement('section'), r = document.createElement('div');
+  s.append(Object.assign(document.createElement('div'), { textContent: nume }), r);
+  r.className = 'rand';
+  lista.forEach((f, i) => {
+    const d = document.createElement('div'), asculta = document.createElement('button'), scoate = document.createElement('button');
+    d.className = 's';
+    asculta.textContent = i + 1;
+    asculta.setAttribute('aria-label', `Ascultă ${f}`);
+    asculta.onclick = () => { acum.src = f; acum.play(); };
+    scoate.textContent = '✕';
+    scoate.setAttribute('aria-label', `Scoate ${f}`);
+    scoate.onclick = () => {
+      if (!scoase.delete(f)) scoase.add(f);
+      d.classList.toggle('scos', scoase.has(f));
+      document.getElementById('lista').textContent = [...scoase].map((x) => x.replace(/\.\w+$/, '')).join(', ') || 'nimic';
+    };
+    d.append(asculta, scoate);
+    r.append(d);
+  });
+  document.querySelector('main').append(s);
+}
+</script>
+</html>

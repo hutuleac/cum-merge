@@ -46,6 +46,8 @@ function marfa(v, s, f) {
     case 'tevi': return repeta(5, (i) => `${dr(s + 20, -70 + i * 28, l - 40, 24, 12, '', i % 2 ? '#7fb2c9' : '#99c7da')}`) + `${dr(s + l * 0.25, -78, 12, 156, 4, '', '#e2402f')}${dr(s + l * 0.7, -78, 12, 156, 4, '', '#e2402f')}`;
     case 'masina': return `<g transform="translate(${m} 0) scale(.82)">${caroserieMasina}</g>`;
     case 'excavator': return EXCAVATOR;
+    case 'racheta': return `<path fill="#ef7d22" d="M${s + 14} -30L${s + 46} -20V20L${s + 14} 30L${s + 26} 12L${s + 6} 0L${s + 26} -12Z"/><path fill="#e2402f" d="M${s + 40} -74H${s + 80}L${s + 130} -30V30L${s + 80} 74H${s + 40}Z"/>
+      <path fill="#f7fafa" d="M${s + 44} -38H${f - 90}Q${f - 30} -34 ${f - 14} 0Q${f - 30} 34 ${f - 90} 38H${s + 44}Z"/><path fill="#e2402f" d="M${f - 90} -38Q${f - 30} -34 ${f - 14} 0Q${f - 30} 34 ${f - 90} 38Z"/>${[0.45, 0.62].map((k) => `<circle class="parbriz" cx="${s + l * k}" r="17"/>`).join('')}`;
     default: return '';
   }
 }
@@ -60,8 +62,8 @@ function caroserie(v) {
       ${dr(r, -72, 9, 28, 4, 'stop')}${dr(r, 44, 9, 28, 4, 'stop')}${marfa(v.remorca, r, d)}
       <g transform="translate(${v.camion.x} 0)">${caroserie(v.camion)}</g>`;
   }
-  if (v.id === 'autobuz') {
-    return `${dr(f - 30, -98, 14, 18, 5, 'oglinda')}${dr(f - 30, 80, 14, 18, 5, 'oglinda')}${dr(s, -84, v.lung, 168, 26, '', '#23a094')}
+  if (v.id.startsWith('autobuz')) {
+    return `${dr(f - 30, -98, 14, 18, 5, 'oglinda')}${dr(f - 30, 80, 14, 18, 5, 'oglinda')}${dr(s, -84, v.lung, 168, 26, '', v.culoare ?? '#23a094')}
       ${dr(s + 26, -62, v.lung - 90, 124, 18, 'lumina')}<path class="parbriz" d="M${f - 46} -68 Q${f - 10} -64 ${f - 12} 0 Q${f - 10} 64 ${f - 46} 68 Q${f - 34} 0 ${f - 46} -68Z"/>
       ${dr(s + 90, -36, 90, 72, 12, 'trapa')}${dr(s + 330, -36, 90, 72, 12, 'trapa')}${dr(f - 8, -70, 10, 24, 5, 'far-sus')}${dr(f - 8, 46, 10, 24, 5, 'far-sus')}`;
   }

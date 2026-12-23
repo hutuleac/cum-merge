@@ -1,6 +1,6 @@
 // „Câte roți?”: numeri locurile goale, alegi lada cu cifra; la vehiculele mari pui și pe cealaltă parte.
 import { variante } from '../logica.js';
-import { VEHICULE, oferta, locuri, celMaiAproape } from '../vehicule.js';
+import { RUNDE_CATE, locuri, celMaiAproape } from '../vehicule.js';
 import { desenVehicul, roataSus } from '../desen-sus.js';
 import { CX, CY, LAZI, LADA_Y, RANDURI, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, lada, alegeTotalul, parcheaza, aduLaMijloc, pleaca } from '../atelier.js';
 import { piese, apar } from '../atinge.js';
@@ -8,26 +8,19 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { MANA } from '../desen.js';
 import * as sunet from '../sunet.js';
 
-const jucate = new Set(); // cât e deschis jocul, ca să apară pe rând toate
-
 let indiciu = null;
 
 export default {
   id: 'cate',
+  runde: RUNDE_CATE.length,
   replici: [
-    'cate-alege', 'cate-numara', 'cate-parte', 'cate-unde-3', 'cate-unde-4', 'cate-unde-5',
+    'cate-alege', 'cate-numara', 'cate-parte', 'cate-unde-3', 'cate-unde-4', 'cate-unde-5', 'cate-unde-6',
     'cate-lipsa-una', 'cate-lipsa', 'cate-plus-una', 'cate-plus', 'cate-din-nou', 'cate-toate', 'cate-cealalta',
-    'cate-suma-3', 'cate-suma-4', 'cate-suma-5',
+    'cate-suma-3', 'cate-suma-4', 'cate-suma-5', 'cate-suma-6',
     ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE,
   ],
 
-  // Pentru probe: vehiculul următor, din toate zece.
-  urmatorul(loc) {
-    const v = VEHICULE[VEHICULE.findIndex((w) => w.id === loc?.vehicul) + 1];
-    return v && { vehicul: v.id };
-  },
-
-  porneste(svg, { voce, gata, loc, salveaza }) {
+  porneste(svg, { voce, gata, runda }) {
     svg.innerHTML = `${PODEA}<g id="parcare"></g>${BANC}<g id="lazile"></g><g id="vehicul"></g><g id="degete"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     const dupa = (s, f) => gsap.delayedCall(s, f);
@@ -66,10 +59,8 @@ export default {
     }
 
     // ---- alegerea vehiculului ----
-    function selectie(treapta) {
-      salveaza({ treapta });
-      const trei = oferta(treapta, jucate);
-      parcheaza(svg, trei, (w) => desenVehicul(w, locuri(w)), (w, y) => { if (stare === 'alege-vehicul') alege(w, y); });
+    function selectie() {
+      parcheaza(svg, RUNDE_CATE[runda], (w) => desenVehicul(w, locuri(w)), (w, y) => { if (stare === 'alege-vehicul') alege(w, y); });
       cere('alege-vehicul', 'cate-alege');
     }
 
@@ -77,8 +68,6 @@ export default {
       stare = 'asteapta';
       indiciu.opreste();
       v = ales;
-      jucate.add(v.id);
-      salveaza({ vehicul: v.id });
       toate = locuri(v);
       inDouaParti = toate.length > 5;
       asezate = [];
@@ -184,7 +173,7 @@ export default {
 
     // ---- lăzile ----
     function intreaba() {
-      const ordine = variante(n);
+      const ordine = variante(n, Math.random, 2, Math.max(6, n + 2));
       $('#lazile').innerHTML = ordine.map((c) => `<g class="piesa" data-cifra="${c}">${lada(c)}</g>`).join('');
       lazi = [...$('#lazile').children].map((el, i) => ({ el, cifra: ordine[i], acasa: { x: LAZI[i], y: LADA_Y } }));
       apar(lazi);
@@ -270,7 +259,7 @@ export default {
 
     function iesire() {
       stare = 'pleaca';
-      pleaca(svg, v, poz, aseaza, spune, () => (v.treapta === 1 ? selectie(2) : gata()));
+      pleaca(svg, v, poz, aseaza, spune, gata);
     }
 
     // Pentru probe: face singur pasul la care e jocul.
@@ -282,9 +271,7 @@ export default {
       else if (stare === 'completeaza') active.filter((l) => !l.facut).forEach(atinsLoc);
     };
 
-    const ramas = VEHICULE.find((w) => w.id === loc?.vehicul);
-    if (ramas) alege(ramas, CY);
-    else selectie(loc?.treapta === 2 ? 2 : 1);
+    selectie();
   },
 
   opreste() { indiciu?.opreste(); },

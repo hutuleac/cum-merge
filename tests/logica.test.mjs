@@ -32,6 +32,8 @@ test('scena se termină cu roata rotundă, după o comparație', () => {
   assert.equal(eGata(['rotunda', 'triunghi']), false);
   assert.equal(eGata(['rotunda', 'triunghi', 'rotunda']), true);
   assert.equal(eGata(['rotunda', 'rotunda']), true); // fără blocaj
+  assert.equal(eGata(['patrata', 'mica'], 'mica'), true);
+  assert.equal(eGata(['ovala'], 'ovala', true), true); // „care sare cel mai tare?” se poate ghici din prima
 });
 
 test('amestecarea păstrează piesele și echilibrează pozițiile', () => {
@@ -65,20 +67,24 @@ test('variantele: trei cifre vecine, una singură corectă, răspunsul nu e mere
   }
 });
 
+test('și la 5, 6 roți răspunsul poate fi și la mijloc', () => {
+  for (const n of [5, 6]) assert.ok(Array.from({ length: 200 }, () => variante(n, Math.random, 2, n + 2)).some((v) => Math.max(...v) === n + 2));
+});
+
 test('variantele pentru 2 rămân cifre cunoscute', () => {
   assert.deepEqual([...variante(2)].sort(), [2, 3, 4]);
 });
 
-test('variantele pentru total: cifre vecine între 4 și 12, răspunsul nu e mereu la mijloc', () => {
+test('variantele pentru total: cifre vecine între 4 și 14, răspunsul nu e mereu la mijloc', () => {
   let s = 5;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (const n of [6, 8, 10]) {
+  for (const n of [6, 8, 10, 12]) {
     const locuri = [0, 0, 0], ranguri = new Set();
     for (let i = 0; i < 3000; i++) {
-      const v = variante(n, rnd, 4, 12);
+      const v = variante(n, rnd, 4, 14);
       const o = [...v].sort((a, b) => a - b);
       assert.deepEqual(o, [o[0], o[0] + 1, o[0] + 2]);
-      assert.ok(o[0] >= 4 && o[2] <= 12);
+      assert.ok(o[0] >= 4 && o[2] <= 14);
       locuri[v.indexOf(n)]++;
       ranguri.add(o.indexOf(n));
     }

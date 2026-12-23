@@ -1,22 +1,31 @@
 // Vehiculele din „Câte roți?”, văzute de sus, cu fața spre dreapta. x = 0 e mijlocul.
 // Simplificare: o roată de fiecare parte a osiei (camioanele reale au adesea roți duble în spate).
-import { amesteca } from './logica.js';
-
 const osii = (fata, spate) => [...fata.map((x) => ({ x, vireaza: true })), ...spate.map((x) => ({ x, vireaza: false }))];
 
-// La fiecare alegere apare câte un vehicul din fiecare raft.
 export const VEHICULE = [
-  { id: 'masina', treapta: 1, raft: 'a', lung: 500, osii: osii([150], [-150]) },
-  { id: 'camion-1-1', treapta: 1, raft: 'b', lung: 640, osii: osii([205], [-190]), culoare: '#e2402f', marfa: 'cutie' },
-  { id: 'autobuz', treapta: 1, raft: 'b', lung: 760, osii: osii([235], [-215]) },
-  { id: 'platforma-2', treapta: 1, raft: 'c', lung: 760, osii: osii([], [-120, -260]), marfa: 'lazi' },
-  { id: 'camion-1-2', treapta: 2, raft: 'a', lung: 780, osii: osii([275], [-150, -285]), culoare: '#2f7fc1', marfa: 'nisip' },
-  { id: 'platforma-3', treapta: 2, raft: 'a', lung: 860, osii: osii([], [-70, -205, -340]), marfa: 'tevi' },
-  { id: 'camion-1-3', treapta: 2, raft: 'b', lung: 900, osii: osii([335], [-90, -225, -360]), culoare: '#2f9e58', marfa: 'busteni' },
-  { id: 'camion-2-2', treapta: 2, raft: 'b', lung: 900, osii: osii([335, 200], [-215, -350]), culoare: '#ef7d22', marfa: 'malaxor' },
-  { id: 'platforma-4', treapta: 2, raft: 'c', lung: 940, osii: osii([], [25, -110, -245, -380]), marfa: 'masina' },
-  { id: 'platforma-joasa', treapta: 2, raft: 'c', lung: 1000, osii: osii([], [135, 0, -135, -270, -405]), marfa: 'excavator' },
+  { id: 'masina', lung: 500, osii: osii([150], [-150]) },
+  { id: 'camion-1-1', lung: 640, osii: osii([205], [-190]), culoare: '#e2402f', marfa: 'cutie' },
+  { id: 'autobuz', lung: 760, osii: osii([235], [-215]) },
+  { id: 'platforma-2', lung: 760, osii: osii([], [-120, -260]), marfa: 'lazi' },
+  { id: 'camion-1-2', lung: 780, osii: osii([275], [-150, -285]), culoare: '#2f7fc1', marfa: 'nisip' },
+  { id: 'platforma-3', lung: 860, osii: osii([], [-70, -205, -340]), marfa: 'tevi' },
+  { id: 'camion-1-3', lung: 900, osii: osii([335], [-90, -225, -360]), culoare: '#2f9e58', marfa: 'busteni' },
+  { id: 'camion-2-2', lung: 900, osii: osii([335, 200], [-215, -350]), culoare: '#ef7d22', marfa: 'malaxor' },
+  { id: 'platforma-4', lung: 940, osii: osii([], [25, -110, -245, -380]), marfa: 'masina' },
+  { id: 'platforma-joasa', lung: 1000, osii: osii([], [135, 0, -135, -270, -405]), marfa: 'excavator' },
+  { id: 'autobuz-3', lung: 900, osii: osii([305], [-150, -285]), culoare: '#7b4fa3' },
+  { id: 'camion-2-3', lung: 1000, osii: osii([385, 250], [-120, -255, -390]), culoare: '#7b4fa3', marfa: 'cutie' },
+  { id: 'platforma-6', lung: 1000, osii: osii([], [193, 64, -65, -194, -323, -452]), marfa: 'racheta' },
+  { id: 'camion-2-4', lung: 1000, osii: osii([385, 256], [-65, -194, -323, -452]), culoare: '#e2402f', marfa: 'busteni' },
 ];
+const dupaId = (iduri) => iduri.map((id) => VEHICULE.find((v) => v.id === id));
+// Ce vehicule se pot alege în fiecare rundă: toate cu același număr de roți.
+export const RUNDE_CATE = [
+  ['masina', 'camion-1-1', 'platforma-2'], ['autobuz', 'platforma-2', 'camion-1-1'],
+  ['camion-1-2', 'platforma-3'], ['autobuz-3', 'platforma-3', 'camion-1-2'],
+  ['camion-1-3', 'camion-2-2'], ['platforma-4', 'camion-2-2', 'camion-1-3'],
+  ['platforma-joasa', 'camion-2-3'], ['platforma-6', 'camion-2-4'],
+].map(dupaId);
 
 // parte 0 = spre copil (jos), 1 = cealaltă. De la stânga la dreapta.
 export function locuri(v) {
@@ -24,37 +33,48 @@ export function locuri(v) {
   return [0, 1].flatMap((parte) => x.map((o) => ({ x: o.x, y: parte ? -105 : 105, parte, vireaza: o.vireaza })));
 }
 
-export function oferta(treapta, jucate) {
-  return ['a', 'b', 'c'].map((raft) => {
-    const r = amesteca(VEHICULE.filter((v) => v.treapta === treapta && v.raft === raft));
-    return r.find((v) => !jucate.has(v.id)) ?? r[0];
-  });
-}
-
 export function celMaiAproape(lista, p) {
   const dist = (l) => Math.hypot(l.x - p.x, l.y - p.y);
   return lista.filter((l) => !l.facut).sort((a, b) => dist(a) - dist(b))[0];
 }
 
-// Camion cu remorcă: camionul are deja roți (gata), remorca nu.
-const cuRemorca = (n, lung, osiiRemorca, marfa) => ({
-  id: `remorca-${n}`, lung: 960,
-  osii: [{ x: 370, vireaza: true, gata: true }, { x: 150, gata: true }, ...osiiRemorca.map((x) => ({ x }))],
-  camion: { id: 'camion', x: 260, lung: 430, culoare: ['#e2402f', '#2f7fc1', '#2f9e58'][n - 1], marfa: 'cutie' },
-  remorca: { lung, marfa },
+// Camion cu remorcă: camionul are deja roți (gata), remorca nu. `tip` spune câte osii are fiecare.
+const TIPURI = {
+  6: { camion: [370, 150], lung: 260, remorca: [-150] },
+  8: { camion: [370, 150], lung: 340, remorca: [-257, -122] },
+  10: { camion: [370, 150], lung: 440, remorca: [-370, -235, -100] },
+  12: { camion: [400, 218, 90], lung: 440, remorca: [-370, -235, -100] },
+};
+const ROSU = '#e2402f', ALBASTRU = '#2f7fc1', VERDE = '#2f9e58', PORTOCALIU = '#ef7d22', MOV = '#7b4fa3';
+const cuRemorca = (tip, culoare, marfa) => ({
+  id: `remorca-${tip}-${marfa || 'goala'}`, lung: 960,
+  osii: [...TIPURI[tip].camion.map((x, i) => ({ x, vireaza: !i, gata: true })), ...TIPURI[tip].remorca.map((x) => ({ x }))],
+  camion: { id: 'camion', x: 260, lung: 430, culoare, marfa: 'cutie' },
+  remorca: { lung: TIPURI[tip].lung, marfa },
 });
+// Întâi pui roțile și afli totalul; din runda a cincea știi totalul și afli câte lipsesc (`invers`).
 export const REMORCI = [
-  cuRemorca(1, 260, [-150], ''),
-  cuRemorca(2, 340, [-257, -122], 'tevi'),
-  cuRemorca(3, 440, [-370, -235, -100], 'masina'),
+  { vehicule: [cuRemorca(6, ROSU, ''), cuRemorca(6, ALBASTRU, 'tevi'), cuRemorca(6, VERDE, 'nisip')] },
+  { vehicule: [cuRemorca(8, ALBASTRU, 'tevi'), cuRemorca(8, PORTOCALIU, 'busteni'), cuRemorca(8, MOV, 'nisip')] },
+  { vehicule: [cuRemorca(10, VERDE, 'masina'), cuRemorca(10, ROSU, 'busteni'), cuRemorca(10, ALBASTRU, 'lazi')] },
+  { vehicule: [cuRemorca(12, MOV, 'masina'), cuRemorca(12, PORTOCALIU, 'racheta'), cuRemorca(12, VERDE, 'tevi')] },
+  { invers: true, vehicule: [cuRemorca(6, MOV, 'nisip'), cuRemorca(6, PORTOCALIU, ''), cuRemorca(6, ROSU, 'tevi')] },
+  { invers: true, vehicule: [cuRemorca(8, VERDE, 'busteni'), cuRemorca(8, ROSU, 'nisip'), cuRemorca(8, ALBASTRU, '')] },
+  { invers: true, vehicule: [cuRemorca(10, PORTOCALIU, 'racheta'), cuRemorca(10, MOV, 'lazi'), cuRemorca(10, VERDE, 'tevi')] },
+  { invers: true, vehicule: [cuRemorca(12, ROSU, 'racheta'), cuRemorca(12, ALBASTRU, 'masina'), cuRemorca(12, MOV, 'busteni')] },
 ];
 
-// Roți duble în spate; la camioane, osia din față are deja roți simple.
-const dubla = (x) => ({ x, dubla: true });
+// Roți duble; la camioane, osia din față are deja roți simple. Mai târziu, și osii simple de completat.
+const dubla = (x) => ({ x, dubla: true }), simpla = (x) => ({ x }), fata = (x) => ({ x, vireaza: true, gata: true });
 export const DUBLE = [
-  { id: 'camion-dublu-1', lung: 640, osii: [{ x: 205, vireaza: true, gata: true }, dubla(-190)], culoare: '#7b4fa3', marfa: 'cutie' },
-  { id: 'platforma-dubla', lung: 760, osii: [dubla(-120), dubla(-260)], marfa: 'lazi' },
-  { id: 'camion-dublu-2', lung: 780, osii: [{ x: 275, vireaza: true, gata: true }, dubla(-150), dubla(-285)], culoare: '#ef7d22', marfa: 'nisip' },
+  { vehicule: [{ id: 'camion-dublu-6', lung: 640, osii: [fata(205), dubla(-190)], culoare: MOV, marfa: 'cutie' }, { id: 'camion-dublu-6b', lung: 640, osii: [fata(205), dubla(-190)], culoare: VERDE, marfa: 'nisip' }] },
+  { vehicule: [{ id: 'platforma-dubla-8', lung: 760, osii: [dubla(-120), dubla(-260)], marfa: 'lazi' }, { id: 'platforma-dubla-8b', lung: 760, osii: [dubla(-120), dubla(-260)], marfa: 'tevi' }] },
+  { vehicule: [{ id: 'camion-dublu-10', lung: 780, osii: [fata(275), dubla(-150), dubla(-285)], culoare: PORTOCALIU, marfa: 'nisip' }, { id: 'camion-dublu-10b', lung: 780, osii: [fata(275), dubla(-150), dubla(-285)], culoare: ALBASTRU, marfa: 'busteni' }] },
+  { vehicule: [{ id: 'platforma-dubla-12', lung: 900, osii: [dubla(-80), dubla(-220), dubla(-360)], marfa: 'racheta' }, { id: 'platforma-dubla-12b', lung: 900, osii: [dubla(-80), dubla(-220), dubla(-360)], marfa: 'masina' }] },
+  { vehicule: [{ id: 'camion-mixt-8', lung: 840, osii: [fata(305), simpla(-170), dubla(-310)], culoare: ROSU, marfa: 'cutie' }, { id: 'camion-mixt-8b', lung: 840, osii: [fata(305), simpla(-170), dubla(-310)], culoare: VERDE, marfa: 'busteni' }] },
+  { vehicule: [{ id: 'platforma-mixta-10', lung: 900, osii: [simpla(-80), dubla(-220), dubla(-360)], marfa: 'masina' }, { id: 'platforma-mixta-10b', lung: 900, osii: [simpla(-80), dubla(-220), dubla(-360)], marfa: 'lazi' }] },
+  { vehicule: [{ id: 'camion-mixt-12', lung: 960, osii: [fata(365), simpla(-90), dubla(-230), dubla(-370)], culoare: MOV, marfa: 'malaxor' }, { id: 'camion-mixt-12b', lung: 960, osii: [fata(365), simpla(-90), dubla(-230), dubla(-370)], culoare: ALBASTRU, marfa: 'nisip' }] },
+  { vehicule: [{ id: 'platforma-mixta-12', lung: 1000, osii: [simpla(20), simpla(-120), dubla(-260), dubla(-400)], marfa: 'racheta' }, { id: 'platforma-mixta-12b', lung: 1000, osii: [simpla(20), simpla(-120), dubla(-260), dubla(-400)], marfa: 'excavator' }] },
 ];
 
 const laturi = (osii, f) => [1, -1].flatMap((s) => [...osii].sort((a, b) => a.x - b.x).map((o) => f(o, s)));
@@ -62,10 +82,11 @@ export const puse = (v) => laturi(v.osii.filter((o) => o.gata), (o, s) => ({ x: 
 export const deCompletat = (v) => laturi(v.osii.filter((o) => !o.gata), (o, s) => ({ x: o.x, y: (o.dubla ? 130 : 105) * s, cate: o.dubla ? 2 : 1 }));
 export const total = (v) => puse(v).length + deCompletat(v).reduce((t, l) => t + l.cate, 0);
 
-// Văzute din lateral: când camionul e gol, o osie se ridică de pe drum.
-const lateral = (id, culoare, x, sus) => ({ id, culoare, roti: x.map((a) => ({ x: a, ridicabila: a === sus })) });
+// Văzute din lateral: când camionul e gol, una sau două osii se ridică de pe drum.
+// `incarca`: pornește gol și îl încarci, iar osia coboară la loc.
+const lateral = (culoare, x, sus, incarca = false) => ({ culoare, incarca, roti: x.map((a, i) => ({ x: a, ridicabila: sus.includes(i) })) });
+const L3 = [-320, -185, 330], L4 = [-320, -188, -56, 330], L5 = [-320, -188, -56, 196, 330], L6 = [-320, -190, -61, 68, 197, 330];
 export const RIDICABILE = [
-  lateral('gol-3', '#e2402f', [-320, -185, 330], -185),
-  lateral('gol-4', '#2f7fc1', [-320, -188, -56, 330], -56),
-  lateral('gol-5', '#2f9e58', [-320, -188, -56, 196, 330], -56),
+  lateral(ROSU, L3, [1]), lateral(ALBASTRU, L4, [2]), lateral(VERDE, L5, [2]), lateral(PORTOCALIU, L6, [2]),
+  lateral(MOV, L4, [1, 2]), lateral(ROSU, L5, [1, 2]), lateral(ALBASTRU, L6, [1, 2]), lateral(VERDE, L5, [2], true),
 ];
