@@ -31,7 +31,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
-| `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`) |
+| `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`) |
 | `js/trei/santier.js`, `js/trei/casa-straturi.js` | terenul, utilajele și mutatul pieselor, comune oricărei clădiri; straturile casei, fiecare gata făcut |
 | `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul și butoanele de la final |
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |

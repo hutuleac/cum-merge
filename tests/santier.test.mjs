@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare } from '../js/santier.js';
+import { CASA, GROAPA, ZONE, sapat, zonaLibera, BRAT, indoaie, ZIDURI, RANDURI, rand, grinzi, rosturiInLinie, urmare, COLTURI, zguduie, ATINGERE } from '../js/santier.js';
 
 const aproape = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -36,6 +36,17 @@ test('cărămizile umplu exact zidul, fără goluri și grinzi', () => {
 test('țesut, niciun rost nu se continuă pe rândul următor; în linie, aproape toate', () => {
   for (const z of ZIDURI) assert.equal(rosturiInLinie(z, 0, 3, true), 0, z.id);
   assert.ok(rosturiInLinie(ZIDURI[0], 0, 3, false) >= 27);
+});
+test('colțurile rămân goale pentru stâlpi: zidurile se opresc lângă ei', () => {
+  assert.equal(new Set(COLTURI.map((c) => `${c.x},${c.z}`)).size, 4);
+  for (const { x, z } of COLTURI) { aproape(Math.abs(x) + CASA.zid / 2, CASA.l / 2, 1e-9); aproape(Math.abs(z) + CASA.zid / 2, CASA.a / 2, 1e-9); }
+  aproape(ZIDURI[0].lung + 2 * CASA.zid, CASA.l, 1e-9); aproape(ZIDURI[2].lung + 2 * CASA.zid, CASA.a, 1e-9);
+});
+test('scuturatul: trei atingeri sau un dus-întors cu degetul ajung', () => {
+  let c = 0; for (let i = 0; i < 2; i++) c = zguduie(c, ATINGERE);
+  assert.ok(c < 1); assert.equal(zguduie(c, ATINGERE), 1);
+  c = 0; for (let i = 0; i < 32; i++) c = zguduie(c, i % 2 ? -50 : 50);
+  assert.equal(c, 1);
 });
 test('straturile: piatră, folie, plasă; altfel se vede de ce', () => {
   assert.deepEqual([urmare('piatra', 0), urmare('folie', 1), urmare('plasa', 2)], ['bun', 'bun', 'bun']);

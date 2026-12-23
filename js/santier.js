@@ -1,5 +1,5 @@
 // Șantierul casei, fără DOM: măsuri în metri, groapa, brațul excavatorului, rândurile de cărămidă.
-export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }];
+export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }];
 
 // Casa, măsurată pe din afară. Podeaua e la `podea`; colțurile rămân goale, pentru stâlpii de beton de mai târziu.
 export const CASA = { l: 7.1, a: 5.1, zid: 0.3, podea: 0.28 };
@@ -63,6 +63,13 @@ export function rosturiInLinie(zid, de, pana, tesut) {
   for (let r = de; r < pana; r++) { const sus = rosturi(r + 1); n += rosturi(r).filter((x) => sus.some((y) => Math.abs(x - y) < 0.05)).length; }
   return n;
 }
+
+// Înălțimi: unde se termină zidul de jos și cât de groasă e centura de beton de deasupra lui.
+export const CENTURA = 0.25, SUS_ZID = CASA.podea + RANDURI * CARAMIDA.h;
+export const COLTURI = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([i, j]) => ({ x: (i * (CASA.l - CASA.zid)) / 2, z: (j * (CASA.a - CASA.zid)) / 2 }));
+// Scuturatul: mișcarea degetului se adună (0…1); o atingere scurtă face cât o treime.
+export const zguduie = (cat, misca) => Math.min(1, cat + Math.abs(misca) / 1500);
+export const ATINGERE = 520;
 
 // ---- straturile de sub podea, de jos în sus ----
 export const STRATURI = ['piatra', 'folie', 'plasa'];
