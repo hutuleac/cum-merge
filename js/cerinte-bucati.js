@@ -76,6 +76,10 @@ export const FUNDA = '<path fill="#e0457b" stroke="#23404a" stroke-width="4" str
 export const INEL_FIER = linie('M-44 -26H44V26H-44ZM-30 -12H30V12H-30ZM-44 -26L-30 -12M44 -26L30 -12M44 26L30 12M-44 26L-30 12M0 -26V-12M0 26V12', '#c4552f', 5);
 // Casa văzută de sus, cu colțurile goale.
 export const PLAN = `${linie('M-56 -40H56M-56 40H56M-78 -20V20M78 -20V20', '#c4643c', 20)}${[[-78, -40], [78, -40], [-78, 40], [78, 40]].map(([x, y]) => golul(x, y, 28, 28)).join('')}`;
+export const sprijin = (h) => linie(`M0 ${52 - h}V52M-13 52H13M-13 ${52 - h}H13`, '#e0a020', 9);
+export const PLACA = `<rect x="-86" y="-34" width="172" height="16" rx="3" fill="#c98f4e" stroke="#8a5f2c" stroke-width="4"/>${linie('M-86 48H86', '#aab4b8', 9)}`;
+export const SCARA = plin('M-44 40V26H-28V12H-12V-2H4V-16H20V-30H44V40Z', '#aab4b8');
+export const PARTER = `${linie('M-88 44H88M-88 -20H88', '#aab4b8', 10)}${linie('M-84 44V-20M84 44V-20', '#c4643c', 12)}`;
 // O bobină de cupru, văzută din lateral.
 export const BOBINA = `<rect x="-10" y="-34" width="20" height="68" rx="4" fill="#4d5a60"/>${linie('M-20 -20H20M-20 -7H20M-20 7H20M-20 20H20', '#c46a35', 9)}`;
 // Capacul galben, un șurub văzut de sus și garnitura, pentru „Desfă motorul”.

@@ -1,5 +1,5 @@
 // Șantierul casei, fără DOM: măsuri în metri, groapa, brațul excavatorului, rândurile de cărămidă.
-export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }];
+export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }];
 
 // Casa, măsurată pe din afară. Podeaua e la `podea`; colțurile rămân goale, pentru stâlpii de beton de mai târziu.
 export const CASA = { l: 7.1, a: 5.1, zid: 0.3, podea: 0.28 };
@@ -67,6 +67,17 @@ export function rosturiInLinie(zid, de, pana, tesut) {
 // Înălțimi: unde se termină zidul de jos și cât de groasă e centura de beton de deasupra lui.
 export const CENTURA = 0.25, SUS_ZID = CASA.podea + RANDURI * CARAMIDA.h;
 export const COLTURI = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([i, j]) => ({ x: (i * (CASA.l - CASA.zid)) / 2, z: (j * (CASA.a - CASA.zid)) / 2 }));
+// Planșeul stă pe centură; de la `ETAJ` în sus începe etajul. Golul din el e deasupra scării, care urcă spre stânga.
+export const PLANSEU = 0.16, ETAJ = SUS_ZID + CENTURA + PLANSEU, STREASINA = ETAJ + RANDURI * CARAMIDA.h + CENTURA;
+export const SCARA = { trepte: 14, l: 2.8, a: 0.95, z: -1.72 }, GOL_SCARA = { x: [0.3, 3.1], z: [-2.2, -1.24] };
+// Mijlocul scării, pe cele două locuri încercate: sub gol și sub tavan.
+export const LOC_SCARA = [{ x: 1.7, bun: true }, { x: -1.7, bun: false }];
+export const subGol = (x) => x - SCARA.l / 2 >= GOL_SCARA.x[0] - 1e-9 && x + SCARA.l / 2 <= GOL_SCARA.x[1] + 1e-9;
+// Sprijinele de sub scândurile planșeului, grosimea lor `SCANDURA`: unul singur ajunge exact.
+export const SCANDURA = 0.1, SPRIJIN = SUS_ZID + CENTURA - SCANDURA - CASA.podea, SPRIJINE = [SPRIJIN - 0.8, SPRIJIN, SPRIJIN + 0.7];
+export const cumTine = (l) => (Math.abs(l - SPRIJIN) < 0.01 ? 'bun' : l < SPRIJIN ? 'scurt' : 'lung');
+// La etaj, ușa devine un geam mic.
+export const ZIDURI_ETAJ = ZIDURI.map((z) => (z.id === 'fata' ? { ...z, goluri: [{ fel: 'mic', de: 1, pana: 1.75, jos: 5, sus: 8 }, geam(3.5)] } : z));
 // Scuturatul: mișcarea degetului se adună (0…1); o atingere scurtă face cât o treime.
 export const zguduie = (cat, misca) => Math.min(1, cat + Math.abs(misca) / 1500);
 export const ATINGERE = 520;
