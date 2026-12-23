@@ -1,23 +1,43 @@
 # Cum merge?
 
-Joc ghidat de voce despre cum se fac lucrurile, pentru copii care încă nu citesc. În lucru.
+Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu citesc. Copilul pune roți, numără și vede ce se întâmplă. În lucru.
 
-Scenele de acum:
+**Joacă:** https://hutuleac.github.io/cum-merge/ (deocamdată cu sunete, fără voce)
 
-1. **Ce roți punem?** Pui roți rotunde, pătrate sau triunghiulare și vezi cum merge mașina.
-2. **Câte roți?** Alegi un vehicul, numeri locurile goale, găsești lada cu cifra potrivită și, la vehiculele mari, pui roți și pe cealaltă parte, apoi alegi totalul.
-3. **Ce remorcă tragem?** Camionul are patru roți; pui roțile remorcii și alegi totalul.
-4. **Roți duble.** Pui roțile câte două și alegi totalul.
-5. **Osia care se ridică.** Dai jos marfa, o osie se ridică, iar tu afli câte roți mai ating drumul.
+## Scenele
 
-Jocul continuă de unde a rămas; progresul se ține doar pe dispozitiv.
+| Scena | Ce face copilul | Ce exersează |
+|---|---|---|
+| **Ce roți punem?** | Pune roți rotunde, pătrate sau triunghiulare și pornește mașina | Forme, cauză și efect |
+| **Câte roți?** | Alege un vehicul, numără locurile goale și găsește lada cu cifra potrivită; la cele mari pune și pe cealaltă parte și alege totalul | Numărat, cifre, adunare |
+| **Ce remorcă tragem?** | Camionul are patru roți; pune roțile remorcii și alege totalul | Adunare |
+| **Roți duble** | Pune roțile câte două și alege totalul | Numărat din doi în doi |
+| **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
 
-Pentru probe: `?scena=roti`, `cate`, `remorca`, `perechi` sau `ridica` pornește direct o scenă, iar `?proba` arată două butoane, „fă pasul acesta” și „sari la următorul”. Pe `localhost` ele apar mereu.
+Nu există scor sau „greșit”. Dacă răspunsul nu se potrivește, copilul vede de ce și numărați împreună. Jocul continuă de unde a rămas.
 
-- Pornire locală: `python3 -m http.server 8123`
-- Teste: `node --test`
-- Voce, doar local, pe Mac: `python3 tools/voce.py` (fișierele nu intră în repo)
+## Pe iPad
 
-Fără reclame, fără cont, nicio dată trimisă undeva.
+În Safari: Partajare → Adaugă la ecranul principal. Pornit de acolo, ocupă tot ecranul. Accesul ghidat ține copilul în joc.
+
+Jocul are nevoie de internet la pornire și e făcut pentru ecran orizontal. Încă nu a fost verificat pe un iPad real.
+
+## Pentru dezvoltare
+
+```
+python3 -m http.server 8123   # apoi http://127.0.0.1:8123/
+node --test                   # teste
+python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
+```
+
+- `?scena=roti`, `cate`, `remorca`, `perechi` sau `ridica` pornește direct o scenă.
+- `?proba` arată două butoane: › face pasul curent, » sare la următorul. Pe `localhost` apar mereu.
+- Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost`.
+
+Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md).
+
+## Date și licențe
+
+Fără reclame, fără cont. Progresul se ține doar pe dispozitiv.
 
 Animațiile folosesc [GSAP](https://gsap.com), sub [licența lui standard](https://gsap.com/standard-license).
