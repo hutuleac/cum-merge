@@ -1,7 +1,7 @@
-// „Construiește drumul”: bucată cu bucată până la destinație, apoi conduci cu degetul.
+// „Construiește drumul”: bucată cu bucată până la destinație, apoi vehiculul pleacă singur.
 import { HARTI, stare as undeDuce, cale, celule, scurteaza, segmente, lungime, punct, aproapeDe } from '../trasee.js';
 import { bucata, TRECERE, vehicul, TREN, GARAJ, CASA, GARA, BALTA, COPACI, VACA } from '../desen-drum.js';
-import { MANA, DRUM } from '../desen.js';
+import { MANA, MAI_DEPARTE, DRUM } from '../desen.js';
 import { piese, apar, punctSvg } from '../atinge.js';
 import { creeazaTragere } from '../tragere.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -49,7 +49,7 @@ export default {
       <g id="piesele">${FELURI.map(() => '<g class="piesa"><rect class="atins" x="-104" y="-80" width="208" height="172"/><g class="desen"></g></g>').join('')}</g>
       <g id="alegeri">
         <g class="piesa" id="inca" transform="translate(420 ${TAVA_Y})"><circle class="buton-alb" r="74"/><path class="sageata-iar" d="M32 -14A36 36 0 1 0 35 6M37 -34V-11H14"/></g>
-        <g class="piesa" id="inainte" transform="translate(712 ${TAVA_Y})"><circle class="verde" r="74"/><path class="sageata" d="M-18 -32 L34 0 L-18 32Z"/></g></g>${MANA}`;
+        <g class="piesa" id="inainte" transform="translate(712 ${TAVA_Y})">${MAI_DEPARTE}</g></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     const lista = [...$('#piesele').children].map((el, i) => ({ el, fel: FELURI[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
     const vagoane = [...$('#vehicul').children];
@@ -84,8 +84,7 @@ export default {
           const u = undeDuce(harta, puse), oferite = lista.filter(oferita);
           arataMana(oferite[indemn++ % oferite.length].acasa, mijloc(u.c, u.l));
         } else if (stare === 'condu' && laVaca()) arataMana(loculLa(vaca));
-        else if (stare === 'condu') arataMana(loculLa(poz.d), loculLa(Math.min(poz.d + 180, sosire())));
-        else arataMana({ x: indemn++ % 2 ? 712 : 420, y: TAVA_Y });
+        else if (stare === 'alege') arataMana({ x: indemn++ % 2 ? 712 : 420, y: TAVA_Y });
       },
     });
     svg.onpointerdown = () => indiciu.atins();
@@ -206,7 +205,8 @@ export default {
       gsap.to('#vaca', { keyframes: [{ y: y - 90, duration: 0.45, ease: 'power2.out' }, { y: y - 40, duration: 0.65, ease: 'bounce.out' }], delay: 0 });
       gsap.to('#vaca', { autoAlpha: 0, duration: 0.4, delay: 1.1 });
       sunet.boing();
-      if (indiciu) { voce.spune(eTren ? 'drum-condu-tren' : 'drum-condu-masina'); indiciu.asteapta(); }
+      indiciu.opreste();
+      gsap.delayedCall(0.7, singur);
     }
     $('#vaca').addEventListener('pointerdown', mutaVaca);
 
@@ -216,8 +216,8 @@ export default {
       gsap.set('#alegeri', { autoAlpha: 0 });
       voce.spune(eTren ? 'drum-condu-tren' : 'drum-condu-masina');
       if (eTren) sunet.tren(); else sunet.claxon();
-      gsap.fromTo('#vehicul', { opacity: 1 }, { opacity: 0.55, duration: 0.3, repeat: 3, yoyo: true });
-      indiciu.asteapta();
+      indiciu.opreste();
+      gsap.delayedCall(0.8, singur);
     }
 
     // Vehiculul oprește în fața clădirii, nu peste ea.
@@ -256,7 +256,7 @@ export default {
         .call(() => { clopot.kill(); becuri.forEach((b) => b.classList.remove('aprinsa')); })
         .set('#trenul-mare', { autoAlpha: 0 })
         .to(poz, { bariera: 0, duration: 0.6, onUpdate: aseaza })
-        .call(() => { trecut = true; vine = false; voce.spune('drum-condu-masina'); indiciu.asteapta(); });
+        .call(() => { trecut = true; vine = false; singur(); });
     }
 
     function ajuns() {
@@ -287,9 +287,9 @@ export default {
       gata();
     }
 
-    // Conduci trăgând vehiculul pe drum; o atingere îl trimite singur mai departe.
+    // Vehiculul merge singur, dar se poate și trage pe drum; când ridici degetul, pleacă mai departe.
     const tragere = creeazaTragere(), cap = $('#vehicul');
-    let start = null, miscat = false;
+    let start = null, miscat = false; // start: unde a prins degetul vehiculul
     cap.addEventListener('pointerdown', (ev) => {
       if (stare !== 'condu' || vine || !tragere.incepe(ev.pointerId, 0, 0, { x: 0, y: 0 })) return;
       cap.setPointerCapture(ev.pointerId);
@@ -310,11 +310,12 @@ export default {
     const lasa = (ev) => {
       if (!tragere.termina(ev.pointerId)) return;
       start = null;
-      if (ev.type === 'pointerup' && !miscat) singur();
+      singur();
     };
     for (const tip of ['pointerup', 'pointercancel', 'lostpointercapture']) cap.addEventListener(tip, lasa);
     function singur() {
-      if (stare !== 'condu' || vine) return;
+      if (stare !== 'condu' || vine || start) return;
+      gsap.killTweensOf(poz, 'd');
       dute(limita(), { duration: Math.max(0.3, (limita() - poz.d) / VITEZA), onComplete: laLimita });
     }
 

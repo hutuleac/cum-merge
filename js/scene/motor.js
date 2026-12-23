@@ -1,6 +1,6 @@
 // „Cum merge motorul?”: întâi îl învârți cu mâna, apoi îi dai scânteie, apoi merge singur.
 import { inaltimePiston, timp, rotit, unghiDeget } from '../cilindru.js';
-import { MANA, URS, DRUM } from '../desen.js';
+import { MANA, MAI_DEPARTE, URS, DRUM } from '../desen.js';
 import { desenRoata } from './roti.js';
 import { amesteca } from '../logica.js';
 import { gest, piese, apar } from '../atinge.js';
@@ -44,7 +44,7 @@ const DESEN = `
   <g id="bujia"><circle id="aura" class="aura" cx="${BUJIE.x}" cy="${BUJIE.y}" r="56"/><path class="bujie-fir" d="M${C.x} 56Q${C.x} 16 ${C.x + 90} 14"/><path class="bujie" d="M${C.x - 13} 54H${C.x + 13}V94H${C.x + 20}V114H${C.x - 20}V94H${C.x - 13}Z"/><path class="supapa" d="M${C.x} 146V156"/>
     <path id="scanteie" class="scanteie" transform="translate(${C.x} 174)" d="M6 -26L-18 4H-2L-10 30L20 -6H4Z"/><rect class="atins" x="${BUJIE.x - 80}" y="0" width="160" height="150"/></g>
   <g id="acceleratie"><path class="sant" d="M${SANT.x0} ${SANT.y}H${SANT.x1}"/><path class="sageata mica" d="M${SANT.x1 + 40} ${SANT.y - 16}L${SANT.x1 + 60} ${SANT.y}L${SANT.x1 + 40} ${SANT.y + 16}"/><g id="maneta"><circle class="atins" r="80"/><circle class="maneta-bila" r="50"/><path class="segment" d="M-14 -20V20M0 -20V20M14 -20V20"/></g></g>
-  <g id="inainte" class="piesa" transform="translate(930 ${SANT.y})"><circle class="verde" r="74"/><path class="sageata" d="M-18 -32 L34 0 L-18 32Z"/></g>${MANA}`;
+  <g id="inainte" class="piesa" transform="translate(930 ${SANT.y})">${MAI_DEPARTE}</g>${MANA}`;
 
 // Rundele: motorul cu un cilindru; fără benzină; îl montezi tu; doi cilindri; patru; roata dințată la deal.
 const RUNDE = [{}, { benzina: true }, { monteaza: true }, { cilindri: 2 }, { cilindri: 4 }, { deal: true }];

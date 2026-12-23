@@ -1,4 +1,5 @@
 // Desenul de peste pistă, comun tuturor rundelor din „Curse”: semaforul și butoanele de la final.
+import { MAI_DEPARTE } from '../desen.js';
 import * as sunet from '../sunet.js';
 
 export const SEMAFOR = { x: 566, y: 646 }, IAR = { x: 436, y: 640 }, MAI = { x: 696, y: 640 };
@@ -9,7 +10,7 @@ export function creeazaPanou(svg, { start, incheie }) {
       ${['#e2402f', '#ffc42e', '#3fbf62'].map((c, i) => `<circle cx="${(i - 1) * 140}" r="56" fill="#3b5963"/><circle class="bec" cx="${(i - 1) * 140}" r="56" fill="${c}" opacity="0"/>`).join('')}</g></g>
     <rect id="clipa" x="-2000" y="-1500" width="5200" height="4000" fill="#fff" opacity="0" pointer-events="none"/>
     <g transform="translate(${IAR.x} ${IAR.y})"><g id="iar" class="piesa" role="button" aria-label="Încă o dată"><circle r="76" fill="#fff"/><path d="M-30 -10a33 33 0 1 1 -2 22M-34 -38V-8H-4" fill="none" stroke="#23404a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-    <g transform="translate(${MAI.x} ${MAI.y})"><g id="mai" class="piesa" role="button" aria-label="Mai departe"><circle r="76" fill="#2f9e58"/><path d="M-34 0H32M6 -28L34 0L6 28" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></g>`);
+    <g transform="translate(${MAI.x} ${MAI.y})"><g id="mai" class="piesa" role="button" aria-label="Mai departe">${MAI_DEPARTE}</g></g>`);
   const becuri = [...svg.querySelectorAll('.bec')];
   gsap.set(['#semafor', '#iar', '#mai'], { autoAlpha: 0 });
   const apare = (ce) => gsap.fromTo(ce, { autoAlpha: 0, scale: 0.6, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.7)' });

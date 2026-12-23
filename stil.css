@@ -71,14 +71,14 @@ svg { display: block; }
 /* Roțile */
 .cauciuc { fill: #2f3437; stroke: #2f3437; stroke-linejoin: round; }
 .janta { fill: #e9edef; stroke: #e9edef; stroke-linejoin: round; } .surub { fill: #59656b; } .butuc { fill: #e2402f; }
-.piesa, #pedala { cursor: pointer; } .atins { fill: transparent; }
+.piesa { cursor: pointer; } .atins { fill: transparent; }
 
 /* Ursul */
 .blana { fill: #96603a; } .ureche, .bot { fill: #e3b98d; } .ochi { fill: #2a1b12; } .alb { fill: #fff; }
 .zambet { fill: none; stroke: #2a1b12; stroke-width: 4; stroke-linecap: round; } .gura { fill: #7a2318; }
 .sapca { fill: #e2402f; } .cozoroc { fill: #b52e20; } .fular { fill: #2f8fb3; }
 
-.umbra { fill: #1f7440; } .verde { fill: #2f9e58; } .sageata { fill: #fff; stroke: #fff; stroke-width: 12; stroke-linejoin: round; }
+.verde { fill: #2f9e58; } .sageata { fill: #fff; stroke: #fff; stroke-width: 12; stroke-linejoin: round; }
 #mana { pointer-events: none; } .manusa { fill: #fff; stroke: #23404a; stroke-width: 4; stroke-linejoin: round; }
 
 #start { position: absolute; inset: 0; width: 100%; height: 100%; background: #f6efe2; }
