@@ -4,6 +4,12 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Atelierul meu: joc nou, liber
+- Copilul alege singur dintre opt forme plate, le trage, le învârte sau le pliază, apoi pune corpurile unul peste altul cum vrea: turnuri, porți, căruțe, case
+- Lucrurile stau ca în realitate: o cutie ține pe două turnuri, dar nu pe un vârf de con sau pe o minge, de unde alunecă alături. Colacul intră pe con, mingea stă în colac. Scos cel de jos, turnul coboară
+- O atingere culcă sau întoarce un corp: cilindrul devine roată, prisma acoperiș. La coș pleacă ce nu mai vrea
+- Ce a construit rămâne pe masă și data viitoare
+
 ### Din plat în 3D: joc nou
 - Nouă runde în care o formă plată devine un corp. Trasă în sus: pătratul face o ladă, cercul un butoi, dreptunghiul un container, triunghiul un cort. Pliată: crucea face un cadou, steaua un acoperiș de casă. Învârtită: triunghiul face un con, semicercul o minge. La ultima se ghicește din ce formă iese un obiect
 - Conul și mingea se construiesc văzute mai de sus, pornesc din stânga și cresc prin față. Până se închid sunt transparente, ca să se vadă înăuntru forma care se învârte

@@ -24,9 +24,10 @@ import semafor from './scene/semafor.js';
 import statia from './scene/statia.js';
 import convoi from './scene/convoi.js';
 import forme from './scene/forme.js';
+import construiesc from './scene/construiesc.js';
 import { arataAcasa, REPLICI } from './acasa.js';
 
-const SCENE = [roti, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, desfa, curse, casa, bloc, forme, liber, semafor];
+const SCENE = [roti, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, desfa, curse, casa, bloc, forme, construiesc, liber, semafor];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
