@@ -38,7 +38,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`, `casa-apa.js`, `casa-curentul.js`, `casa-haina.js`, `casa-mutarea.js`; ursul e în `casa-urs.js`) |
 | `js/trei/etape.js` | învelișul comun al șantierelor (`santierul({ pasi, gataPana })`): cerința, indiciile, camera, degetul, cadrul; folosit de `casa` și `bloc` |
 | `js/bloc.js` | blocul: măsuri, ordinea unui etaj, echilibrul și înălțimea macaralei; fără DOM, testat |
-| `js/scene/bloc.js`, `js/trei/bloc.js` | jocul „Construim un bloc”: `bloc-straturi.js` (`blocPana(n)`, fiecare strat gata făcut), `bloc-jos.js` (etapele 1–3), `bloc-etaje.js` (4–5), `bloc-banc.js` (piesele și cifrele de peste scenă), `macara.js` |
+| `js/scene/bloc.js`, `js/trei/bloc.js` | jocul „Construim un bloc”: `bloc-straturi.js` (`blocPana(n)`, fiecare strat gata făcut), `bloc-jos.js` (etapele 1–3), `bloc-etaje.js` (4–5), `bloc-ziduri.js` (6), `bloc-lift.js` (7 și 10), `bloc-coloana.js` (8), `bloc-fatada.js` (9), `bloc-banc.js` (piesele și cifrele de peste scenă), `macara.js` |
 | `js/trei/santier.js`, `js/trei/casa-straturi.js` | terenul, utilajele și mutatul pieselor, comune oricărei clădiri; straturile casei, fiecare gata făcut |
 | `js/trei/casa-interior.js` | ce e înăuntru: țevi, fire, becuri, haina casei, mobila; fața casei se deschide cu `A.fata(1)` |
 | `js/trei/cer.js`, `js/trei/materiale.js` | cerul de afară și vremea (`L.cerul.vreme('zi')`, `ploaie`, `frig`, `amurg`, `noapte`); detaliul suprafețelor, terenul, frunzișul |
@@ -134,6 +134,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - `turnare({ pompa })` toarnă la înălțime, prin furtun. `mutaPiese({ tavan })` spune cât de sus se poate trage o piesă.
 - Vârful casei trebuie să stea sub balonul cu cerința (y > 120), altfel acoperă locul piesei.
 - La `bloc`, macaraua urmărește singură piesa plecată de pe jos (`banc({ macara })`); `p.sus` spune cât e de la originea piesei până la cârlig. Peretele nevăzut al tragerii (`perete`) stă în spatele țintei: între cameră și țintă, piesa nu mai ajunge la ea.
+- La `bloc`, etajele care se aleg sunt din două în două (`TINTE`): unul singur ar fi prea îngust pentru deget. Cu un singur loc rămas, `banc` trimite piesa atinsă cu locul null.
 - Pe un obiect three.js nu pune `id`: e doar de citit și scena nu mai pornește. Folosește alt nume (`fel`, `camera`).
 - Piesele mici din casă trec prin `faraUmbra()`, iar vata și plasa se desenează doar când casa se desface (`straturi(true)`): altfel desenările pe cadru cresc mult.
 - Culoarea aleasă la vopsit se ține în `localStorage` și se vede la mutare.
