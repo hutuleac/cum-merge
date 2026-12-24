@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PILOTI, NOI, GARAJ, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime } from '../js/curse.js';
+import { PILOTI, NOI, GARAJ, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime, coada } from '../js/curse.js';
 
 const om = 1609.344 / 3600, piloti = Object.fromEntries(PILOTI.map((p) => [p.id, p]));
 // Cifrele publicate; sursele sunt în PLAN.md și în capul lui js/curse.js.
@@ -162,4 +162,17 @@ test('orice două mașini, pe orice drum: cursa se termină și se știe cine aj
     // Când trece prima, cealaltă e la cel puțin 3 m în urmă.
     if (x < Infinity) assert.ok(DRUMURI.find((d) => d.id === id).lungime - cursaDin(id, [a, b])[1].s.la(x).x > 3, `${id} ${a} ${b}`);
   }
+});
+
+test('derapajul: coada fuge doar la cine are tracțiune spate și îi patinează roțile', () => {
+  const varf = (d, p, loc) => Math.max(...Array.from({ length: 200 }, (_, i) => Math.abs(coada(d, p, loc, i / 50))));
+  const patina = { patineaza: true, v: 10 }, prinde = { patineaza: false, v: 10 };
+  assert.equal(varf(piloti.sport, prinde, 'noroi'), 0);
+  assert.equal(varf(piloti.otel, patina, 'noroi'), 0); // trage pe toate roțile
+  const [asfalt, noroi, vara, iarna] = ['asfalt', 'noroi', 'vara', 'iarna'].map((loc) => varf(piloti.sport, patina, loc));
+  assert.ok(iarna < asfalt && asfalt < vara && vara <= noroi, `${iarna} ${asfalt} ${vara} ${noroi}`);
+  assert.ok(iarna > 0 && noroi <= 0.15);
+  // dintr-o parte în alta, iar pe loc mai puțin decât în mers
+  assert.ok(Array.from({ length: 200 }, (_, i) => coada(piloti.sport, patina, 'noroi', i / 50)).some((u) => u < -0.05));
+  assert.ok(varf(piloti.sport, { patineaza: true, v: 0 }, 'noroi') < noroi / 2);
 });

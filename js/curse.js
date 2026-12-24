@@ -114,6 +114,14 @@ export function simuleaza({ masa, putere, folos, peTractiune, aer, maxim }, lung
   };
 }
 
+// Derapajul, doar ca să se vadă (timpii rămân cei calculați): cu cât e rotită mașina cu tracțiune spate, în radiani, cât îi patinează roțile.
+// `loc`: pe ce alunecă – asfalt, noroi sau, pe zăpadă, cauciucul (`iarna`, `vara`). La 4×4 coada nu fuge.
+const ALUNECA = { iarna: 0.035, asfalt: 0.07, vara: 0.13, noroi: 0.14 };
+export function coada({ trag }, { patineaza, v }, loc, t) {
+  if (!patineaza || trag.length > 1) return 0;
+  return ALUNECA[loc] * Math.min(1, 0.3 + Math.abs(v) / 8) * Math.sin(t * 5);
+}
+
 // Cât de sus urcă motorul, 0…1, pentru sunet: crește în treaptă și cade la schimbare. Viteze în m/s.
 const TREPTE = [0, 18, 29, 41, 60];
 export function turatie(v) {
