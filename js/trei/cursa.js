@@ -5,7 +5,7 @@ import { masina, incarcaMasinile } from './masini.js';
 import { creeazaGarajul } from './garaj.js';
 import { creeazaPanou, SEMAFOR, MAI } from './panou.js';
 import { grup, inel, cilindru } from './unelte.js';
-import { pilotul, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, avansPotrivit, steaguri, inaltime } from '../curse.js';
+import { pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, avansPotrivit, steaguri, inaltime } from '../curse.js';
 import { amesteca } from '../logica.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -73,7 +73,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     fum.culoare(r.relief || r.noroi ? '#6a4a32' : r.iarna ? '#ffffff' : '#f4f3ef');
     if (r.iarna) fulgi ??= ninsoare(scena);
     fulgi?.vizibil(!!r.iarna);
-    const piloti = r.masini.map(pilotul), benzi = piloti.length === 2 ? [BENZI[0], BENZI[2]] : BENZI;
+    const piloti = r.masini.map(garaj ? dinGaraj : pilotul), benzi = piloti.length === 2 ? [BENZI[0], BENZI[2]] : BENZI;
     // La avans, cea care pleacă din față stă pe banda dinspre noi, ca să se vadă.
     masini = (r.id === 'avans' ? piloti : amesteca(piloti)).map((d, i) => {
       const tot = peRoti(d, benzi[i]);

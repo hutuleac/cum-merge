@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PILOTI, NOI, GARAJ, pilotul, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime } from '../js/curse.js';
+import { PILOTI, NOI, GARAJ, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime } from '../js/curse.js';
 
 const om = 1609.344 / 3600, piloti = Object.fromEntries(PILOTI.map((p) => [p.id, p]));
 // Cifrele publicate; sursele sunt în PLAN.md și în capul lui js/curse.js.
@@ -33,7 +33,7 @@ test('la plecare patinează roțile din spate, nu toate patru', () => {
   assert.deepEqual(piloti.otel.trag, ['fata', 'spate']);
 });
 
-const rezultat = (r, alegere) => pilotiPentru(r, alegere).map((q) => ({ ...q, s: simuleaza(pilotul(q.id), r.lungime - (q.avans ?? 0), q) })).sort((x, y) => x.s.durata - y.s.durata);
+const rezultat = (r, alegere, cine = pilotul) => pilotiPentru(r, alegere).map((q) => ({ ...q, s: simuleaza(cine(q.id), r.lungime - (q.avans ?? 0), q) })).sort((x, y) => x.s.durata - y.s.durata);
 const curse = RUNDE.filter((r) => r.masini?.length && r.alege !== 'steag');
 
 test('sosirile se deosebesc clar cu ochiul, iar cursa nu ține mult', () => {
@@ -109,7 +109,7 @@ test('turația crește în fiecare treaptă și cade la schimbare', () => {
 });
 
 // ---- garajul din ultima rundă ----
-const cursaDin = (drum, ids) => rezultat({ ...DRUMURI.find((d) => d.id === drum), masini: ids });
+const cursaDin = (drum, ids) => rezultat({ ...DRUMURI.find((d) => d.id === drum), masini: ids }, undefined, dinGaraj);
 const TOATE_NOUA = GARAJ.flat(), DE_TEREN = ['otel', 'bronco', 'jeep', 'monstru'];
 
 test('garajul are nouă mașini, câte trei pe pagină, fiecare o singură dată', () => {
@@ -123,6 +123,15 @@ test('mașinile noi: 0–100 km/h (sau 0–60 mph) ca în datele publicate', () 
     const cat = simuleaza(pilotul(id), 2000).candV(v);
     assert.ok(Math.abs(cat - t) < marja, `${id} ${cat} față de ${t}`);
   }
+});
+
+test('camioneta din garaj: versiunea cu două motoare, 0–60 mph în 4,1 s', () => {
+  const s = simuleaza(dinGaraj('otel'), 1000);
+  assert.ok(Math.abs(s.candV(60 * om) - s.candX(0.3) - 4.1) < 0.2, `${s.candV(60 * om) - s.candX(0.3)}`);
+});
+
+test('în garaj nu câștigă aceeași mașină pe toate drumurile', () => {
+  assert.equal(new Set(DRUMURI.map(({ id }) => cursaDin(id, TOATE_NOUA)[0].id)).size, 3);
 });
 
 test('noroiul: trec doar mașinile înalte, celelalte se opresc în el și rămân acolo', () => {
