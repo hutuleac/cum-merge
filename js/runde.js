@@ -4,12 +4,12 @@ import * as sunet from './sunet.js';
 
 export function arataRunde(svg, { joc, total, facute, acum, final, alege }) {
   // Peste 14 runde, pe trei rânduri: bulinele rămân destul de mari pentru deget.
-  const randuri = total > 14 ? 3 : 2, peRand = Math.ceil(total / randuri), pas = Math.min(196, 1080 / peRand), s = pas / 196;
-  // Un ultim rând mai scurt stă la mijloc, departe de butonul din colț.
+  const randuri = total > 14 ? 3 : 2, peRand = Math.ceil(total / randuri), pas = Math.min(randuri === 3 ? 154 : 196, 1080 / peRand), s = pas / 196;
+  // Un ultim rând mai scurt stă la mijloc. Sub buline rămâne loc pentru butoanele din stânga jos.
   const pe = (i) => Math.min(peRand, total - Math.floor(i / peRand) * peRand);
-  const loc = (i) => ({ x: 566 + ((i % peRand) - ((randuri === 3 ? pe(i) : peRand) - 1) / 2) * pas, y: randuri === 3 ? 368 + Math.floor(i / peRand) * 146 : i < peRand ? 390 : 590 });
+  const loc = (i) => ({ x: 566 + ((i % peRand) - ((randuri === 3 ? pe(i) : peRand) - 1) / 2) * pas, y: randuri === 3 ? 330 + Math.floor(i / peRand) * 134 : i < peRand ? 372 : 568 });
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>
-    <g transform="translate(566 168) scale(.92)"><rect fill="${DESENE[joc].fond}" x="-130" y="-140" width="260" height="280" rx="40"/>${DESENE[joc].desen}</g>
+    <g transform="translate(566 ${randuri === 3 ? 132 : 146}) scale(${randuri === 3 ? 0.8 : 0.9})"><rect fill="${DESENE[joc].fond}" x="-130" y="-140" width="260" height="280" rx="40"/>${DESENE[joc].desen}</g>
     ${Array.from({ length: total }, (_, i) => `<g transform="translate(${loc(i).x} ${loc(i).y}) scale(${s})"><g class="piesa bulina${facute.includes(i) ? ' jucata' : ''}${i === acum ? ' acum' : ''}" data-runda="${i}">
       <circle class="atins" r="96"/><circle class="bulina-inel" r="84"/><circle class="bulina-fond" r="70"/><text class="cifra" dy=".35em"${i > 8 ? ' style="font-size:84px"' : ''}>${i + 1}</text></g></g>`).join('')}`;
   svg.onpointerdown = null;

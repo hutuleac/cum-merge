@@ -26,7 +26,6 @@ let indiciu = null;
 export default {
   id: 'liber',
   runde: 1,
-  bara: true,
   replici: ['liber-cere'],
 
   porneste(svg, { voce }) {

@@ -4,6 +4,13 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Butoanele în stânga jos, balonul mai mic și mai rar
+- Toate butoanele stau în stânga jos, pe orice ecran: în joc, strânse într-unul singur; acasă și la alegerea rundei, pe un rând
+- Balonul cu cerința e cam de trei ori mai mic și stă mai puțin. Fiecare cerință apare singură doar în primele două runde în care e nevoie de ea, o dată pe rundă. Apoi vine doar când copilul stă pe loc 12 secunde sau când atinge difuzorul ori „?”
+- „?” arată și cerința desenată, nu doar mâna
+- Semafor: plăcile mașinilor stau lângă buton, iar cea a oamenilor în dreapta jos
+- Desfă motorul: piesele de pe tavă stau mai strâns, ca să nu ajungă sub buton
+
 ### Semafor, copilul face loc sirenei
 - Pompierii și poliția nu mai trec singuri: așteaptă până le face copilul loc. El atinge mașinile din fața lor, care se trag la margine, sau oprește cealaltă direcție, dacă are verde. Abia apoi sirena trece, și pe roșu. Merge și cu verde pe direcția ei
 - Mașinile se prind mai ușor cu degetul: zona de atins e mai mare decât desenul, iar o atingere între două o alege pe cea mai apropiată

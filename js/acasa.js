@@ -7,7 +7,7 @@ import { MASINA_MICA, desenRoata } from './scene/roti.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
-const LAT = 176, INALT = 196, PE_RAND = 6, SUS = 178, RAND = 212;
+const LAT = 176, INALT = 196, PE_RAND = 6, SUS = 130, RAND = 212;
 // Ultimul rând stă pe mijloc, oricâte carduri are.
 const peRandul = (i) => Math.min(PE_RAND, CARDURI.length - Math.floor(i / PE_RAND) * PE_RAND);
 const loc = (i) => ({ x: 566 + ((i % PE_RAND) - (peRandul(i) - 1) / 2) * 186, y: SUS + Math.floor(i / PE_RAND) * RAND });

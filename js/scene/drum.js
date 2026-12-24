@@ -30,19 +30,17 @@ const SUNETE = { vaca: sunet.vaca, rate: sunet.mac, broasca: sunet.broasca, bust
 const MERE = [[-34, -20], [22, -30], [2, 8], [36, 4]];
 
 let indiciu = null;
-const aratate = new Set(); // cerințele desenate deja: balonul vine o singură dată, apoi doar de la difuzor
 
 export default {
   id: 'drum',
   runde: HARTI.length,
-  bara: true, // butoanele stau strânse în bara de jos
   replici: ['drum-cere', 'drum-sina', 'drum-trecere', 'drum-balta', 'drum-blocat', 'drum-condu-masina', 'drum-condu-tren', 'drum-bariera', 'drum-obstacol', 'drum-gata', 'drum-pod', 'drum-peste', 'drum-ia', 'drum-ocolit', 'drum-culege', 'drum-tunel', 'drum-vapor', 'drum-livrare', 'drum-livrat'],
 
   porneste(svg, { voce, gata, runda }) {
     const harta = HARTI[runda], eTren = harta.fel === 'sina', benzi = harta.benzi, sinele = benzi.find((b) => b.fel === 'sina'), cuVapor = benzi.find((b) => b.vapor);
     const TINE = { sina: 'drum-trecere', rau: 'drum-pod', vapor: 'drum-pod', munte: 'drum-tunel', drum: 'drum-peste' };
     const CERE = harta.pisica ? 'drum-ia' : harta.casute ? 'drum-livrare' : harta.culege ? 'drum-culege' : eTren ? 'drum-sina' : 'drum-cere';
-    const cerinta = (id) => { voce.spune(id, true, !aratate.has(id)); aratate.add(id); };
+    const cerinta = (id) => voce.spune(id);
     // Harta se micșorează cu totul, cât să încapă întreagă deasupra barei, cu garajul în stânga ei.
     const k = Math.min(LAT / ((harta.col + GARAJUL) * L), (BARA - 4) / (harta.lin * L));
     const loc = { x: (LAT - (harta.col - GARAJUL) * L * k) / 2, y: (BARA - harta.lin * L * k) / 2 }, ZONA = zona(L);
