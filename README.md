@@ -15,7 +15,7 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Câte rămân?** | Scoate roțile dezumflate, spune câte au rămas, apoi pune altele noi; la final, invers: câte am scos? | Scădere |
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj, pe asfalt, gheață sau nisip | Predicție, cauză și efect |
-| **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, trece râuri și bariere, apoi mașina sau trenul pleacă pe drum | Planificare, orientare |
+| **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, cu poduri, tuneluri și bariere; strânge lucruri, le duce la căsuțele care le așteaptă și dă la o parte ce stă pe drum | Planificare, orientare |
 | **Traseul meu** | Desenează cu degetul străzi și șine, cum vrei; mașina și trenul circulă singure pe ele | Joc liber |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | În 3D: pornește un motor turbo secționat, apasă pedala, apoi frânează roata pe care o învârte. Pune filtrul și furtunul, toarnă benzină, învârte turbina, mișcă pistonul prin cei patru timpi și află de ce nu pornește. La final, alege roata dințată pentru deal | Cauză și efect, mecanisme |
@@ -23,9 +23,9 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce | Predicție, distanță, viteză și frânare, greutate, aderență |
 | **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, ridică zidurile, etajul și acoperișul, pune geamurile, apoi apa, curentul, haina casei și mobila | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 
-Jocurile se aleg din ecranul de acasă, după desen. Fiecare are până la 8 runde, tot mai grele, iar drumul are 20. Butonul cu buline le arată pe toate și orice rundă se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
+Jocurile se aleg din ecranul de acasă, după desen. Cele mai multe au 8 runde, tot mai grele; motorul are 9, casa 12, iar drumul 20. „Traseul meu” nu are runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
-Difuzorul mare repetă cerința și arată un slider de volum, care merge până la mut și ține minte alegerea.
+Difuzorul mare arată din nou cerința și arată un slider de volum, care merge până la mut și ține minte alegerea.
 
 Nu există scor sau „greșit”. Dacă răspunsul nu se potrivește, copilul vede de ce și numărați împreună. Fiecare joc continuă de la runda la care a rămas.
 
