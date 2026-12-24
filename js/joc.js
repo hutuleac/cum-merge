@@ -37,7 +37,7 @@ function opreste() {
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 
-// Unde harta are nevoie de tot ecranul (`bara: true` la scenă), butoanele stau strânse într-unul singur, în bara de jos.
+// Cât se joacă, butoanele stau strânse într-unul singur, în stânga sus; la o scenă cu `bara: true`, în bara ei de jos.
 let strange = null;
 function deschideMeniul(da) {
   clearTimeout(strange);
@@ -45,8 +45,9 @@ function deschideMeniul(da) {
   $('meniu').setAttribute('aria-expanded', da);
   if (da) strange = setTimeout(() => deschideMeniul(false), 7000); else ascundeVolumul();
 }
-function strangeButoanele(da) {
-  document.body.classList.toggle('bara', da);
+function strangeButoanele(da, jos = false) {
+  document.body.classList.toggle('strans', da);
+  document.body.classList.toggle('jos', jos);
   deschideMeniul(false);
 }
 
@@ -57,7 +58,7 @@ function porneste(aleasa, r) {
   scena = aleasa;
   runda = r;
   progres.inceputa(scena.id, runda);
-  strangeButoanele(!!scena.bara);
+  strangeButoanele(true, !!scena.bara);
   $('proba').hidden = !PROBA;
   $('repeta').classList.remove('mic');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
