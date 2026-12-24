@@ -20,9 +20,10 @@ import curse from './scene/curse.js';
 import casa from './scene/casa.js';
 import bloc from './scene/bloc.js';
 import liber from './scene/liber.js';
+import semafor from './scene/semafor.js';
 import { arataAcasa, REPLICI } from './acasa.js';
 
-const SCENE = [roti, cate, scade, remorca, perechi, ridica, rampa, drum, defect, motor, desfa, curse, casa, bloc, liber];
+const SCENE = [roti, cate, scade, remorca, perechi, ridica, rampa, drum, defect, motor, desfa, curse, casa, bloc, liber, semafor];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));

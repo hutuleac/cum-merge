@@ -1,4 +1,5 @@
 // Ecranul de acasă: câte un desen pentru fiecare joc. Sus, cum merg lucrurile; jos, numerele.
+import { vehicul as masinaSemafor } from './desen-semafor.js';
 import { VEHICULE, REMORCI, DUBLE } from './vehicule.js';
 import { desenVehicul, roataSus, roataMoaleSus } from './desen-sus.js';
 import { bucata, nod, vehicul, CASA } from './desen-drum.js';
@@ -6,10 +7,10 @@ import { MASINA_MICA, desenRoata } from './scene/roti.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
-const LAT = 204, INALT = 196, PE_RAND = 5, SUS = 178, RAND = 212;
+const LAT = 176, INALT = 196, PE_RAND = 6, SUS = 178, RAND = 212;
 // Ultimul rând stă pe mijloc, oricâte carduri are.
 const peRandul = (i) => Math.min(PE_RAND, CARDURI.length - Math.floor(i / PE_RAND) * PE_RAND);
-const loc = (i) => ({ x: 566 + ((i % PE_RAND) - (peRandul(i) - 1) / 2) * 218, y: SUS + Math.floor(i / PE_RAND) * RAND });
+const loc = (i) => ({ x: 566 + ((i % PE_RAND) - (peRandul(i) - 1) / 2) * 186, y: SUS + Math.floor(i / PE_RAND) * RAND });
 
 const deSus = (v, scara) => `<g transform="scale(${scara})">${v.osii.flatMap((o) => (o.dubla ? [-130, -100, 100, 130] : [-100, 100]).map((y) => `<g transform="translate(${o.x} ${y})">${roataSus()}</g>`)).join('')}${desenVehicul(v, [])}</g>`;
 const cifra = (n, x, y) => `<g transform="translate(${x} ${y})"><circle class="disc" r="27"/><text class="cifra mica" dy=".35em">${n}</text></g>`;
@@ -22,6 +23,7 @@ const CARDURI = [
   { id: 'desfa', nume: 'Desfă motorul', fond: '#ffe2b8', desen: `<path fill="none" stroke="#2f8f5b" stroke-width="11" stroke-linecap="round" d="M-92 6A96 60 0 0 0 78 44"/><path fill="#2f8f5b" d="M66 18L104 26L78 60Z"/>${[-1, 1].map((k) => `<g transform="scale(${k} 1)"><rect x="30" y="-46" width="46" height="62" rx="6" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><path d="M42 -46V16M53 -46V16M64 -46V16" stroke="#23404a" stroke-width="4"/><rect x="76" y="-38" width="16" height="46" rx="5" fill="#23404a"/></g>`).join('')}<rect x="-36" y="-60" width="72" height="92" rx="12" fill="#6d787d" stroke="#23404a" stroke-width="5"/><circle cy="-14" r="28" fill="#23404a"/><circle cy="-14" r="28" fill="none" stroke="#ffd23c" stroke-width="7"/>` },
   { id: 'drum', nume: 'Construiește drumul', fond: '#cfe9b9', desen: `<g transform="translate(-52 50) scale(.72)">${bucata('strada', 'stanga')}</g><g transform="translate(-52 -50) rotate(-90) scale(.72)">${bucata('sina', 'dreapta')}</g><g transform="translate(56 -50) scale(.72)">${bucata('sina', 'drept')}</g><g transform="translate(-60 -18) rotate(-90) scale(.8)">${vehicul('strada')[0]}</g><g transform="translate(60 -50) scale(.8)">${vehicul('sina')[0]}</g><g transform="translate(58 56) scale(.72)">${CASA}</g>` },
   { id: 'liber', nume: 'Traseul meu', fond: '#cfe9b9', desen: `<g transform="translate(-50 -50) scale(.72)">${nod('strada', [0, 1])}</g><g transform="translate(50 -50) scale(.72)">${nod('strada', [1, 2])}</g><g transform="translate(-50 50) scale(.72)">${nod('strada', [0, 3])}</g><g transform="translate(50 50) scale(.72)">${nod('strada', [2, 3])}</g><g transform="translate(0 -50) scale(.8)">${vehicul('strada')[0]}</g><path fill="#f7c948" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M20 98L30 64L82 12L106 36L54 88Z"/><path fill="#23404a" d="M20 98L25 81L37 93Z"/>` },
+  { id: 'semafor', nume: 'Semafor', fond: '#cfe9b9', desen: `<g transform="translate(34 -8) scale(.72)"><rect fill="#23404a" x="-42" y="-108" width="84" height="164" rx="30"/>${['#e2402f', '#ffc42e', '#34c759'].map((c, i) => `<circle cy="${-76 + i * 50}" r="21" fill="${c}"/>`).join('')}</g><g transform="translate(-30 52) scale(.62)">${masinaSemafor('pompieri', 0)}</g>` },
   { id: 'cate', nume: 'Câte roți?', fond: '#cfe6f5', desen: `<g transform="translate(0 24)">${deSus(VEHICULE[0], 0.4)}</g>${cifra(4, 0, -66)}` },
   { id: 'scade', nume: 'Câte rămân?', fond: '#cfe6f5', desen: `<g transform="translate(0 -26) scale(.4)">${[[-150, -100], [150, -100], [-150, 100]].map(([x, y]) => `<g transform="translate(${x} ${y})">${roataSus()}</g>`).join('')}${desenVehicul(VEHICULE[0], [{ x: 150, y: 105 }])}</g><g transform="translate(62 72) rotate(-12) scale(.8)">${roataMoaleSus()}</g>` },
   { id: 'remorca', nume: 'Remorca', fond: '#cfe6f5', desen: `<g transform="translate(0 24)">${deSus(REMORCI[1].vehicule[0], 0.2)}</g>${cifra(4, 48, -46)}${cifra(4, -48, -46)}` },

@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Joc nou: Semafor
+- O intersecție văzută de sus: dai verde unei direcții, iar mașinile pornesc. 8 runde, cu pompieri și poliție cu sirenă, care trebuie lăsați să treacă; în rundele 6 și 7 sosesc pe parcurs
+- Pe ecranul de acasă sunt acum șase desene pe rând
+
 ### Fără internet
 - Jocul merge și fără internet, după ce a fost deschis o dată cu net. Cu net ia mereu varianta nouă
 

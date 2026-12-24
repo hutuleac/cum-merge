@@ -1,5 +1,6 @@
 // Cerințele ca desene, pentru jocul fără voce: ce iei → unde îl pui. Aceleași id-uri ca replicile.
 // Un desen spune ce e de făcut, nu care e răspunsul.
+import { vehicul as masinaSemafor } from './desen-semafor.js';
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
 import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
@@ -42,7 +43,12 @@ const PRIN_FIR = (fire) => `${trei(fire, fire.length > 1 ? -186 : -120, 82, 0.95
 const haina = (n) => `${trei([b.HAINE[2], b.HAINE[0], b.HAINE[1]], -180, 82, 0.9)}${sageata(54)}${la(142, 0, 0.9, b.casuta(['#a04a28', '#ecd27a', '#dfe6e6'][n]))}${n ? '' : la(140, 0, 0.75, b.CALDURA)}`;
 const MOBILA = `${trei(b.MOBILE, -184, 84, 0.9)}${sageata(46)}${la(150, 2, 0.95, b.CAMERE)}${golul(150, -26, 80, 24)}${golul(122, 20, 44, 32)}${golul(180, 20, 44, 32)}`;
 
+const SEMAFOR = `<rect fill="#23404a" x="-24" y="-52" width="48" height="104" rx="18"/><circle cy="-30" r="12" fill="#e2402f" opacity=".3"/><circle r="12" fill="#ffc42e" opacity=".3"/><circle cy="30" r="12" fill="#34c759"/>`;
+const sirenaTrece = (fel) => `${la(-150, 0, 0.8, SEMAFOR)}${sageata(-84)}${la(30, 0, 0.9, masinaSemafor(fel, 0), 'balon-pleaca')}${sageata(146)}`;
+
 export const CERINTE = {
+  'semafor-cere': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1, masinaSemafor('auto', 0), 'balon-pleaca')}`,
+  'semafor-pompieri': sirenaTrece('pompieri'), 'semafor-politie': sirenaTrece('politie'),
   'roti-cere': roti, 'roti-altele': roti, 'roti-compara': roti,
   // Aici se caută roata care sare: mașina e în aer, peste valuri.
   'roti-cere-salt': `${ROTI}${sageata(-8)}<path class="balon-val" d="M62 42q17 -24 35 0t35 0t35 0t35 0"/>${la(132, 6, 0.27, `<g transform="rotate(-12)">${b.FARA_ROTI}</g>`, 'balon-sare')}`,
@@ -187,7 +193,7 @@ export const CERINTE = {
 export function arataCerinta(svg, id) {
   ascundeCerinta(svg);
   if (!CERINTE[id]) return;
-  const mic = /^(drum|liber)-/.test(id); // acolo harta ajunge până sus
+  const mic = /^(drum|liber|semafor)-/.test(id); // acolo harta ajunge până sus
   const [x, y] = mic ? [566, 54] : id === 'motor-deal' || id === 'motor-intrece' ? [650, Y] : [566, Y]; // la deal, în stânga e lupa
   svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})${mic ? ' scale(.7)' : ''}"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
   const balon = svg.querySelector('#balon');
