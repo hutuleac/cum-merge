@@ -37,7 +37,8 @@ function manaLift(A, F, nr, opriri, laEtaj) {
       const n = etajul(F.y);
       if (n !== ultim) { ultim = n; semn.scrie(n); semn.sare(); sunet.cioc(); }
     },
-    arata: () => arataMana(A.L.peEcran(V(CABLU.cabina, F.y + 0.6, 2.2)), A.L.peEcran(V(CABLU.cabina, nivel(3) + 0.6, 2.2))),
+    // Mâna arată doar că liftul se duce în sus, nu și până unde.
+    arata() { const q = A.L.peEcran(V(CABLU.cabina, F.y + 0.6, 2.2)); arataMana(q, { x: q.x, y: q.y - 60 }); },
   };
   return M;
 }
