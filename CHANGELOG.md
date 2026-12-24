@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Derapaj pe zăpadă, corectat
+- Cu cauciucuri de vară derapează și camioneta; cu cauciucuri de iarnă mașina merge drept
+
 ### Curse cu derapaj
 - Când roțile din spate patinează, coada mașinii fuge într-o parte și în alta: puțin la plecarea pe asfalt, mai mult în noroi și pe zăpadă cu cauciucuri de vară. Mașinile cu tracțiune pe toate roțile merg drept. Timpii și câștigătoarele nu s-au schimbat
 
