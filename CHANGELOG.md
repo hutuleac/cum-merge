@@ -18,7 +18,8 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Construim o casă: desenul cu piatra, folia și plasa nu mai arată ordinea bună
 - Construim un bloc, groapa: camionul plin pleacă până iese din ecran, apoi vine altul gol din stânga
 - Construim un bloc: ce lasă macaraua din cârlig stă drept
-- Curse: atingerile merg și cu un deget ținut pe ecran; steagurile stau mai departe unul de altul
+- Curse, Construim o casă, Construim un bloc și Desfă motorul: atingerile merg și cu un deget sprijinit pe ecran
+- Curse, runda 7: steagurile stau mai departe unul de altul
 - Curse, runda 2: în desen, ambele mașini vin cu viteză, ca desenul să nu arate câștigătoarea
 - Curse, garajul: dacă tractarea nu se încarcă în două secunde, cursa pornește fără ea
 

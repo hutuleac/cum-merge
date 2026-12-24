@@ -49,9 +49,16 @@ export function santierul({ pasi, gataPana, adanc = 1, plus, zid = () => false }
       A.bucati.cadru?.(s);
       L.deseneaza();
     }
-    let deget = null;
-    svg.onpointerdown = (e) => { indiciu.atins(); if (deget !== null || !e.isPrimary) return; deget = e.pointerId; svg.setPointerCapture(deget); if (A.stare !== 'asteapta') etapa.jos(e); };
-    svg.onpointermove = (e) => { if (e.pointerId === deget) etapa.misca?.(e); };
+    let deget = null, de = null, miscat = false;
+    svg.onpointerdown = (e) => {
+      indiciu.atins();
+      // Un deget care doar se sprijină pe ecran lasă locul celui nou; unul care trage o piesă, nu.
+      if (deget !== null) { if (miscat) return; etapa.sus({ type: 'pointercancel', pointerId: deget }); }
+      deget = e.pointerId; de = { x: e.clientX, y: e.clientY }; miscat = false;
+      svg.setPointerCapture(deget);
+      if (A.stare !== 'asteapta') etapa.jos(e);
+    };
+    svg.onpointermove = (e) => { if (e.pointerId !== deget) return; miscat ||= Math.hypot(e.clientX - de.x, e.clientY - de.y) > 12; etapa.misca?.(e); };
     svg.onpointerup = svg.onpointercancel = (e) => { if (e.pointerId !== deget) return; deget = null; etapa.sus(e); };
 
     etapa = pasi[runda](A);
