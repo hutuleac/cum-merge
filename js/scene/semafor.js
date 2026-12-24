@@ -1,7 +1,7 @@
-// „Semafor”: copilul dă verde unei direcții; pompierii și poliția trebuie lăsați să treacă.
+// „Semafor”: copilul face semafoarele verzi sau roșii, oricând. Pompierii și poliția trec și pe roșu, iar ceilalți le fac loc.
 // Traficul e în js/intersectie.js, desenele în js/desen-semafor.js.
-import { RUNDE, BANDE, SIRENE, ZEBRA, sirenaLaRand, incepe, atinge, avanseaza, pas, gata as terminat, asteapta, asezare } from '../intersectie.js';
-import { FOND, OPRIRI, ZEBRE, PIETONI, TRECERI, LAMPI, SEMAFOARE, semafor, vehicul, zona } from '../desen-semafor.js';
+import { RUNDE, SIRENE, ZEBRA, K, sirenaLaRand, incepe, cere, comuta, avanseaza, pas, gata as terminat, asteapta, asezare, axaLui, clipeste } from '../intersectie.js';
+import { fond, opriri, zebre, stalpi, PIETONI, treceri, LAMPI, SEMAFOARE, semafor, vehicul, zona } from '../desen-semafor.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { MANA } from '../desen.js';
@@ -9,20 +9,19 @@ import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata, DURATA } from '../sarbatoare.js';
 
 const CERE = { pompieri: 'semafor-pompieri', politie: 'semafor-politie' };
-// liniile de oprire stau în spatele zebrei, deci se dau înapoi odată cu mașinile
-const inapoi = (st, svg) => Object.values(BANDE).forEach((b, i) => svg.querySelectorAll('[class^="oprire-"]')[i]?.setAttribute('transform', `translate(${-b.dx * st.retras} ${-b.dy * st.retras})`));
 let indiciu = null, cadru = null;
 
 export default {
   id: 'semafor',
   runde: RUNDE.length,
-  replici: ['semafor-cere', 'semafor-pietoni', 'semafor-pompieri', 'semafor-politie', 'semafor-gata'],
+  replici: ['semafor-cere', 'semafor-dreapta', 'semafor-pietoni', 'semafor-pompieri', 'semafor-politie', 'semafor-gata'],
 
   porneste(svg, { voce, gata, runda }) {
     const st = incepe(runda), desenate = new Map();
     const axele = st.pietoni.length ? ['h', 'v', 'p'] : ['h', 'v'];
-    svg.innerHTML = `${FOND}${st.pietoni.length ? ZEBRE : ''}${OPRIRI}<g id="pietoni">${st.pietoni.map((p) => `<g class="piesa"><g data-pieton="${p.id}">${PIETONI[p.fel]}<circle fill="transparent" r="64"/></g></g>`).join('')}</g><g id="masini"></g>${axele.map(semafor).join('')}${MANA}`;
-    inapoi(st, svg);
+    const omul = (p) => `<g class="piesa"><g data-pieton="${p.id}">${PIETONI[p.fel]}<circle fill="transparent" r="70"/></g></g>`;
+    svg.innerHTML = `<g transform="scale(${K})">${fond(st)}${st.pietoni.length ? zebre(st) : ''}${opriri(st)}<g id="pietoni">${st.pietoni.map(omul).join('')}</g><g id="masini"></g>${stalpi(st)}${axele.map(semafor).join('')}</g>${MANA}`;
+    const locuri = treceri(st);
     const $ = (s) => svg.querySelector(s), toate = (s) => svg.querySelectorAll(s);
     let timp = 0, sunaPana = 4, sta = false, incheiat = false, trecuti = false, rand = Math.random() < 0.5 ? 1 : 0;
     gsap.set('#mana', { autoAlpha: 0 });
@@ -37,20 +36,16 @@ export default {
     });
     svg.onpointerdown = () => indiciu.atins();
 
-    function alege(axa) {
+    // Semaforul se face verde sau roșu; mașina ori omul atins cere doar verde.
+    function alege(axa, prin = comuta) {
       if (incheiat) return;
-      gsap.fromTo($(`.semafor[data-axa="${axa}"]`), { scale: 0.9 }, { scale: 1, duration: 0.3, ease: 'back.out(3)', svgOrigin: '0 0' });
-      // oamenii cât așteaptă o sirenă: nu se schimbă nimic, doar claxonează
-      const refuzat = axa === 'p' && asteapta(st, 'p') && sirenaLaRand(st);
-      if (!atinge(st, axa) && !refuzat) return;
-      sunet.prinde();
-      sunaPana = timp + 4;
-      // sirena care rămâne pe roșu se zgâlțâie și claxonează: urmarea se vede, iar copilul poate schimba oricând
-      const lasata = st.vehicule.find((v) => SIRENE.includes(v.fel) && v.s <= 0.5 && BANDE[v.banda].axa !== axa);
-      if (!lasata) return;
-      sunet.claxonMare();
-      gsap.fromTo(desenate.get(lasata.id).firstElementChild, { y: -7 }, { y: 0, duration: 0.6, ease: 'elastic.out(1, 0.2)' });
+      toate(`.semafor[data-axa="${axa}"]`).forEach((el) => gsap.fromTo(el, { scale: 0.92, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.3, ease: 'back.out(3)', overwrite: true, clearProps: 'transform' }));
+      if (prin(st, axa)) sunet.prinde();
+      // oamenii, cât vine o sirenă: nu se schimbă nimic, doar claxonează
+      else if (axa === 'p' && asteapta(st, 'p') && sirenaLaRand(st)) sunet.claxonMare();
     }
+    // Sirena și mașina de pe banda de dreapta merg singure: atinse, răspund doar cu claxonul.
+    const atins = (v) => (SIRENE.includes(v.fel) ? sunet.claxonMare() : v.banda === 'd' ? sunet.claxonDeJoaca() : alege(axaLui(v), cere));
 
     function deseneaza() {
       for (const v of st.vehicule) {
@@ -58,15 +53,15 @@ export default {
         if (!el) {
           $('#masini').insertAdjacentHTML('beforeend', `<g class="piesa"><g>${vehicul(v.fel, v.id)}${zona(v.fel)}</g></g>`);
           el = $('#masini').lastElementChild;
-          el.addEventListener('pointerdown', () => alege(BANDE[v.banda].axa)); // copilul atinge și mașina care așteaptă
+          el.addEventListener('pointerdown', () => atins(v)); // copilul atinge și mașina care așteaptă
           desenate.set(v.id, el);
           if (SIRENE.includes(v.fel) && timp) { voce.spune(CERE[v.fel]); sunaPana = timp + 4; }
         }
-        const { x, y, rot } = asezare(v, st.retras);
-        el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})`);
+        const { x, y, rot } = asezare(st, v);
+        el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
       }
       for (const p of st.pietoni) {
-        const [[ax, ay], [bx, by]] = TRECERI[p.zebra], u = p.s / ZEBRA, mers = p.s > 0 && u < 1;
+        const [[ax, ay], [bx, by]] = locuri[p.zebra], u = p.s / ZEBRA, mers = p.s > 0 && u < 1;
         $(`[data-pieton="${p.id}"]`).setAttribute('transform', `translate(${(ax + (bx - ax) * u).toFixed(1)} ${(ay + (by - ay) * u).toFixed(1)}) rotate(${(Math.atan2(by - ay, bx - ax) * 180) / Math.PI + (mers ? Math.sin(timp * 14 + p.id) * 8 : 0)})`);
       }
       for (const p of st.pietoni.filter((q) => q.fel === 'caine')) {
@@ -75,10 +70,12 @@ export default {
         el.querySelector('.lesa').setAttribute('d', `M0 0H${x}`);
       }
       for (const axa of axele) {
-        const lampa = st.verde === axa ? 'verde' : st.galben === axa ? 'galben' : 'rosu';
-        toate(`.semafor[data-axa="${axa}"] .lampa`).forEach((el) => el.setAttribute('opacity', el.classList.contains(lampa) ? 1 : 0.18));
-        toate(`.oprire-${axa}`).forEach((el) => el.setAttribute('fill', LAMPI[lampa]));
+        // Cât se golește intersecția, cel cerut are roșu și galben: se vede că urmează verde.
+        const aprinse = st.verde === axa ? ['verde'] : st.galben === axa ? ['galben'] : st.cerut === axa ? (axa === 'p' && timp % 0.5 < 0.25 ? [] : ['rosu', 'galben']) : ['rosu'];
+        toate(`.semafor[data-axa="${axa}"] .lampa`).forEach((el) => el.setAttribute('opacity', aprinse.some((l) => el.classList.contains(l)) ? 1 : 0.12));
+        toate(`.oprire-${axa}`).forEach((el) => el.setAttribute('fill', LAMPI[aprinse[0]] ?? LAMPI.rosu));
       }
+      $('.sageata-verde')?.setAttribute('opacity', st.verde === 'v' || (clipeste(st) && timp % 0.8 < 0.45) ? 1 : 0.15);
       const stanga = timp % 0.6 < 0.3; // fiecare girofar clipește de cel mult două ori pe secundă
       toate('.girofar-a').forEach((el) => el.setAttribute('opacity', stanga ? 1 : 0.25));
       toate('.girofar-b').forEach((el) => el.setAttribute('opacity', stanga ? 0.25 : 1));
@@ -120,10 +117,10 @@ export default {
     }
 
     toate('.semafor').forEach((el) => el.addEventListener('pointerdown', () => alege(el.dataset.axa)));
-    toate('[data-pieton]').forEach((el) => el.addEventListener('pointerdown', () => alege('p'))); // copilul atinge și omul care așteaptă
+    toate('[data-pieton]').forEach((el) => el.addEventListener('pointerdown', () => alege('p', cere))); // copilul atinge și omul care așteaptă
     deseneaza();
     const sirena = SIRENE.slice().reverse().find((f) => st.vehicule.some((v) => v.fel === f));
-    voce.spune(sirena ? CERE[sirena] : st.pietoni.length ? 'semafor-pietoni' : 'semafor-cere');
+    voce.spune(sirena ? CERE[sirena] : st.pietoni.length ? 'semafor-pietoni' : st.dreapta ? 'semafor-dreapta' : 'semafor-cere');
     cadru = (_t, ms) => pasTimp(ms);
     gsap.ticker.add(cadru);
     this.pas = () => { if (!incheiat) { const inainte = st.cerut ?? st.verde; pas(st); if ((st.cerut ?? st.verde) !== inainte) sunet.prinde(); } };

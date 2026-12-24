@@ -4,6 +4,13 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Semafor, mai aproape de unul adevărat
+- Semafoarele sunt trei plăci mari, în stânga jos, fiecare cu desenul celor care pornesc. O atingere le face verzi, alta roșii, oricând: cine n-a ajuns la linie frânează, cine e în intersecție iese. Cât se golește intersecția, semaforul cerut are roșu și galben
+- Benzi mai late și semafoare mici lângă fiecare linie de oprire
+- Pompierii și poliția trec și pe roșu: mașinile din față se trag la margine, toți ceilalți așteaptă, chiar și pe verde
+- Patru runde noi (13–16): o bandă de făcut la dreapta, cu săgeată verde care clipește. Mașinile de acolo trec singure, după oameni și după mașinile care merg drept
+- Semaforul oamenilor se face singur roșu după ce au trecut toți
+
 ### Curse, start ca la circuit
 - Semaforul de start e un cadru metalic peste pistă, cu trei cutii de lumini. Roșurile se aprind pe rând, apoi galben peste tot, apoi verde și pornesc
 
