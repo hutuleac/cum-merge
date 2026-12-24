@@ -306,7 +306,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     stare = 'asteapta';
     indiciu.opreste();
     lumineaza(null);
-    gsap.killTweensOf(p.position);
+    gsap.killTweensOf([p.position, p.scale]);
     zboara(p, () => {
       const zPus = p.z ?? 0;
       if (!buna(p)) {
@@ -396,7 +396,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   // ---- degetul ----
   let start = null;
-  const sfertDeTura = () => { indiciu.atins(); sunet.clic(); gsap.to(rot, { y: rot.y + Math.PI / 2, duration: 0.6, ease: 'power2.inOut', overwrite: true }); };
+  const sfertDeTura = () => { indiciu.atins(); sunet.clic(); gsap.to(rot, { x: 0, y: rot.y + Math.PI / 2, duration: 0.6, ease: 'power2.inOut', overwrite: true }); };
   svg.onpointerdown = (e) => {
     indiciu.atins();
     if (start || !e.isPrimary) return;
@@ -443,7 +443,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (stare === 'strange') { strange(p); return; }
     if (stare === 'scoate') { scoate(); return; }
     const a = L.peEcran(p), b = L.peEcran(loc);
-    if (!intrerupt && (!miscat || Math.hypot(a.x - b.x, a.y - b.y) < 190)) incearca(p); else inapoi(p);
+    if (!intrerupt && (!miscat || Math.hypot(a.x - b.x, a.y - b.y) < 190)) incearca(p); else if (p.acasa) inapoi(p); // șuruburile n-au loc pe masă
   };
   svg.onpointerup = svg.onpointercancel = lasa;
 
@@ -466,8 +466,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   return {
     pas() {
       if (stare === 'alege') alege(masini[1]);
-      else if (stare === 'cauta') { const [l] = goale(); gsap.to(rot, { y: spreNoi(l.normala, rot.y), duration: 0.8, overwrite: true }); }
-      else if (stare === 'potriveste') incearca(lista.find(buna));
+      else if (stare === 'cauta') { const [l] = goale(); gsap.to(rot, { x: 0, y: spreNoi(l.normala, rot.y), duration: 0.8, overwrite: true }); }
+      else if (stare === 'potriveste') { if (!tras || tras === 'motor') incearca(lista.find(buna)); } // piesa din mână rămâne a copilului
       else if (stare === 'desuruba') desurubeaza(suruburi[0]);
       else if (stare === 'strange') strange(suruburi[0]);
       else if (stare === 'scoate') scoate();

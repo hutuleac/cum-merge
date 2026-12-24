@@ -34,7 +34,7 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
   const desenul = (id) => (id === 'politie' || id === 'pompieri' ? `<g transform="scale(${id === 'pompieri' ? 0.64 : 0.95})">${cuGirofar(id, 0)}</g>` : `<g transform="scale(1.5)">${masinaDesenata(culori[id])}</g>`);
   function tava() {
     loc.querySelector('#alese').innerHTML = `<rect x="-190" y="-62" width="380" height="124" rx="62" fill="#fff"/>${[-88, 88].map((x, i) => (alese[i]
-      ? `<g transform="translate(${x} 0)"><g class="aleasa" data-aleasa="${alese[i]}" role="button" aria-label="Mașina aleasă"><rect x="-64" y="-56" width="128" height="112" fill="transparent"/>${desenul(alese[i])}</g></g>`
+      ? `<g transform="translate(${x} 0)"><g class="aleasa" data-aleasa="${alese[i]}" role="button" aria-label="Mașina aleasă"><rect x="-64" y="-64" width="128" height="128" fill="transparent"/>${desenul(alese[i])}</g></g>`
       : `<rect x="${x - 62}" y="-36" width="124" height="72" rx="30" fill="none" stroke="#9fb0b6" stroke-width="6" stroke-dasharray="14 12"/>`)).join('')}`;
   }
   const lumina = (o, da) => { gsap.killTweensOf(o.cerc.scale); gsap.to(o.cerc.scale, { x: da ? 1 : 0.01, y: da ? 1 : 0.01, duration: 0.35, ease: da ? 'back.out(1.8)' : 'power2.in' }); };
@@ -48,13 +48,14 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
     if (alese.includes(id)) lumina(o, true);
     return o;
   }
+  const scoate = (o) => { o.removeFromParent(); o.cerc.geometry.dispose(); }; // forma mașinii e comună tuturor copiilor
   // Mașinile vechi ies pe o parte, cele noi intră pe cealaltă.
   function arataPagina(n, sens) {
     const vechi = peEcran;
     ocupat = true;
     pagina = (n + GARAJ.length) % GARAJ.length;
     const a = pagina;
-    vechi.forEach((o) => gsap.to(o.position, { x: o.loc - sens * 24, duration: 0.55, ease: 'power2.in', onComplete: () => o.removeFromParent() }));
+    vechi.forEach((o) => gsap.to(o.position, { x: o.loc - sens * 24, duration: 0.55, ease: 'power2.in', onComplete: () => scoate(o) }));
     peEcran = [];
     return incarcaMasinile(GARAJ[a]).then(() => {
       if (inchis || !deschis) return;
@@ -90,7 +91,7 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
     deschide() {
       alese = []; deschis = true; ocupat = true;
       tava();
-      peEcran.forEach((o) => o.removeFromParent());
+      peEcran.forEach(scoate);
       peEcran = [];
       L.scena.add(camera);
       L.scena.background.set('#dfe3df');
@@ -103,7 +104,11 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
     },
     ascunde() { gsap.to(loc, { autoAlpha: 0, duration: 0.25 }); },
     inchide() { deschis = false; camera.removeFromParent(); gsap.set(loc, { autoAlpha: 0 }); },
-    opreste() { inchis = true; },
+    opreste() {
+      inchis = true;
+      peEcran.forEach(scoate);
+      camera.traverse((o) => o.geometry?.dispose());
+    },
     apasa(e) { jos = { p: punctSvg(svg, e.clientX, e.clientY), o: ocupat ? null : L.ceAtinge(e, peEcran, 120) }; },
     ridica(e) {
       const de = jos, p = punctSvg(svg, e.clientX, e.clientY);

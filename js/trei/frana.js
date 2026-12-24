@@ -135,9 +135,13 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     fum.cadru(s);
     L.deseneaza();
   }
-  svg.onpointerdown = () => indiciu.atins();
+  let deget = null; // ultimul pus, ca la `cursa.js`
+  svg.onpointerdown = (e) => { deget = e.pointerId; indiciu.atins(); };
+  svg.onpointercancel = (e) => { if (e.pointerId === deget) deget = null; };
   svg.onpointerup = (e) => {
-    if (!e.isPrimary || panou.atinge(e)) return;
+    if (e.pointerId !== deget) return;
+    deget = null;
+    if (panou.atinge(e)) return;
     if (stare === 'alege' || stare === 'semafor') { const o = L.ceAtinge(e, locuri, 130); if (o) alege(o); }
   };
   const indiciu = creeazaIndiciu({
@@ -156,7 +160,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       else if (stare === 'semafor') start();
       else if (stare === 'final') incheie(false);
     },
-    opreste() { gsap.ticker.remove(cadru); indiciu.opreste(); svg.onpointerdown = svg.onpointerup = null; L.inchide(); },
+    opreste() { gsap.ticker.remove(cadru); indiciu.opreste(); svg.onpointerdown = svg.onpointerup = svg.onpointercancel = null; L.inchide(); },
     // Pentru probe automate.
     stare: () => ({ stare, t, x, lovit, locuri: locuri.map((o) => ({ bun: Math.abs(o.metri - bun) < 0.01, metri: o.metri, ...L.peEcran(o) })) }),
   };

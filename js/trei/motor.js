@@ -102,7 +102,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (E) { if (!reusit) { if (stare === 'start' || stare === 'porneste') J.asteapta(); E.aPornit(); } return; }
     gsap.delayedCall(2.4, () => { cadrul = 'tot'; });
     if (stare !== 'porneste') return;
-    gsap.delayedCall(1.1, () => voce.spune('motor-pornit'));
+    gsap.delayedCall(1.1, () => voce.spune('motor-pornit', false));
     gsap.delayedCall(3.6, reuseste);
   }
   function reuseste() {
@@ -110,7 +110,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     reusit = true;
     stare = 'final';
     rundaGata(svg);
-    if (E) { if (E.final) gsap.delayedCall(0.8, () => voce.spune(E.final, false)); indiciu.opreste(); } else if (runda) gsap.delayedCall(cuFrana ? 0.2 : 1.2, () => voce.spune(cuFrana ? 'motor-oprit' : 'motor-turat'));
+    if (E) { if (E.final) gsap.delayedCall(0.8, () => voce.spune(E.final, false)); indiciu.opreste(); } else if (runda) gsap.delayedCall(cuFrana ? 0.2 : 1.2, () => voce.spune(cuFrana ? 'motor-oprit' : 'motor-turat', false));
     // Săgeata apare, dar motorul rămâne al copilului cât vrea.
     gsap.delayedCall(1, () => { gsap.fromTo('#mai', { autoAlpha: 0, scale: 0.6, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.7)' }); indiciu.asteapta(); });
   }
@@ -118,7 +118,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   // ---- pedala: cât ții, cât tragi în jos ----
   const calca = (v) => { lasaFrana(); joacaFrana?.kill(); joaca?.kill(); joaca = null; tras = v; tinut = true; };
   const ridicaPiciorul = () => { if (tinut && M.turbo > 0.45) sunet.aer(); tinut = false; tras = null; };
-  function apasareScurta() { calca(0.9); joaca = gsap.delayedCall(E?.tap ?? (cuFrana ? 1.5 : 0.75), ridicaPiciorul); }
+  function apasareScurta() { calca(0.9); joaca = gsap.delayedCall(E?.tap ?? 1.5, ridicaPiciorul); }
   let y0 = 0, t0 = 0;
   gest(svg, $('#b-pedala'), {
     activ: () => stare !== 'asteapta' && J.bord.gaz > 0,
@@ -139,7 +139,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function urmaresteFrana(s) {
     if (stare === 'pedala' && R.v > REPEDE) cere('frana', 'motor-frana');
     else if (stare === 'frana') {
-      if (R.v < 60 && peFrana) { stare = 'asteapta'; indiciu.opreste(); gsap.delayedCall(0.7, reuseste); } else if (R.v < 900 && !peFrana && !frana) cere('pedala', 'motor-roata');
+      if (R.v < 60 && peFrana) { stare = 'asteapta'; indiciu.opreste(); gsap.delayedCall(0.7, reuseste); } else if (R.v < 900 && !peFrana && frana < 0.01) cere('pedala', 'motor-roata');
     }
     // Camera vine la disc cât frânezi și pleacă înapoi când accelerezi.
     sOprit = peFrana ? 1.6 : Math.max(0, sOprit - s);

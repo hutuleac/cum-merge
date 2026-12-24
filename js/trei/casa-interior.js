@@ -127,7 +127,7 @@ function chenare(f) {
 }
 // Pereții netezi dinăuntru; în spate, destul de groși ca să ascundă țevile.
 export const interiorul = (etaj) => ['spate', 'dreapta', 'stanga'].map((id) => foaia(id, 0, id === 'spate' ? 0.3 : 0.03, etaj ? S.perete2 : S.perete, { inauntru: true, jos: (etaj ? ETAJ : CASA.podea) + 0.001, etaje: [etaj ? 1 : 0] }));
-export const parchet = () => { const x = CASA.l / 2 - CASA.zid, z = CASA.a / 2 - CASA.zid, [a, b] = GOL_SCARA.x, [c, d] = GOL_SCARA.z, y = ETAJ + 0.012; return topeste(grup(cutie(2 * x, 0.02, 2 * z, S.parchet, [0, CASA.podea + 0.01, 0]), [[-x, x, d, z], [-x, x, -z, c], [-x, a, c, d], [b, x, c, d]].map(([p, q, r, s]) => cutie(q - p, 0.02, s - r, S.parchet, [(p + q) / 2, y, (r + s) / 2])))); };
+export const parchet = (etaj) => { const x = CASA.l / 2 - CASA.zid, z = CASA.a / 2 - CASA.zid, [a, b] = GOL_SCARA.x, [c, d] = GOL_SCARA.z, y = ETAJ + 0.012; return topeste(grup(!etaj ? cutie(2 * x, 0.02, 2 * z, S.parchet, [0, CASA.podea + 0.01, 0]) : [[-x, x, d, z], [-x, x, -z, c], [-x, a, c, d], [b, x, c, d]].map(([p, q, r, s]) => cutie(q - p, 0.02, s - r, S.parchet, [(p + q) / 2, y, (r + s) / 2])))); };
 // Balustrada din jurul golului scării.
 const balustrada = () => topeste(grup(sir(9, (i) => cutie(0.04, 0.8, 0.04, S.toc, [GOL_SCARA.x[0] + (i * 2.8) / 8, ETAJ + 0.4, GOL_SCARA.z[1] + 0.05])), cutie(2.9, 0.07, 0.08, S.parchet, [GOL_SCARA.x[0] + 1.4, ETAJ + 0.82, GOL_SCARA.z[1] + 0.05])));
 
@@ -141,7 +141,7 @@ export const restulMobilei = () => [
 // Piesele mici din casă nu lasă umbră: nu se observă, dar fiecare ar costa încă o desenare.
 export const faraUmbra = (...l) => { for (const o of l) o.traverse((q) => { q.castShadow = false; }); return l; };
 
-export function casaIntreaga(g, n, { jos, sus, fata }) {
+export function casaIntreaga(g, n, { jos, sus, geamuriSus, fata }) {
   const usa = new T.Group(), px = -CASA.l / 2 - 0.2, pz = CASA.a / 2 + 0.2;
   usa.position.set(px, 0, pz);
   for (const o of fata) { o.position.x -= px; o.position.z -= pz; usa.add(o); }
@@ -150,6 +150,7 @@ export function casaIntreaga(g, n, { jos, sus, fata }) {
   g.deschide = (k) => { usa.rotation.y = -k * 2.75; };
   const pune = (unde, ...o) => { unde.push(...o); g.add(...o); };
   g.parti = { sus };
+  sus.push(...geamuriSus); // stau pe zidul din față, dar se ridică odată cu etajul
   if (n > 8) { g.tevi = tevile(true); g.baie = obiecteBaie(); g.robinet = robinet(); pune(sus, despartitor(), balustrada()); g.add(...faraUmbra(g.tevi, g.baie, g.robinet)); } else if (n > 7) pune(sus, despartitor(), balustrada());
   if (n > 9) { g.fire = firele(true); g.tablou = tabloul(); g.tablou.pune(true, 0); g.bec = becul(BC.x, BC.y, FUND + 0.1); g.add(...faraUmbra(g.fire, g.tablou, g.bec)); }
   if (n > 8) { g.lampi = lampi(); g.add(...faraUmbra(g.lampi)); }
@@ -162,6 +163,6 @@ export function casaIntreaga(g, n, { jos, sus, fata }) {
     // Vata și plasa stau sub tencuială: se desenează doar când casa se desface.
     g.straturi = (da) => g.haina.slice(0, 2).forEach((h) => h.fete.concat(h).forEach((o) => { o.visible = da; }));
     g.straturi(false);
-    pune(jos, parchet());
+    pune(jos, parchet(false)); pune(sus, parchet(true));
   }
 }

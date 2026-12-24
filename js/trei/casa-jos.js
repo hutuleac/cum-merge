@@ -51,7 +51,7 @@ export function groapa(A, { cupe = 4, adanc = 1, cere = ['casa-sapa', 'casa-inca
     gsap.to(u, { x: 17, duration: 2.6, delay: 0.8, ease: 'power2.in', onStart: sunet.camion, onUpdate() { camion.mergi(u.x); bucati.praf(V(u.x - 2, 0.1, -4.7), { cat: 1, raza: 0.4, marime: 1.7, tare: 0.4 }); } });
     if (n < 4) {
       // Vine altul, gol, din stânga.
-      gsap.delayedCall(2.5, () => { u.x = -26; camion.pune(u.x, -5.7); camion.plin(0); gsap.to(u, { x: -0.6, duration: 1.9, ease: 'power2.out', onUpdate: () => camion.mergi(u.x), onComplete: () => A.cere('goala', cere[0]) }); });
+      gsap.delayedCall(3.5, () => { u.x = -26; camion.pune(u.x, -5.7); camion.plin(0); gsap.to(u, { x: -0.6, duration: 1.9, ease: 'power2.out', onUpdate: () => camion.mergi(u.x), onComplete: () => A.cere('goala', cere[0]) }); });
       return;
     }
     gsap.delayedCall(0.9, () => { gata(); A.priveste([1.2, 11, 13], [-0.3, 0, -0.4], 1.8); });

@@ -4,6 +4,24 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Reparații, după o verificare a fiecărui joc
+- Ce s-a stricat?: dacă apăsai „?” cu bidonul în mână, apa se oprea și runda rămânea blocată. Acum bidonul toarnă singur până la capăt
+- Stația de autobuz, rundele 11 și 15: cine a urcat deja nu mai sare din scaun pe trotuar când e atins
+- Rampa: cât vine mașina, cele trei rampe nu mai stau îngrămădite în colțul din stânga sus
+- Cum merge motorul?, turbina: dacă porneai motorul cât încă învârteai turbina, runda se bloca. Acum merge mai departe
+- Cum merge motorul?, pedala: o atingere scurtă ține turația destul cât să conteze, deci și „?” termină runda
+- Cum merge motorul?: „?” apăsat cu o piesă în mână nu mai blochează rundele cu aer, benzină și „nu pornește”
+- Desfă motorul: motorul înclinat cu degetul se îndreaptă la „?” și la atingere, deci locul gol se vede mereu
+- Construim o casă și Construim un bloc: „?” apăsat cu o piesă în mână nu mai pune piesa de două ori
+- Construim o casă, haina casei: tencuiala pusă înaintea plasei alunecă de pe zid, nu mai scoate căldură prin vată
+- Construim o casă, mutarea: când casa se desface, geamurile și parchetul de sus urcă odată cu etajul, iar chiuveta rămâne în bucătărie
+- Construim o casă: desenul cu piatra, folia și plasa nu mai arată ordinea bună
+- Construim un bloc, groapa: camionul plin pleacă până iese din ecran, apoi vine altul gol din stânga
+- Construim un bloc: ce lasă macaraua din cârlig stă drept
+- Curse: atingerile merg și cu un deget ținut pe ecran; steagurile stau mai departe unul de altul
+- Curse, runda 2: în desen, ambele mașini vin cu viteză, ca desenul să nu arate câștigătoarea
+- Curse, garajul: dacă tractarea nu se încarcă în două secunde, cursa pornește fără ea
+
 ### Continuă șirul, joc nou
 - 12 runde: un convoi în care același grup de vehicule se repetă, iar copilul pune ce lipsește. Întâi la coadă, apoi la mijloc, două odată și, la final, un grup întreg
 - Fiecare fel de vehicul are nota lui și sare când îi vine rândul: modelul se vede și se aude

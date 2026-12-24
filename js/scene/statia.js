@@ -109,7 +109,7 @@ export default {
       const n = cer.statii[statia].urca ?? 0, x0 = 500 - ((n - 1) * 150) / 2;
       urca = Array.from({ length: n }, (_, i) => { const p = omNou({ x: x0 + i * 150, y: TROTUAR }, false); gsap.set(p.el, { x: p.acasa.x + departe }); return p; });
       // Până le vine rândul, cei de pe trotuar doar tresar.
-      urca.forEach((p) => p.el.addEventListener('pointerdown', () => { if (stare === 'coboara') { sunet.cioc(); gsap.fromTo(p.el, { y: TROTUAR }, { y: TROTUAR - 14, duration: 0.12, repeat: 1, yoyo: true }); } }));
+      urca.forEach((p) => p.el.addEventListener('pointerdown', () => { if (stare === 'coboara' && !p.dus) { sunet.cioc(); gsap.fromTo(p.el, { y: TROTUAR }, { y: TROTUAR - 14, duration: 0.12, repeat: 1, yoyo: true }); } }));
       piese(svg, urca, { activ: (p) => stare === 'urca' && !p.dus, ridica: sunet.ia, laTinta: ({ y }) => y < BORDURA, pus: suie });
     }
     const inStatie = () => (cer.statii[statia].coboara ? cinecoboara() : cineUrca());

@@ -92,7 +92,7 @@ function toarna({ svg, lucru, lupa, activ, indemn, gata }) {
       varsa(la);
     },
     atinge: deUnulSingur,
-    lasa() { if (plin) return; varsa(false); gsap.to('#bidonul', { ...ACASA, rotation: 0, duration: 0.4 }); },
+    lasa() { if (plin || singur) return; varsa(false); gsap.to('#bidonul', { ...ACASA, rotation: 0, duration: 0.4 }); },
   });
   return { arata: () => arataMana(ACASA, TURNAT), pas: deUnulSingur };
 }

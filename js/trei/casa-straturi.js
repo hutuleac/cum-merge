@@ -229,7 +229,7 @@ export function gataPana(n) {
     const [a, b] = [[ZIDURI, CASA.podea], [ZIDURI_ETAJ, ETAJ]].map(([lista, y]) => lista.map((z) => alZidului(z, y, g.sticla)));
     pune(jos, ...a.slice(1).flat()); pune(sus, ...b.slice(1).flat());
     g.usa = a[0].find((o) => o.fel === 'usa');
-    casaIntreaga(g, n, { jos, sus, fata: [g.ziduri[0], g.etaj[0], ...a[0], ...b[0]] });
+    casaIntreaga(g, n, { jos, sus, geamuriSus: b[0], fata: [g.ziduri[0], g.etaj[0], ...a[0], ...b[0]] });
   }
   return g;
 }

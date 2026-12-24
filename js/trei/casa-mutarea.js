@@ -100,7 +100,7 @@ export function mutarea(A) {
     const { sus } = facut.parti, SUS = 2.4;
     pleaca(facut.acoperis, 0, 5.4, 0, 0.2);
     sus.forEach((o) => pleaca(o, 0, SUS, 0, 0.6));
-    [facut.tevi, facut.baie, facut.robinet, facut.fire, facut.tablou, facut.bec, facut.lampi].forEach((o) => { if (o !== facut.tevi && o !== facut.robinet) pleaca(o, 0, SUS, 0, 0.6); });
+    [...facut.baie.children.filter((o) => o.position.y > ETAJ - 0.1), facut.fire, facut.tablou, facut.bec, facut.lampi].forEach((o) => pleaca(o, 0, SUS, 0, 0.6)); // chiuveta de la bucătărie rămâne jos
     piese.forEach((p) => { if (p.position.y > ETAJ - 0.1) pleaca(p, 0, SUS, 0, 0.6); });
     lucruri.forEach((o) => { if (o.position.y > ETAJ - 0.1) pleaca(o, 0, SUS, 0, 0.6); });
     // Haina, foaie cu foaie, în afară. Fața e prinsă de zidul din față, deci pleacă odată cu el.

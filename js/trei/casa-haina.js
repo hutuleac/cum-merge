@@ -27,7 +27,7 @@ export function hainaCasei(A) {
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => tinte, pus: (p) => pePus(p), sus: 0.8, tavan: 6, perete: 3.4, rezerva: 110, aproape: 330 });
   L.cerul.vreme('frig');
   A.priveste([5.6, 5.6, 25], [0, 3.1, 0.6]);
-  scena.add(urs, ...interiorul(false), ...interiorul(true), parchet());
+  scena.add(urs, ...interiorul(false), ...interiorul(true), parchet(false), parchet(true));
   // Tencuiala de înăuntru le acoperă, iar becurile stinse ar costa degeaba.
   for (const o of [facut.tevi, facut.fire, facut.robinet, facut.lampi]) o.visible = false;
   urs.position.set(1.15, ETAJ + 0.25, 1.75);

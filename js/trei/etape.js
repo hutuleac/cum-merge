@@ -57,7 +57,12 @@ export function santierul({ pasi, gataPana, adanc = 1, plus, zid = () => false }
     etapa = pasi[runda](A);
     gsap.ticker.add(cadru);
     return {
-      pas() { if (A.stare !== 'asteapta') etapa.pas(A.stare); },
+      pas() {
+        if (A.stare === 'asteapta') return;
+        // Ce ține degetul se lasă întâi jos: altfel aceeași piesă s-ar pune de două ori.
+        if (deget !== null) { const pointerId = deget; deget = null; etapa.sus({ type: 'pointercancel', pointerId, pas: true }); }
+        etapa.pas(A.stare);
+      },
       opreste() {
         gsap.ticker.remove(cadru);
         indiciu.opreste();

@@ -147,7 +147,7 @@ export const seAprinde = (puse, pornit) => pornit && CURENT.goluri.every(({ fel 
 
 // ---- haina casei, dinăuntru în afară ----
 export const HAINA = [{ id: 'izolatie', de: 0, gros: 0.12 }, { id: 'plasa', de: 0.12, gros: 0.015 }, { id: 'tencuiala', de: 0.135, gros: 0.03 }];
-export const urmareHaina = (id, n) => (HAINA[n].id === id ? 'bun' : id === 'plasa' ? 'cade' : 'frig');
+export const urmareHaina = (id, n) => (HAINA[n].id === id ? 'bun' : id === 'plasa' || n ? 'cade' : 'frig');
 export const CULORI_CASA = ['#f0bf4c', '#7fb98f', '#e58a6c'];
 // Vopsitul: ce parte din fațadă a atins rola, pe o rețea de căsuțe.
 export const RETEA = { l: 18, h: 14 };

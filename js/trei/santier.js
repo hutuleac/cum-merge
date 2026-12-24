@@ -204,7 +204,7 @@ export function mutaPiese(L, { piese, tinte, pus, atinsLoc, aleasa, sus = 1, tav
       const o = p, { miscat } = start, rupt = e.type === 'pointercancel';
       p = start = null;
       if (!o) { const l = !rupt && !miscat && atinsLoc && L.ceAtinge(e, tinte(), aproape); if (l) atinsLoc(l); return; }
-      if (rupt) { inapoi(o); return; }
+      if (rupt) { if (e.pas) o.position.copy(o.acasa); else inapoi(o); return; } // la „?”, piesa e luată imediat: fără drum înapoi
       if (!miscat) {
         // Cu o piesă deja aleasă, atingerea e a locului, dacă e mai aproape de el decât de piesa din fața lui.
         const l = aleasa?.() && L.ceAtinge(e, [o, ...tinte()], aproape, true);

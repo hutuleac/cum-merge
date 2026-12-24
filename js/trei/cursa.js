@@ -264,8 +264,9 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     indiciu.opreste();
     sunet.prinde();
     const d = { ...drumuri[i], masini: alese };
-    // Tractarea vine doar unde se poate împotmoli cineva; dacă nu se încarcă, cursa merge și fără ea.
-    (d.noroi || d.relief ? incarcaMasinile(['tractare']).then(() => true, () => false) : Promise.resolve(false)).then((cu) => {
+    // Tractarea vine doar unde se poate împotmoli cineva; dacă nu se încarcă în două secunde, cursa merge și fără ea.
+    const preaMult = new Promise((da) => { setTimeout(da, 2000, false); });
+    (d.noroi || d.relief ? Promise.race([incarcaMasinile(['tractare']).then(() => true, () => false), preaMult]) : Promise.resolve(false)).then((cu) => {
       if (iesit) return;
       panou.clipeste(() => {
         svg.querySelector('#drumuri').innerHTML = '';
@@ -581,9 +582,14 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   }
 
   // ---- degetul: contează unde îl ridici, deci merg și atingerea, și o alunecare ----
-  svg.onpointerdown = (e) => { indiciu.atins(); if (stare === 'garaj' && e.isPrimary) garaj.apasa(e); };
+  // Contează ultimul deget pus: un deget care ține iPad-ul nu oprește atingerile.
+  let deget = null;
+  svg.onpointerdown = (e) => { deget = e.pointerId; indiciu.atins(); if (stare === 'garaj') garaj.apasa(e); };
+  svg.onpointercancel = (e) => { if (e.pointerId === deget) deget = null; };
   svg.onpointerup = (e) => {
-    if (!e.isPrimary || panou.atinge(e)) return;
+    if (e.pointerId !== deget) return;
+    deget = null;
+    if (panou.atinge(e)) return;
     if (stare === 'garaj') { garaj.ridica(e); return; }
     const drum = e.target.closest?.('[data-drum]');
     if (drum) { alegeDrum(+drum.dataset.drum); return; }
@@ -627,7 +633,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       if (garaj) garaj.opreste();
       gsap.ticker.remove(cadru);
       indiciu.opreste();
-      svg.onpointerdown = svg.onpointerup = null;
+      svg.onpointerdown = svg.onpointerup = svg.onpointercancel = null;
       L.inchide();
     },
     desenate: L.desenate,

@@ -15,7 +15,7 @@ export function ferestrele(A) {
   let piese = [], tinte = [], aleasa = null, usa = null, batai = 0;
   const muta = mutaPiese(L, {
     piese: () => piese.filter((p) => !p.pus), tinte: () => tinte.filter((t) => !t.plin), pus,
-    atinsLoc: (t) => { const p = aleasa ?? piese.find((o) => !o.pus); if (p) pus(p, t); }, sus: 0.6, tavan: 7, perete: 3.6, rezerva: 100, aproape: 130,
+    atinsLoc: (t) => { const p = aleasa ?? piese.find((o) => !o.pus); if (p) pus(p, t); }, aleasa: () => aleasa, sus: 0.6, tavan: 7, perete: 3.6, rezerva: 100, aproape: 130,
   });
   const goluri = [...toate(ZIDURI, JOS), ...toate(ZIDURI_ETAJ, ETAJ)];
   const pune = (o, q, z = 0) => { o.position.set(q.x, q.y, q.z + z); o.rotation.y = q.unghi; };
