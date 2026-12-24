@@ -2,7 +2,7 @@
 // Un desen spune ce e de făcut, nu care e răspunsul.
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
-import { bucata, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
+import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
 
@@ -159,6 +159,7 @@ export const CERINTE = {
   'drum-pod': `${la(-110, 0, 0.8, POD, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<path stroke="#6cc3ea" stroke-width="80" d="M0 -66V66"/>${golul(0, 0, 100, 90)}`)}`,
   'drum-tunel': `${la(-110, 0, 0.8, peste('strada', 'munte'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `${MUNTE}${golul(0, 0, 100, 100)}`)}`,
   'drum-livrare': `${la(-160, 0, 0.8, GARAJ)}${sageata(-84)}${la(0, 4, 0.95, LUCRURI.minge, 'balon-sare')}${sageata(76)}${la(174, 4, 0.72, casuta('minge'))}`,
+  'liber-cere': `${la(-130, 0, 0.7, nod('strada', [0]))}${la(-32, 0, 0.7, nod('strada', [0, 2]))}${la(66, 0, 0.7, nod('strada', [2]))}${deget(74, 8)}${la(166, 0, 0.9, vehicul('strada')[0], 'balon-pleaca')}`,
   'drum-ia': `${la(-160, 0, 0.8, GARAJ)}${sageata(-84)}${la(0, 4, 0.95, PISICA, 'balon-sare')}${sageata(82)}${la(162, 0, 0.8, CASA)}`,
   'drum-peste': `${la(-110, 0, 0.8, peste('strada', 'drum'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('strada', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
   'drum-culege': `${la(-184, 0, 0.6, GARAJ)}${sageata(-126)}${['capsuna', 'cadou', 'minge'].map((f, i) => la(-64 + i * 62, 0, 0.7, LUCRURI[f], 'balon-sare')).join('')}${sageata(112)}${la(182, 0, 0.6, CASA)}`,
@@ -169,7 +170,7 @@ export const CERINTE = {
 export function arataCerinta(svg, id) {
   ascundeCerinta(svg);
   if (!CERINTE[id]) return;
-  const mic = id.startsWith('drum-'); // acolo harta ajunge până sus
+  const mic = /^(drum|liber)-/.test(id); // acolo harta ajunge până sus
   const [x, y] = mic ? [566, 54] : id === 'motor-deal' || id === 'motor-intrece' ? [650, Y] : [566, Y]; // la deal, în stânga e lupa
   svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})${mic ? ' scale(.7)' : ''}"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
   const balon = svg.querySelector('#balon');
