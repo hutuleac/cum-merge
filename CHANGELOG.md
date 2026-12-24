@@ -6,6 +6,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ### Jocuri și runde noi
 - **Construim un bloc**, joc nou în 3D, etapele 1–5: groapa adâncă, fundația, macaraua cu contragreutăți, ordinea unui etaj, etajele care cresc
+- **Construim un bloc**, etapele 6–10: pereții la etajul scris pe palet, liftul cu contragreutate, coloana de apă și lumina, fațada după un model care se repetă, vecinii duși cu liftul la etajul lor
 - **Traseul meu**: până la cinci mașini odată, fiecare pe banda ei; se adaugă din bară și se iau cu radiera
 - **Traseul meu**: joc liber, cu străzi și șine desenate cu degetul (`a07175c`)
 - **Construiește drumul**: tuneluri, pod care se ridică, căsuțe care așteaptă un lucru (`f2c9fe9`); harta pe tot ecranul, fără cameră, cu poduri, lucruri de cules și obstacole (`20f0d3a`); 20 de runde, pe hărți tot mai mari (`8ea3b1d`)

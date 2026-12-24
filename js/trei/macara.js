@@ -49,10 +49,19 @@ export function macara(tronsoane, { cuBrat = true, greutati = 3 } = {}) {
   if (cuBrat) cap.add(bratul());
   turn.add(cap);
   let n = 0;
+  const bucati = [];
   const M = {
     tot, turn, cap, tronsoane: () => n, varf: () => new T.Vector3(MACARA.x, inaltMacara(n), MACARA.z),
     // Un tronson nou intră sub braț; `o` e piesa adusă de copil, deja la locul ei.
-    pune(o = tronson()) { o.removeFromParent(); o.position.set(0, 0.24 + n * H, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); turn.add(o); n++; cap.position.y = inaltMacara(n); },
+    pune(o = tronson()) { o.removeFromParent(); o.position.set(0, 0.24 + n * H, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); turn.add(o); bucati.push(o); n++; cap.position.y = inaltMacara(n); },
+    // La sfârșit coboară cum a crescut: tronson cu tronson, apoi pleacă. Întoarce cât durează.
+    coboara() {
+      M.odihna.set(-12, 0, -8);
+      const t = gsap.timeline({ delay: 1.4 });
+      while (n > 1) { const o = bucati.pop(); n--; t.call(sunet.jos).to(cap.position, { y: inaltMacara(n), duration: 0.4 }).to(o.position, { x: -2.5, y: 0, duration: 0.4 }, '<').to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.2 }, '>-0.1'); }
+      t.call(sunet.camion).to(tot.position, { x: -34, duration: 1.8, ease: 'power1.in', onComplete: () => tot.removeFromParent() });
+      return 1.4 + t.duration();
+    },
     montezBratul() { cap.add(bratul()); cap.visible = true; },
     locGreutate: (i) => new T.Vector3(-MACARA.contra - 0.55 + i * 0.68, -0.35, 0),
     greutate(o = contragreutate()) { o.removeFromParent(); o.position.copy(M.locGreutate(puse.length)); o.rotation.set(0, 0, 0); cap.add(o); puse.push(o); },

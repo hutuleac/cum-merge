@@ -5,7 +5,8 @@ import { detaliu } from './materiale.js';
 const M = (c, r = 0.9) => detaliu(new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 }), 'iarba', 1.6, 0.5);
 const blana = M('#8f5a30'), bot = M('#dcb384'), ochi = new T.MeshStandardMaterial({ color: '#17100d', roughness: 0.15 }), vesta = M('#ea6a1e'), dunga = M('#ffe45c', 0.4), ghete = M('#4c3526'), alb = M('#ffffff', 0.3), obraz = M('#c97a55');
 
-export function ursul() {
+// `haine`: { blana, vesta }, culori pentru alt urs; fără ele, constructorul.
+export function ursul(haine = {}) {
   const cap = topeste(grup(
     bila(0.29, blana, [0, 1.04, 0.02], [1.04, 0.96, 0.96]),
     [-1, 1].map((k) => [bila(0.1, blana, [k * 0.23, 1.24, -0.02], [1, 1, 0.6]), bila(0.06, bot, [k * 0.23, 1.24, 0.035], [1, 1, 0.4]), bila(0.036, ochi, [k * 0.11, 1.09, 0.272]), bila(0.011, alb, [k * 0.11 + 0.012, 1.105, 0.304]), bila(0.05, obraz, [k * 0.19, 1, 0.215], [1, 0.7, 0.4])]),
@@ -18,6 +19,8 @@ export function ursul() {
   const brate = [-1, 1].map((k) => { const o = madular(k * 0.29, 0.74, 0.1, 0.34, blana, bila(0.095, blana, [0, -0.34, 0.02]), 0.02); o.rotation.z = k * 0.35; return o; });
   const picioare = [-1, 1].map((k) => madular(k * 0.14, 0.32, 0.115, 0.24, blana, bila(0.12, ghete, [0, -0.25, 0.05], [0.95, 0.6, 1.35]), 0));
   const sus = grup(corp, cap, casca, ...brate), tot = grup(sus, ...picioare);
+  const alte = new Map(Object.entries({ blana, vesta }).filter(([k]) => haine[k]).map(([k, m]) => { const o = m.clone(); o.color.set(haine[k]); return [m, o]; }));
+  if (alte.size) tot.traverse((o) => { if (alte.has(o.material)) o.material = alte.get(o.material); });
   // Respiră, chiar și când stă.
   gsap.to(corp.scale, { x: 1.025, z: 1.04, duration: 1.3, repeat: -1, yoyo: true, ease: 'sine.inOut' });
   return Object.assign(tot, {
