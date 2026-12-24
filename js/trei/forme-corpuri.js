@@ -5,18 +5,19 @@ import { M, corp, cutie, rotunjit, cilindru, inel, strunjit, grup, sir } from '.
 import { TRASE, INVARTITE, PLIATE } from '../forme.js';
 
 const GROS = 0.03, PAS = 0.15; // foaia plată; distanța dintre urmele foilor puse una peste alta
-const vopsea = (culoare, k = 1, plus) => new T.MeshStandardMaterial({ color: new T.Color(culoare).multiplyScalar(k), roughness: 0.5, ...plus });
-const linie = (opacity) => new T.LineBasicMaterial({ color: '#23404a', transparent: true, opacity });
+const vopsea = (culoare, k = 1, plus) => new T.MeshStandardMaterial({ color: new T.Color(culoare).multiplyScalar(k), roughness: 0.5, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...plus });
+// Liniile nu se ating: raza le-ar prinde de la un metru și ar alege altă față.
+const linii = (geo, opacity) => { const l = new T.LineSegments(geo, new T.LineBasicMaterial({ color: '#23404a', transparent: true, opacity })); l.raycast = () => {}; return l; };
+const cuMuchii = (m) => { m.add(linii(new T.EdgesGeometry(m.geometry, 20), 0.8)); return m; };
 const contur = (puncte) => { const s = new T.Shape(); puncte.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return s; };
 const placa = (puncte, gros) => new T.ExtrudeGeometry(contur(puncte), { depth: gros, bevelEnabled: false });
 
 // Forma culcată, trasă în sus: aceeași formă, din ce în ce mai înaltă, cu urmele foilor puse una peste alta.
 function trasa({ puncte, inalt, culoare }) {
   const geo = placa(puncte, 1).rotateX(-Math.PI / 2), m = corp(geo, [vopsea(culoare), vopsea(culoare, 0.8)]);
-  const muchii = new T.LineSegments(new T.EdgesGeometry(geo, 20), linie(0.8));
-  m.add(muchii);
+  cuMuchii(m);
   const foi = sir(Math.floor(inalt / PAS), (k) => puncte.flatMap((p, i) => [p, puncte[(i + 1) % puncte.length]].map(([x, y]) => new T.Vector3(x * 1.003, (k + 1) * PAS, -y * 1.003)))).flat();
-  const urme = new T.LineSegments(new T.BufferGeometry().setFromPoints(foi), linie(0.3));
+  const urme = linii(new T.BufferGeometry().setFromPoints(foi), 0.3);
   return { o: grup(m, urme), pune(t) { const h = Math.max(GROS, t * inalt); m.scale.y = h; urme.geometry.setDrawRange(0, Math.floor((h - 0.02) / PAS) * puncte.length * 2); } };
 }
 
@@ -26,7 +27,7 @@ function invartita({ profil, culoare }) {
   const plin = strunjit(profil, vopsea(culoare, 0.9, { side: 2 }), [0, 0, 0], 'y', SECTOARE);
   plin.rotation.y = Math.PI / 2; // începe din planul foii
   const pePas = (plin.geometry.attributes.position.count / (SECTOARE + 1) - 1) * 6;
-  const foaie = () => { const f = corp(placa(profil, GROS).translate(0, 0, -GROS / 2), vopsea(culoare, 1.05)); f.add(new T.LineSegments(new T.EdgesGeometry(f.geometry, 20), linie(0.8))); return grup(f); };
+  const foaie = () => grup(cuMuchii(corp(placa(profil, GROS).translate(0, 0, -GROS / 2), vopsea(culoare, 1.05))));
   const prima = foaie(), acum = foaie(), sus = profil.at(-1)[1], bat = cilindru(0.03, sus + 0.3, M.fier, [0, sus / 2 + 0.1, 0]);
   return {
     o: grup(plin, prima, acum, bat),
@@ -47,7 +48,6 @@ function pliata({ latura: l, inalta, unghi, fete, culoare }) {
     if (inalta) return corp(placa([[-inalta / 3, -l / 2], [(2 * inalta) / 3, 0], [-inalta / 3, l / 2]], GROS).rotateX(-Math.PI / 2), m, [inalta / 3, 0, 0]);
     return corp(new T.BoxGeometry(l - 0.01, GROS, l - 0.01).translate(0, GROS / 2, 0), m, [l / 2, 0, 0]);
   };
-  const cuMuchii = (m) => { m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry, 20), linie(0.8))); return m; };
   const baza = cuMuchii(corp(new T.BoxGeometry(l, GROS, l).translate(0, GROS / 2, 0), vopsea(culoare, 0.9))), o = grup(baza);
   const lista = [];
   fete.forEach(({ la, peste }, i) => {
@@ -102,3 +102,12 @@ export const PODOABE = {
     return grup(felii, cilindru(0.16, 0.03, vopsea(ALB), [0, 1.895, 0]));
   },
 };
+
+// Planșeta pe care se lucrează, cu pătrățele: se vede că forma e culcată pe ea.
+export function planseta() {
+  const l = 7.6, a = 5.2, puncte = [];
+  for (let x = -3.5; x <= 3.5; x += 0.5) puncte.push([x, -a / 2 + 0.1], [x, a / 2 - 0.1]);
+  for (let z = -2; z <= 2; z += 0.5) puncte.push([-l / 2 + 0.1, z], [l / 2 - 0.1, z]);
+  const patratele = linii(new T.BufferGeometry().setFromPoints(puncte.map(([x, z]) => new T.Vector3(x, -0.018, z))), 0.13);
+  return grup(rotunjit(l, 0.08, a, 0.03, vopsea('#9dbcc0'), [0, -0.06, 0]), patratele);
+}
