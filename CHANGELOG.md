@@ -12,6 +12,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - **Construim o casă**: stâlpii (`be2358a`), etajul (`95f7ad6`), acoperișul (`fe97e7b`), ușa și geamurile (`387d794`), apoi apa, curentul, haina casei și mutarea (`d7c8656`)
 
 ### Schimbat
+- Fără baloane la finalul rundelor, în toate jocurile; artificiile vin rar, doar după ultima rundă a unui joc
 - Vocea e oprită peste tot: suna robotic (`26eec5f`)
 - Butoanele din timpul jocului stau într-unul singur (`8fee23d`)
 - Mecanisme și mișcări adevărate: utilajele de pe șantier (`7d62fa9`) și jocurile 2D (`8ec67d5`)

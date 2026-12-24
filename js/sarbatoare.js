@@ -1,5 +1,5 @@
 // Sărbătorirea: se aude la fiecare răspuns bun și la fiecare rundă terminată, dar nu acoperă ecranul.
-// Baloanele și artificiile sunt un bonus rar, la întâmplare: dacă vin mereu, obosesc. Fără confetti.
+// La finalul unei runde nu apare nimic peste joc. Artificiile vin rar, la întâmplare, doar după ultima rundă a unui joc.
 // Se cheamă în clipa reușitei, peste ce se mișcă deja, nu din `gata()`: acolo vehiculul a plecat.
 import { punctSvg } from './atinge.js';
 import * as sunet from './sunet.js';
@@ -7,29 +7,24 @@ import * as sunet from './sunet.js';
 const CULORI = ['#e2402f', '#ffc42e', '#2f7fc1', '#3fbf62', '#f08cc0'];
 export const DURATA = 2.5; // cât ține o rundă terminată, în secunde
 const intre = (a, b, rnd) => a + (b - a) * rnd();
-const BUCATA = { x: 0, y: 0, vx: 0, vy: 0, g: 0, start: 0, viata: DURATA, rot: 0, vr: 0, legana: 0 };
+const BUCATA = { x: 0, y: 0, vx: 0, vy: 0, g: 0, start: 0, viata: DURATA, rot: 0, vr: 0 };
 
 // Unde e o bucată la clipa t; null, dacă nu se vede (încă sau deja).
 export function locul(p, t) {
   const a = t - p.start;
   if (a < 0 || a > p.viata) return null;
-  return { x: p.x + p.vx * a + p.legana * Math.sin(a * 5), y: p.y + p.vy * a + (p.g * a * a) / 2, rot: p.rot + p.vr * a, opac: Math.min(1, (p.viata - a) / 0.3) };
+  return { x: p.x + p.vx * a, y: p.y + p.vy * a + (p.g * a * a) / 2, rot: p.rot + p.vr * a, opac: Math.min(1, (p.viata - a) / 0.3) };
 }
 
 const scanteie = (i) => `<circle r="8" fill="${CULORI[i % 5]}"/>`;
-const balon = (i) => `<path fill="none" stroke="#23404a" stroke-width="3" d="M0 44Q10 70 0 96"/><ellipse rx="34" ry="44" fill="${CULORI[i % 5]}"/><ellipse cx="-11" cy="-15" rx="7" ry="12" fill="#fff" opacity=".45"/>`;
 
 // Țâșnește din p și cade. `raza`: cât de departe ajunge.
 export const tasnire = (p, n, { raza = 1, start = 0, viata = 1.1, g = 1100 } = {}, rnd = Math.random) => Array.from({ length: n }, (_, i) => {
   const u = (i / n) * 2 * Math.PI, v = intre(260, 520, rnd) * raza;
   return { ...BUCATA, ...p, vx: v * Math.cos(u), vy: v * Math.sin(u) - 240 * raza, g, start, viata, rot: intre(0, 360, rnd), vr: intre(-500, 500, rnd), desen: scanteie(i) };
 });
-// Peste toată zona văzută z: baloanele urcă, iar la sfârșit au ieșit toate.
-export const baloane = (z, n, rnd = Math.random) => Array.from({ length: n }, (_, i) => ({
-  ...BUCATA, x: z.x0 + ((i + intre(0.25, 0.75, rnd)) / n) * (z.x1 - z.x0), y: z.y1 + intre(50, 220, rnd), vy: -(z.y1 - z.y0 + 420) / DURATA, legana: intre(8, 20, rnd), viata: DURATA + 1, desen: balon(i),
-}));
 
-// Cam o dată la cinci sărbători, dar niciodată de două ori la rând.
+// Cam o dată la cinci jocuri terminate, dar niciodată de două ori la rând.
 let abiaAFost = false;
 export function eBonus(rnd = Math.random) {
   abiaAFost = !abiaAFost && rnd() < 0.2;
@@ -71,14 +66,14 @@ function arata(svg, bucati, durata) {
 export const raspunsBun = () => sunet.bravo();
 
 // Cu `gata`, o atingere trece mai departe. Abia după o secundă: altfel bucuria ar opri-o imediat.
-export function rundaGata(svg, gata, rnd = Math.random) {
+export function rundaGata(svg, gata) {
   sunet.bravo();
   gsap.delayedCall(0.5, sunet.claxon);
   gsap.delayedCall(0.95, sunet.claxonMare);
   gsap.delayedCall(1.6, sunet.claxon);
-  // Stratul se pune și gol: el prinde atingerea care trece mai departe.
-  const z = zona(svg), g = arata(svg, eBonus(rnd) ? baloane(z, 6) : [], DURATA);
   if (!gata) return;
+  // Un strat gol, care prinde atingerea.
+  const z = zona(svg), g = arata(svg, [], DURATA);
   gsap.delayedCall(1, () => {
     g.insertAdjacentHTML('beforeend', `<rect x="${z.x0}" y="${z.y0}" width="${z.x1 - z.x0}" height="${z.y1 - z.y0}" fill="none" pointer-events="all"/>`);
     let apasat = false;
