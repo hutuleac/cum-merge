@@ -1,0 +1,59 @@
+# Istoric
+
+Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentru detalii: `git show <cod>`.
+
+## 24 decembrie 2026
+
+### Jocuri și runde noi
+- **Traseul meu**: joc liber, cu străzi și șine desenate cu degetul (`a07175c`)
+- **Construiește drumul**: tuneluri, pod care se ridică, căsuțe care așteaptă un lucru (`f2c9fe9`); harta pe tot ecranul, fără cameră, cu poduri, lucruri de cules și obstacole (`20f0d3a`); 20 de runde, pe hărți tot mai mari (`8ea3b1d`)
+- **Cum merge motorul?**, în 3D: motor turbo secționat (`33368ff`), pedala de frână (`c29b311`), apoi aer, benzină, turbină, patru timpi și motorul care nu pornește (`c1f2313`)
+- **Construim o casă**: stâlpii (`be2358a`), etajul (`95f7ad6`), acoperișul (`fe97e7b`), ușa și geamurile (`387d794`), apoi apa, curentul, haina casei și mutarea (`d7c8656`)
+
+### Schimbat
+- Vocea e oprită peste tot: suna robotic (`26eec5f`)
+- Butoanele din timpul jocului stau într-unul singur (`8fee23d`)
+- Mecanisme și mișcări adevărate: utilajele de pe șantier (`7d62fa9`) și jocurile 2D (`8ec67d5`)
+- Casa: lumină, materiale și mișcări noi (`f372410`); camerele se ating mai ușor, iar etapa 11 e mai ușoară (`741ee79`)
+- BMW-ul e galben (`5c29a7c`)
+
+### Reparat
+- Cum merge motorul?: după reușită nu mai cere pornirea (`d4f32dd`)
+
+## 23 decembrie 2026
+
+### Jocuri și runde noi
+- **Ce roți punem?**, primul joc (`373d8cf`)
+- **Câte roți?**, cu zece vehicule (`bf9bc2f`); copilul alege totalul la cele mari (`64450f3`)
+- **Remorca**, **Roți duble** și **Osia care se ridică** (`cf1b5a5`)
+- **Proba pe rampă**, **Construiește drumul**, **Ce s-a stricat?** și ecranul de acasă, cu desene (`1b76f4b`)
+- **Cum merge motorul?**, desenat; la Ce s-a stricat?, reparațiile se fac cu mâna (`82e4ed7`)
+- 70 de runde în total și reluare de unde ai rămas (`ce9bad7`)
+- **Desfă motorul**, primul joc 3D (`fc4784a`), apoi rundele 2–5 (`715d977`) și 6–8 (`24e499d`)
+- **Curse**: startul de pe loc (`d15d87f`), apoi rundele 2–8 (`f570cc1`)
+- **Construim o casă**: etapele 1–4 (`3b49fc6`)
+- **Construiește drumul**: patru trasee mari (`e8684b5`), pod peste râu și o pisică de luat (`dd89c9e`)
+- **Câte rămân?**, scădere cu roți, 8 runde (`23be1be`)
+
+### Schimbat
+- Cerința apare ca desen, întâi la roți, numărat și drum (`a4087f6`), apoi la toate jocurile (`4ace0cb`)
+- Alegerea pornește direct urmarea, la roți, rampe și drum (`c2e56cb`)
+- Sărbătorirea: adăugată în toate jocurile (`da69485`), apoi baloanele și artificiile au devenit un bonus rar (`88369df`), iar confetti au fost scoase (`3fef3f3`)
+- Buton de volum (`ea6b107`), devenit slider, și motoare detaliate (`8933c3b`); mașini reale în 3D (`acc27d4`)
+- Vocea se aude și pe tabletă, prin rețeaua de acasă (`d71d320`)
+- În jocurile 2D, mașina e un 911 Targa albastru (`7eb1c99`)
+- Motoare și claxoane reale (`fec5114`)
+- Buton de ajutor și salt peste rundă (`a6c0043`); ștergerea progresului la toate jocurile (`373535b`) sau doar la unul (`94b3e76`)
+- Roțile merg mai încet, iar urma lor se vede (`14774d8`); la numărat, vehiculul intră singur (`2f261bb`)
+
+### Reparat
+- Jocul pornește și fără sunet, iar piesele rămân vizibile (`3e5af3e`)
+- Trenul trece la fiecare barieră întâlnită, iar » la ultima rundă duce la buline (`36aebd4`)
+- Roțile de pe partea a doua se pot trage, iar jocul continuă de unde a rămas (`05c6a32`)
+- Curse: semaforul pornește din nou cursa (`29197b8`)
+- Casa: piesele trase rămân în fața zidului (`cb4d50a`)
+- Rampa: la alegerea drumului, vocea vorbește despre drum (`faf0289`)
+- Desfă motorul, runda 5: desenul nu mai sugerează o ordine (`6f44a8f`)
+
+### Început
+- Proba tehnică pentru iPad (`8354df9`)
