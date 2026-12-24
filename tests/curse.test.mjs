@@ -112,9 +112,18 @@ test('turația crește în fiecare treaptă și cade la schimbare', () => {
 const cursaDin = (drum, ids) => rezultat({ ...DRUMURI.find((d) => d.id === drum), masini: ids }, undefined, dinGaraj);
 const TOATE_NOUA = GARAJ.flat(), DE_TEREN = ['otel', 'bronco', 'jeep', 'monstru'];
 
-test('garajul are nouă mașini, câte trei pe pagină, fiecare o singură dată', () => {
-  assert.equal(new Set(TOATE_NOUA).size, 9);
-  assert.ok(GARAJ.every((p) => p.length === 3) && TOATE_NOUA.every((id) => pilotul(id)));
+test('garajul are unsprezece mașini, cel mult trei pe pagină, fiecare o singură dată', () => {
+  assert.equal(new Set(TOATE_NOUA).size, 11);
+  assert.equal(TOATE_NOUA.length, 11);
+  assert.ok(GARAJ.every((p) => p.length <= 3) && TOATE_NOUA.every((id) => pilotul(id)));
+  assert.deepEqual(GARAJ.at(-1), ['politie', 'pompieri']);
+});
+
+test('poliția: 0–60 mph în 5,5 s; pompierii: 0–35 mph sub 25 s (NFPA) și termină dreapta', () => {
+  const politie = simuleaza(pilotul('politie'), 2000).candV(60 * om);
+  assert.ok(Math.abs(politie - 5.5) < 0.5, `${politie}`);
+  const pompieri = simuleaza(pilotul('pompieri'), 200);
+  assert.ok(pompieri.candV(35 * om) < 25 && pompieri.durata < 24, `${pompieri.candV(35 * om)} ${pompieri.durata}`);
 });
 
 test('mașinile noi: 0–100 km/h (sau 0–60 mph) ca în datele publicate', () => {

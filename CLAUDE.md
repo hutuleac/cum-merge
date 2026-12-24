@@ -134,7 +134,8 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - `incarcaMasinile(ids)` aduce doar mașinile cerute; fără listă, cele trei vechi (`VECHI`, pentru „Desfă motorul”). `modele(runda)` din scenă spune ce cere runda.
 - O mașină nouă în garaj: fișierul, `MATERIALE` (`masini.js`), cifrele în `NOI`, `GARDA` și `GARAJ` (`js/curse.js`), culoarea în `CULORI` (`cursa.js`). Puterea și greutatea sunt cele publicate; ce e ales de noi se spune în comentariu.
 - În garaj, camioneta e versiunea cu două motoare (`dinGaraj`, `js/curse.js`); rundele 1–7 o păstrează pe cea cu trei (`pilotul`).
-- În noroi, rezultatul iese din garda la sol și din cauciucuri (`infundare`). `durata` e infinită pentru cine nu ajunge; dacă nu ajunge nimeni, `castiga` e null și vine tractarea.
+- În noroi, rezultatul iese din garda la sol și din cauciucuri (`infundare`); cele de șosea țin și ele pe loc.
+- Girofarurile sunt două materiale comune (`clipeste`, `masini.js`): o mașină nouă cu girofar le ia din `MATERIALE`. `durata` e infinită pentru cine nu ajunge; dacă nu ajunge nimeni, `castiga` e null și vine tractarea.
 - Modele: merge licența corectă sau originea neclară, nu ce e interzis clar (luat din jocuri, reetichetat). Citește și descrierea modelului, nu doar eticheta.
 - Butoanele din meniu ascultă `pointerup`, nu `click`: probele trimit evenimentul acela.
 - O cursă nouă e o linie în `RUNDE` sau `DRUMURI` (`js/curse.js`). Testele cer: sosiri care se deosebesc cu ochiul și câștigătoare diferite.
