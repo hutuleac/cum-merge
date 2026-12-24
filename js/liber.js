@@ -80,18 +80,21 @@ export function citita(date) {
 // Drumul unui vehicul: bucăți ca în trasee.js, fiecare cu căsuța ei și pe unde intră și iese (null = capăt de linie).
 const centru = (i) => ({ x: ((i % COL) + 0.5) * L, y: (Math.floor(i / COL) + 0.5) * L });
 const laMargine = (i, d) => { const p = centru(i); return { x: p.x + (PASI[d][0] * L) / 2, y: p.y + (PASI[d][1] * L) / 2 }; };
-export function prin(i, a, b) {
-  const dir = opus(a), rotire = (b - dir + 4) % 4, intoarce = rotire === 3 ? -1 : rotire;
-  return { ...laMargine(i, a), dir, intoarce, raza: L / 2, lung: intoarce ? (Math.PI * L) / 4 : L, i, a, b };
+// `banda`: cât de la dreapta mijlocului se merge; trenul merge pe mijloc.
+export const BANDA = 20;
+const peBanda = (p, dir, banda) => ({ x: p.x + PASI[(dir + 1) % 4][0] * banda, y: p.y + PASI[(dir + 1) % 4][1] * banda });
+export function prin(i, a, b, banda = 0) {
+  const dir = opus(a), rotire = (b - dir + 4) % 4, intoarce = rotire === 3 ? -1 : rotire, raza = L / 2 - intoarce * banda;
+  return { ...peBanda(laMargine(i, a), dir, banda), dir, intoarce, raza, lung: intoarce ? (Math.PI * raza) / 2 : L, i, a, b };
 }
-const pleaca = (i, b) => ({ ...centru(i), dir: b, intoarce: 0, lung: L / 2, i, a: null, b });
+const pleaca = (i, b, banda = 0) => ({ ...peBanda(centru(i), b, banda), dir: b, intoarce: 0, lung: L / 2, i, a: null, b });
 const opreste = (i, a) => ({ ...laMargine(i, a), dir: opus(a), intoarce: 0, lung: L / 2, i, a, b: null });
-// La capătul străzii mașina întoarce pe loc, ca într-o fundătură: puțin la dreapta, ocol la stânga, iar la dreapta.
-const R = 30;
+// La capătul străzii mașina ocolește pe locul rotund: puțin la dreapta, ocol la stânga în jurul mijlocului, iar pe banda de întors.
+const R = 30, COTIT = Math.acos((R + BANDA) / (2 * R)), DREPT = L / 2 - 2 * R * Math.sin(COTIT);
 function intoarce(i, a) {
   const r = [];
-  let p = { ...laMargine(i, a), dir: opus(a) };
-  for (const [cotire, lung] of [[0, 18], [1, (R * Math.PI) / 3], [-1, (R * 5 * Math.PI) / 3], [1, (R * Math.PI) / 3], [0, 18]]) {
+  let p = { ...peBanda(laMargine(i, a), opus(a), BANDA), dir: opus(a) };
+  for (const [cotire, lung] of [[0, DREPT], [1, R * COTIT], [-1, R * (Math.PI + 2 * COTIT)], [1, R * COTIT], [0, DREPT]]) {
     const s = { ...p, intoarce: cotire, raza: R, lung, i, a, b: a, ocol: true };
     r.push(s);
     const q = punct([s], lung);
@@ -101,14 +104,17 @@ function intoarce(i, a) {
 }
 
 export const PAS_VAGON = 86, JUMATE = 45; // între vehiculele trenului; de la mijlocul unuia la botul lui
-const INAINTE = 320, VITEZA = { strada: 165, sina: 150 }, ACCELERATIE = 260, VEDE = 260;
-const fata = (w) => w.d + JUMATE, spate = (w) => w.d - (w.vagoane - 1) * PAS_VAGON - JUMATE;
+const INAINTE = { strada: 480, sina: 320 }, ACCELERATIE = 260, VEDE = 260;
+// Mașinile, în ordinea în care vin: jumătate din lungime și viteza.
+export const MASINI = [{ jum: 38, viteza: 165 }, { jum: 38, viteza: 150 }, { jum: 45, viteza: 130 }, { jum: 38, viteza: 175 }, { jum: 53, viteza: 120 }];
+const TREN = { jum: JUMATE, viteza: 150 };
+const fata = (w) => w.d + w.jum, spate = (w) => w.d - (w.vagoane - 1) * PAS_VAGON - w.jum;
 const alege = (lista, rnd) => lista[Math.floor(rnd() * lista.length)];
 
 function maiDeparte(h, w, cat, rnd) {
   while (w.seg.at(-1).b !== null && lungime(w.seg) - fata(w) < cat) {
     const u = w.seg.at(-1), i = vecin(u.i, u.b), a = opus(u.b), iesiri = brate(h[w.tip][i]).filter((d) => d !== a);
-    if (iesiri.length) w.seg.push(prin(i, a, alege(iesiri, rnd)));
+    if (iesiri.length) w.seg.push(prin(i, a, alege(iesiri, rnd), w.banda));
     else if (w.tip === 'strada') w.seg.push(...intoarce(i, a));
     else w.seg.push(opreste(i, a));
   }
@@ -127,25 +133,56 @@ function uita(w) {
   else while (w.seg.length > 1 && lungime(w.seg) - w.seg.at(-1).lung > fata(w) + 20) w.seg.pop();
 }
 
-// Se poate ajunge de la o căsuță la alta?
-export function legate(h, tip, i, j) {
+// Toate căsuțele la care se ajunge dintr-una.
+function legateDe(h, tip, i) {
   const vazute = new Set([i]);
   for (const q of vazute) for (const d of brate(h[tip][q] ?? 0)) vazute.add(vecin(q, d));
-  return vazute.has(j);
+  return vazute;
 }
-// Pune vehiculul pe rețea, cât mai aproape de o căsuță (dacă e dată). Întoarce null dacă nu are loc.
-export function asaza(h, tip, rnd = Math.random, aproape = null) {
+export const legate = (h, tip, i, j) => legateDe(h, tip, i).has(j);
+// Câte mașini încap pe un drum: una la trei căsuțe, dar mereu măcar una.
+function eLoc(h, tip, i, alte) {
+  const drum = legateDe(h, tip, i);
+  return alte.filter((o) => drum.has(o.seg[0].i)).length < Math.max(1, Math.floor(drum.size / 3));
+}
+// Câte vagoane (cu locomotiva) încap pe linie fără să acopere mereu o trecere; 0: niciunul, bariera n-ar mai urca.
+function vagoanePe(h, i) {
+  const linia = legateDe(h, 'sina', i), libere = new Set([...linia].filter((q) => !eAmestec(h, q)));
+  if (libere.size === linia.size) return 3;
+  let loc = 0;
+  while (libere.size) {
+    const grup = new Set([libere.values().next().value]);
+    for (const q of grup) { libere.delete(q); for (const d of brate(h.sina[q])) if (libere.has(vecin(q, d))) grup.add(vecin(q, d)); }
+    loc = Math.max(loc, [...grup].reduce((t, q) => t + (brate(h.sina[q]).length > 1 ? L : L / 2), 0));
+  }
+  return Math.max(0, Math.min(3, Math.floor((loc - 2 * JUMATE - 10) / PAS_VAGON) + 1));
+}
+const DEPARTE = 33; // două mașini de pe benzi vecine sunt la 40; mai aproape de atât, se ating
+const corp = (w) => Array.from({ length: 9 }, (_, k) => punct(w.seg, w.d + ((k - 4) / 4) * w.jum));
+const aproapeDe = (p, puncte, cat) => puncte.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < cat);
+
+// Pune vehiculul pe rețea, cât mai aproape de o căsuță (dacă e dată), departe de celelalte. Întoarce null dacă nu are loc.
+export function asaza(h, tip, rnd = Math.random, aproape = null, { fel = 0, alte = [] } = {}) {
   const dist = (i) => (aproape === null ? 0 : Math.hypot((i % COL) - (aproape % COL), Math.floor(i / COL) - Math.floor(aproape / COL)));
+  const ocupate = alte.flatMap((o) => [...corp(o), ...[30, 60, 90].map((q) => punct(o.seg, Math.min(lungime(o.seg), fata(o) + q)))]);
   for (const i of [...Array(N).keys()].filter((q) => h[tip][q] && !eAmestec(h, q)).sort((x, y) => dist(x) - dist(y))) {
-    const [a, b] = brate(h[tip][i]), w = { tip, seg: [b === undefined ? pleaca(i, a) : prin(i, a, b)], d: 0, v: 0, sens: 1, vagoane: 1, pauza: 0, rabda: 0 };
-    if (tip === 'strada') { w.d = JUMATE; maiDeparte(h, w, INAINTE, rnd); return w; }
+    const capete = brate(h[tip][i]), strada = tip === 'strada', banda = strada ? BANDA : 0;
+    if (strada ? !eLoc(h, tip, i, alte) : !vagoanePe(h, i)) continue;
+    const [a, b] = strada && rnd() < 0.5 ? capete.reverse() : capete;
+    const w = { tip, fel, banda, ...(strada ? MASINI[fel] : TREN), seg: [b === undefined ? pleaca(i, a, banda) : prin(i, a, b, banda)], d: 0, v: 0, sens: 1, vagoane: 1, pauza: 0, rabda: 0, drept: [], dupa: null, blocat: 0, fantoma: 0 };
+    if (strada) {
+      w.d = w.jum;
+      maiDeparte(h, w, INAINTE.strada, rnd);
+      if (corp(w).some((p) => aproapeDe(p, ocupate, 50))) continue;
+      return w;
+    }
     maiDeparte(h, w, 3 * PAS_VAGON, rnd);
     inapoi(h, w, 3 * PAS_VAGON, rnd);
     const total = lungime(w.seg);
     // Trenul are cel mult două vagoane; pe o linie scurtă, mai puține, ca să aibă unde merge.
-    w.vagoane = Math.max(1, Math.min(3, Math.floor((total - 2 * JUMATE - 60) / PAS_VAGON) + 1));
+    w.vagoane = Math.max(1, Math.min(vagoanePe(h, i), Math.floor((total - 2 * JUMATE - 60) / PAS_VAGON) + 1));
     w.d = w.seg[0].a === null ? (w.vagoane - 1) * PAS_VAGON + JUMATE + 6 : Math.min(total - JUMATE - 6, Math.max(w.d + JUMATE, (w.vagoane - 1) * PAS_VAGON + JUMATE + 6));
-    maiDeparte(h, w, INAINTE, rnd);
+    maiDeparte(h, w, INAINTE.sina, rnd);
     return w;
   }
   return null;
@@ -153,7 +190,7 @@ export function asaza(h, tip, rnd = Math.random, aproape = null) {
 
 // După o schimbare a rețelei: drumul de sub vehicul rămâne, restul se alege din nou.
 // Dacă i s-a șters drumul de sub roți, vehiculul se mută cât mai aproape sau dispare (null).
-export function reia(h, w, rnd = Math.random) {
+export function reia(h, w, rnd = Math.random, alte = []) {
   if (!w) return null;
   const inceputuri = [];
   w.seg.reduce((t, s) => { inceputuri.push(t); return t + s.lung; }, 0);
@@ -164,12 +201,12 @@ export function reia(h, w, rnd = Math.random) {
   w.d -= w.seg.slice(0, pastrez.indexOf(true)).reduce((t, s) => t + s.lung, 0);
   w.seg = w.seg.filter((_, k) => pastrez[k]);
   const bune = w.seg.every((s) => h[w.tip][s.i] !== null && [s.a, s.b].every((d) => d === null || h[w.tip][s.i] & (1 << d)));
-  if (!bune) return asaza(h, w.tip, rnd, acum);
+  if (!bune || (w.tip === 'strada' ? !eLoc(h, w.tip, w.seg[0].i, alte) : w.vagoane > vagoanePe(h, w.seg[0].i))) return asaza(h, w.tip, rnd, acum, { fel: w.fel, alte });
   // Linia s-a prelungit drept din capăt: trenul nu mai are de ce să se oprească acolo.
   const u = w.seg.at(-1), p = w.seg[0];
   if (u.b === null && h[w.tip][u.i] & (1 << opus(u.a))) w.seg[w.seg.length - 1] = prin(u.i, u.a, opus(u.a));
-  if (p.a === null && w.seg.length > 1 && h[w.tip][p.i] & (1 << opus(p.b))) { w.seg[0] = prin(p.i, opus(p.b), p.b); w.d += L / 2; }
-  if (w.sens > 0) maiDeparte(h, w, INAINTE, rnd); else inapoi(h, w, INAINTE, rnd);
+  if (p.a === null && w.seg.length > 1 && h[w.tip][p.i] & (1 << opus(p.b))) { w.seg[0] = prin(p.i, opus(p.b), p.b, w.banda); w.d += L / 2; }
+  if (w.sens > 0) maiDeparte(h, w, INAINTE[w.tip], rnd); else inapoi(h, w, INAINTE[w.tip], rnd);
   return w;
 }
 
@@ -177,22 +214,79 @@ export function reia(h, w, rnd = Math.random) {
 function pe(w) { let t = 0; return w.seg.map((s) => ({ s, de: t, la: (t += s.lung) })); }
 const ocupa = (w, i) => !!w && pe(w).some(({ s, de, la }) => s.i === i && de < fata(w) - 8 && la > spate(w) + 8);
 // Bariera e jos cât trenul e pe trecere sau vine spre ea.
-export const eInchisa = (h, tren, i) => !!tren && (ocupa(tren, i) || pe(tren).some(({ s, de, la }) => s.i === i && (tren.sens > 0 ? de >= fata(tren) - 8 && de - fata(tren) < VEDE : la <= spate(tren) + 8 && spate(tren) - la < VEDE)));
+export const eInchisa = (h, tren, i) => !!tren && (ocupa(tren, i) || !(tren.lasa > 0) && pe(tren).some(({ s, de, la }) => s.i === i && (tren.sens > 0 ? de >= fata(tren) - 8 && de - fata(tren) < VEDE : la <= spate(tren) + 8 && spate(tren) - la < VEDE)));
 
-// Un pas de timp. Întoarce ce s-a întâmplat: 'capat' (trenul s-a întors), 'asteapta' (mașina, la barieră).
-export function misca(h, { masina, tren }, dt, rnd = Math.random) {
+// Locurile prin care se trece pe rând: intersecția, trecerea la nivel și locul de întors. Mașina intră doar dacă are și unde ieși.
+const eNod = (h, s) => s.ocol || eAmestec(h, s.i) || brate(h.strada[s.i] ?? 0).length > 2;
+const puncteDe = (s) => (s.puncte ??= Array.from({ length: 11 }, (_, k) => punct([s], (s.lung * k) / 10)));
+function seIncurca(s, t) {
+  if (s.i !== t.i) return false;
+  if (s.ocol || t.ocol) return true;
+  if (s.a === t.a) return false; // una după alta
+  return s.b === t.b || puncteDe(s).some((p) => aproapeDe(p, puncteDe(t), DEPARTE + 4));
+}
+const tine = (o) => pe(o).filter(({ s, de, la }) => la > spate(o) - 4 && (de < fata(o) + 1 || o.drept.includes(s))).map(({ s }) => s);
+
+// Cât mai poate merge mașina din cauza celorlalte. `dupa` ține minte pe cine așteaptă.
+function loculDinFata(h, m, alte, tren) {
+  m.dupa = null;
+  if (m.fantoma > 0 || !alte.length) return Infinity;
+  const f = fata(m), bucati = pe(m), capat = lungime(m.seg), corpuri = alte.map((o) => [o, corp(o)]);
+  let liber = Infinity, cine = null;
+  for (let q = f + 2; q < Math.min(capat, f + 420) && !cine; q += 8) {
+    const p = punct(m.seg, q);
+    cine = corpuri.find(([, c]) => aproapeDe(p, c, DEPARTE))?.[0] ?? null;
+    if (cine) liber = q - 16;
+  }
+  const k = bucati.findIndex(({ s, de }) => de >= f - 1 && eNod(h, s) && !m.drept.includes(s));
+  if (k >= 0 && bucati[k].de - f < 60) {
+    // Nodurile lipite se iau împreună, ca nimeni să nu rămână oprit în mijlocul lor.
+    let n = k;
+    while (n + 1 < bucati.length && eNod(h, bucati[n + 1].s) && new Set(bucati.slice(k, n + 2).map(({ s }) => s.i)).size <= 3) n++;
+    const lant = bucati.slice(k, n + 1).map(({ s }) => s);
+    const opreste = alte.find((o) => tine(o).some((t) => lant.some((s) => seIncurca(s, t)))) ?? (liber < bucati[n].la + 2 * m.jum ? cine : null);
+    const bariera = lant.some((s) => eAmestec(h, s.i) && eInchisa(h, tren, s.i));
+    if (opreste || bariera) { m.dupa = opreste; return bucati[k].de - 12 - f; }
+    m.drept = [...m.drept.filter((s) => m.seg.includes(s)), ...lant];
+  }
+  if (liber - f < 40) m.dupa = cine;
+  return liber - f;
+}
+// Dacă se așteaptă în cerc, una alege alt drum la intersecție; dacă nici așa nu merge, trece printre ele. Jocul nu se blochează niciodată.
+function altDrum(h, m, rnd) {
+  const f = fata(m), n = pe(m).findIndex(({ s, de }, k) => k > 0 && de >= f - 1 && !m.drept.includes(s) && s.i !== m.seg[k - 1].i);
+  if (n > 0) { m.seg.length = n; maiDeparte(h, m, INAINTE.strada, rnd); }
+}
+function dezleaga(h, masini, dt, rnd) {
+  for (const m of masini) {
+    // Redevine una obișnuită abia după ce s-a desprins de celelalte.
+    if (m.fantoma > dt || (m.fantoma > 0 && !masini.some((o) => o !== m && corp(o).some((p) => aproapeDe(p, corp(m), DEPARTE + 4))))) m.fantoma = Math.max(0, m.fantoma - dt);
+    let o = m.dupa;
+    for (let k = 0; k < masini.length && o && o !== m; k++) o = o.dupa;
+    m.blocat = o === m && m.v < 12 ? m.blocat + dt : 0;
+    if (m.blocat && Math.floor(m.blocat / 0.3) !== Math.floor((m.blocat - dt) / 0.3)) altDrum(h, m, rnd);
+    if (m.blocat > 2) { m.fantoma = 2; m.blocat = 0; m.dupa = null; }
+  }
+}
+
+// Un pas de timp. Întoarce ce s-a întâmplat: 'capat' (trenul s-a întors), 'asteapta' (o mașină, la barieră).
+export function misca(h, { masini, tren }, dt, rnd = Math.random) {
   const intamplari = [];
   const mergi = (w, rest) => {
-    w.v = Math.min(VITEZA[w.tip], w.v + ACCELERATIE * dt, Math.sqrt(2 * ACCELERATIE * Math.max(0, rest)) + 6);
+    w.v = Math.min(w.viteza, w.v + ACCELERATIE * dt, Math.sqrt(2 * ACCELERATIE * Math.max(0, rest)) + 6);
     w.d += w.sens * Math.min(Math.max(0, rest), w.v * dt);
   };
   if (tren) {
-    if (tren.pauza > 0) tren.pauza -= dt;
+    // Cine a așteptat mult la barieră are prioritate: trenul stă puțin, dacă nu e chiar pe trecerea aceea.
+    tren.lasa = Math.max(0, (tren.lasa ?? 0) - dt);
+    if (!tren.lasa && masini.some((m) => m.rabda > 5 && !ocupa(tren, m.laBariera))) tren.lasa = 2.5;
+    if (tren.lasa > 0) tren.v = 0;
+    else if (tren.pauza > 0) tren.pauza -= dt;
     else {
-      if (tren.sens > 0) maiDeparte(h, tren, INAINTE, rnd); else inapoi(h, tren, INAINTE, rnd);
+      if (tren.sens > 0) maiDeparte(h, tren, INAINTE.sina, rnd); else inapoi(h, tren, INAINTE.sina, rnd);
       const capat = tren.sens > 0 ? (tren.seg.at(-1).b === null ? lungime(tren.seg) - 4 - fata(tren) : Infinity) : tren.seg[0].a === null ? spate(tren) - 4 : Infinity;
       // Dacă mașina e deja pe trecere, trenul o lasă să iasă.
-      const trecere = Math.min(Infinity, ...pe(tren).filter(({ s }) => eAmestec(h, s.i) && ocupa(masina, s.i)).map(({ de, la }) => (tren.sens > 0 ? de - 20 - fata(tren) : spate(tren) - la - 20)).filter((r) => r > -20));
+      const trecere = Math.min(Infinity, ...pe(tren).filter(({ s }) => eAmestec(h, s.i) && masini.some((m) => ocupa(m, s.i))).map(({ de, la }) => (tren.sens > 0 ? de - 20 - fata(tren) : spate(tren) - la - 20)).filter((r) => r > -20));
       const rest = Math.min(capat, trecere);
       mergi(tren, rest);
       tren.rabda = rest < 1 ? tren.rabda + dt : 0;
@@ -200,12 +294,13 @@ export function misca(h, { masina, tren }, dt, rnd = Math.random) {
       uita(tren);
     }
   }
-  if (masina) {
-    maiDeparte(h, masina, INAINTE, rnd);
-    const oprire = pe(masina).find(({ s, de }) => de >= fata(masina) - 1 && eAmestec(h, s.i) && eInchisa(h, tren, s.i)), rest = oprire ? oprire.de - 12 - fata(masina) : Infinity;
-    mergi(masina, rest);
-    if (rest < 1) { if (!masina.rabda) intamplari.push('asteapta'); masina.rabda += dt; } else if (rest > 20) masina.rabda = 0;
-    uita(masina);
+  for (const m of masini) {
+    maiDeparte(h, m, INAINTE.strada, rnd);
+    const bariera = pe(m).find(({ s, de }) => de >= fata(m) - 1 && eAmestec(h, s.i) && eInchisa(h, tren, s.i)), panaLa = bariera ? bariera.de - 12 - fata(m) : Infinity;
+    mergi(m, Math.min(panaLa, loculDinFata(h, m, masini.filter((o) => o !== m), tren)));
+    if (panaLa < 1) { if (!m.rabda) intamplari.push('asteapta'); m.rabda += dt; m.laBariera = bariera.s.i; } else if (panaLa > 20) m.rabda = 0;
+    uita(m);
   }
+  dezleaga(h, masini, dt, rnd);
   return intamplari;
 }

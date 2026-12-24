@@ -5,6 +5,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 ## 24 decembrie 2026
 
 ### Jocuri și runde noi
+- **Traseul meu**: până la cinci mașini odată, fiecare pe banda ei; se adaugă din bară și se iau cu radiera
 - **Traseul meu**: joc liber, cu străzi și șine desenate cu degetul (`a07175c`)
 - **Construiește drumul**: tuneluri, pod care se ridică, căsuțe care așteaptă un lucru (`f2c9fe9`); harta pe tot ecranul, fără cameră, cu poduri, lucruri de cules și obstacole (`20f0d3a`); 20 de runde, pe hărți tot mai mari (`8ea3b1d`)
 - **Cum merge motorul?**, în 3D: motor turbo secționat (`33368ff`), pedala de frână (`c29b311`), apoi aer, benzină, turbină, patru timpi și motorul care nu pornește (`c1f2313`)
@@ -18,6 +19,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - BMW-ul e galben (`5c29a7c`)
 
 ### Reparat
+- Traseul meu: bariera nu mai ține mașinile la nesfârșit când linia trenului e scurtă
 - Cum merge motorul?: după reușită nu mai cere pornirea (`d4f32dd`)
 
 ## 23 decembrie 2026
