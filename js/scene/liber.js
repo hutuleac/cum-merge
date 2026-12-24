@@ -12,13 +12,13 @@ import * as sunet from '../sunet.js';
 import * as progres from '../progres.js';
 
 const BARA = 636, K = 0.9, LOC = { x: (1133 - COL * L * K) / 2, y: (BARA - LIN * L * K) / 2 };
-const TAVA_Y = 690, OSIE_TREN = 25, X_MASINA = 1020;
+const TAVA_Y = 690, OSIE_TREN = 25, X_MASINA = 690;
 const PRINS = 58; // cât de aproape de mijlocul unei căsuțe trebuie să treacă degetul, ca o diagonală să nu lase bucăți în plus
 const RADIERA = '<g transform="rotate(-24)"><rect x="-50" y="-26" width="100" height="52" rx="10" fill="#f08cc0" stroke="#23404a" stroke-width="5"/><path fill="#2f7fc1" stroke="#23404a" stroke-width="5" d="M-6 -26H40Q50 -26 50 -16V16Q50 26 40 26H-6Z"/></g>';
 const UNELTE = [
-  { id: 'strada', x: 540, desen: `<g transform="scale(.56)">${nod('strada', [0, 2])}</g><g transform="scale(.62)">${vehicul('strada')[0]}</g>` },
-  { id: 'sina', x: 700, desen: `<g transform="scale(.56)">${nod('sina', [0, 2])}</g><g transform="scale(.62)">${vehicul('sina')[0]}</g>` },
-  { id: 'radiera', x: 860, desen: `<g transform="scale(.8)">${RADIERA}</g>` },
+  { id: 'strada', x: 184, desen: `<g transform="scale(.56)">${nod('strada', [0, 2])}</g><g transform="scale(.62)">${vehicul('strada')[0]}</g>` },
+  { id: 'sina', x: 344, desen: `<g transform="scale(.56)">${nod('sina', [0, 2])}</g><g transform="scale(.62)">${vehicul('sina')[0]}</g>` },
+  { id: 'radiera', x: 504, desen: `<g transform="scale(.8)">${RADIERA}</g>` },
 ];
 
 let indiciu = null;

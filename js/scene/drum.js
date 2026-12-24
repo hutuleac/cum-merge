@@ -14,9 +14,9 @@ import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const L = 140, LAT = 1133, BARA = 636; // căsuța, lățimea ecranului, unde începe bara de jos
 const GARAJUL = 0.6; // câtă căsuță ocupă garajul, în stânga hărții
-const TAVI = [540, 700, 860], TAVA_Y = 690, TAVA = 0.58; // în stânga lor e loc pentru butoane, în dreapta pentru ce s-a strâns
+const TAVI = [184, 344, 504], TAVA_Y = 690, TAVA = 0.58; // aproape de degetul stâng, după butonul strâns; în dreapta e loc pentru ce s-a strâns
 const LADA = { x: 966, pas: 45 };
-const IARASI = 620, INAINTE = 780;
+const IARASI = 264, INAINTE = 424;
 const FELURI = ['stanga', 'drept', 'dreapta'];
 const PAS_VAGON = 86;
 const OSII = { strada: 34.5, sina: 25 }; // de la mijlocul vehiculului la fiecare osie
