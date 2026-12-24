@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RUNDE, LUNGIME, JUMATE, LAT, INALT, incepe, cere, comuta, avanseaza, pas, gata, asezare, inCutie, asteapta, axaLui, clipeste, peZebra, ZEBRA, cedeaza, inFata, sirenaLaRand } from '../js/intersectie.js';
+import { RUNDE, LUNGIME, JUMATE, LAT, INALT, incepe, cere, comuta, avanseaza, pas, gata, asezare, inCutie, asteapta, axaLui, clipeste, peZebra, ZEBRA, cedeaza, inFata, sirenaLaRand, celMaiAproape } from '../js/intersectie.js';
 
 const DT = 1 / 30;
 const ruleaza = (st, secunde) => { for (let t = 0; t < secunde; t += DT) avanseaza(st, DT); };
@@ -219,4 +219,14 @@ test('atingerea dublă nu anulează roșul; cealaltă direcție se poate cere im
   comuta(st, 'h');
   avanseaza(st, DT);
   assert.ok(comuta(st, 'v'));
+});
+
+test('degetul prinde mașina cea mai apropiată, și când atinge puțin pe lângă ea', () => {
+  RUNDE.forEach((_, r) => {
+    const st = incepe(r);
+    for (const v of st.vehicule) {
+      const { x, y, rot } = asezare(st, v), u = (rot * Math.PI) / 180, l = LUNGIME[v.fel] / 2 - 4;
+      for (const [a, b] of [[0, 0], [l, 0], [-l, 0], [0, 50], [0, -50]]) assert.equal(celMaiAproape(st, x + a * Math.cos(u) - b * Math.sin(u), y + a * Math.sin(u) + b * Math.cos(u)), v, `runda ${r + 1}, ${v.fel} pe ${v.banda}: ${a}, ${b}`);
+    }
+  });
 });

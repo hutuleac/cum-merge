@@ -1,11 +1,12 @@
 // „Semafor”: copilul face semafoarele verzi sau roșii, oricând. Pompierii și poliția trec și pe roșu, dacă el le face loc:
 // atinge mașinile din fața lor, care se trag la margine, și oprește cealaltă direcție.
 // Traficul e în js/intersectie.js, desenele în js/desen-semafor.js.
-import { RUNDE, SIRENE, ZEBRA, K, sirenaLaRand, inFata, cedeaza, incepe, cere, comuta, avanseaza, pas, gata as terminat, asteapta, asezare, axaLui, clipeste } from '../intersectie.js';
+import { RUNDE, SIRENE, ZEBRA, K, sirenaLaRand, celMaiAproape, inFata, cedeaza, incepe, cere, comuta, avanseaza, pas, gata as terminat, asteapta, asezare, axaLui, clipeste } from '../intersectie.js';
 import { fond, opriri, zebre, stalpi, PIETONI, treceri, LAMPI, SEMAFOARE, semafor, vehicul, zona } from '../desen-semafor.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { MANA } from '../desen.js';
+import { punctSvg } from '../atinge.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata, DURATA } from '../sarbatoare.js';
 
@@ -68,7 +69,6 @@ export default {
         if (!el) {
           $('#masini').insertAdjacentHTML('beforeend', `<g class="piesa"><g>${vehicul(v.fel, v.id)}${zona(v.fel)}</g></g>`);
           el = $('#masini').lastElementChild;
-          el.addEventListener('pointerdown', () => atins(v)); // copilul atinge și mașina care așteaptă
           desenate.set(v.id, el);
           if (SIRENE.includes(v.fel) && timp) { voce.spune(cerinta(st, v)); sunaPana = timp + 4; }
         }
@@ -131,6 +131,8 @@ export default {
       if (nimic !== sta) { sta = nimic; if (sta) indiciu.asteapta(); else indiciu.opreste(); }
     }
 
+    // copilul atinge și mașina care așteaptă
+    $('#masini').addEventListener('pointerdown', (e) => { const q = punctSvg(svg, e.clientX, e.clientY), v = celMaiAproape(st, q.x / K, q.y / K); if (v) atins(v); });
     toate('.semafor').forEach((el) => el.addEventListener('pointerdown', () => alege(el.dataset.axa)));
     toate('[data-pieton]').forEach((el) => el.addEventListener('pointerdown', () => alege('p', cere))); // copilul atinge și omul care așteaptă
     deseneaza();
