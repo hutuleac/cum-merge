@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citeste, inceputa, terminata, sterge, stergeJoc, tine, tinut, vazut, incaVazut } from '../js/progres.js';
+import { citeste, inceputa, terminata, sterge, stergeJoc, tine, tinut, vazut, incaVazut, stadiu } from '../js/progres.js';
+import { inel } from '../js/acasa.js';
 
 const cutie = () => {
   const m = new Map();
@@ -79,4 +80,19 @@ test('cerințele văzute rămân după o rundă jucată și se șterg odată cu 
   assert.equal(vazut('drum', 'cate-cere', c), 0);
   stergeJoc('cate', c);
   assert.equal(vazut('cate', 'cate-cere', c), 0);
+});
+
+test('stadiul unui joc: neînceput, întrerupt, cu o rundă sărită, terminat', () => {
+  const m = new Map(), c = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  assert.deepEqual(stadiu('cate', 3, c), { facute: [], acum: null, gata: false });
+  inceputa('cate', 0, c);
+  assert.deepEqual(stadiu('cate', 3, c), { facute: [], acum: 0, gata: false });
+  terminata('cate', 0, c); inceputa('cate', 2, c); terminata('cate', 2, c);
+  assert.deepEqual(stadiu('cate', 3, c), { facute: [0, 2], acum: 1, gata: false });
+  const desen = inel(3, stadiu('cate', 3, c));
+  assert.deepEqual([...desen.matchAll(/class="(felie[^"]*)"/g)].map(([, k]) => k), ['felie facuta', 'felie aici-acum', 'felie facuta']);
+  assert.match(desen, />2<\/text>/);
+  terminata('cate', 1, c); inceputa('cate', 1, c); // rejucat după ce le-a terminat: rămâne terminat
+  assert.deepEqual(stadiu('cate', 3, c).acum, null);
+  assert.match(inel(3, stadiu('cate', 3, c)), /stea.*>3<\/text>/);
 });

@@ -36,11 +36,22 @@ const CARDURI = [
 
 export const DESENE = Object.fromEntries(CARDURI.map((c) => [c.id, c]));
 
-export function arataAcasa(svg, alege) {
+// Cât s-a jucat: un inel cu câte o bucată de rundă (verde = jucată, galben = aici a rămas, gri = nejucată) și numărul celor jucate.
+// Jocul terminat primește o stea.
+const STEA = Array.from({ length: 10 }, (_, i) => { const u = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 20 : 33; return `${(r * Math.cos(u)).toFixed(1)},${(r * Math.sin(u)).toFixed(1)}`; }).join(' ');
+export function inel(total, { facute, acum, gata }) {
+  if (gata) return `<polygon class="stea" points="${STEA}"/><text class="cat" dy=".35em">${total}</text>`;
+  const cerc = 2 * Math.PI * 24, plin = cerc / total - (total > 14 ? 2 : 3.5);
+  const bucati = Array.from({ length: total }, (_, i) => `<circle class="felie${facute.includes(i) ? ' facuta' : i === acum ? ' aici-acum' : ''}" r="24" stroke-dasharray="${plin.toFixed(2)} ${cerc.toFixed(2)}" transform="rotate(${(i * 360) / total - 90})"/>`).join('');
+  return `<circle fill="#fff" r="31"/>${bucati}${facute.length ? `<text class="cat" dy=".35em">${facute.length}</text>` : ''}`;
+}
+
+// `stadii[id]` = { total, facute, acum, gata }; jocul fără runde nu are.
+export function arataAcasa(svg, alege, stadii) {
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>${CARDURI.map((c, i) => `
     <g transform="translate(${loc(i).x} ${loc(i).y})"><g class="piesa card" role="button" aria-label="${c.nume}" data-joc="${c.id}">
       <rect class="card-umbra" x="${-LAT / 2}" y="${-INALT / 2 + 8}" width="${LAT}" height="${INALT}" rx="34"/><rect fill="${c.fond}" x="${-LAT / 2}" y="${-INALT / 2}" width="${LAT}" height="${INALT}" rx="34"/>
-      <g transform="translate(0 -13) scale(.66)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 13}">${c.nume}</text></g></g>`).join('')}`;
+      <g transform="translate(0 -13) scale(.66)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 13}">${c.nume}</text>${stadii[c.id] ? `<g transform="translate(62 -76)">${inel(stadii[c.id].total, stadii[c.id])}</g>` : ''}</g></g>`).join('')}`;
   svg.onpointerdown = null;
   let ales = false;
   for (const el of svg.querySelectorAll('.card')) {

@@ -44,7 +44,10 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 #volum i { height: calc(208px * var(--v)); background: #2f8f5b; }
 #volum::after { content: ''; position: absolute; left: 14px; bottom: calc(4px + 208px * var(--v)); width: 44px; height: 44px; border-radius: 50%; background: #23404a; }
 
-.bulina-fond { fill: #fff; stroke: #23404a; stroke-width: 6; } .jucata .bulina-fond { fill: #ffd84d; } .bulina-inel { fill: none; } .acum .bulina-inel { stroke: #2f9e58; stroke-width: 12; }
+.bulina-fond { fill: #fff; stroke: #23404a; stroke-width: 6; } .acum .bulina-fond { fill: #ffb81c; } .jucata .bulina-fond { fill: #2f9e58; stroke: #1f7a41; } .jucata .cifra { fill: #fff; }
+/* Numărul rundei, pe butonul din colț */
+#etapa { position: absolute; right: -6px; top: -6px; min-width: 32px; height: 32px; padding: 0 4px; border: 3px solid #fff; border-radius: 9px; background: #ffb81c; color: #23404a; font: 800 17px/26px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; text-align: center; }
+#etapa.facuta { background: #2f9e58; color: #fff; } .deschis #etapa { display: none; }
 
 /* Atelierul */
 .perete { fill: #d9ecec; } .soclu { fill: #b9d6d8; }
@@ -122,6 +125,8 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 .disc { fill: #ffd84d; stroke: #23404a; stroke-width: 4; }
 
 /* Ecranul de acasă */
+.felie { fill: none; stroke: #cfdadd; stroke-width: 8; } .felie.aici-acum { stroke: #ffb81c; } .felie.facuta { stroke: #2f9e58; }
+.stea { fill: #2f9e58; stroke: #fff; stroke-width: 5; stroke-linejoin: round; } .cat { font: 800 22px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; } .stea ~ .cat { font-size: 20px; fill: #fff; }
 .card-umbra { fill: #23404a; fill-opacity: .16; } .card-nume { font: 700 16.5px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
 .cheie { stroke: #7b8a90; stroke-width: 15; stroke-linecap: round; } .cheie-cap { fill: none; stroke: #7b8a90; stroke-width: 11; }
 
