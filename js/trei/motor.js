@@ -77,7 +77,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function aPornit() {
     gsap.delayedCall(2.4, () => { cadrul = 'tot'; });
     if (stare !== 'porneste') return;
-    gsap.delayedCall(1.1, () => voce.spune('motor-pornit', false));
+    gsap.delayedCall(1.1, () => voce.spune('motor-pornit'));
     gsap.delayedCall(3.6, reuseste);
   }
   function reuseste() {
@@ -85,7 +85,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     reusit = true;
     stare = 'final';
     rundaGata(svg);
-    if (runda) gsap.delayedCall(1.2, () => voce.spune('motor-turat', false));
+    if (runda) gsap.delayedCall(1.2, () => voce.spune('motor-turat'));
     // Săgeata apare, dar motorul rămâne al copilului cât vrea.
     gsap.delayedCall(1, () => { gsap.fromTo('#mai', { autoAlpha: 0, scale: 0.6, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.7)' }); indiciu.asteapta(); });
   }
@@ -111,8 +111,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   svg.onpointermove = (e) => { if (deget?.id === e.pointerId) rotit = Math.max(-0.85, Math.min(0.85, deget.de - (punctSvg(svg, e.clientX, e.clientY).x - deget.x) / 260)); };
   svg.onpointerup = svg.onpointercancel = (e) => { if (deget?.id === e.pointerId) deget = null; };
 
-  function sunete(s) {
-    if (M.stare === 'demaror') { sunet.bucla('demaror', 0.35 + 0.3 * Math.sin(timpul * 21)); if (M.n > 450) sunet.pufait(); }
+  function sunete(s, nVechi) {
+    if (M.stare === 'demaror') { sunet.bucla('demaror', 0.35 + 0.3 * Math.sin(timpul * 21)); if (M.n > 450 && nVechi <= 450) sunet.pufait(); }
     if (M.stare === 'pornit') sunet.bucla('motor', Math.max(0, Math.min(1, (M.n - 700) / (LIMITA - 700))));
     if (M.turbo > 0.12) { sunet.bucla('turbina', M.turbo); sunet.bucla('aspira', M.gaze * 1.4); }
     if (M.taie && !taiatInainte) { sunet.poc(); flacara = 1; }
@@ -161,7 +161,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (stare === 'pedala' && M.n > 3500) { inchis += s; if (inchis > DE_TURAT) { indiciu.opreste(); reuseste(); } }
     b.arata(M.n, pedala, apasat, M.stare === 'oprit' ? '#ff2a12' : '#ff8a1a');
     b.pulsLumina(stare === 'start' ? 0.9 + 0.8 * Math.sin(timpul * 5) : 0.8);
-    sunete(s);
+    sunete(s, inainte);
     iesFumul(s);
     camera(s);
     L.deseneaza();
