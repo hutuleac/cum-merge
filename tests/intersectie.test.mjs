@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RUNDE, LUNGIME, JUMATE, LAT, INALT, incepe, cere, comuta, avanseaza, pas, gata, asezare, inCutie, asteapta, axaLui, clipeste, peZebra, ZEBRA } from '../js/intersectie.js';
+import { RUNDE, LUNGIME, JUMATE, LAT, INALT, incepe, cere, comuta, avanseaza, pas, gata, asezare, inCutie, asteapta, axaLui, clipeste, peZebra, ZEBRA, cedeaza, inFata, sirenaLaRand } from '../js/intersectie.js';
 
 const DT = 1 / 30;
 const ruleaza = (st, secunde) => { for (let t = 0; t < secunde; t += DT) avanseaza(st, DT); };
@@ -29,14 +29,14 @@ function verifica(st, unde) {
   assert.ok(!peZebra(st) || !st.vehicule.some((v) => inCutie(st, v)), `${unde}: mașină printre oameni`);
 }
 
-test('la început toată lumea se vede, iar pe roșu stau toți în afară de sirene și de cine face la dreapta', () => {
+test('la început toată lumea se vede, iar pe roșu stau toți, și sirenele care n-au loc, în afară de cine face la dreapta', () => {
   RUNDE.forEach((_, r) => {
     const st = incepe(r);
     for (const v of st.vehicule) {
       const { x, y } = asezare(st, v);
       assert.ok(x > 0 && x < LAT && y > 0 && y < INALT, `runda ${r + 1}: ${v.fel} pe ${v.banda} nu se vede`);
     }
-    const obisnuite = st.vehicule.filter((v) => !eSirena(v) && v.banda !== 'd');
+    const obisnuite = st.vehicule.filter((v) => v.banda !== 'd');
     for (let t = 0; t < 12; t += DT) { avanseaza(st, DT); verifica(st, `runda ${r + 1}`); }
     assert.ok(obisnuite.every((v) => v.s <= 0.5 && st.vehicule.includes(v)), `runda ${r + 1}: a trecut pe roșu`);
   });
@@ -104,24 +104,41 @@ test('a doua atingere, dată imediat, nu stinge verdele; „?” nu oprește nic
   assert.equal(st.verde, 'h');
 });
 
-test('sirena trece pe roșu, iar celelalte mașini îi fac loc, chiar și pe verde', () => {
-  for (const r of [2, 3, 7, 10]) {
-    const st = incepe(r);
-    ruleaza(st, 14);
-    assert.ok(!st.vehicule.some(eSirena), `runda ${r + 1}: sirena a rămas la semafor`);
+test('sirena așteaptă până îi face copilul loc; mașinile atinse se trag la margine, iar ea trece pe roșu', () => {
+  for (const r of [2, 3]) {
+    const st = incepe(r), sirena = sirenaLaRand(st);
+    ruleaza(st, 8);
+    assert.ok(st.vehicule.includes(sirena) && sirena.s < -100, `runda ${r + 1}: a trecut singură`);
+    while (inFata(st, sirena).length) assert.ok(cedeaza(st, inFata(st, sirena).at(-1)));
+    for (let t = 0; t < 8; t += DT) { avanseaza(st, DT); verifica(st, `runda ${r + 1}`); assert.equal(st.verde, null); }
+    assert.ok(!st.vehicule.includes(sirena), `runda ${r + 1}: a rămas la semafor`);
     assert.ok(st.vehicule.every((v) => v.s <= 0.5 && v.lat === 0), `runda ${r + 1}: celelalte așteaptă, înapoi pe banda lor`);
   }
-  // Runda 6: pompierii vin de sus cât e verde pe orizontală.
-  const st = incepe(5);
+  // Sirena atinsă trage la margine câte o mașină; o mașină fără sirenă în spate nu se trage.
+  const st = incepe(2), sirena = sirenaLaRand(st);
+  assert.ok(cedeaza(st, sirena) && cedeaza(st, sirena));
+  assert.equal(cedeaza(st, sirena), false);
+  assert.equal(cedeaza(st, st.vehicule.find((v) => v.banda === 'n')), false);
+});
+
+test('cât are verde cealaltă direcție, sirena stă; copilul o oprește și sirena trece', () => {
+  const st = incepe(5); // pompierii vin de sus
   cere(st, 'h');
-  let peVerde = false;
-  for (let t = 0; t < 20 && !gata(st); t += DT) {
-    avanseaza(st, DT);
-    verifica(st, 'runda 6');
-    const p = st.vehicule.find(eSirena);
-    if (p && inCutie(st, p) && st.verde === 'h') { peVerde = true; assert.ok(st.vehicule.every((v) => v === p || !inCutie(st, v))); }
-  }
-  assert.ok(peVerde, 'au trecut cât celelalte aveau verde');
+  ruleaza(st, 20);
+  assert.ok(sirenaLaRand(st), 'așteaptă, deși nu mai vine nimeni');
+  comuta(st, 'h');
+  for (let t = 0; t < 8; t += DT) { avanseaza(st, DT); verifica(st, 'runda 6'); }
+  assert.ok(!st.vehicule.some(eSirena));
+  assert.equal(st.verde, null);
+});
+
+test('și verdele îi face loc sirenei: pleacă mașinile din față, apoi ea', () => {
+  const st = incepe(2), sirena = sirenaLaRand(st);
+  cedeaza(st, inFata(st, sirena).at(-1)); // doar cea din față e trasă, apoi verde
+  ruleaza(st, 1);
+  cere(st, 'h');
+  for (let t = 0; t < 15; t += DT) { avanseaza(st, DT); verifica(st, 'verde'); }
+  assert.equal(cate(st, 'h'), 0);
 });
 
 test('la dreapta, pe săgeata care clipește: trec singure, dar după mașinile care au verde', () => {
@@ -147,9 +164,10 @@ test('la dreapta: oamenii de pe zebră trec întâi', () => {
 
 test('oricât s-ar atinge semafoarele, nimeni nu lovește pe nimeni și runda se termină', () => {
   RUNDE.forEach((_, r) => {
-    for (let samanta = 1; samanta <= 30; samanta++) {
+    for (let samanta = 1; samanta <= 200; samanta++) {
       const st = incepe(r), rnd = sir(samanta + r * 100), unde = `runda ${r + 1}, proba ${samanta}`;
       for (let i = 0; i < 900 && !gata(st); i++) {
+        if (rnd() < 0.04 && st.vehicule.length) cedeaza(st, st.vehicule[Math.floor(rnd() * st.vehicule.length)]);
         if (rnd() < 0.05) (rnd() < 0.7 ? comuta : cere)(st, ['h', 'v', 'p'][Math.floor(rnd() * 3)]);
         avanseaza(st, DT);
         verifica(st, unde);
@@ -178,10 +196,12 @@ test('verde la pietoni: trec toți, iar mașinile stau', () => {
   assert.ok(st.vehicule.every((v) => v.s <= 0.5));
 });
 
-test('cât trece o sirenă, oamenii rămân pe trotuar', () => {
+test('cât așteaptă o sirenă, oamenii rămân pe trotuar', () => {
   const st = incepe(10);
   assert.equal(cere(st, 'p'), false);
-  for (let t = 0; t < 14; t += DT) { avanseaza(st, DT); if (st.trece) assert.ok(st.pietoni.every((p) => p.s === 0)); }
+  while (cedeaza(st, sirenaLaRand(st)));
+  ruleaza(st, 10);
+  assert.ok(!sirenaLaRand(st) && st.pietoni.every((p) => p.s === 0));
   assert.ok(cere(st, 'p'));
 });
 

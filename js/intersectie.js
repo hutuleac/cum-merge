@@ -51,10 +51,10 @@ export const RUNDE = [
 
 export function incepe(runda) {
   const { coada, vine = [], pietoni = [] } = RUNDE[runda], retras = pietoni.length ? RETRAS : 0, dreapta = !!coada.d;
-  const st = { pietoni: pietoni.map(([fel, zebra], id) => ({ id, fel, zebra, s: 0 })), retras, dreapta, benzi: benzi({ retras, dreapta }), vehicule: [], vine: [...vine], verde: null, cerut: null, galben: null, ceas: 0, deCand: 9, stins: null, timp: 0, trece: null, plecate: 0, nr: 0 };
+  const st = { pietoni: pietoni.map(([fel, zebra], id) => ({ id, fel, zebra, s: 0 })), retras, dreapta, benzi: benzi({ retras, dreapta }), vehicule: [], vine: [...vine], verde: null, cerut: null, galben: null, ceas: 0, deCand: 9, stins: null, timp: 0, plecate: 0, nr: 0 };
   for (const [banda, lista] of Object.entries(coada)) {
     let s = 0;
-    for (const fel of lista) { st.vehicule.push({ id: st.nr++, fel, banda, s, v: 0, lat: 0, hotarat: false, dela: ASCULTA }); s -= LUNGIME[fel] + DISTANTA; }
+    for (const fel of lista) { st.vehicule.push({ id: st.nr++, fel, banda, s, v: 0, lat: 0, hotarat: false, cedat: false, dela: ASCULTA }); s -= LUNGIME[fel] + DISTANTA; }
   }
   return st;
 }
@@ -109,20 +109,37 @@ export function comuta(st, axa) {
   return true;
 }
 
-// „?” și butonul de probă: verde pentru cine așteaptă.
+// Mașinile obișnuite care stau în fața unei sirene și nu s-au tras încă la margine, întâi cea mai aproape de ea.
+export const inFata = (st, sirena) => st.vehicule.filter((v) => v.banda === sirena.banda && !eSirena(v) && !v.cedat && v.s > sirena.s && v.s <= 0.5 && !v.hotarat).sort((a, b) => a.s - b.s);
+// Atinsă, o mașină din fața sirenei se trage la margine; atinsă sirena, se trage cea mai apropiată. Întoarce dacă s-a tras cineva.
+export function cedeaza(st, v) {
+  const una = eSirena(v) ? inFata(st, v)[0] : st.vehicule.some((q) => eSirena(q) && inFata(st, q).includes(v)) && v;
+  if (!una) return false;
+  una.cedat = true;
+  return true;
+}
+
+// „?” și butonul de probă: loc pentru sirenă, altfel verde pentru cine așteaptă.
 export function pas(st) {
-  const axa = ['p', 'h', 'v'].find((a) => asteapta(st, a) && !(a === 'p' && sirenaLaRand(st)));
+  const sirena = sirenaLaRand(st);
+  if (sirena) {
+    const axa = axaLui(sirena);
+    if (st.verde === axa || st.cerut === axa || cedeaza(st, sirena)) return;
+    if (st.verde && st.verde !== 'p') comuta(st, st.verde); else if (st.cerut && st.cerut !== 'p') st.cerut = null;
+    return;
+  }
+  const axa = ['p', 'h', 'v'].find((a) => asteapta(st, a));
   if (axa) cere(st, axa);
 }
 
 // Are voie să treacă linia?
 function poate(st, v) {
   if (v.s > 0.5 || v.hotarat) return true;
-  if (v === st.trece) return liber(st, axaLui(v));
-  if (st.trece || eSirena(v)) return false; // toți îi fac loc sirenei, chiar și pe verde; a doua sirenă își așteaptă rândul
+  // Sirena trece și pe roșu, dar numai dacă cealaltă direcție e oprită și mijlocul e gol.
+  if (eSirena(v)) return st.verde === axaLui(v) || (!st.verde && st.timp > v.dela && liber(st, axaLui(v)));
   if (v.banda !== 'd') return st.verde === axaLui(v);
-  // La dreapta: întâi trec oamenii și mașinile care merg drept.
-  if (st.verde === 'p' || st.cerut === 'p' || peZebra(st) || (laDreaptaRosie(st) && st.timp < ASCULTA)) return false;
+  // La dreapta: întâi trec sirenele, oamenii și mașinile care merg drept.
+  if (sirenaLaRand(st) || st.verde === 'p' || st.cerut === 'p' || peZebra(st) || (laDreaptaRosie(st) && st.timp < ASCULTA)) return false;
   return !st.vehicule.some((o) => o.banda === 'e' && ((st.verde === 'h' && o.s <= 0.5) || inCutie(st, o)));
 }
 
@@ -132,32 +149,30 @@ export function avanseaza(st, dt) {
   st.deCand += dt;
   if (st.galben && (st.ceas -= dt) <= 0) st.galben = null;
   // verdele cerut vine abia după ce trece galbenul, nu mai e nimeni de pe direcția cealaltă la mijloc și zebra e goală
-  if (st.cerut && !st.verde && !st.galben && !(st.cerut === 'p' && st.trece) && liber(st, st.cerut)) {
+  if (st.cerut && !st.verde && !st.galben && liber(st, st.cerut)) {
     st.verde = st.cerut;
     st.cerut = null;
     st.deCand = 0;
   }
   if (st.verde === 'p' && !peZebra(st) && !asteapta(st, 'p')) st.verde = null; // au trecut toți oamenii
-  // Sirenele trec pe rând: întâi cea mai aproape de linie.
-  if (st.trece && !(st.vehicule.includes(st.trece) && (st.trece.s <= 0.5 || inCutie(st, st.trece)))) st.trece = null;
-  st.trece ??= st.vehicule.filter((v) => eSirena(v) && v.s <= 0.5 && st.timp > v.dela).sort((a, b) => b.s - a.s || a.id - b.id)[0] ?? null;
   // cine a pornit pe zebră o termină, orice s-ar întâmpla cu semaforul
-  for (const p of st.pietoni) if (p.s < ZEBRA && (p.s > 0 || (st.verde === 'p' && !st.trece))) p.s = Math.min(ZEBRA, p.s + MERS[p.fel] * dt);
+  for (const p of st.pietoni) if (p.s < ZEBRA && (p.s > 0 || st.verde === 'p')) p.s = Math.min(ZEBRA, p.s + MERS[p.fel] * dt);
 
   for (const banda of Object.keys(st.benzi)) {
     const pe = st.vehicule.filter((q) => q.banda === banda).sort((a, b) => b.s - a.s);
     // Pe drumul din dreapta, cine a virat și cine a mers drept merg unul după altul.
     const comun = st.dreapta && (banda === 'e' || banda === 'd') ? st.vehicule.filter((o) => o.banda === (banda === 'e' ? 'd' : 'e')).map((o) => pePunct(st, o.banda, coada(o))).filter((q) => q.x > XF && q.y < CY + STOP).map((q) => (banda === 'e' ? q.x - st.benzi.e.x : q.x - XF + ARC + st.retras)) : [];
     for (const v of pe) {
-      const urgenta = eSirena(v), s = !urgenta && v.s <= 0.5 && !v.hotarat && pe.find((q) => eSirena(q) && st.timp > q.dela);
-      // Cine are o sirenă în spate sau alături se trage la margine și stă; sirena o ia puțin spre mijloc.
-      const alaturi = s && coada(s) < v.s + DISTANTA;
+      const urgenta = eSirena(v), s = v.cedat && v.s <= 0.5 && !v.hotarat && pe.find((q) => eSirena(q) && coada(q) < v.s + DISTANTA);
+      // Atinsă, mașina se trage la margine și stă până trece sirena, care o ia puțin spre mijloc. La verde pleacă și ea, dacă sirena nu e deja lângă ea.
+      const alaturi = s && (st.verde !== axaLui(v) || s.s > coada(v) - DISTANTA);
+      if (!s) v.cedat = false;
       const tinta = alaturi || (urgenta && pe.some((o) => o.lat > 0 && !eSirena(o))) ? LATERAL[v.fel] : 0;
       v.lat += Math.max(-70 * dt, Math.min(70 * dt, tinta - v.lat));
       const treceDe = (o) => (urgenta ? o.lat > 31 && v.lat < -30 : alaturi && eSirena(o));
       const fata = Math.min(Infinity, ...pe.filter((o) => (o.s > v.s || (o.s === v.s && o.id < v.id)) && !treceDe(o)).map(coada), ...comun.filter((q) => q > v.s));
-      const da = poate(st, v), limita = Math.min(da ? Infinity : 0, fata - DISTANTA, alaturi ? v.s + (v.v * v.v) / (2 * ACCEL) : Infinity);
-      v.v = Math.min(VITEZA, v.v + ACCEL * dt, Math.sqrt(2 * ACCEL * Math.max(0, limita - v.s)));
+      const da = poate(st, v), limita = Math.min(da && !alaturi ? Infinity : 0, fata - DISTANTA);
+      v.v = Math.min(VITEZA, Math.max(0, v.v + (alaturi ? -ACCEL : ACCEL) * dt), Math.sqrt(2 * ACCEL * Math.max(0, limita - v.s)));
       const nou = Math.min(v.s + v.v * dt, Math.max(v.s, limita));
       if (limita - nou < 0.5 && limita !== Infinity) { v.s = Math.max(v.s, limita); v.v = 0; } else v.s = nou;
       // De aici nu mai poate frâna până la linie: trece, orice culoare ar veni.
@@ -171,7 +186,7 @@ export function avanseaza(st, dt) {
     st.vine.splice(st.vine.indexOf(q), 1);
     // intră de la marginea ecranului, în spatele ultimului de pe bandă
     const ultim = Math.min(-st.benzi[q.banda].pana, ...st.vehicule.filter((v) => v.banda === q.banda).map((v) => coada(v) - DISTANTA));
-    st.vehicule.push({ id: st.nr++, fel: q.fel, banda: q.banda, s: ultim, v: 0, lat: 0, hotarat: false, dela: 0 });
+    st.vehicule.push({ id: st.nr++, fel: q.fel, banda: q.banda, s: ultim, v: 0, lat: 0, hotarat: false, cedat: false, dela: 0 });
   }
   return iesite;
 }

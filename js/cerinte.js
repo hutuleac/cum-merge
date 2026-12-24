@@ -46,9 +46,10 @@ const haina = (n) => `${trei([b.HAINE[2], b.HAINE[0], b.HAINE[1]], -180, 82, 0.9
 const MOBILA = `${trei(b.MOBILE, -184, 84, 0.9)}${sageata(46)}${la(150, 2, 0.95, b.CAMERE)}${golul(150, -26, 80, 24)}${golul(122, 20, 44, 32)}${golul(180, 20, 44, 32)}`;
 
 const SEMAFOR = `<rect fill="#23404a" x="-24" y="-52" width="48" height="104" rx="18"/><circle cy="-30" r="12" fill="#e2402f" opacity=".3"/><circle r="12" fill="#ffc42e" opacity=".3"/><circle cy="30" r="12" fill="#34c759"/>`;
-// Sirena trece și pe roșu.
+// Ceilalți pe roșu, ca sirena să treacă; respectiv mașina din față, atinsă, se dă la o parte.
 const PE_ROSU = SEMAFOR.replace('fill="#e2402f" opacity=".3"', 'fill="#e2402f"').replace('fill="#34c759"', 'fill="#34c759" opacity=".3"');
-const sirenaTrece = (fel) => `${la(-150, 0, 0.8, PE_ROSU)}${sageata(-84)}${la(20, 0, 0.85, masinaSemafor(fel, 0), 'balon-pleaca')}${sageata(146)}`;
+const sirenaTrece = (fel) => `${la(-150, 0, 0.8, PE_ROSU)}${deget(-142, -14)}${sageata(-76)}${la(26, 0, 0.8, masinaSemafor(fel, 0), 'balon-pleaca')}${sageata(146)}`;
+const faLoc = (fel) => `${la(-100, -14, 0.8, masinaSemafor(fel, 0))}${la(60, 22, 0.8, masinaSemafor('auto', 1), 'balon-sare')}${deget(68, 28)}<path fill="none" stroke="#23404a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M-8 -28H150M134 -42L150 -28L134 -14"/>`;
 
 // Un inel rupt: piesa stricată de sub capac.
 const STRICATA = '<path fill="none" stroke="#23404a" stroke-width="15" d="M9 -25A26 26 0 1 1 -12 -23"/><path fill="none" stroke="#e2402f" stroke-width="6" stroke-linecap="round" d="M-4 -36L2 -26L-6 -20L0 -10"/>';
@@ -57,7 +58,7 @@ export const CERINTE = {
   'semafor-cere': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1, masinaSemafor('auto', 0), 'balon-pleaca')}`,
   'semafor-dreapta': `${la(-120, 0, 1, '<rect fill="#23404a" x="-46" y="-34" width="92" height="68" rx="16"/><path class="balon-sare" fill="none" stroke="#34e06a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M-24 0H22M4 -19L24 0L4 19"/>')}${sageata(-34)}${la(100, 0, 1, masinaSemafor('auto', 0), 'balon-pleaca')}`,
   'semafor-pietoni': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1.7, PIETONI.copil, 'balon-pleaca')}`,
-  'semafor-pompieri': sirenaTrece('pompieri'), 'semafor-politie': sirenaTrece('politie'),
+  'semafor-pompieri': sirenaTrece('pompieri'), 'semafor-politie': sirenaTrece('politie'), 'semafor-loc-pompieri': faLoc('pompieri'), 'semafor-loc-politie': faLoc('politie'),
   'roti-cere': roti, 'roti-altele': roti, 'roti-compara': roti,
   // Aici se caută roata care sare: mașina e în aer, peste valuri.
   'roti-cere-salt': `${ROTI}${sageata(-8)}<path class="balon-val" d="M62 42q17 -24 35 0t35 0t35 0t35 0"/>${la(132, 6, 0.27, `<g transform="rotate(-12)">${b.FARA_ROTI}</g>`, 'balon-sare')}`,
