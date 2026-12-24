@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PILOTI, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime } from '../js/curse.js';
+import { PILOTI, NOI, GARAJ, pilotul, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime } from '../js/curse.js';
 
 const om = 1609.344 / 3600, piloti = Object.fromEntries(PILOTI.map((p) => [p.id, p]));
 // Cifrele publicate; sursele sunt în PLAN.md și în capul lui js/curse.js.
@@ -33,8 +33,8 @@ test('la plecare patinează roțile din spate, nu toate patru', () => {
   assert.deepEqual(piloti.otel.trag, ['fata', 'spate']);
 });
 
-const rezultat = (r, alegere) => pilotiPentru(r, alegere).map((q) => ({ ...q, s: simuleaza(piloti[q.id], r.lungime - (q.avans ?? 0), q) })).sort((x, y) => x.s.durata - y.s.durata);
-const curse = [...RUNDE, ...DRUMURI].filter((r) => r.masini && r.alege !== 'steag');
+const rezultat = (r, alegere) => pilotiPentru(r, alegere).map((q) => ({ ...q, s: simuleaza(pilotul(q.id), r.lungime - (q.avans ?? 0), q) })).sort((x, y) => x.s.durata - y.s.durata);
+const curse = RUNDE.filter((r) => r.masini?.length && r.alege !== 'steag');
 
 test('sosirile se deosebesc clar cu ochiul, iar cursa nu ține mult', () => {
   for (const r of curse) {
@@ -51,7 +51,6 @@ test('nu câștigă mereu aceeași mașină', () => {
     assert.ok(prime.includes(id), id);
     assert.ok(prime.filter((q) => q === id).length <= prime.length / 2, id);
   }
-  assert.equal(new Set(DRUMURI.map((r) => rezultat(r)[0].id)).size, 3);
 });
 
 test('la viteza maximă, cea albastră o întrece pe camionetă', () => {
@@ -107,4 +106,51 @@ test('turația crește în fiecare treaptă și cade la schimbare', () => {
   const sir = Array.from({ length: 50 }, (_, i) => turatie(i));
   assert.ok(sir.some((q, i) => i && q < sir[i - 1] - 0.2));
   assert.ok(sir.every((q) => q >= 0 && q <= 1));
+});
+
+// ---- garajul din ultima rundă ----
+const cursaDin = (drum, ids) => rezultat({ ...DRUMURI.find((d) => d.id === drum), masini: ids });
+const TOATE_NOUA = GARAJ.flat(), DE_TEREN = ['otel', 'bronco', 'jeep', 'monstru'];
+
+test('garajul are nouă mașini, câte trei pe pagină, fiecare o singură dată', () => {
+  assert.equal(new Set(TOATE_NOUA).size, 9);
+  assert.ok(GARAJ.every((p) => p.length === 3) && TOATE_NOUA.every((id) => pilotul(id)));
+});
+
+test('mașinile noi: 0–100 km/h (sau 0–60 mph) ca în datele publicate', () => {
+  // GT3 RS și Vision GT: Porsche; M3 G80, Jeep și Bronco: auto-data.net.
+  for (const [id, v, t, marja] of [['gt3', 100 / 3.6, 3.2, 0.25], ['vision', 100 / 3.6, 2.1, 0.25], ['vision', 200 / 3.6, 5.4, 0.5], ['g80', 100 / 3.6, 3.9, 0.3], ['jeep', 60 * om, 8.9, 0.8], ['bronco', 60 * om, 14.3, 1.5]]) {
+    const cat = simuleaza(pilotul(id), 2000).candV(v);
+    assert.ok(Math.abs(cat - t) < marja, `${id} ${cat} față de ${t}`);
+  }
+});
+
+test('noroiul: trec doar mașinile înalte, celelalte se opresc în el și rămân acolo', () => {
+  const { noroi } = DRUMURI.find((d) => d.id === 'noroi');
+  for (const q of cursaDin('noroi', TOATE_NOUA)) {
+    if (DE_TEREN.includes(q.id)) { assert.ok(q.s.durata < 16, `${q.id} ${q.s.durata}`); continue; }
+    assert.equal(q.s.durata, Infinity, q.id);
+    const x = q.s.la(20).x;
+    assert.ok(x > noroi.de + 3 && x < noroi.pana - 3, `${q.id} se oprește la ${x}`);
+    assert.equal(q.s.la(24).x, x);
+    for (let t = 0; t < 24; t += 0.1) assert.ok(q.s.la(t + 0.1).x >= q.s.la(t).x - 1e-9, `${q.id} merge înapoi`);
+  }
+});
+
+test('dealul din garaj îl urcă doar mașinile de teren', () => {
+  for (const q of cursaDin('deal', TOATE_NOUA)) assert.equal(q.s.durata < 16, DE_TEREN.includes(q.id), `${q.id} ${q.s.durata}`);
+});
+
+test('pe asfalt, sportivele le întrec pe cele de teren vechi', () => {
+  for (const a of ['sport', 'berlina', 'gt3', 'g80', 'vision']) for (const b of ['jeep', 'bronco']) assert.equal(cursaDin('drept', [a, b])[0].id, a, `${a} ${b}`);
+  assert.equal(cursaDin('drept', TOATE_NOUA)[0].id, 'vision');
+});
+
+test('orice două mașini, pe orice drum: cursa se termină și se știe cine ajunge', () => {
+  for (const { id } of DRUMURI) for (const a of TOATE_NOUA) for (const b of TOATE_NOUA) if (a < b) {
+    const [x, y] = cursaDin(id, [a, b]).map((q) => q.s.durata);
+    assert.ok(x < 16 || (x === Infinity && y === Infinity), `${id} ${a} ${b}`);
+    // Când trece prima, cealaltă e la cel puțin 3 m în urmă.
+    if (x < Infinity) assert.ok(DRUMURI.find((d) => d.id === id).lungime - cursaDin(id, [a, b])[1].s.la(x).x > 3, `${id} ${a} ${b}`);
+  }
 });

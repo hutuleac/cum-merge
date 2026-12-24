@@ -34,6 +34,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
 | `js/liber.js`, `js/scene/liber.js` | „Traseul meu”: rețeaua desenată cu degetul (brațele fiecărei căsuțe), mersul mașinilor și al trenului prin ea (fără DOM, testat); scena |
+| `js/trei/garaj.js` | garajul din runda 8 de la „Curse”: paginile cu câte trei mașini, săgețile, tava cu cele două alese |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
 | `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`, `casa-apa.js`, `casa-curentul.js`, `casa-haina.js`, `casa-mutarea.js`; ursul e în `casa-urs.js`) |
 | `js/trei/etape.js` | învelișul comun al șantierelor (`santierul({ pasi, gataPana })`): cerința, indiciile, camera, degetul, cadrul; folosit de `casa` și `bloc` |
@@ -61,7 +62,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec și claxoane la sfârșitul rundei (`rundaGata`); artificiile vin rar, doar după ultima rundă a unui joc (`eBonus`) |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
-| `modele/` | cele trei mașini (GLB, CC BY 4.0) utilajele și mobila (CC0), cu autorii în `SURSE.md` |
+| `modele/` | mașinile (GLB, CC BY 4.0) utilajele și mobila (CC0), cu autorii în `SURSE.md` |
 | `texturi/` | patru texturi CC0 cenușii, doar pentru detaliu, și `atelier.hdr`, lumina de la motor, cu sursele în `SURSE.md` |
 | `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
@@ -127,6 +128,11 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Zonele de atins de pe motor (`J.zona`) se pot suprapune: `activa(false)` pentru cea care nu e la rând, altfel o acoperă pe cealaltă. Camera nu vine mai aproape de 4, altfel motorul trece prin bord.
 - `creeazaLumea({ atelier })` luminează cu o fotografie HDR; fără el, jocurile păstrează încăperea calculată.
 - `creeazaLumea` primește `departe`, `umbre`, `cer`; la scene mari, `lumineaza(x)` mută umbrele după acțiune.
+- `incarcaMasinile(ids)` aduce doar mașinile cerute; fără listă, cele trei vechi (`VECHI`, pentru „Desfă motorul”). `modele(runda)` din scenă spune ce cere runda.
+- O mașină nouă în garaj: fișierul, `MATERIALE` (`masini.js`), cifrele în `NOI`, `GARDA` și `GARAJ` (`js/curse.js`), culoarea în `CULORI` (`cursa.js`). Puterea și greutatea sunt cele publicate; ce e ales de noi se spune în comentariu.
+- În noroi, rezultatul iese din garda la sol și din cauciucuri (`infundare`). `durata` e infinită pentru cine nu ajunge; dacă nu ajunge nimeni, `castiga` e null și vine tractarea.
+- Modele: merge licența corectă sau originea neclară, nu ce e interzis clar (luat din jocuri, reetichetat). Citește și descrierea modelului, nu doar eticheta.
+- Butoanele din meniu ascultă `pointerup`, nu `click`: probele trimit evenimentul acela.
 - O cursă nouă e o linie în `RUNDE` sau `DRUMURI` (`js/curse.js`). Testele cer: sosiri care se deosebesc cu ochiul și câștigătoare diferite.
 - La curse, camera se mișcă odată cu prima mașină și doar își netezește poziția față de ea; netezită față de pistă, rămâne în urmă și taie mașina.
 - `gataPana(n)` (`casa-straturi.js`) desenează tot ce e gata înainte de etapa `n`; sfârșitul unei etape trebuie să arate ca începutul următoarei.

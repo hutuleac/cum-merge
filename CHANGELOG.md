@@ -5,6 +5,8 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 ## 24 decembrie 2026
 
 ### Jocuri și runde noi
+- **Curse**, runda 8: garajul cu nouă mașini, din care alegi două; trei drumuri noi (asfalt, noroi, deal). Mașinile joase se împotmolesc în noroi, iar tractarea vine și le scoate
+- **Construim o casă**, etapa 12: la final, mașina familiei vine pe alee, lângă casă
 - **Construim un bloc**, joc nou în 3D, etapele 1–5: groapa adâncă, fundația, macaraua cu contragreutăți, ordinea unui etaj, etajele care cresc
 - **Construim un bloc**, etapele 6–10: pereții la etajul scris pe palet, liftul cu contragreutate, coloana de apă și lumina, fațada după un model care se repetă, vecinii duși cu liftul la etajul lor
 - **Traseul meu**: până la cinci mașini odată, fiecare pe banda ei; se adaugă din bară și se iau cu radiera
@@ -14,6 +16,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - **Construim o casă**: stâlpii (`be2358a`), etajul (`95f7ad6`), acoperișul (`fe97e7b`), ușa și geamurile (`387d794`), apoi apa, curentul, haina casei și mutarea (`d7c8656`)
 
 ### Schimbat
+- **Curse**, runda 8: drumul cu zăpadă și cel cu remorcă rămân doar în rundele 4 și 5
 - Fără baloane la finalul rundelor, în toate jocurile; artificiile vin rar, doar după ultima rundă a unui joc
 - Vocea e oprită peste tot: suna robotic (`26eec5f`)
 - Butoanele din timpul jocului stau într-unul singur (`8fee23d`)

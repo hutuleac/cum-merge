@@ -2,6 +2,7 @@
 import { T, S, grup, cutie, cilindru, corp, bila, sir, topeste, prinde, mutaPiese, vino, zboara, mobila, basculanta, camp } from './santier.js';
 import { restulMobilei } from './casa-interior.js';
 import { culoareaCasei } from './casa-haina.js';
+import { masina, eIncarcata } from './masini.js';
 import { ursul } from './casa-urs.js';
 import { CASA, ETAJ, CAMERE, MUTAT } from '../santier.js';
 import { amesteca } from '../logica.js';
@@ -123,8 +124,22 @@ export function mutarea(A) {
     [[3.9, 3, 0.55], [-3.4, 3.1, 0.5], [4.3, 0.6, 0.6], [4.3, -1.4, 0.5]].forEach(([x, z, r], i) => { const o = grup(topeste(grup(bila(r, S.frunze2, [0, r * 0.7, 0], [1, 0.85, 1]), bila(r * 0.7, S.frunze2, [r * 0.7, r * 0.5, 0.1])))); o.position.set(x, 0, z); rasare(o, 1.4 + i * 0.15); });
     [[-6.6, 0.4, 4.4], [7.2, -2.2, 5]].forEach(([x, z, h], i) => { const o = topeste(grup(cilindru(0.05 * h, h * 0.55, S.trunchi, [0, h * 0.25, 0], 'y', 0.03 * h, 8), [[0, 0.68, 0, 0.25], [0.17, 0.55, 0.08, 0.19], [-0.18, 0.56, 0, 0.19], [0, 0.52, 0.17, 0.18]].map(([a, b, c, r]) => corp(new T.IcosahedronGeometry(r * h, 2), S.frunze, [a * h, b * h, c * h])), sir(9, (k) => mic(0.11, CULORI[0], [Math.sin(k * 2.4) * 0.26 * h, h * (0.48 + (k % 4) * 0.08), 0.12 * h + Math.abs(Math.cos(k * 2.4)) * 0.16 * h])))); const g = grup(o); g.position.set(x, 0, z); rasare(g, 1.8 + i * 0.3); });
     sir(5, (i) => gsap.delayedCall(1 + i * 0.35, sunet.lemn));
+    if (eIncarcata('clasic')) acasa(rasare);
     gsap.delayedCall(2.2, () => { sunet.ciripit(); urs.position.set(-1.75, CASA.podea, 1.6); gsap.to(facut.usa.foaie.rotation, { y: 1.75, duration: 0.7 }); const d = urs.mergi([[-1.75, CASA.podea, 2.6], [-1.75, 0, 3.2], [-1.6, 0, 5]], 1.7); gsap.delayedCall(d, () => { gsap.to(urs.rotation, { y: 0.2, duration: 0.2 }); urs.saluta(); }); });
     gsap.delayedCall(3.6, () => { A.bine(V(0, 3.4, 3)); A.bravo('casa-gradina', 6); });
+  }
+
+  // Mașina familiei vine pe alee și se oprește lângă casă.
+  function acasa(rasare) {
+    const auto = masina('clasic'), roti = [], u = { x: 21 }, alee = grup(cutie(9, 0.05, 2.5, S.piatra2, [0, 0, 0]));
+    alee.position.set(7.6, 0.025, 6);
+    rasare(alee, 0.9);
+    auto.traverse((o) => { if (o.userData.roata) roti.push(o); });
+    auto.rotation.y = Math.PI;
+    auto.position.set(u.x, 0.05, 6);
+    scena.add(auto);
+    let inainte = u.x;
+    gsap.to(u, { x: 5.6, duration: 2.2, delay: 1.4, ease: 'power2.out', onStart: sunet.vruum, onComplete: sunet.claxon, onUpdate() { auto.position.x = u.x; roti.forEach((o) => { o.rotation.z -= (inainte - u.x) / o.userData.roata; }); inainte = u.x; } });
   }
 
   return {

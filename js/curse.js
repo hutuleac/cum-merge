@@ -9,8 +9,29 @@ export const PILOTI = [
   { id: 'berlina', masa: 1460, putere: 210e3, folos: 0.68, trag: ['spate'], peTractiune: 0.58, aer: 0.67, maxim: 250 / 3.6 },
   { id: 'otel', masa: 3130, putere: 622e3, folos: 0.88, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.05, maxim: 58.1, electric: true },
 ];
+// Mașinile noi din garaj. Publicate: GT3 RS (Porsche: 383 kW, 3,2 s, 312 km/h), Vision GT (Porsche: 820 kW, 2,1 s, 350 km/h; există doar în joc),
+// M3 G80 și Jeep YJ (auto-data.net), Bronco (99 kW, motorul din 1977; viteza maximă, din teste de epocă citate pe forum).
+// Alese de noi: greutatea lui Vision GT și tot ce ține de monster truck, după camioanele Monster Jam (circa 1.500 CP, 12.000 de livre, 80 mph).
+export const NOI = [
+  { id: 'gt3', masa: 1430, putere: 383e3, folos: 0.76, trag: ['spate'], peTractiune: 0.87, aer: 0.85, maxim: 312 / 3.6 },
+  { id: 'vision', masa: 1400, putere: 820e3, folos: 0.7, trag: ['fata', 'spate'], peTractiune: 1.28, aer: 0.8, maxim: 350 / 3.6, electric: true },
+  { id: 'g80', masa: 1730, putere: 375e3, folos: 0.72, trag: ['spate'], peTractiune: 0.75, aer: 0.75, maxim: 250 / 3.6 },
+  { id: 'bronco', masa: 1560, putere: 99e3, folos: 0.5, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.3, maxim: 145 / 3.6 },
+  { id: 'jeep', masa: 1555, putere: 135e3, folos: 0.56, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.4, maxim: 170 / 3.6 },
+  { id: 'monstru', masa: 5440, putere: 1119e3, folos: 0.6, trag: ['fata', 'spate'], peTractiune: 0.8, aer: 3, maxim: 129 / 3.6 },
+];
+export const pilotul = (id) => PILOTI.find((p) => p.id === id) ?? NOI.find((p) => p.id === id);
+// Câte trei pe ecran; în prima pagină, trei care nu seamănă deloc.
+export const GARAJ = [['gt3', 'jeep', 'monstru'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel']];
+// Cât loc e sub mașină, în metri, și dacă are cauciucuri de teren. Garda e rotunjită, după felul mașinii; la Jeep, cu roțile mari din model.
+const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45 };
+const DE_TEREN = ['otel', 'bronco', 'jeep', 'monstru'];
+// Noroiul: cât e de adânc și cât ține roata pe loc; ce atinge cu burta ține mult mai tare.
+const ADANC = 0.22, TINE = 0.1, BURTA = 3;
+const infundare = (id) => TINE + BURTA * Math.max(0, ADANC - GARDA[id]);
+
 // Cât prind roțile. Asfaltul iese din teste; zăpada și noroiul sunt alese de noi, ca urmarea să se vadă bine.
-const ADERENTA = { asfalt: 1.05, noroi: 0.32, iarna: 0.3, vara: 0.12, neted: 0.08 };
+const ADERENTA = { asfalt: 1.05, noroi: 0.32, iarna: 0.3, vara: 0.12, neted: 0.08, sosea: 0.14, teren: 0.5 };
 const TOATE = ['sport', 'berlina', 'otel'], REMORCA = 4500; // kg; camioneta are voie până la circa 5.000
 
 // `alege`: ce hotărăște copilul (mașina, roata, steagul, drumul). `cere` și `deCe` sunt replici; `arata` e explicația de la final.
@@ -22,22 +43,22 @@ export const RUNDE = [
   { id: 'remorca', alege: 'masina', lungime: 120, masini: ['berlina', 'otel'], remorca: 'otel', cere: 'curse-remorca', deCe: 'curse-greu', arata: 'remorca' },
   { id: 'deal', alege: 'masina', lungime: 70, masini: TOATE, relief: { de: 12, pana: 62, sus: 14 }, cere: 'curse-deal', deCe: 'curse-otel', arata: 'tractiune' },
   { id: 'avans', alege: 'steag', lungime: 60, masini: ['otel', 'berlina'], a_mea: 'berlina', cere: 'curse-avans' },
-  { id: 'liber', alege: 'drum', cere: 'curse-drum' },
+  { id: 'liber', alege: 'garaj', masini: [], cere: 'curse-garaj' },
 ];
-// Drumurile din ultima rundă: trei condiții, trei câștigătoare. Copilul le-a întâlnit pe toate.
+// Drumurile din ultima rundă, pentru cele două mașini alese în garaj.
 export const DRUMURI = [
-  { ...RUNDE[0], id: 'drept' },
-  { ...RUNDE[3], id: 'iarna', alege: 'masina', a_mea: undefined, cere: 'curse-alege' },
-  { ...RUNDE[4], id: 'greu', masini: TOATE, cere: 'curse-alege' },
+  { id: 'drept', alege: 'drum', lungime: 200 },
+  { id: 'noroi', alege: 'drum', lungime: 88, noroi: { de: 10, pana: 62 } },
+  { id: 'deal', alege: 'drum', lungime: 70, relief: RUNDE[5].relief, teren: true },
 ];
-
 // Ce are fiecare mașină într-o rundă. `alegere`: roata aleasă pe zăpadă sau avansul, în metri.
 export const pilotiPentru = (r, alegere) => r.masini.map((id) => ({
   id,
   cauciuc: !r.iarna ? 'asfalt' : id === 'berlina' ? alegere ?? 'iarna' : 'vara',
-  ...(r.relief && { cauciuc: 'noroi', relief: r.relief }),
+  ...(r.relief && { cauciuc: r.teren ? (DE_TEREN.includes(id) ? 'teren' : 'sosea') : 'noroi', relief: r.relief }),
+  ...(r.noroi && { noroi: { ...r.noroi, cauciuc: DE_TEREN.includes(id) ? 'teren' : 'sosea', tine: infundare(id) } }),
   ...(r.remorca === id && { remorca: REMORCA }),
-  ...(r.dinMers && { v0: PILOTI.find((p) => p.id === id).maxim }),
+  ...(r.dinMers && { v0: pilotul(id).maxim }),
   ...(r.id === 'avans' && id === r.a_mea && { avans: alegere }),
 }));
 
@@ -63,16 +84,17 @@ export function avansPotrivit(r) {
 export const steaguri = (bun, k) => [[1, 1.4, 1.8], [0.6, 1, 1.4], [0.4, 0.7, 1]][k].map((f) => (f === 1 ? bun : bun * f));
 
 // Drumul întreg, calculat înainte de start. `la(t)` spune unde e mașina, cât de repede merge și dacă îi patinează roțile.
-// Cine nu poate urca dealul alunecă înapoi și mai încearcă: durata ei e infinită.
-export function simuleaza({ masa, putere, folos, peTractiune, aer, maxim }, lungime, { cauciuc = 'asfalt', relief, remorca = 0, v0 = 0 } = {}) {
+// Cine nu poate urca dealul alunecă înapoi și mai încearcă, iar cine se împotmolește stă pe loc: durata e infinită.
+export function simuleaza({ masa, putere, folos, peTractiune, aer, maxim }, lungime, { cauciuc = 'asfalt', relief, remorca = 0, v0 = 0, noroi } = {}) {
   const m = masa + SOFER, puncte = [{ x: 0, v: v0, patineaza: !v0 }];
   let x = 0, v = v0;
   while (x < lungime && puncte.length < 25 / PAS) {
-    const p = panta(relief, x), cos = 1 / Math.hypot(1, p), motor = (putere * folos) / Math.max(Math.abs(v), 1), prinde = ADERENTA[cauciuc] * peTractiune * m * G * cos;
-    const a = (Math.min(motor, prinde) - 0.5 * AER * aer * v * Math.abs(v) - (m + remorca) * G * p * cos) / (m + remorca);
+    const p = panta(relief, x), cos = 1 / Math.hypot(1, p), motor = (putere * folos) / Math.max(Math.abs(v), 1), glod = noroi && x > noroi.de && x < noroi.pana, prinde = ADERENTA[glod ? noroi.cauciuc : cauciuc] * peTractiune * m * G * cos;
+    const a = (Math.min(motor, prinde) - 0.5 * AER * aer * v * Math.abs(v) - (m + remorca) * G * p * cos - (glod ? noroi.tine * m * G : 0)) / (m + remorca);
     v = v >= maxim ? maxim : Math.min(maxim, v + a * PAS);
+    if (glod) v = Math.max(0, v); // noroiul ține pe loc, nu împinge
     x += v * cos * PAS;
-    puncte.push({ x, v, patineaza: motor > prinde && (peTractiune < 1 || cauciuc !== 'asfalt') });
+    puncte.push({ x, v, patineaza: motor > prinde && (peTractiune < 1 || glod || cauciuc !== 'asfalt') });
   }
   // Între doi pași mergem în linie dreaptă; ultimul se taie exact la sosire.
   const cand = (ce, cat) => {

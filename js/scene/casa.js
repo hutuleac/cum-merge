@@ -14,5 +14,6 @@ export default scena3d({
     'casa-potriveste', 'casa-preamare', 'casa-preamic', 'casa-bate', 'casa-acasa',
     'casa-tevi', 'casa-stropi', 'casa-robinet', 'casa-dus', 'casa-scurgere', 'casa-inapoi', 'casa-curge', 'casa-opreste', 'casa-fir', 'casa-nufir', 'casa-intors', 'casa-porneste', 'casa-becuri', 'casa-frig', 'casa-iese', 'casa-aluneca', 'casa-vata', 'casa-tencuiala', 'casa-culoare', 'casa-vopseste', 'casa-colorata', 'casa-mobila', 'casa-altacamera', 'casa-seara', 'casa-desfa', 'casa-gradina'],
   incarca: () => import('../trei/casa.js'),
-  modele: () => import('../trei/santier.js').then((m) => m.incarcaUtilajele()),
+  // La mutare vine și mașina familiei; dacă nu se încarcă, grădina crește fără ea.
+  modele: (runda) => Promise.all([import('../trei/santier.js').then((m) => m.incarcaUtilajele()), runda === 11 && import('../trei/masini.js').then((m) => m.incarcaMasinile(['clasic'])).catch(() => {})]),
 });

@@ -1,14 +1,22 @@
-// Cele trei mașini: modele făcute de alți autori (vezi modele/SURSE.md), fără sigle. Botul e spre +x, roțile pe y = 0.
+// Mașinile: modele făcute de alți autori (vezi modele/SURSE.md), fără sigle. Botul e spre +x, roțile pe y = 0.
 import * as T from '../../lib/three.min.js';
 import { M, cuGranulatie } from './unelte.js';
 
+// Fețele unor lumini privesc înăuntru; se desenează din ambele părți.
+const dublu = (m) => Object.assign(m.clone(), { side: 2 });
 // Materialele din fișier pe care le înlocuim cu ale noastre, după nume; restul rămân cu texturile lor.
 const MATERIALE = {
   sport: { paint: M.vopseaAlbastra, glass: M.geam, plate: M.alb, '930_chromes': M.crom, black: M.negru, '930_lights_refraction': M.sticla },
   berlina: { CarPaint: M.vopseaGalbena, Windows: M.geam, Cover: M.lucios, Plastic: M.negru, Exhaust: M.crom, Mirror: M.oglinda, RearLights: M.stop },
+  gt3: { Paint: M.vopseaVerde, Paint_2: M.lucios, Windows: M.geam, Light_Cover: M.sticla, Red_Lights: M.stop, White_Lights: M.lumina, Chrome: M.crom, Mirrors: M.oglinda, Rims: M.auriu },
+  vision: { 'Material.004': M.vopseaAlba, 'Material.005': M.lucios, 'Material.006': dublu(M.stop), 'Material.007': dublu(M.lumina), 'Material.011': M.lucios, Material: M.vopseaRosie, 'Material.001': M.vopseaAlba, 'Material.002': M.lucios, 'Material.003': M.vopseaRosie },
+  g80: { 'Material.015': M.vopseaMov, 'Material.018': M.stop, 'Material.019': M.lumina, 'Material.020': M.lucios, 'Material.029': M.crom },
+  bronco: { 'car_paint.001': M.vopseaTurcoaz, white_details: M.vopseaAlba, chrome: M.crom, brake_lights: M.stop, glass: M.geamDeschis },
+  // Acestea își păstrează texturile.
+  jeep: {}, monstru: {}, clasic: {}, tractare: {},
   otel: { Base: M.otel, TeslaBlack: M.negru, 'Material.004': M.geam, TeslaFrontLight: M.lumina, TeslaRearLight: M.stop, 'Material.001': M.lumina },
 };
-const gata = {};
+const gata = {}, vin = {};
 
 // Forma din fișier e comprimată în numere mici, mărite de nodul ei; pentru granulație ne trebuie mărimea adevărată.
 function laScara(o) {
@@ -32,17 +40,20 @@ function pregateste(id, scena) {
           o.geometry = cuGranulatie(laScara(o));
         }
         if (m.transparent) { o.castShadow = false; o.renderOrder = 1; }
+        // Luminile și dungile lipite chiar pe tablă se desenează după ea, altfel le acoperă.
+        if (m.emissiveIntensity > 0 && m.emissive?.getHex() || m === M.vopseaRosie) o.renderOrder = 1;
       }
     }
   });
   return scena;
 }
 
-// Se încarcă o singură dată; apoi fiecare joc primește o copie care împarte aceleași forme.
-export async function incarcaMasinile() {
-  const l = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  await Promise.all(Object.keys(MATERIALE).map(async (id) => { gata[id] ??= pregateste(id, (await l.loadAsync(`modele/${id}.glb`)).scene); }));
-}
+// Fiecare mașină se încarcă o singură dată, când e cerută; apoi fiecare joc primește o copie care împarte aceleași forme.
+export const VECHI = ['sport', 'berlina', 'otel'];
+export const incarcaMasinile = (ids = VECHI) => Promise.all(ids.map((id) => (vin[id] ??= new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder).loadAsync(`modele/${id}.glb`)
+  .then((f) => { gata[id] = pregateste(id, f.scene); })
+  .catch((e) => { delete vin[id]; throw e; })))); // fără internet acum: data viitoare mai încearcă
 export const masina = (id) => gata[id].clone();
+export const eIncarcata = (id) => !!gata[id];
 // Unde stă motorul în mașina adevărată: în spate, în față, respectiv la osia din spate.
 export const LOC_MOTOR = { sport: [-1.5, 0.6, 0], berlina: [1.35, 0.6, 0], otel: [-1.42, 0.5, 0] };

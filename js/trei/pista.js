@@ -9,7 +9,7 @@ const mat = (color, roughness = 0.9) => new T.MeshStandardMaterial({ color, meta
 export const F = {
   iarba: mat('#446631', 1), iarbaDeal: mat('#3d6030', 1), bordura: mat('#9a1c12', 0.7), asfalt: mat('#3f464b', 0.95), alb: mat('#f7f5ee', 0.7), rosu: mat('#b8281c', 0.6), negru: mat('#22282b', 0.7),
   trunchi: mat('#80593a'), frunze: mat('#33692f'), frunze2: mat('#4a7a35'), portocaliu: mat('#f0761f', 0.6), beton: mat('#c9c5ba'), galben: mat('#f4bd2e', 0.6), albastru: mat('#2f7fc1', 0.6),
-  zapada: mat('#b4c3ce', 1), zapadaDeal: mat('#a3b5c2', 1), drumAlb: mat('#8497a3', 0.8), noroi: mat('#523a28', 1), lemn: mat('#a8743f'), lemnTaiat: mat('#e0b67c'), carton: mat('#b98a55'),
+  zapada: mat('#b4c3ce', 1), zapadaDeal: mat('#a3b5c2', 1), drumAlb: mat('#8497a3', 0.8), noroi: mat('#523a28', 1), glod: mat('#4b3322', 0.62), balta: mat('#2e2018', 0.12), lemn: mat('#a8743f'), lemnTaiat: mat('#e0b67c'), carton: mat('#b98a55'),
 };
 // Aceleași „întâmplări” la fiecare pornire.
 const zar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -41,8 +41,20 @@ function tribuna(x, z) {
   ].flat(4);
 }
 
+// Noroiul peste asfalt: margini neregulate, bălți lucioase și bulgări pe lângă drum.
+function baltaDeNoroi({ de, pana }, lat) {
+  const r = zar(43), n = Math.round((pana - de) / 1.5), marginea = (i) => (i % n ? lat - 0.1 - r() * 0.7 : lat - 2.2);
+  const xs = sir(n + 1, (i) => de + ((pana - de) * i) / n);
+  const strat = suprafata({ puncte: xs.flatMap((x, i) => [[x, 0.03, -marginea(i)], [x, 0.03, marginea(i)]]), fete: plasa(n + 1, 2) }, F.glod);
+  const balti = sir(16, () => { const o = corp(new T.CircleGeometry(0.6 + r() * 1.1, 18), F.balta, [de + 3 + r() * (pana - de - 6), 0.04 + r() * 0.01, (r() - 0.5) * 9.5], [-Math.PI / 2, 0, r() * 3]); o.scale.y = 0.5; return o; });
+  const bulgari = sir(70, (i) => { const o = corp(new T.SphereGeometry(0.25 + r() * 0.4, 8, 6), F.glod, [de + r() * (pana - de), 0, (i % 2 ? 1 : -1) * (lat - 0.5 + r() * 0.9)]); o.scale.y = 0.45; return o; });
+  const g = topeste(grup(strat, balti, bulgari));
+  g.traverse((o) => { o.castShadow = false; });
+  return g;
+}
+
 // `poarta: false` lasă drumul fără sosire, pentru runda de frânare.
-export function pista({ lungime, relief, iarna, dinMers, poarta: cuPoarta = true }) {
+export function pista({ lungime, relief, iarna, dinMers, noroi, poarta: cuPoarta = true }) {
   const de = dinMers ? -170 : -80, pana = lungime + DUPA, tot = pana - de, mijloc = (de + pana) / 2, r = zar(17), lat = LAT / 2, h = (x) => inaltime(relief, x);
   // Bucățile de pe drum urcă și se înclină odată cu dealul; copacii doar urcă.
   const peDrum = (...lista) => lista.flat(4).map((o) => { const x = o.position.x; o.position.y += h(x); if (relief) o.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.atan(h(x + 0.5) - h(x - 0.5)))); return o; });
@@ -61,6 +73,7 @@ export function pista({ lungime, relief, iarna, dinMers, poarta: cuPoarta = true
     [-1, 1].map((k) => sir(Math.floor(tot / 2), (i) => cutie(2, 0.1, 0.55, i % 2 ? F.bordura : F.alb, [de + i * 2 + 1, 0.03, k * (lat + 0.28)]))),
   ));
   linii.traverse((o) => { o.castShadow = false; });
+  const glod = noroi && baltaDeNoroi(noroi, lat);
   const poarta = cuPoarta && grup(peDeal(
     [-1, 1].map((k) => [cilindru(0.28, 6, F.rosu, [lungime, 3, k * 7.4], 'y', 0.28, 12), cutie(1.2, 0.5, 1.2, F.alb, [lungime, 0.25, k * 7.4])]),
     cutie(0.5, 0.3, 15.4, F.rosu, [lungime, 5.05, 0]), cutie(0.5, 0.3, 15.4, F.rosu, [lungime, 6.7, 0]),
@@ -79,7 +92,7 @@ export function pista({ lungime, relief, iarna, dinMers, poarta: cuPoarta = true
   const dealuri = grup(sir(16, (i) => { const o = corp(new T.SphereGeometry(1, 18, 10), verde, [-260 + i * 55, urca - 4, -150 - r() * 70]); o.scale.set(50 + r() * 35, 16 + r() * 16, 40); return o; }),
     sir(7, (i) => { const o = corp(new T.SphereGeometry(1, 18, 10), verde, [de - 130 - r() * 40, -4, -120 + i * 45]); o.scale.set(40, 14 + r() * 14, 45); return o; }));
   dealuri.traverse((o) => { o.castShadow = false; });
-  return grup(jos, topeste(linii), ...(poarta ? [topeste(poarta)] : []), topeste(decor), topeste(dealuri));
+  return grup(jos, topeste(linii), ...(glod ? [glod] : []), ...(poarta ? [topeste(poarta)] : []), topeste(decor), topeste(dealuri));
 }
 
 // Fumul de la roți (sau zăpada, sau noroiul): câteva bile, folosite pe rând.
