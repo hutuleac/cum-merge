@@ -18,6 +18,27 @@ const bariera = (x, y, s) => `<g transform="translate(${x} ${y})"><path class="s
 // Drumul peste șine, cu scânduri între ele și câte o barieră de fiecare parte.
 export const TRECERE = `${bucata('strada', 'drept')}<path class="scandura" d="M0 -40V40"/><path class="sina" d="M-20 -70V70M20 -70V70"/>${bariera(-54, -40, 1)}${bariera(54, 40, -1)}`;
 
+// O căsuță din traseul liber: oricâte brațe (0 dreapta, 1 jos, 2 stânga, 3 sus), desenate strat cu strat, ca intersecția să fie întreagă.
+const SPRE = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+function legatura(a, b, r = 0) {
+  const [[ax, ay], [bx, by]] = [SPRE[a], SPRE[b]];
+  if ((a + 2) % 4 === b) return `M${70 * ax - r * ay} ${70 * ay + r * ax}L${70 * bx - r * ay} ${70 * by + r * ax}`;
+  const q = 70 + r;
+  return `M${70 * ax + (70 - q) * bx} ${70 * ay + (70 - q) * by}A${q} ${q} 0 0 ${(a + 3) % 4 === b ? 1 : 0} ${70 * bx + (70 - q) * ax} ${70 * by + (70 - q) * ay}`;
+}
+export function nod(tip, brate) {
+  const perechi = brate.flatMap((a, i) => brate.slice(i + 1).map((b) => [a, b])), d = (r = 0) => perechi.map(([a, b]) => legatura(a, b, r)).join('');
+  const strat = (clasa, cale) => `<path class="${clasa}" d="${cale}"/>`;
+  if (tip === 'strada') {
+    // La capăt de stradă e un loc rotund, de întors.
+    const capat = brate.length < 2, cale = capat ? (brate.length ? `M0 0H70` : 'M0 0') : d(), rotit = capat && brate.length ? ` transform="rotate(${brate[0] * 90})"` : '';
+    const rotund = (r, culoare) => (capat ? `<circle r="${r}" fill="${culoare}"/>` : '');
+    return `<g${rotit}>${strat('asfalt-margine', cale)}${rotund(62, '#f2f4f4')}${strat('asfalt', cale)}${rotund(57, '#59656b')}${brate.length === 2 ? strat('asfalt-linie', cale) : ''}</g>`;
+  }
+  if (brate.length < 2) return `<g transform="rotate(${(brate[0] ?? 0) * 90})">${['pietris', 'traverse'].map((c) => strat(c, brate.length ? 'M0 0H70' : 'M-36 0H36')).join('')}${strat('sina', brate.length ? 'M0 -20H70M0 20H70' : 'M-36 -20H36M-36 20H36')}${brate.length ? '<path stroke="#23404a" stroke-width="18" stroke-linecap="round" d="M2 -34V34"/><path stroke="#e2402f" stroke-width="11" d="M2 -34V34"/><path stroke="#fff" stroke-width="11" stroke-dasharray="11 12" d="M2 -28V34"/>' : ''}</g>`;
+  return strat('pietris', d()) + strat('traverse', d()) + strat('sina', d(-20) + d(20));
+}
+
 // Râul curge de sus în jos; podul are balustrade și stâlpi în apă.
 // Valurile sunt șerpuite: drepte, ar semăna cu dungile unui drum.
 const val = (x, y) => `M${x} ${y}${'q9 12.5 0 25t0 25'.repeat(90)}`;

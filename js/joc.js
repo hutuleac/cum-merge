@@ -18,9 +18,10 @@ import desfa from './scene/desfa.js';
 import scade from './scene/scade.js';
 import curse from './scene/curse.js';
 import casa from './scene/casa.js';
+import liber from './scene/liber.js';
 import { arataAcasa, REPLICI } from './acasa.js';
 
-const SCENE = [roti, cate, scade, remorca, perechi, ridica, rampa, drum, defect, motor, desfa, curse, casa];
+const SCENE = [roti, cate, scade, remorca, perechi, ridica, rampa, drum, defect, motor, desfa, curse, casa, liber];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
@@ -62,6 +63,7 @@ function porneste(aleasa, r) {
   $('proba').hidden = !PROBA;
   $('repeta').classList.remove('mic');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
+  if (scena.runde === 1) $('runde').hidden = $('sari').hidden = true; // joc liber, fără runde
   ajutat = 0;
   replici.uita();
   arataDevreme(runda === 0);

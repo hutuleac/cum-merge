@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citeste, inceputa, terminata, sterge, stergeJoc } from '../js/progres.js';
+import { citeste, inceputa, terminata, sterge, stergeJoc, tine, tinut } from '../js/progres.js';
 
 const cutie = () => {
   const m = new Map();
@@ -57,4 +57,15 @@ test('un joc o ia de la zero fără să le atingă pe celelalte', () => {
   stergeJoc('drum', c);
   assert.deepEqual(citeste('drum', 8, c), { facute: [], urmatoarea: 0 });
   assert.deepEqual(citeste('motor', 6, c), { facute: [0], urmatoarea: 1 });
+});
+
+test('ce a construit copilul rămâne la reintrare și dispare doar cu progresul jocului', () => {
+  const c = cutie();
+  assert.equal(tinut('liber', c), null);
+  inceputa('liber', 0, c);
+  tine('liber', { strada: [1] }, c);
+  inceputa('liber', 0, c);
+  assert.deepEqual(tinut('liber', c), { strada: [1] });
+  stergeJoc('liber', c);
+  assert.equal(tinut('liber', c), null);
 });

@@ -57,7 +57,7 @@ svg { display: block; }
 .rama { fill: #fff; } .cer { fill: #a9dcf3; } .deal { fill: #8ccf9b; } .cercevea { stroke: #fff; stroke-width: 10; }
 .cablu { stroke: #7fa3a8; stroke-width: 4; } .abajur { fill: #23606b; } .bec { fill: #fff3b8; }
 .drum { fill: #59656b; } .dunga { fill: #f2f4f4; }
-.banc { fill: #f3dfbd; } .muchie { fill: #dcbf90; } .tava { fill: #e6c996; }
+.banc { fill: #f3dfbd; } .muchie { fill: #dcbf90; } .tava { fill: #e6c996; } .unealta .tava { stroke: transparent; stroke-width: 7; } .unealta.aleasa .tava { fill: #fff3b8; stroke: #23606b; }
 .cric { fill: none; stroke: #7b8a90; stroke-width: 12; stroke-linecap: round; } .talpa { fill: #4b585e; }
 
 /* Mașina */

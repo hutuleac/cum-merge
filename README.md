@@ -16,6 +16,7 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj, pe asfalt, gheață sau nisip | Predicție, cauză și efect |
 | **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, trece râuri și bariere, apoi mașina sau trenul pleacă pe drum | Planificare, orientare |
+| **Traseul meu** | Desenează cu degetul străzi și șine, cum vrei; mașina și trenul circulă singure pe ele | Joc liber |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | În 3D: pornește un motor turbo secționat, apasă pedala, apoi frânează roata pe care o învârte. Pune filtrul și furtunul, toarnă benzină, învârte turbina, mișcă pistonul prin cei patru timpi și află de ce nu pornește. La final, alege roata dințată pentru deal | Cauză și efect, mecanisme |
 | **Desfă motorul** (3D) | Alege mașina, rotește motorul și pune piesele care lipsesc; apoi desface capacul cu șuruburi, scoate piesele și le pune la loc; vezi prin motor cum se mișcă pistoanele, găsește piesa stricată și coboară motorul în mașină cu macaraua | Privit din toate părțile, potrivirea formelor, ordinea pașilor, tipuri de motoare |
@@ -42,7 +43,7 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, oprită acum; doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse` sau `casa` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse`, `casa` sau `liber` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Vocea e oprită (`PORNITA` în `js/voce.js`). Fișierele ei rămân locale până la clarificarea licenței. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 

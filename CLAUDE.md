@@ -24,13 +24,14 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 |---|---|
 | `js/joc.js` | lista scenelor (`SCENE`), pornire, continuare, butoane |
 | `js/acasa.js` | ecranul de acasă: câte un desen pentru fiecare joc |
-| `js/scene/*.js` | `roti`, `cate`, `scade`, `ridica`, `rampa`, `drum`, `defect`, `motor` |
+| `js/scene/*.js` | `roti`, `cate`, `scade`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `liber` |
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: sosirea vehiculului (la rejucare vine altul), întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
 | `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `interior.js` (rundele 6–7, motorul de sticlă), `montaj.js` (runda 8, macaraua), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js` (încarcă modelele), `date.js` (calcule, testate) |
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
+| `js/liber.js`, `js/scene/liber.js` | „Traseul meu”: rețeaua desenată cu degetul (brațele fiecărei căsuțe), mersul mașinii și al trenului prin ea (fără DOM, testat); scena |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
 | `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`, `casa-apa.js`, `casa-curentul.js`, `casa-haina.js`, `casa-mutarea.js`; ursul e în `casa-urs.js`) |
 | `js/trei/santier.js`, `js/trei/casa-straturi.js` | terenul, utilajele și mutatul pieselor, comune oricărei clădiri; straturile casei, fiecare gata făcut |
@@ -94,6 +95,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **La `drum`, obstacolele se aleg la întâmplare la fiecare plecare** (`loculObstacolelor`); lucrurile de cules nu sunt obligatorii, doar pisica. Dacă a rămas ceva pe hartă, „încă o dată” redeschide drumul de unde se mai poate ajunge la el.
 - **Un râu cu vapor și un munte nu se întâlnesc cu nicio altă bandă** (test). Vaporul e doar pe hărțile cu mașină: coada trenului ar putea fi încă pe un pod. Lângă un tunel nu stă nimic la care se oprește: vehiculul ar rămâne ascuns.
 - **Căsuțele primesc lucrul doar dacă drumul trece întâi pe la el** (`caleCuLivrare`, `js/trasee.js`); nu sunt obligatorii. Când drumul ajunge la căsuță, ea se dă la o parte (`asazaCasutele`). Ce se micșorează în SVG cu GSAP cere `svgOrigin: '0 0'`, altfel fuge din loc.
+- **„Traseul meu” (`liber`) nu are runde:** `runde: 1`, iar `joc.js` ascunde bulinele și ». Harta se ține cu `progres.tine`, deci dispare odată cu ↺. Degetul se prinde de `#camp`, nu de căsuțe: ele se redesenează sub el. După orice schimbare a rețelei, `reia()`.
 - **Butoanele strânse:** cât se joacă, toate stau într-un singur buton (`strangeButoanele`, `js/joc.js`), în stânga sus: un pătrat de 90 × 90 px care rămâne liber în orice joc. O scenă cu `bara: true` (`drum`) îl are în stânga jos; bara ei lasă loc până la x = 460. Pe `body` nu pune nume de clase folosite în desene: `.bara` colora toate SVG-urile.
 - **La `drum`, balonul cu cerința** vine o singură dată de fiecare fel (`voce.spune(id, true, false)`), apoi doar de la difuzor.
 - **`cale()` caută cu graf, nu încercând toate drumurile** (`js/trasee.js`): pe 20 × 10 căsuțe ar îngheța jocul. Întoarce null când drumul s-a închis singur. Drumul căutat nu trece peste el însuși, doar peste ce e deja pus. Testele cer hărți tot mai mari, drumuri tot mai lungi și cel puțin două variante.

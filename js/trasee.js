@@ -194,7 +194,8 @@ export function treceri(harta, bucati, latura, ce = 'sina') {
 export function punct(seg, d) {
   let i = 0;
   while (i < seg.length - 1 && d > seg[i].lung) d -= seg[i++].lung;
-  const s = seg[i], [dx, dy] = PASI[s.dir];
+  // `dir` poate fi și între două direcții, la întoarcerea din traseul liber.
+  const s = seg[i], dx = Math.cos((s.dir * Math.PI) / 2), dy = Math.sin((s.dir * Math.PI) / 2);
   if (!s.intoarce) return { x: s.x + dx * d, y: s.y + dy * d, unghi: s.dir * 90 };
   const a = d / s.raza, inainte = s.raza * Math.sin(a), lateral = s.intoarce * s.raza * (1 - Math.cos(a));
   return { x: s.x + dx * inainte - dy * lateral, y: s.y + dy * inainte + dx * lateral, unghi: s.dir * 90 + (s.intoarce * a * 180) / Math.PI };
