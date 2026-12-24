@@ -1,6 +1,6 @@
 // Motorul turbo cu patru cilindri, fără DOM și fără three.js: demaror, ralanti, pedală, limitator, turbină.
 export const RALANTI = 850, LIMITA = 6500; // rotații pe minut
-const DEMAROR = 230, TUSE = 0.75, PRINDE = 1.35; // secunde de la START
+const DEMAROR = 230, TUSE = 0.75, PRINDE = 1.35, RENUNTA = 2.2; // secunde de la START
 
 // Măsurile din scenă: manivela, biela, capul pistonului, scaunul și grosimea supapei.
 export const M4 = { r: 0.2, l: 0.62, cap: 0.14, scaun: 1.03, disc: 0.018, pas: 0.66, raza: 0.25 };
@@ -19,6 +19,7 @@ export function creeazaMotorul() {
   let t = 0, clapeta = 0, taiat = false;
   const m = {
     stare: 'oprit', n: 0, turbo: 0, gaze: 0, plin: 0, taie: false,
+    lipsa: null, // 'aer', 'benzina' sau 'scanteie': fără oricare din ele nu arde nimic
     start() { if (m.stare === 'oprit') { m.stare = 'demaror'; t = 0; } },
     opreste() { m.stare = 'oprit'; },
     // Direct la ralanti, când runda începe cu motorul pornit.
@@ -34,7 +35,11 @@ export function creeazaMotorul() {
     t += h;
     clapeta += (gaz - clapeta) * Math.min(1, h / 0.07);
     const frecare = m.n > 0 ? 500 + 0.35 * m.n : 0;
-    if (m.stare === 'pornit') {
+    if (m.stare === 'pornit' && m.lipsa) {
+      m.plin = 0;
+      m.n = Math.max(0, m.n - (frecare + 200) * h);
+      if (m.n < 300) m.stare = 'oprit';
+    } else if (m.stare === 'pornit') {
       // Peste limită, calculatorul taie benzina până scade puțin.
       if (m.n > LIMITA) taiat = true; else if (m.n < LIMITA - 220) taiat = false;
       // Cât aer lasă clapeta; la turație mare, același aer se împarte la mai multe curse.
@@ -46,8 +51,8 @@ export function creeazaMotorul() {
       // Fiecare compresie îl îngreunează puțin.
       const tinta = DEMAROR * (1 + 0.22 * Math.sin(t * 21));
       m.n += (tinta - m.n) * Math.min(1, h * 7);
-      if (t > TUSE && t - h <= TUSE) { m.n = 520; m.plin = 0.5; }
-      if (t > PRINDE) { m.stare = 'pornit'; m.n = 1500; }
+      if (t > TUSE && t - h <= TUSE && !m.lipsa) { m.n = 520; m.plin = 0.5; }
+      if (m.lipsa) { if (t > RENUNTA) m.stare = 'oprit'; } else if (t > PRINDE) { m.stare = 'pornit'; m.n = 1500; }
     } else { m.plin = 0; m.n = Math.max(0, m.n - (frecare + 200) * h); }
     m.taie = taiat && m.stare === 'pornit';
     const curg = m.plin * (m.n / LIMITA) * (m.taie ? 0.3 : 1);

@@ -41,11 +41,12 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |
 | `js/dinamica.js` | cum se mișcă lucrurile grele: `apropie` (pornește și se oprește lin), `arc` (se leagănă); fără DOM, testat |
 | `js/runde.js` | bulinele cu rundele unui joc |
-| `js/scene/motor.js` | „Cum merge motorul?”: alege între rundele 3D (1–3) și cele desenate (4–9) |
+| `js/scene/motor.js` | „Cum merge motorul?”: alege între rundele 3D (1–8) și dealul desenat (9) |
 | `js/turatie.js` | motorul turbo: demaror, ralanti, pedală, limitator, turbină, came; roata trasă de motor și frâna ei; fără DOM, testat |
 | `js/calitate.js` | scade singură rezoluția, apoi umbrele, când dispozitivul nu ține pasul; fără DOM, testat, folosit la `motor` prin `L.calitate()` |
 | `js/trei/motor.js`, `js/trei/motor-piese.js`, `js/trei/motor-roata.js` | rundele 3D, cu roata și frâna din runda 3: jocul, sunetul, camera; motorul secționat, bordul cu START, turometru și pedală |
-| `js/motor-desen.js`, `js/motor-cilindri.js`, `js/motor-deal.js` | rundele desenate din `motor` |
+| `js/trei/motor-runde.js`, `js/trei/motor-tava.js`, `js/trei/motor-curge.js` | rundele 4–8 (aer, benzină, turbină, încetinitor, nu pornește); tava cu piese care se trag sau se ating; bobițele de aer, gaze și benzină din țevi |
+| `js/motor-deal.js` | ultima rundă din `motor`, desenată: roata dințată la deal |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
 | `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
@@ -106,6 +107,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Se încarcă abia când e ales jocul. Scena din `js/scene/` nu importă three.js direct: testele o deschid în Node.
 - La `motor`, arborele se învârte pe ecran prin `peEcran()`, mai încet decât turația: altfel pare că stă sau merge înapoi. Sunetul, fumul și turbina folosesc turația adevărată.
 - Cama se schimbă doar cu testul „supapele nu ating niciodată pistonul”. Tăietura motorului e la z = 0; nu folosi plane de tăiere, lasă piesele goale pe dinăuntru.
+- O rundă nouă la `motor` e o intrare în `RUNDE` (`js/trei/motor-runde.js`): ce piese cere separate de motor și pașii ei, care conduc totul prin `J`. Ce nu e cerut rămâne lipit, ca desenările să nu crească.
+- `M.lipsa` (`js/turatie.js`) spune ce îi lipsește motorului: demarorul se chinuie, apoi se oprește singur, deci START se poate apăsa oricând. Fără filtru, un motor adevărat merge; de aceea, la „nu pornește”, filtrul e înfundat, nu lipsă.
+- Zonele de atins de pe motor (`J.zona`) se pot suprapune: `activa(false)` pentru cea care nu e la rând, altfel o acoperă pe cealaltă. Camera nu vine mai aproape de 4, altfel motorul trece prin bord.
 - `creeazaLumea({ atelier })` luminează cu o fotografie HDR; fără el, jocurile păstrează încăperea calculată.
 - `creeazaLumea` primește `departe`, `umbre`, `cer`; la scene mari, `lumineaza(x)` mută umbrele după acțiune.
 - O cursă nouă e o linie în `RUNDE` sau `DRUMURI` (`js/curse.js`). Testele cer: sosiri care se deosebesc cu ochiul și câștigătoare diferite.

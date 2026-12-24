@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creeazaMotorul, peEcran, ridicare, unghiCama, RALANTI, LIMITA, M4 } from '../js/turatie.js';
-import { inaltimePiston, DECALAJE } from '../js/cilindru.js';
+import { inaltimePiston, unghiPiston, DECALAJE } from '../js/cilindru.js';
 
 const mers = (m, secunde, gaz = 0, s = 1 / 60) => { const urme = []; for (let t = 0; t < secunde; t += s) { m.pas(s, gaz); urme.push(m.n); } return urme; };
 const pornit = () => { const m = creeazaMotorul(); m.start(); mers(m, 6); return m; };
@@ -78,4 +78,32 @@ test('supapele nu ating niciodată pistonul', () => {
 test('supapele lucrează la timpul lor: aerul intră când pistonul coboară, gazele ies când urcă', () => {
   assert.ok(ridicare(unghiCama(100, 'trage')) > 0.06 && ridicare(unghiCama(620, 'scoate')) > 0.06);
   for (const fel of ['trage', 'scoate']) assert.equal(ridicare(unghiCama(360, fel)), 0);
+});
+
+for (const lipsa of ['aer', 'benzina', 'scanteie']) test(`fără ${lipsa} nu pornește, se oprește singur și pornește după reparație`, () => {
+  const m = creeazaMotorul();
+  m.lipsa = lipsa;
+  m.start();
+  const urme = mers(m, 5);
+  assert.ok(Math.max(...urme) < RALANTI, String(Math.max(...urme)));
+  assert.equal(m.stare, 'oprit');
+  assert.equal(m.n, 0);
+  m.lipsa = null;
+  m.start();
+  mers(m, 6);
+  assert.equal(m.stare, 'pornit');
+  // Dacă îi lipsește ceva în mers, se stinge, chiar și cu pedala apăsată.
+  m.lipsa = lipsa;
+  mers(m, 4, 1);
+  assert.equal(m.stare, 'oprit');
+  assert.equal(m.n, 0);
+});
+
+test('pistonul mișcat cu degetul: din înălțime iese unghiul, în oricare din cei patru timpi', () => {
+  for (let t = 0; t < 4; t++) for (const d of [1, 45, 90, 135, 179]) {
+    const u = t * 180 + d;
+    assert.ok(Math.abs(unghiPiston(inaltimePiston(u, M4.r, M4.l), t, M4.r, M4.l) - u) < 0.5, String(u));
+  }
+  // Tras prea sus sau prea jos, rămâne la capătul cursei.
+  assert.ok(Math.abs(unghiPiston(9, 0, M4.r, M4.l)) < 0.01 && Math.abs(unghiPiston(-9, 0, M4.r, M4.l) - 180) < 0.01);
 });
