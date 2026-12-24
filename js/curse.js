@@ -9,8 +9,8 @@ export const PILOTI = [
   { id: 'berlina', masa: 1460, putere: 210e3, folos: 0.68, trag: ['spate'], peTractiune: 0.58, aer: 0.67, maxim: 250 / 3.6 },
   { id: 'otel', masa: 3130, putere: 622e3, folos: 0.88, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.05, maxim: 58.1, electric: true },
 ];
-// Mașinile noi din garaj. Publicate: GT3 RS (Porsche: 383 kW, 3,2 s, 312 km/h), Vision GT (Porsche: 820 kW, 2,1 s, 350 km/h; există doar în joc),
-// M3 G80 și Jeep YJ (auto-data.net), Bronco (99 kW, motorul din 1977; viteza maximă, din teste de epocă citate pe forum).
+// Mașinile noi din garaj. De la Porsche: GT3 RS (383 kW, 3,2 s, 312 km/h; 1.430 kg e varianta cea mai ușoară) și Vision GT (820 kW, 2,1 s, 350 km/h; există doar în joc).
+// Din cataloage online, deci aproximativ: M3 G80 (greutatea e socotită din raportul putere/greutate), Jeep YJ și Bronco (date amestecate de la mai multe variante și ani).
 // Alese de noi: greutatea lui Vision GT și tot ce ține de monster truck, după camioanele Monster Jam (circa 1.500 CP, 12.000 de livre, 80 mph).
 export const NOI = [
   { id: 'gt3', masa: 1430, putere: 383e3, folos: 0.76, trag: ['spate'], peTractiune: 0.87, aer: 0.85, maxim: 312 / 3.6 },
