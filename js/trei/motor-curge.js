@@ -1,8 +1,8 @@
-// Ce curge prin țevi: bobițe de aer (albastre), gaze (portocalii) și benzină (aurii), văzute prin metal.
+// Ce curge prin țevi: bobițe de aer (aproape albe), gaze (portocalii), benzină (aurii) și apă (albastre), văzute prin metal.
 import * as T from '../../lib/three.min.js';
 import { DRUMURI } from './motor-piese.js';
 
-const FELURI = { aer: { culoare: '#58b9ff', cate: 26, raza: 0.05, iute: 5 }, gaze: { culoare: '#ff8a2e', cate: 12, raza: 0.045, iute: 4.5 }, benzina: { culoare: '#ffc02e', cate: 11, raza: 0.04, iute: 2.2 } };
+const FELURI = { aer: { culoare: '#e6f4fb', cate: 20, raza: 0.05, iute: 5 }, gaze: { culoare: '#ff8a2e', cate: 12, raza: 0.045, iute: 4.5 }, apa: { culoare: '#2f8dff', cate: 22, raza: 0.045, iute: 2.4 }, benzina: { culoare: '#ffc02e', cate: 14, raza: 0.04, iute: 2.2 } };
 const PASI = 160;
 
 export function creeazaCurgerea(scena, nume) {

@@ -129,6 +129,8 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - La `motor`, arborele se învârte pe ecran prin `peEcran()`, mai încet decât turația: altfel pare că stă sau merge înapoi. Sunetul, fumul și turbina folosesc turația adevărată.
 - Cama se schimbă doar cu testul „supapele nu ating niciodată pistonul”. Tăietura motorului e la z = 0; nu folosi plane de tăiere, lasă piesele goale pe dinăuntru.
 - O rundă nouă la `motor` e o intrare în `RUNDE` (`js/trei/motor-runde.js`): ce piese cere separate de motor și pașii ei, care conduc totul prin `J`. Ce nu e cerut rămâne lipit, ca desenările să nu crească.
+- Țevile de la `motor` stau în `CONDUCTE` și `DRUMURI` (`motor-piese.js`), câte un circuit și o culoare: apa albastră (stânga), aerul alb cu furtunuri negre (dreapta sus), benzina aurie (pe sub motor), gazele ruginii. Testul `conducte` cere să nu se atingă și ca, din față, să nu treacă prin dreptul curelei, volantei sau demarorului (`FERITE`): altfel pare că intră în ele.
+- `strunjit` cere punctele de jos în sus; invers, piesa se vede pe dinăuntru.
 - `M.lipsa` (`js/turatie.js`) spune ce îi lipsește motorului: demarorul se chinuie, apoi se oprește singur, deci START se poate apăsa oricând. Fără filtru, un motor adevărat merge; de aceea, la „nu pornește”, filtrul e înfundat, nu lipsă.
 - Zonele de atins de pe motor (`J.zona`) se pot suprapune: `activa(false)` pentru cea care nu e la rând, altfel o acoperă pe cealaltă. Camera nu vine mai aproape de 4, altfel motorul trece prin bord.
 - `creeazaLumea({ atelier: true })` luminează cu fotografia HDR adusă de `incarcaAtelierul()` (`lume.js`), la `motor` și `desfa`; fără el, jocurile păstrează încăperea calculată.

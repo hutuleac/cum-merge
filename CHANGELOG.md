@@ -4,6 +4,15 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Cum merge motorul, circuite separate
+- Apa are circuitul ei: radiator cu capac, furtun cald pe sus, furtun rece pe jos, termostat și pompă trasă de curea. Doar apa e albastră
+- Aerul nu mai trece pe la radiator: turbina îl trimite în răcitorul lui, de aluminiu, sus în dreapta, și de acolo în motor, prin furtunuri negre
+- Benzina trece pe sub motor și urcă prin spate; înainte părea că intră în curea. Bidonul de benzină e roșu
+- Evacuarea ocolește volanta și demarorul: țevile se strâng într-una, intră în turbină pe dedesubt, iar toba stă mai în dreapta
+- Când merge motorul, în rundele 4 și 8 se văd curgând separat aerul (alb) și apa (albastră)
+- Pistoanele arată ca niște pistoane, nu ca niște umbrele
+- Desfă motorul: furtunurile de apă de la motorul electric și benzina de la mașina sport ajung undeva, nu se mai termină în aer
+
 ### Se vede cât s-a jucat
 - Acasă, fiecare joc are un inel cu câte o bucată de rundă: verde = jucată, galben = aici a rămas copilul, gri = nejucată. Cifra spune câte sunt jucate; jocul terminat are o stea verde
 - La alegerea rundei, bulinele jucate sunt verzi (erau galbene), iar cea la care a rămas e pătrată
