@@ -7,7 +7,8 @@ const N = COL * LIN, PASI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const opus = (d) => (d + 2) % 4, celalalt = { strada: 'sina', sina: 'strada' };
 const PLIN = [5, 10]; // drept, orizontal sau vertical
 export const brate = (m) => [0, 1, 2, 3].filter((d) => m & (1 << d));
-export const gol = () => ({ strada: Array(N).fill(null), sina: Array(N).fill(null) });
+// `gari`: ce stă lângă o șină dreaptă, 'gara' (oameni) sau 'depozit' (marfă).
+export const gol = () => ({ strada: Array(N).fill(null), sina: Array(N).fill(null), gari: Array(N).fill(null) });
 export const eAmestec = (h, i) => h.strada[i] !== null && h.sina[i] !== null;
 export function vecin(i, d) {
   const c = (i % COL) + PASI[d][0], l = Math.floor(i / COL) + PASI[d][1];
@@ -56,6 +57,19 @@ export function curata(h) {
     scos = false;
     for (let i = 0; i < N; i++) for (const tip of ['sina', 'strada']) if (eAmestec(h, i) && !PLIN.includes(h[tip][i])) { scoate(h, tip, i); scos = true; }
   }
+  h.gari.forEach((g, i) => { if (g && !eDreapta(h, i)) h.gari[i] = null; });
+}
+// Gara stă doar lângă o șină dreaptă, fără trecere la nivel.
+const eDreapta = (h, i) => PLIN.includes(h.sina[i]) && h.strada[i] === null;
+export function puneGara(h, i, fel) {
+  if (i === null || h.gari[i] || !eDreapta(h, i)) return false;
+  h.gari[i] = fel;
+  return true;
+}
+// Fără un loc ales, gara vine pe o șină liberă, cât mai departe de celelalte gări.
+export function locDeGara(h) {
+  const gari = h.gari.flatMap((g, i) => (g ? [i] : [])), cat = (i) => Math.min(99, ...gari.map((q) => Math.abs((i % COL) - (q % COL)) + Math.abs(Math.floor(i / COL) - Math.floor(q / COL))));
+  return [...Array(N).keys()].filter((i) => eDreapta(h, i) && !h.gari[i]).sort((a, b) => cat(b) - cat(a))[0] ?? null;
 }
 export function sterge(h, i) {
   if (h.strada[i] === null && h.sina[i] === null) return false;
@@ -73,6 +87,7 @@ export function citita(date) {
     m.forEach((v, i) => { if (Number.isInteger(v) && v >= 0 && v < 16) h[tip][i] = 0; });
     m.forEach((v, i) => { if (h[tip][i] !== null) for (const d of brate(v)) { const j = vecin(i, d); if (j !== null && (m[j] >> opus(d)) & 1) leaga(h, tip, i, d); } });
   }
+  if (Array.isArray(date?.gari)) date.gari.forEach((g, i) => { if (i < N && ['gara', 'depozit'].includes(g)) h.gari[i] = g; });
   curata(h);
   return h;
 }
@@ -103,6 +118,9 @@ function intoarce(i, a) {
   return r;
 }
 
+// Vagoanele, în ordinea din tavă; trenul are locomotiva și cel mult `CEL_MULT` vagoane. `plin`: are oameni sau marfă.
+export const VAGOANE = ['calatori', 'lemne', 'animale', 'cisterna', 'containere'], CEL_MULT = 5;
+export const vagoaneDin = (feluri) => (Array.isArray(feluri) ? feluri.filter((f) => VAGOANE.includes(f)).slice(0, CEL_MULT) : ['calatori', 'lemne']).map((fel) => ({ fel, plin: true }));
 export const PAS_VAGON = 86, JUMATE = 45; // între vehiculele trenului; de la mijlocul unuia la botul lui
 const INAINTE = { strada: 480, sina: 320 }, ACCELERATIE = 260, VEDE = 260;
 // Mașinile, în ordinea în care vin: jumătate din lungime și viteza.
@@ -145,42 +163,75 @@ function eLoc(h, tip, i, alte) {
   const drum = legateDe(h, tip, i);
   return alte.filter((o) => drum.has(o.seg[0].i)).length < Math.max(1, Math.floor(drum.size / 3));
 }
-// Câte vagoane (cu locomotiva) încap pe linie fără să acopere mereu o trecere; 0: niciunul, bariera n-ar mai urca.
-function vagoanePe(h, i) {
+// Cel mai scurt inel de pe linie, în căsuțe: un tren mai lung și-ar călca propria coadă.
+function inelul(h, linia) {
+  let scurt = Infinity;
+  for (const start of linia) {
+    const cat = new Map([[start, 0]]), din = new Map();
+    for (const q of cat.keys()) for (const d of brate(h.sina[q])) {
+      const j = vecin(q, d);
+      if (j === din.get(q)) continue;
+      if (cat.has(j)) scurt = Math.min(scurt, cat.get(q) + cat.get(j) + 1); else { cat.set(j, cat.get(q) + 1); din.set(j, q); }
+    }
+  }
+  return scurt;
+}
+// Câte vehicule (cu locomotiva) încap pe linie, din `cate`, fără să acopere mereu o trecere; 0: niciunul, bariera n-ar mai urca.
+function vagoanePe(h, i, cate) {
   const linia = legateDe(h, 'sina', i), libere = new Set([...linia].filter((q) => !eAmestec(h, q)));
-  if (libere.size === linia.size) return 3;
+  const inel = Math.min(cate, Math.floor((inelul(h, linia) * (Math.PI * L) / 4 - 2 * JUMATE - 30) / PAS_VAGON) + 1);
+  if (libere.size === linia.size) return inel;
   let loc = 0;
   while (libere.size) {
     const grup = new Set([libere.values().next().value]);
     for (const q of grup) { libere.delete(q); for (const d of brate(h.sina[q])) if (libere.has(vecin(q, d))) grup.add(vecin(q, d)); }
     loc = Math.max(loc, [...grup].reduce((t, q) => t + (brate(h.sina[q]).length > 1 ? L : L / 2), 0));
   }
-  return Math.max(0, Math.min(3, Math.floor((loc - 2 * JUMATE - 10) / PAS_VAGON) + 1));
+  return Math.max(0, Math.min(inel, Math.floor((loc - 2 * JUMATE - 10) / PAS_VAGON) + 1));
+}
+const cerute = (w) => w.marfa.length + 1;
+// Încape o linie între două capete, cu loc de mers?
+const seMisca = (w, cate) => w.seg[0].a !== null || w.seg.at(-1).b !== null || lungime(w.seg) >= (cate - 1) * PAS_VAGON + 2 * JUMATE + 60;
+// Mai are loc trenul pentru încă un vagon?
+export function maiIncape(h, w) {
+  const cate = cerute(w) + 1, copie = { ...w, seg: [...w.seg] };
+  maiDeparte(h, copie, cate * PAS_VAGON, Math.random);
+  inapoi(h, copie, cate * PAS_VAGON, Math.random);
+  return w.marfa.length < CEL_MULT && vagoanePe(h, w.seg[0].i, cate) >= cate && seMisca(copie, cate);
+}
+// Vagonul cerut se leagă la coadă abia când e loc în spate și nu pe o trecere la nivel.
+function leagaVagon(h, w, rnd) {
+  const cate = w.vagoane + 1;
+  if (cate > cerute(w) || vagoanePe(h, w.seg[0].i, cate) < cate) return;
+  inapoi(h, w, PAS_VAGON + 8, rnd);
+  const nou = spate(w) - PAS_VAGON;
+  if (nou < 4 || !seMisca(w, cate) || pe(w).some(({ s, de, la }) => eAmestec(h, s.i) && la > nou - 8 && de < spate(w))) return;
+  w.vagoane = cate;
 }
 const DEPARTE = 33; // două mașini de pe benzi vecine sunt la 40; mai aproape de atât, se ating
 const corp = (w) => Array.from({ length: 9 }, (_, k) => punct(w.seg, w.d + ((k - 4) / 4) * w.jum));
 const aproapeDe = (p, puncte, cat) => puncte.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < cat);
 
 // Pune vehiculul pe rețea, cât mai aproape de o căsuță (dacă e dată), departe de celelalte. Întoarce null dacă nu are loc.
-export function asaza(h, tip, rnd = Math.random, aproape = null, { fel = 0, alte = [] } = {}) {
+export function asaza(h, tip, rnd = Math.random, aproape = null, { fel = 0, alte = [], marfa = vagoaneDin() } = {}) {
   const dist = (i) => (aproape === null ? 0 : Math.hypot((i % COL) - (aproape % COL), Math.floor(i / COL) - Math.floor(aproape / COL)));
   const ocupate = alte.flatMap((o) => [...corp(o), ...[30, 60, 90].map((q) => punct(o.seg, Math.min(lungime(o.seg), fata(o) + q)))]);
   for (const i of [...Array(N).keys()].filter((q) => h[tip][q] && !eAmestec(h, q)).sort((x, y) => dist(x) - dist(y))) {
     const capete = brate(h[tip][i]), strada = tip === 'strada', banda = strada ? BANDA : 0;
-    if (strada ? !eLoc(h, tip, i, alte) : !vagoanePe(h, i)) continue;
+    if (strada ? !eLoc(h, tip, i, alte) : !vagoanePe(h, i, marfa.length + 1)) continue;
     const [a, b] = strada && rnd() < 0.5 ? capete.reverse() : capete;
-    const w = { tip, fel, banda, ...(strada ? MASINI[fel] : TREN), seg: [b === undefined ? pleaca(i, a, banda) : prin(i, a, b, banda)], d: 0, v: 0, sens: 1, vagoane: 1, pauza: 0, rabda: 0, drept: [], dupa: null, blocat: 0, fantoma: 0 };
+    const w = { tip, fel, banda, ...(strada ? MASINI[fel] : { ...TREN, marfa, gara: null }), seg: [b === undefined ? pleaca(i, a, banda) : prin(i, a, b, banda)], d: 0, v: 0, sens: 1, vagoane: 1, pauza: 0, rabda: 0, drept: [], dupa: null, blocat: 0, fantoma: 0 };
     if (strada) {
       w.d = w.jum;
       maiDeparte(h, w, INAINTE.strada, rnd);
       if (corp(w).some((p) => aproapeDe(p, ocupate, 50))) continue;
       return w;
     }
-    maiDeparte(h, w, 3 * PAS_VAGON, rnd);
-    inapoi(h, w, 3 * PAS_VAGON, rnd);
+    maiDeparte(h, w, cerute(w) * PAS_VAGON, rnd);
+    inapoi(h, w, cerute(w) * PAS_VAGON, rnd);
     const total = lungime(w.seg);
-    // Trenul are cel mult două vagoane; pe o linie scurtă, mai puține, ca să aibă unde merge.
-    w.vagoane = Math.max(1, Math.min(vagoanePe(h, i), Math.floor((total - 2 * JUMATE - 60) / PAS_VAGON) + 1));
+    // Pe o linie scurtă, trenul are mai puține vagoane, ca să aibă unde merge; restul se leagă când linia crește.
+    w.vagoane = Math.max(1, Math.min(vagoanePe(h, i, cerute(w)), Math.floor((total - 2 * JUMATE - 60) / PAS_VAGON) + 1));
     w.d = w.seg[0].a === null ? (w.vagoane - 1) * PAS_VAGON + JUMATE + 6 : Math.min(total - JUMATE - 6, Math.max(w.d + JUMATE, (w.vagoane - 1) * PAS_VAGON + JUMATE + 6));
     maiDeparte(h, w, INAINTE.sina, rnd);
     return w;
@@ -201,7 +252,7 @@ export function reia(h, w, rnd = Math.random, alte = []) {
   w.d -= w.seg.slice(0, pastrez.indexOf(true)).reduce((t, s) => t + s.lung, 0);
   w.seg = w.seg.filter((_, k) => pastrez[k]);
   const bune = w.seg.every((s) => h[w.tip][s.i] !== null && [s.a, s.b].every((d) => d === null || h[w.tip][s.i] & (1 << d)));
-  if (!bune || (w.tip === 'strada' ? !eLoc(h, w.tip, w.seg[0].i, alte) : w.vagoane > vagoanePe(h, w.seg[0].i))) return asaza(h, w.tip, rnd, acum, { fel: w.fel, alte });
+  if (!bune || (w.tip === 'strada' ? !eLoc(h, w.tip, w.seg[0].i, alte) : w.vagoane > vagoanePe(h, w.seg[0].i, cerute(w)))) return asaza(h, w.tip, rnd, acum, { fel: w.fel, alte, marfa: w.marfa });
   // Linia s-a prelungit drept din capăt: trenul nu mai are de ce să se oprească acolo.
   const u = w.seg.at(-1), p = w.seg[0];
   if (u.b === null && h[w.tip][u.i] & (1 << opus(u.a))) w.seg[w.seg.length - 1] = prin(u.i, u.a, opus(u.a));
@@ -269,7 +320,29 @@ function dezleaga(h, masini, dt, rnd) {
   }
 }
 
-// Un pas de timp. Întoarce ce s-a întâmplat: 'capat' (trenul s-a întors), 'asteapta' (o mașină, la barieră).
+// Ce oprește la gara din căsuța i: vagoanele potrivite; fără ele, locomotiva.
+const laGara = (h, w, i) => { const k = w.marfa.flatMap(({ fel }, q) => (q + 1 < w.vagoane && (fel === 'calatori') === (h.gari[i] === 'gara') ? [q + 1] : [])); return k.length ? k : [0]; };
+// Cât mai e până la prima gară din față; `gara` ține minte unde tocmai a oprit, până pleacă de tot de acolo.
+function panaLaGara(h, w) {
+  let r = { rest: Infinity, i: null };
+  for (const { s, de, la } of pe(w)) {
+    if (!h.gari[s.i] || s.i === w.gara) continue;
+    for (const k of laGara(h, w, s.i)) { const rest = w.sens * ((de + la) / 2 - (w.d - k * PAS_VAGON)); if (rest > -0.5 && rest < r.rest) r = { rest, i: s.i }; }
+  }
+  return r;
+}
+// Vagoanele pline se golesc, iar gara ține ce a coborât; cele goale iau ce găsesc. `stoc`: gările care au ceva. Întoarce ce s-a întâmplat.
+export function schimba(h, w, stoc) {
+  const v = laGara(h, w, w.gara).filter((k) => k).map((k) => w.marfa[k - 1]);
+  if (!v.length) return null;
+  const goleste = v.some((q) => q.plin);
+  if (!goleste && !stoc.has(w.gara)) return null;
+  v.forEach((q) => { q.plin = !goleste; });
+  if (goleste) stoc.add(w.gara); else stoc.delete(w.gara);
+  return goleste ? 'coboara' : 'urca';
+}
+
+// Un pas de timp. Întoarce ce s-a întâmplat: 'capat' (trenul s-a întors), 'gara' (a oprit la `tren.gara`), 'asteapta' (o mașină, la barieră).
 export function misca(h, { masini, tren }, dt, rnd = Math.random) {
   const intamplari = [];
   const mergi = (w, rest) => {
@@ -277,6 +350,8 @@ export function misca(h, { masini, tren }, dt, rnd = Math.random) {
     w.d += w.sens * Math.min(Math.max(0, rest), w.v * dt);
   };
   if (tren) {
+    leagaVagon(h, tren, rnd);
+    if (tren.gara !== null && !ocupa(tren, tren.gara)) tren.gara = null;
     // Cine a așteptat mult la barieră are prioritate: trenul stă puțin, dacă nu e chiar pe trecerea aceea.
     tren.lasa = Math.max(0, (tren.lasa ?? 0) - dt);
     if (!tren.lasa && masini.some((m) => m.rabda > 5 && !ocupa(tren, m.laBariera))) tren.lasa = 2.5;
@@ -287,10 +362,11 @@ export function misca(h, { masini, tren }, dt, rnd = Math.random) {
       const capat = tren.sens > 0 ? (tren.seg.at(-1).b === null ? lungime(tren.seg) - 4 - fata(tren) : Infinity) : tren.seg[0].a === null ? spate(tren) - 4 : Infinity;
       // Dacă mașina e deja pe trecere, trenul o lasă să iasă.
       const trecere = Math.min(Infinity, ...pe(tren).filter(({ s }) => eAmestec(h, s.i) && masini.some((m) => ocupa(m, s.i))).map(({ de, la }) => (tren.sens > 0 ? de - 20 - fata(tren) : spate(tren) - la - 20)).filter((r) => r > -20));
-      const rest = Math.min(capat, trecere);
+      const gara = panaLaGara(h, tren), rest = Math.min(capat, trecere, gara.rest);
       mergi(tren, rest);
       tren.rabda = rest < 1 ? tren.rabda + dt : 0;
-      if (capat < 1 || tren.rabda > 3) { tren.sens = -tren.sens; tren.v = 0; tren.pauza = 0.8; tren.rabda = 0; intamplari.push('capat'); }
+      if (gara.rest < 1) { tren.gara = gara.i; tren.v = 0; tren.pauza = 2.4; tren.rabda = 0; intamplari.push('gara'); }
+      else if (capat < 1 || tren.rabda > 3) { tren.sens = -tren.sens; tren.v = 0; tren.pauza = 0.8; tren.rabda = 0; intamplari.push('capat'); }
       uita(tren);
     }
   }

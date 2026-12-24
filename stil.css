@@ -129,7 +129,7 @@ svg { display: block; }
 #proba svg { fill: none; stroke: #5b6468; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Butonul de probă stă lângă meniu, doar cât meniul e strâns. */
-.strans #proba { inset: 14px auto auto 100px; } .strans.jos #proba { inset: auto 20px 20px auto; } .strans.deschis #proba { display: none; }
+.strans #proba { inset: 14px auto auto 100px; } .strans.jos #proba { inset: 14px 14px auto auto; } .strans.deschis #proba { display: none; }
 
 #roteste { position: absolute; z-index: 2; inset: 0; display: none; place-items: center; background: #f6efe2; }
 #roteste svg { width: 60vmin; animation: roteste 2.4s ease-in-out infinite; }

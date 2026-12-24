@@ -16,7 +16,7 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? | Scădere |
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj, pe asfalt, gheață sau nisip | Predicție, cauză și efect |
 | **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, cu poduri, tuneluri și bariere; strânge lucruri, le duce la căsuțele care le așteaptă și dă la o parte ce stă pe drum | Planificare, orientare |
-| **Traseul meu** | Desenează cu degetul străzi și șine, cum vrei; până la cinci mașini și un tren circulă singure pe ele | Joc liber |
+| **Traseul meu** | Desenează cu degetul străzi și șine, cum vrei; până la cinci mașini și un tren circulă singure pe ele. Trenul primește vagoane și oprește la gări și depozite | Joc liber |
 | **Semafor** | Face semaforul verde sau roșu, oricând; pompierii și poliția trec și pe roșu, oamenii pe zebră, iar mașinile fac la dreapta pe săgeata care clipește | Atenție, rând pe rând, reguli de circulație |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | În 3D: pornește un motor turbo secționat, apasă pedala, apoi frânează roata pe care o învârte. Pune filtrul și furtunul, toarnă benzină, învârte turbina, mișcă pistonul prin cei patru timpi și află de ce nu pornește. La final, alege roata dințată pentru deal | Cauză și efect, mecanisme |
