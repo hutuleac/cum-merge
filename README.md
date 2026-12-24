@@ -47,7 +47,7 @@ python3 tools/voce.py         # vocea, oprită acum; doar pe Mac, cu vocea Ioana
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Vocea e oprită (`PORNITA` în `js/voce.js`). Fișierele ei rămân locale până la clarificarea licenței. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 
-Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md).
+Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md), iar istoricul schimbărilor în [CHANGELOG.md](CHANGELOG.md).
 
 ## Date și licențe
 

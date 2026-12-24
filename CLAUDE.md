@@ -4,6 +4,8 @@ Joc ghidat de desene și sunete, pentru copii care încă nu citesc. Rulează pe
 
 Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte să construiești ceva.
 
+Orice schimbare pe care o vede sau o aude copilul primește un rând în `CHANGELOG.md`, la data ei, înainte de push. Rândurile vechi nu se șterg și nu se rescriu, nici când ceva e scos din joc.
+
 ## Comenzi
 
 - Probele automate din browser rulează cu volumul la 10% (`localStorage['cum-merge-sunet'] = '0.1'`).
