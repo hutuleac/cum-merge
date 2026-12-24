@@ -36,7 +36,8 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
 | `js/liber.js`, `js/scene/liber.js` | „Traseul meu”: rețeaua desenată cu degetul (brațele fiecărei căsuțe), mersul mașinilor și al trenului prin ea (fără DOM, testat); scena |
-| `js/trei/garaj.js` | garajul din runda 8 de la „Curse”: paginile cu câte trei mașini, săgețile, tava cu cele două alese |
+| `js/trei/foc.js` | casa care arde și jetul de apă de la drumul cu focul („Curse”, runda 8) |
+| `js/trei/garaj.js` | garajul din runda 8 de la „Curse”: paginile cu cel mult trei mașini, săgețile, tava cu cele două alese |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
 | `js/scene/casa.js`, `js/trei/casa.js` | jocul „Construim o casă”: o etapă în fiecare rundă (`casa-jos.js`, `casa-placa.js`, `casa-ziduri.js`, `casa-stalpi.js`, `casa-etaj.js`, `casa-acoperis.js`, `casa-ferestre.js`, `casa-apa.js`, `casa-curentul.js`, `casa-haina.js`, `casa-mutarea.js`; ursul e în `casa-urs.js`) |
 | `js/trei/etape.js` | învelișul comun al șantierelor (`santierul({ pasi, gataPana })`): cerința, indiciile, camera, degetul, cadrul; folosit de `casa` și `bloc` |
