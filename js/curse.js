@@ -21,17 +21,21 @@ export const NOI = [
   { id: 'monstru', masa: 5440, putere: 1119e3, folos: 0.6, trag: ['fata', 'spate'], peTractiune: 0.8, aer: 3, maxim: 129 / 3.6 },
 ];
 export const pilotul = (id) => PILOTI.find((p) => p.id === id) ?? NOI.find((p) => p.id === id);
+// În garaj, camioneta e versiunea cu două motoare (Tesla: 600 CP, 4,1 s, 112 mph), ca să fie mai aproape de celelalte.
+const IN_GARAJ = { otel: { ...pilotul('otel'), masa: 3009, putere: 447e3, folos: 0.645, maxim: 112 * 0.44704 } };
+export const dinGaraj = (id) => IN_GARAJ[id] ?? pilotul(id);
 // Câte trei pe ecran; în prima pagină, trei care nu seamănă deloc.
 export const GARAJ = [['gt3', 'jeep', 'monstru'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel']];
 // Cât loc e sub mașină, în metri, și dacă are cauciucuri de teren. Garda e rotunjită, după felul mașinii; la Jeep, cu roțile mari din model.
 const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45 };
-const DE_TEREN = ['otel', 'bronco', 'jeep', 'monstru'];
+// Camioneta are cauciucuri mixte, nu de noroi.
+const CAUCIUC = { otel: 'mixt', bronco: 'teren', jeep: 'teren', monstru: 'teren' }, cauciucul = (id) => CAUCIUC[id] ?? 'sosea';
 // Noroiul: cât e de adânc și cât ține roata pe loc; ce atinge cu burta ține mult mai tare.
 const ADANC = 0.22, TINE = 0.1, BURTA = 3;
 const infundare = (id) => TINE + BURTA * Math.max(0, ADANC - GARDA[id]);
 
 // Cât prind roțile. Asfaltul iese din teste; zăpada și noroiul sunt alese de noi, ca urmarea să se vadă bine.
-const ADERENTA = { asfalt: 1.05, noroi: 0.32, iarna: 0.3, vara: 0.12, neted: 0.08, sosea: 0.14, teren: 0.5 };
+const ADERENTA = { asfalt: 1.05, noroi: 0.32, iarna: 0.3, vara: 0.12, neted: 0.08, sosea: 0.14, mixt: 0.38, teren: 0.5 };
 const TOATE = ['sport', 'berlina', 'otel'], REMORCA = 4500; // kg; camioneta are voie până la circa 5.000
 
 // `alege`: ce hotărăște copilul (mașina, roata, steagul, drumul). `cere` și `deCe` sunt replici; `arata` e explicația de la final.
@@ -55,8 +59,8 @@ export const DRUMURI = [
 export const pilotiPentru = (r, alegere) => r.masini.map((id) => ({
   id,
   cauciuc: !r.iarna ? 'asfalt' : id === 'berlina' ? alegere ?? 'iarna' : 'vara',
-  ...(r.relief && { cauciuc: r.teren ? (DE_TEREN.includes(id) ? 'teren' : 'sosea') : 'noroi', relief: r.relief }),
-  ...(r.noroi && { noroi: { ...r.noroi, cauciuc: DE_TEREN.includes(id) ? 'teren' : 'sosea', tine: infundare(id) } }),
+  ...(r.relief && { cauciuc: r.teren ? cauciucul(id) : 'noroi', relief: r.relief }),
+  ...(r.noroi && { noroi: { ...r.noroi, cauciuc: cauciucul(id), tine: infundare(id) } }),
   ...(r.remorca === id && { remorca: REMORCA }),
   ...(r.dinMers && { v0: pilotul(id).maxim }),
   ...(r.id === 'avans' && id === r.a_mea && { avans: alegere }),

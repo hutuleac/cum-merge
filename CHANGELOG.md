@@ -16,6 +16,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - **Construim o casă**: stâlpii (`be2358a`), etajul (`95f7ad6`), acoperișul (`fe97e7b`), ușa și geamurile (`387d794`), apoi apa, curentul, haina casei și mutarea (`d7c8656`)
 
 ### Schimbat
+- **Curse**, runda 8: camioneta e mai aproape de celelalte (versiunea cu două motoare, cauciucuri mixte)
 - **Curse**, runda 8: drumul cu zăpadă și cel cu remorcă rămân doar în rundele 4 și 5
 - Fără baloane la finalul rundelor, în toate jocurile; artificiile vin rar, doar după ultima rundă a unui joc
 - Vocea e oprită peste tot: suna robotic (`26eec5f`)
