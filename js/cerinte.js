@@ -4,6 +4,8 @@ import { PIETONI, vehicul as masinaSemafor } from './desen-semafor.js';
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
 import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
+
+const FLACARA = '<path d="M-18 14Q-34 -12 -8 -24Q-10 -8 2 -14Q0 -36 14 -46Q36 -20 22 14Z" fill="#ff6a13"/><path d="M-8 14Q-16 -2 0 -10Q2 0 8 -4Q18 6 10 14Z" fill="#ffc42e"/>';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
@@ -126,11 +128,13 @@ export const CERINTE = {
   'curse-remorca': masini(`${la(-176, 0, 1, b.masina(b.GALBENA), 'balon-pleaca')}${la(0, 0, 1, `<path fill="#c98f4e" stroke="#23404a" stroke-width="4" d="M-108 -14H-58V12H-108Z"/><circle cx="-82" cy="16" r="10" fill="#2f3437"/><path stroke="#23404a" stroke-width="5" d="M-58 8H-44"/>${b.masina(b.GRI)}`, 'balon-pleaca')}`),
   'curse-deal': `${treiMasini}${la(150, 0, 0.8, b.deal(6))}${la(190, -24, 0.5, b.FINIS)}`,
   'curse-semafor': `${b.SEMAFOR}${deget(62, 10)}`,
+  'curse-foc': `${la(-120, 12, 0.75, CASA)}${la(-120, -18, 0.6, FLACARA, 'balon-sare')}${la(80, 0, 1, b.SEMAFOR)}${deget(142, 10)}`,
   'curse-frana-incet': `${la(-110, 0, 1.1, b.masina(b.GALBENA), 'balon-pleaca')}${sageata(0)}${la(110, 0, 1.1, golul(0, 0, 100, 50))}`,
   'curse-frana': `${la(-130, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.GALBENA, 8)}`, 'balon-pleaca')}${sageata(-42)}${STEAGURI.map((d, i) => la(34 + i * 62, 0, 1, d)).join('')}${deget(98, 10)}`,
   'curse-zapada': `${trei([b.cauciuc('M-14 -18L0 -26L14 -18M-14 0L0 -8L14 0M-14 18L0 10L14 18'), b.cauciuc('M-8 -26V26M8 -26V26'), b.cauciuc('')], -176, 66, 1)}${sageata(26)}${la(134, 4, 1.2, b.masina(b.GALBENA))}<path stroke="#9fd8f2" stroke-width="10" stroke-linecap="round" d="M70 42H200"/>`,
   'curse-avans': `${STEAGURI.map((d, i) => la(-196 + i * 58, 0, 0.9, d)).join('')}${deget(-124, 10)}${sageata(-8)}${la(74, -20, 0.75, b.masina(b.GRI))}${la(74, 26, 0.75, b.masina(b.GALBENA))}${la(150, 0, 1, b.FINIS)}`,
   'curse-garaj': `${treiMasini}${deget(-70, 10)}${sageata(66)}${[116, 186].map((x) => golul(x, 0, 58, 34)).join('')}`,
+  'curse-drum-foc': `${trei([b.petic('normal'), `${b.petic('normal')}<ellipse cx="0" cy="8" rx="66" ry="34" fill="#5b3d28"/>`, `${la(0, 8, 0.9, CASA)}${la(0, -30, 1, FLACARA)}`], -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,
   'curse-drum': `${trei([b.petic('normal'), `${b.petic('normal')}<ellipse cx="0" cy="8" rx="66" ry="34" fill="#5b3d28"/>`, la(0, 0, 1.2, b.deal(-10))], -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,
 
   'casa-sapa': `${la(-60, 0, 1, b.cupa(false), 'balon-pleaca')}${sageata(4)}${la(130, 0, 0.9, b.GROAPA)}`,

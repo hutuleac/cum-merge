@@ -61,6 +61,10 @@ export const DRUMURI = [
   { id: 'noroi', alege: 'drum', lungime: 88, noroi: { de: 10, pana: 62 } },
   { id: 'deal', alege: 'drum', lungime: 70, relief: RUNDE[5].relief, teren: true },
 ];
+// Drumul cu focul: celelalte pot ajunge primele, dar numai pompierii au apă. Vine în locul dealului, unde ei s-ar împotmoli.
+export const FOC = { id: 'foc', alege: 'drum', lungime: 90, foc: true };
+export const drumuriPentru = (ids) => (ids.includes('pompieri') ? [...DRUMURI.slice(0, 2), FOC] : DRUMURI);
+export const castigatorul = (drum, sosiri) => (drum.foc ? 'pompieri' : sosiri.filter((s) => s.durata < Infinity).sort((a, b) => a.durata - b.durata)[0]?.id);
 // Ce are fiecare mașină într-o rundă. `alegere`: roata aleasă pe zăpadă sau avansul, în metri.
 export const pilotiPentru = (r, alegere) => r.masini.map((id) => ({
   id,
