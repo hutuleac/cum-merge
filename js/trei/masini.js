@@ -2,14 +2,14 @@
 import * as T from '../../lib/three.min.js';
 import { M, cuGranulatie } from './unelte.js';
 
-// Fețele unor lumini privesc înăuntru; se desenează din ambele părți.
+// La Vision GT, unele fețe privesc înăuntru; se desenează din ambele părți.
 const dublu = (m) => Object.assign(m.clone(), { side: 2 });
 // Materialele din fișier pe care le înlocuim cu ale noastre, după nume; restul rămân cu texturile lor.
 const MATERIALE = {
   sport: { paint: M.vopseaAlbastra, glass: M.geam, plate: M.alb, '930_chromes': M.crom, black: M.negru, '930_lights_refraction': M.sticla },
   berlina: { CarPaint: M.vopseaGalbena, Windows: M.geam, Cover: M.lucios, Plastic: M.negru, Exhaust: M.crom, Mirror: M.oglinda, RearLights: M.stop },
   gt3: { Paint: M.vopseaVerde, Paint_2: M.lucios, Windows: M.geam, Light_Cover: M.sticla, Red_Lights: M.stop, White_Lights: M.lumina, Chrome: M.crom, Mirrors: M.oglinda, Rims: M.auriu },
-  vision: { 'Material.004': M.vopseaAlba, 'Material.005': M.lucios, 'Material.006': dublu(M.stop), 'Material.007': dublu(M.lumina), 'Material.011': M.lucios, Material: M.vopseaRosie, 'Material.001': M.vopseaAlba, 'Material.002': M.lucios, 'Material.003': M.vopseaRosie },
+  vision: { 'Material.004': dublu(M.vopseaAlba), 'Material.005': dublu(M.lucios), 'Material.006': dublu(M.stop), 'Material.007': dublu(M.lumina), 'Material.011': dublu(M.lucios), Material: dublu(M.vopseaRosie), 'Material.001': dublu(M.vopseaAlba), 'Material.002': dublu(M.lucios), 'Material.003': dublu(M.vopseaRosie) },
   g80: { 'Material.015': M.vopseaMov, 'Material.018': M.stop, 'Material.019': M.lumina, 'Material.020': M.lucios, 'Material.029': M.crom },
   bronco: { 'car_paint.001': M.vopseaTurcoaz, white_details: M.vopseaAlba, chrome: M.crom, brake_lights: M.stop, glass: M.geamDeschis },
   // Acestea își păstrează texturile.
@@ -41,7 +41,7 @@ function pregateste(id, scena) {
         }
         if (m.transparent) { o.castShadow = false; o.renderOrder = 1; }
         // Luminile și dungile lipite chiar pe tablă se desenează după ea, altfel le acoperă.
-        if (m.emissiveIntensity > 0 && m.emissive?.getHex() || m === M.vopseaRosie) o.renderOrder = 1;
+        if (m.emissiveIntensity > 0 && m.emissive?.getHex() || m.color?.equals(M.vopseaRosie.color)) o.renderOrder = 1;
       }
     }
   });
