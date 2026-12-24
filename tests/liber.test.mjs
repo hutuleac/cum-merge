@@ -266,3 +266,17 @@ test('gara lângă o trecere nu ține mașinile la barieră', () => {
   }
   assert.ok(opriri >= 4, `${opriri} opriri`);
 });
+
+test('pe o linie cu două capete, trenul oprește la gară la fiecare trecere, oricât de lung e', () => {
+  for (const [pana, gara, n] of [[8, 4, 5], [4, 2, 2], [8, 1, 3], [8, 7, 5]]) {
+    const h = linie(gol(), 'sina', la(0, 2), la(pana, 2)), rnd = zaruri(4), tren = asaza(h, 'sina', rnd, null, { marfa: VAG(n) }), stoc = new Set(), jurnal = [];
+    assert.ok(puneGara(h, la(gara, 2), 'gara'));
+    let loc = null;
+    for (let k = 0; k < 60 * 120; k++) for (const ce of misca(h, { masini: [], tren }, 1 / 60, rnd)) if (ce === 'gara') {
+      jurnal.push(schimba(h, tren, stoc));
+      loc = tren.d;
+    }
+    assert.ok(jurnal.length >= 3 && loc !== null, `linia de ${pana + 1}, gara la ${gara}: ${jurnal.length} opriri`);
+    jurnal.forEach((ce, i) => assert.equal(ce, i % 2 ? 'urca' : 'coboara'));
+  }
+});

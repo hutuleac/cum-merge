@@ -322,7 +322,7 @@ function dezleaga(h, masini, dt, rnd) {
 
 // Ce oprește la gara din căsuța i: vagoanele potrivite; fără ele, locomotiva.
 const laGara = (h, w, i) => { const k = w.marfa.flatMap(({ fel }, q) => (q + 1 < w.vagoane && (fel === 'calatori') === (h.gari[i] === 'gara') ? [q + 1] : [])); return k.length ? k : [0]; };
-// Cât mai e până la prima gară din față; `gara` ține minte unde tocmai a oprit, până pleacă de tot de acolo.
+// Cât mai e până la prima gară din față; `gara` ține minte unde tocmai a oprit, până pleacă de tot de acolo sau se întoarce de la capăt.
 function panaLaGara(h, w) {
   let r = { rest: Infinity, i: null };
   for (const { s, de, la } of pe(w)) {
@@ -363,10 +363,19 @@ export function misca(h, { masini, tren }, dt, rnd = Math.random) {
       // Dacă mașina e deja pe trecere, trenul o lasă să iasă.
       const trecere = Math.min(Infinity, ...pe(tren).filter(({ s }) => eAmestec(h, s.i) && masini.some((m) => ocupa(m, s.i))).map(({ de, la }) => (tren.sens > 0 ? de - 20 - fata(tren) : spate(tren) - la - 20)).filter((r) => r > -20));
       const gara = panaLaGara(h, tren), rest = Math.min(capat, trecere, gara.rest);
+      const inainte = tren.d;
       mergi(tren, rest);
+      tren.mers = (tren.mers ?? 0) + Math.abs(tren.d - inainte);
       tren.rabda = rest < 1 ? tren.rabda + dt : 0;
-      if (gara.rest < 1) { tren.gara = gara.i; tren.v = 0; tren.pauza = 2.4; tren.rabda = 0; intamplari.push('gara'); }
-      else if (capat < 1 || tren.rabda > 3) { tren.sens = -tren.sens; tren.v = 0; tren.pauza = 0.8; tren.rabda = 0; intamplari.push('capat'); }
+      if (gara.rest < 1) { tren.gara = gara.i; tren.mers = 0; tren.v = 0; tren.pauza = 2.4; tren.rabda = 0; intamplari.push('gara'); }
+      else if (capat < 1 || tren.rabda > 3) {
+        tren.sens = -tren.sens; tren.v = 0; tren.pauza = 0.8; tren.rabda = 0;
+        intamplari.push('capat');
+        // Gara de lângă capăt, la care vagonul potrivit nu ajunge: oprirea se face aici.
+        const langa = capat < 1 ? h.gari.findIndex((g, i) => g && i !== tren.gara && ocupa(tren, i)) : -1;
+        if (langa >= 0) { tren.gara = langa; tren.mers = 0; tren.pauza = 2.4; intamplari.push('gara'); }
+        else if (tren.mers > 20) tren.gara = null;
+      }
       uita(tren);
     }
   }

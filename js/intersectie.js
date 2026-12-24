@@ -51,7 +51,7 @@ export const RUNDE = [
 
 export function incepe(runda) {
   const { coada, vine = [], pietoni = [] } = RUNDE[runda], retras = pietoni.length ? RETRAS : 0, dreapta = !!coada.d;
-  const st = { pietoni: pietoni.map(([fel, zebra], id) => ({ id, fel, zebra, s: 0 })), retras, dreapta, benzi: benzi({ retras, dreapta }), vehicule: [], vine: [...vine], verde: null, cerut: null, galben: null, ceas: 0, deCand: 9, timp: 0, trece: null, plecate: 0, nr: 0 };
+  const st = { pietoni: pietoni.map(([fel, zebra], id) => ({ id, fel, zebra, s: 0 })), retras, dreapta, benzi: benzi({ retras, dreapta }), vehicule: [], vine: [...vine], verde: null, cerut: null, galben: null, ceas: 0, deCand: 9, stins: null, timp: 0, trece: null, plecate: 0, nr: 0 };
   for (const [banda, lista] of Object.entries(coada)) {
     let s = 0;
     for (const fel of lista) { st.vehicule.push({ id: st.nr++, fel, banda, s, v: 0, lat: 0, hotarat: false, dela: ASCULTA }); s -= LUNGIME[fel] + DISTANTA; }
@@ -101,9 +101,11 @@ export function cere(st, axa) {
 }
 // Atingerea unui semafor: roșu ↔ verde. O a doua atingere, dată din greșeală imediat, nu strică nimic.
 export function comuta(st, axa) {
+  if (st.stins?.axa === axa && st.timp - st.stins.la < 0.5) return false;
   if (st.cerut || st.verde !== axa) return cere(st, axa);
   if (st.deCand < 0.5) return false;
   inchide(st);
+  st.stins = { axa, la: st.timp };
   return true;
 }
 
