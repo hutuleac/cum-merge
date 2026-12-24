@@ -4,6 +4,7 @@ import { zidEtaj, palet, acoperisul } from './bloc-straturi.js';
 import { banc, cifre } from './bloc-banc.js';
 import { BLOC, ETAJE, TINTE, nivel } from '../bloc.js';
 import { amesteca } from '../logica.js';
+import { arataMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -54,7 +55,7 @@ export function peretii(A) {
     cadru(s, timp) { B.cadru(s, timp); nr.cadru(); },
     jos: (e) => B.muta.jos(e), misca: (e) => B.muta.misca(e), sus: (e) => B.muta.sus(e),
     // Mâna arată că paletul urcă, nu și la ce etaj.
-    arata: () => B.arata(),
+    arata() { const p = B.libere()[0]; if (p) { const q = A.L.peEcran(p); arataMana(q, { x: q.x, y: q.y - 90 }); } },
     pas() { const p = B.libere()[0]; B.pune(p, locuri.find((t) => t.fel === p.fel)); },
     proba: () => B.proba(),
   };
