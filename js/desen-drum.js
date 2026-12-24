@@ -83,6 +83,26 @@ const VAGOANE = [
   vagon('#2f9e58', '<rect x="-29" y="-17" width="58" height="10" rx="5" fill="#a06a3c"/><rect x="-29" y="-5" width="58" height="10" rx="5" fill="#8a5630"/><rect x="-29" y="7" width="58" height="10" rx="5" fill="#a06a3c"/>'),
 ];
 export const TREN = [LOCOMOTIVA, ...VAGOANE];
+// Vagoanele din „Traseul meu”, pline sau goale, văzute de sus.
+const cap = (x, y, par) => `<circle cx="${x}" cy="${y}" r="6.5" fill="${par}" stroke="#23404a" stroke-width="1.5"/><circle cx="${x + 3}" cy="${y}" r="3" fill="#f1c7a0"/>`;
+const vacuta = (x) => `<ellipse cx="${x}" rx="13" ry="10" fill="#fff" stroke="#23404a" stroke-width="1.5"/><path fill="#2f3437" d="M${x - 9} -5q6 -5 8 1q-2 6 -8 4z"/><circle cx="${x + 12}" r="6" fill="#fff" stroke="#23404a" stroke-width="1.5"/><circle cx="${x + 15}" r="3" fill="#f3a6a6"/>`;
+const buturuga = (y, c) => `<rect x="-30" y="${y}" width="60" height="11" rx="5.5" fill="${c}"/><circle cx="26" cy="${y + 5.5}" r="4" fill="#e6bd86"/>`;
+const FELURI = {
+  calatori: ['#2f7fc1', (p) => `<rect x="-31" y="-18" width="62" height="36" rx="5" fill="${p ? '#ffe9a8' : '#dbe7ec'}"/><path stroke="#2f7fc1" stroke-width="3" d="M-10 -18V18M11 -18V18"/>${p ? cap(-22, -8, '#6b4a33') + cap(-22, 9, '#e0a93a') + cap(-1, -8, '#23404a') + cap(-1, 9, '#d9dde0') + cap(20, 0, '#a8452e') : ''}`],
+  lemne: ['#2f9e58', (p) => (p ? buturuga(-18, '#a06a3c') + buturuga(-5.5, '#8a5630') + buturuga(7, '#a06a3c') : '<rect x="-30" y="-18" width="60" height="36" rx="3" fill="#22753f"/><path stroke="#2f9e58" stroke-width="3" d="M-15 -18V18M0 -18V18M15 -18V18"/>')],
+  animale: ['#a8642f', (p) => `<rect x="-31" y="-19" width="62" height="38" rx="3" fill="#f0d27c"/>${p ? vacuta(-17) + vacuta(13) : '<path stroke="#d3ab4a" stroke-width="2.5" d="M-24 -8l9 5M-6 6l10 -4M12 -9l8 6M-20 11l8 -4M14 10l9 2"/>'}`],
+  cisterna: ['#4b5a62', (p) => `<rect x="-34" y="-19" width="68" height="38" rx="19" fill="#dfe6e9" stroke="#8d9ca2" stroke-width="2.5"/><path stroke="#fff" stroke-width="5" stroke-linecap="round" d="M-20 -10H18"/><path fill="${p ? '#2f8fd8' : '#b4c0c5'}" d="M0 -11Q13 5 0 13Q-13 5 0 -11Z"/>`],
+  containere: ['#39464d', (p) => (p ? '<rect x="-32" y="-19" width="31" height="38" rx="2" fill="#ef7d22"/><rect x="2" y="-19" width="31" height="38" rx="2" fill="#7b4fa3"/><path stroke="#23404a" stroke-opacity=".35" stroke-width="2.5" d="M-26 -19V19M-19 -19V19M-12 -19V19M8 -19V19M15 -19V19M22 -19V19"/>' : '<path stroke="#6d7c84" stroke-width="4" d="M-30 -13H30M-30 13H30M-30 -13L30 13M30 -13L-30 13"/>')],
+};
+export const LOCOMOTIVA_SUS = LOCOMOTIVA;
+export const vagonul = ({ fel, plin }) => vagon(FELURI[fel][0], FELURI[fel][1](plin));
+// Gara și depozitul stau de o parte a șinei, pe marginea căsuței. `are`: oamenii coborâți sau marfa descărcată.
+const PERON = '<rect x="-62" y="-60" width="124" height="22" rx="4" fill="#d8dcd6" stroke="#9aa5a0" stroke-width="2"/><path stroke="#ffc52e" stroke-width="3" d="M-58 -41H58"/>';
+const CLADIRI = {
+  gara: (are) => `<rect x="-44" y="-96" width="88" height="44" rx="5" fill="#7b4fa3"/><path stroke="#5f3a82" stroke-width="3" d="M-44 -74H44"/><circle cy="-74" r="14" fill="#fff" stroke="#23404a" stroke-width="3"/><path d="M0 -83V-74H7" fill="none" stroke="#23404a" stroke-width="3" stroke-linecap="round"/>${PERON}${are ? [[-50, '#6b4a33'], [-33, '#e0a93a'], [-16, '#23404a'], [18, '#d9dde0'], [36, '#a8452e']].map(([x, c]) => `<g transform="translate(${x} -49) rotate(90)">${cap(0, 0, c)}</g>`).join('') : ''}`,
+  depozit: (are) => `<rect x="-52" y="-96" width="104" height="44" rx="3" fill="#8d9ca2"/><path stroke="#74848b" stroke-width="3" d="M-34 -96V-52M-17 -96V-52M0 -96V-52M17 -96V-52M34 -96V-52"/><path stroke="#ffc52e" stroke-width="7" d="M-52 -74H52"/><path stroke="#ffc52e" stroke-width="6" stroke-linecap="round" d="M52 -74V-44"/>${PERON}${are ? `<g transform="translate(-34 -49) scale(.6)">${buturuga(-5, '#a06a3c')}</g><rect x="-8" y="-59" width="20" height="19" rx="2" fill="#ef7d22"/><rect x="16" y="-59" width="20" height="19" rx="2" fill="#7b4fa3"/>` : ''}`,
+};
+export const cladirea = (fel, are) => CLADIRI[fel](are);
 export const vehicul = (tip) => (tip === 'sina' ? TREN : [MASINUTA]);
 
 const casa = (perete, acoperis, usa) => `<path fill="${perete}" d="M-44 -8H44V48H-44Z"/><path fill="${acoperis}" d="M-58 -4L0 -54L58 -4Z"/>${usa}`;

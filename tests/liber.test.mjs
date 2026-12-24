@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COL, LIN, L, gol, vecin, spre, brate, eAmestec, leaga, pune, curata, sterge, citita, prin, asaza, legate, reia, misca, eInchisa, PAS_VAGON, MASINI } from '../js/liber.js';
+import { COL, LIN, L, gol, vecin, spre, brate, eAmestec, leaga, pune, curata, sterge, citita, prin, asaza, legate, reia, misca, eInchisa, PAS_VAGON, MASINI, vagoaneDin, maiIncape, puneGara, locDeGara, schimba } from '../js/liber.js';
 import { lungime, punct } from '../js/trasee.js';
 
 const zaruri = (s) => () => (s = (s * 48271) % 2147483647) / 2147483647;
@@ -190,4 +190,79 @@ test('trenul care nu mai are loc lângă o trecere nouă pleacă de pe linie', (
   assert.ok(tren);
   linie(h, 'strada', la(1, 1), la(5, 1));
   assert.equal(reia(h, tren, rnd), null);
+});
+
+const VAG = (n) => vagoaneDin(['calatori', 'lemne', 'animale', 'cisterna', 'containere'].slice(0, n));
+
+test('trenul cu cinci vagoane merge fără salturi, nu își calcă niciodată coada și nu iese de pe șină', () => {
+  const harti = [inel(gol(), 'sina', 1, 1, 2, 2), inel(gol(), 'sina', 1, 1, 3, 2), inel(gol(), 'sina', 0, 0, 8, 4), linie(gol(), 'sina', la(0, 0), la(8, 0), la(8, 4)), linie(inel(gol(), 'sina', 0, 0, 4, 3), 'sina', la(2, 0), la(2, 4), la(7, 4))];
+  const cate = harti.map((h, n) => {
+    const rnd = zaruri(n + 5), tren = asaza(h, 'sina', rnd, null, { marfa: VAG(5) });
+    let cel = 0;
+    for (let k = 0; k < 60 * 60; k++) {
+      const a = punct(tren.seg, tren.d);
+      misca(h, { masini: [], tren }, 1 / 60, rnd);
+      const loc = Array.from({ length: tren.vagoane }, (_, q) => punct(tren.seg, tren.d - q * PAS_VAGON));
+      assert.ok(Math.hypot(loc[0].x - a.x, loc[0].y - a.y) < 4, `harta ${n}: salt`);
+      loc.forEach((p, i) => { assert.ok(h.sina[la(Math.min(COL - 1, Math.floor(p.x / L)), Math.min(LIN - 1, Math.floor(p.y / L)))] !== null, `harta ${n}: pe iarbă`); for (let j = 0; j < i - 1; j++) assert.ok(Math.hypot(p.x - loc[j].x, p.y - loc[j].y) > 70, `harta ${n}: vagonul ${i} peste ${j}, la ${k / 60}s`); });
+      cel = Math.max(cel, tren.vagoane);
+    }
+    return cel;
+  });
+  assert.ok(cate[0] < 6 && cate[2] === 6 && cate[3] === 6, `${cate}`);
+});
+
+test('vagonul cerut se leagă când linia are loc; pe una scurtă nu se mai poate cere', () => {
+  const h = linie(gol(), 'sina', la(1, 1), la(4, 1)), rnd = zaruri(2), tren = asaza(h, 'sina', rnd, null, { marfa: VAG(1) });
+  assert.equal(tren.vagoane, 2);
+  assert.ok(maiIncape(h, tren) === (3 * L >= 2 * PAS_VAGON + 90 + 60));
+  tren.marfa.push(...vagoaneDin(['animale', 'cisterna', 'lemne']));
+  for (let k = 0; k < 60 * 20; k++) misca(h, { masini: [], tren }, 1 / 60, rnd);
+  assert.ok(tren.vagoane < 5);
+  assert.equal(maiIncape(h, tren), false);
+  linie(h, 'sina', la(4, 1), la(8, 1), la(8, 4));
+  const lung = reia(h, tren, rnd);
+  for (let k = 0; k < 60 * 30; k++) misca(h, { masini: [], tren: lung }, 1 / 60, rnd);
+  assert.equal(lung.vagoane, 5);
+});
+
+test('gara stă doar lângă o șină dreaptă și pleacă odată cu ea; se salvează cu harta', () => {
+  const h = linie(gol(), 'sina', la(1, 1), la(5, 1), la(5, 3));
+  assert.equal(puneGara(h, la(5, 1), 'gara'), false, 'nu la curbă');
+  assert.equal(puneGara(h, la(1, 1), 'gara'), false, 'nu la capăt');
+  assert.equal(puneGara(h, la(7, 4), 'gara'), false, 'nu pe iarbă');
+  assert.ok(puneGara(h, la(3, 1), 'gara') && puneGara(h, locDeGara(h), 'depozit'));
+  assert.deepEqual(citita(JSON.parse(JSON.stringify(h))), h);
+  linie(h, 'strada', la(3, 0), la(3, 2));
+  curata(h);
+  assert.equal(h.gari[la(3, 1)], null, 'trecerea la nivel ia locul gării');
+  const { gari, ...vechi } = linie(gol(), 'sina', la(1, 1), la(5, 1));
+  assert.ok(citita(vechi).gari.every((g) => g === null), 'o hartă salvată înainte de gări');
+});
+
+test('trenul oprește la gară, lasă oamenii și îi ia înapoi; marfa, la depozit', () => {
+  const h = inel(gol(), 'sina', 0, 0, 8, 4), rnd = zaruri(3), tren = asaza(h, 'sina', rnd, null, { marfa: VAG(3) }), stoc = new Set(), jurnal = [];
+  puneGara(h, la(4, 0), 'gara');
+  puneGara(h, la(4, 4), 'depozit');
+  for (let k = 0; k < 60 * 90; k++) for (const ce of misca(h, { masini: [], tren }, 1 / 60, rnd)) if (ce === 'gara') {
+    const potrivite = h.gari[tren.gara] === 'gara' ? [1] : [2, 3], p = punct(tren.seg, tren.d - potrivite[0] * PAS_VAGON);
+    if (jurnal.length) assert.ok(potrivite.some((q) => Math.abs(punct(tren.seg, tren.d - q * PAS_VAGON).x - 4.5 * L) < 3), `vagonul e în dreptul gării, nu la ${p.x}`);
+    jurnal.push(`${h.gari[tren.gara]}-${schimba(h, tren, stoc)}`);
+  }
+  for (const fel of ['gara', 'depozit']) assert.deepEqual(jurnal.filter((q) => q.startsWith(fel)).slice(0, 3), [`${fel}-coboara`, `${fel}-urca`, `${fel}-coboara`]);
+});
+
+test('gara lângă o trecere nu ține mașinile la barieră', () => {
+  const h = linie(inel(gol(), 'strada', 0, 1, 4, 3), 'sina', la(2, 0), la(2, 4), la(8, 4), la(8, 0)), rnd = zaruri(8);
+  assert.ok(puneGara(h, la(2, 2), 'gara') && puneGara(h, la(4, 4), 'depozit'));
+  const tren = asaza(h, 'sina', rnd, null, { marfa: VAG(5) }), masini = [];
+  for (let fel = 0; fel < 3; fel++) { const m = asaza(h, 'strada', rnd, null, { fel, alte: [...masini] }); if (m) masini.push(m); }
+  const stat = masini.map(() => 0);
+  let opriri = 0;
+  for (let k = 0; k < 60 * 240; k++) {
+    opriri += misca(h, { masini, tren }, 1 / 60, rnd).includes('gara');
+    masini.forEach((m, n) => { stat[n] = m.v < 12 ? stat[n] + 1 : 0; assert.ok(stat[n] < 60 * 30, `mașina ${n} stă de 30 s`); });
+    for (const m of masini) for (let q = 0; q < tren.vagoane; q++) { const t = punct(tren.seg, tren.d - q * PAS_VAGON), p = punct(m.seg, m.d); assert.ok(Math.hypot(t.x - p.x, t.y - p.y) > 40, `ciocnire la ${k / 60}s`); }
+  }
+  assert.ok(opriri >= 4, `${opriri} opriri`);
 });

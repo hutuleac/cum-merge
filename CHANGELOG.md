@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Traseul meu, tren cu vagoane și gări
+- Cu șina aleasă, în bară apar vagoane: călători, animale, cisternă, containere, lemne. Se ating sau se trag pe hartă; trenul are cel mult cinci. Pe o linie prea scurtă, mâna arată că trebuie mai multă șină
+- Gara și depozitul se pun lângă o șină dreaptă. Trenul oprește cu vagonul potrivit în dreptul lor: oamenii coboară și urcă, marfa se descarcă și se încarcă
+- Radiera ia vagonul atins, iar la gară, întâi gara și abia apoi șina
+
 ### Semafor, mai aproape de unul adevărat
 - Semafoarele sunt trei plăci mari, în stânga jos, fiecare cu desenul celor care pornesc. O atingere le face verzi, alta roșii, oricând: cine n-a ajuns la linie frânează, cine e în intersecție iese. Cât se golește intersecția, semaforul cerut are roșu și galben
 - Benzi mai late și semafoare mici lângă fiecare linie de oprire
