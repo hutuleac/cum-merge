@@ -83,7 +83,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **O mașină din lateral, pe pantă, se așază cu `peDrum()`**, iar roțile se rotesc cu `rulat()` (`js/roata.js`): socotită doar pe orizontală, roata intră în rampă și se învârte prea puțin.
 - **Vehiculele văzute de sus trec prin `asazaVehiculul()`** (`js/atelier.js`): roțile rulează după drum. Când se schimbă doar privirea, podeaua se mișcă odată cu vehiculul; saltul e `salta()`, prin mărime, nu în lateral. La `drum`, ambele osii stau pe drum (`peAxe`, `js/trasee.js`).
 - **Trenul trece la fiecare barieră întâlnită** (`treceri`, `js/trasee.js`), și pe un drum înfundat: o hartă poate traversa calea ferată de două ori.
-- **O hartă mare la `drum` se micșorează cu tot grupul** (`k`): degetul și mâna trec prin `peEcran`, iar zonele de atins se împart la `k`, ca să rămână mari.
+- **O hartă la `drum` se micșorează cu tot grupul** (`cam.k`): degetul și mâna trec prin `peEcran`, iar zonele de atins se împart la `kz`, ca să rămână mari. Copacii și bălțile iau doar căsuța lor.
+- **Hărțile cu peste 6 rânduri au cameră** (`vedere`, `js/scene/drum.js`): merge singură după capătul drumului sau după vehicul; degetul o poate trage, iar următoarea bucată o aduce înapoi. Când pisica sau casa nu se vede, un semn la margine arată spre ea; atins, arată toată harta.
+- **`cale()` caută cu graf, nu încercând toate drumurile** (`js/trasee.js`): pe 20 × 10 căsuțe ar îngheța jocul. Întoarce null când drumul s-a închis singur. Testele cer hărți tot mai mari, drumuri tot mai lungi și cel puțin două variante.
 - **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.
 - **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.
 - **Oprește doar animațiile de poziție** (`killTweensOf(el, 'x,y,scale')`), altfel piesa rămâne semitransparentă.
