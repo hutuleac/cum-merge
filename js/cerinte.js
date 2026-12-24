@@ -46,6 +46,9 @@ const MOBILA = `${trei(b.MOBILE, -184, 84, 0.9)}${sageata(46)}${la(150, 2, 0.95,
 const SEMAFOR = `<rect fill="#23404a" x="-24" y="-52" width="48" height="104" rx="18"/><circle cy="-30" r="12" fill="#e2402f" opacity=".3"/><circle r="12" fill="#ffc42e" opacity=".3"/><circle cy="30" r="12" fill="#34c759"/>`;
 const sirenaTrece = (fel) => `${la(-150, 0, 0.8, SEMAFOR)}${sageata(-84)}${la(30, 0, 0.9, masinaSemafor(fel, 0), 'balon-pleaca')}${sageata(146)}`;
 
+// Un inel rupt: piesa stricată de sub capac.
+const STRICATA = '<path fill="none" stroke="#23404a" stroke-width="15" d="M9 -25A26 26 0 1 1 -12 -23"/><path fill="none" stroke="#e2402f" stroke-width="6" stroke-linecap="round" d="M-4 -36L2 -26L-6 -20L0 -10"/>';
+
 export const CERINTE = {
   'semafor-cere': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1, masinaSemafor('auto', 0), 'balon-pleaca')}`,
   'semafor-pompieri': sirenaTrece('pompieri'), 'semafor-politie': sirenaTrece('politie'),
@@ -100,13 +103,15 @@ export const CERINTE = {
   'desfa-cauta': `${la(0, 6, 0.75, b.MOTOR)}${golul(20, 10, 26, 26)}${b.invarte(58)}`,
   'desfa-inca': `${la(0, 6, 0.75, b.MOTOR)}${golul(20, 10, 26, 26)}${b.invarte(58)}`,
   'desfa-capac': `${la(0, 6, 0.75, b.MOTOR)}${la(18, 10, 0.4, b.CAPAC)}${b.invarte(58)}`,
+  'desfa-demontat': `${la(0, 6, 0.75, b.MOTOR)}${golul(20, 10, 34, 34)}${b.invarte(58)}`,
+  'desfa-veche': `${la(-90, 4, 0.8, b.MOTOR)}${deget(-84, 10)}${sageata(-2)}${la(100, 0, 1.2, STRICATA, 'balon-pleaca')}`,
   'desfa-suruburi': `${la(-70, 0, 0.95, `${b.CAPAC}${b.COLTURI.map(([x, y]) => la(x, y, 1, b.SURUB)).join('')}`)}${sageata(22)}${la(112, 0, 1.5, b.SURUB, 'balon-pleaca')}`,
   'desfa-ridica': `${la(-90, 4, 0.8, b.MOTOR)}${sageata(-2)}${la(100, 0, 0.9, b.CAPAC, 'balon-pleaca')}`,
   'desfa-inchide': `${la(-110, 0, 0.9, b.CAPAC, 'balon-pleaca')}${sageata(-14)}${la(100, 4, 0.9, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
   'desfa-strange': `${la(-120, 0, 1.5, b.SURUB, 'balon-pleaca')}${sageata(-44)}${la(70, 0, 0.95, `${b.CAPAC}${b.COLTURI.map(([x, y]) => golul(x, y, 20, 20)).join('')}`)}`,
-  'desfa-scoate': `${la(-130, 4, 0.8, b.MOTOR)}${sageata(-46)}${trei([b.CAPAC, b.dintata(24), b.GARNITURA], 28, 74, 0.72)}`,
+  'desfa-scoate': `${la(-130, 4, 0.8, b.MOTOR)}${sageata(-46)}${trei([b.FILTRU, b.dintata(24), b.GARNITURA], 28, 74, 0.72)}`,
   // Grămadă, nu șir: un șir s-ar citi ca ordinea în care se pun.
-  'desfa-aduna': `${la(-128, -20, 0.62, b.CAPAC, 'balon-pleaca')}${la(-166, 24, 0.62, b.GARNITURA, 'balon-pleaca')}${la(-90, 26, 0.62, b.dintata(24), 'balon-pleaca')}${sageata(0)}${la(110, 4, 0.8, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
+  'desfa-aduna': `${la(-128, -20, 0.62, b.FILTRU, 'balon-pleaca')}${la(-166, 24, 0.62, b.GARNITURA, 'balon-pleaca')}${la(-90, 26, 0.62, b.dintata(24), 'balon-pleaca')}${sageata(0)}${la(110, 4, 0.8, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
   'desfa-piesa': `${piuliteLipsa}${sageata(46)}${la(142, 6, 0.95, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
   'desfa-invarte': `${la(-70, 0, 0.8, b.MANIVELA, 'balon-pleaca')}${sageata(0)}${la(90, 6, 0.9, b.MOTOR, 'balon-sare')}`,
   'desfa-scanteie': `${la(-90, 0, 1.2, b.SCANTEIE)}${deget(-84, 6)}${sageata(-14)}${la(70, 6, 0.8, b.cilindru(false))}${b.susJos(136, false)}`,

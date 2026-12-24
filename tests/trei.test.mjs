@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MASINI, RUNDE, INTERIOR, LOCURI_MASINA, POTRIVITE, decalaje, peTava, stiva, vedem, spreNoi } from '../js/trei/date.js';
+import { MASINI, RUNDE, INTERIOR, LOCURI_MASINA, POTRIVITE, decalaje, peTava, stiva, vedem, spreNoi, INCLINARE } from '../js/trei/date.js';
 import { inaltimePiston } from '../js/cilindru.js';
 import desfa from '../js/scene/desfa.js';
 
@@ -49,8 +49,19 @@ test('piesele străine nu au loc la motorul acela', () => {
   for (const m of MASINI) for (const fel of m.straine) assert.ok(!m.locuri.some((l) => l.fel === fel), `${m.id} ${fel}`);
 });
 
-test('capacul se scoate primul și se pune ultimul', () => {
-  for (const m of MASINI) assert.deepEqual([stiva(m)[0], stiva(m).at(-1), stiva(m).length], ['garnitura', 'capac', 4], m.id);
+test('sub capac stă ce stă și în realitate', () => {
+  const [sport, berlina, otel] = MASINI;
+  // de la fund spre afară: așa se pun, iar de scos se scot invers
+  assert.deepEqual(stiva(sport), ['ventilator', 'curea', 'fulie', 'piulita']);
+  assert.deepEqual(stiva(berlina), ['cartus', 'inel', 'capac-filtru']);
+  assert.deepEqual(stiva(otel), ['siguranta', 'garnitura', 'capac']);
+  // capacul cu șuruburi: garnitură de capac la motoarele cu supape, siguranță la cel electric
+  assert.deepEqual(MASINI.map((m) => m.capac.fel), ['garnitura', 'garnitura', 'siguranta']);
+  for (const m of MASINI) {
+    assert.ok(!m.straine.includes(m.capac.fel), m.id);
+    // un capac privit de sus trebuie să se poată găsi: cu motorul aplecat cât se poate, se vede destul
+    assert.ok(vedem(m.capac.vede, spreNoi(m.capac.vede, 0), INCLINARE) > 0.8, m.id);
+  }
 });
 
 test('șase cilindri aprind pe rând, la fiecare 120°, în ordinea adevărată', () => {
