@@ -160,7 +160,7 @@ svg { display: block; }
 .disc { fill: #ffd84d; stroke: #23404a; stroke-width: 4; }
 
 /* Ecranul de acasă */
-.card-umbra { fill: #23404a; fill-opacity: .16; } .card-nume { font: 700 18.5px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
+.card-umbra { fill: #23404a; fill-opacity: .16; } .card-nume { font: 700 16.5px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
 .cheie { stroke: #7b8a90; stroke-width: 15; stroke-linecap: round; } .cheie-cap { fill: none; stroke: #7b8a90; stroke-width: 11; }
 
 /* „Proba pe rampă” */

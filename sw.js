@@ -1,6 +1,6 @@
 // Jocul fără internet: cu net se ia din rețea, fără net din ce s-a salvat.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '7b9f021a768c';
+const VERSIUNE = '2614e11eb9b5';
 const FISIERE = [
   './',
   'audio/replici.json',
