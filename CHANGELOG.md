@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Curse, start ca la circuit
+- Semaforul de start e un cadru metalic peste pistă, cu trei cutii de lumini. Roșurile se aprind pe rând, apoi galben peste tot, apoi verde și pornesc
+
 ### Uneltele din bară, mai la stânga
 - La „Construiește drumul” și la „Traseul meu”, piesele din bara de jos stau în stânga, lângă butonul de meniu. Butoanele din meniu se deschid acum în sus
 

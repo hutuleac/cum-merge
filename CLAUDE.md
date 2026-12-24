@@ -47,7 +47,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/trei/casa-interior.js` | ce e înăuntru: țevi, fire, becuri, haina casei, mobila; fața casei se deschide cu `A.fata(1)` |
 | `js/trei/cer.js`, `js/trei/materiale.js` | cerul de afară și vremea (`L.cerul.vreme('zi')`, `ploaie`, `frig`, `amurg`, `noapte`); detaliul suprafețelor, terenul, frunzișul |
 | `js/trei/particule.js`, `js/trei/miscari.js` | bulgări, stropi, praf, scântei, șuvoiul de beton; cum apare, cade și zboară o piesă |
-| `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul și butoanele de la final |
+| `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul de start (`asaza(true)` îl pune sus, la deal, unde mașinile stau jos) și butoanele de la final |
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |
 | `js/dinamica.js` | cum se mișcă lucrurile grele: `apropie` (pornește și se oprește lin), `arc` (se leagănă); fără DOM, testat |
 | `js/runde.js` | bulinele cu rundele unui joc |
