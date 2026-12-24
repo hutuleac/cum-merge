@@ -37,6 +37,19 @@ function opreste() {
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 
+// Unde harta are nevoie de tot ecranul (`bara: true` la scenă), butoanele stau strânse într-unul singur, în bara de jos.
+let strange = null;
+function deschideMeniul(da) {
+  clearTimeout(strange);
+  document.body.classList.toggle('deschis', da);
+  $('meniu').setAttribute('aria-expanded', da);
+  if (da) strange = setTimeout(() => deschideMeniul(false), 7000); else ascundeVolumul();
+}
+function strangeButoanele(da) {
+  document.body.classList.toggle('bara', da);
+  deschideMeniul(false);
+}
+
 function porneste(aleasa, r) {
   arataReset(false);
   opreste();
@@ -44,6 +57,7 @@ function porneste(aleasa, r) {
   scena = aleasa;
   runda = r;
   progres.inceputa(scena.id, runda);
+  strangeButoanele(!!scena.bara);
   $('proba').hidden = !PROBA;
   $('repeta').classList.remove('mic');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
@@ -63,6 +77,7 @@ function gata() {
 
 function alegeRunda(final = false) {
   opreste();
+  strangeButoanele(false);
   voce.taci();
   $('proba').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   arataReset(true);
@@ -71,6 +86,7 @@ function alegeRunda(final = false) {
 
 function acasa() {
   opreste();
+  strangeButoanele(false);
   const venit = !!scena;
   scena = null;
   replici.uita();
@@ -91,6 +107,10 @@ async function intra(aleasa, r) {
   porneste(aleasa, r);
 }
 
+$('meniu').addEventListener('pointerup', () => deschideMeniul(!document.body.classList.contains('deschis')));
+// Cât se folosesc butoanele, meniul rămâne deschis; o atingere pe joc îl strânge.
+for (const id of ['repeta', 'volum', 'ajutor']) $(id).addEventListener('pointerdown', () => { if (document.body.classList.contains('deschis')) deschideMeniul(true); });
+svg.addEventListener('pointerdown', () => deschideMeniul(false), true);
 $('acasa').addEventListener('pointerup', acasa);
 $('runde').addEventListener('pointerup', () => alegeRunda());
 $('pas').addEventListener('click', () => scena?.pas());

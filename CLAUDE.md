@@ -61,7 +61,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 
 O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima arată bulinele jucate, care sar; de acolo copilul alege. O scenă nu pornește singură altă rundă.
 
-O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json` (inclusiv `ajutor-<id>`), iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului; la `drum`, `HARTI` (`js/trasee.js`) acceptă și `sina`, `rau`, `vaca`, `pisica`.
+O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json` (inclusiv `ajutor-<id>`), iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului; la `drum`, `HARTI` (`js/trasee.js`) acceptă `benzi` (râuri și cel mult o cale ferată, pe coloană sau pe rând), `culege`, `obstacole` (câte) și `pisica`.
 
 Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sunet.js`) și sursa în `SURSE.md`. Doar CC0 sau domeniu public. Funcția alege o variantă la întâmplare și are o rezervă din calcule, până se încarcă fișierele.
 
@@ -69,7 +69,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 - Totul se înțelege fără citit. O singură cerință odată, cel mult 8 cuvinte.
 - Alegerea pornește direct urmarea, fără buton de play. „Runda următoare” e mereu săgeata `MAI_DEPARTE` (`js/desen.js`).
-- Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128.
+- Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128; în bara joasă de la `drum`, 158 × 112.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3 și 5, cu 4–5 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
 - Online nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
@@ -89,9 +89,11 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **O mașină din lateral, pe pantă, se așază cu `peDrum()`**, iar roțile se rotesc cu `rulat()` (`js/roata.js`): socotită doar pe orizontală, roata intră în rampă și se învârte prea puțin.
 - **Vehiculele văzute de sus trec prin `asazaVehiculul()`** (`js/atelier.js`): roțile rulează după drum. Când se schimbă doar privirea, podeaua se mișcă odată cu vehiculul; saltul e `salta()`, prin mărime, nu în lateral. La `drum`, ambele osii stau pe drum (`peAxe`, `js/trasee.js`).
 - **Trenul trece la fiecare barieră întâlnită** (`treceri`, `js/trasee.js`), și pe un drum înfundat: o hartă poate traversa calea ferată de două ori.
-- **O hartă la `drum` se micșorează cu tot grupul** (`cam.k`): degetul și mâna trec prin `peEcran`, iar zonele de atins se împart la `kz`, ca să rămână mari. Copacii și bălțile iau doar căsuța lor.
-- **Hărțile cu peste 6 rânduri au cameră** (`vedere`, `js/scene/drum.js`): merge singură după capătul drumului sau după vehicul; degetul o poate trage, iar următoarea bucată o aduce înapoi. Când pisica sau casa nu se vede, un semn la margine arată spre ea; atins, arată toată harta.
-- **`cale()` caută cu graf, nu încercând toate drumurile** (`js/trasee.js`): pe 20 × 10 căsuțe ar îngheța jocul. Întoarce null când drumul s-a închis singur. Testele cer hărți tot mai mari, drumuri tot mai lungi și cel puțin două variante.
+- **La `drum`, harta întreagă stă mereu pe ecran**, fără cameră și fără zoom: cel mult 16 × 9 căsuțe, ca o căsuță să aibă cel puțin 68 px (test). Degetul și mâna trec prin `peMasa` și `peEcran`, iar zonele de atins se împart la `k`.
+- **Drumul poate trece peste el însuși**, cu un pod, doar peste o bucată dreaptă. Podul are și o copie în `#deasupra`, vizibilă până trece ultimul vagon pe sub el.
+- **La `drum`, obstacolele se aleg la întâmplare la fiecare plecare** (`loculObstacolelor`); lucrurile de cules nu sunt obligatorii, doar pisica. Dacă a rămas ceva pe hartă, „încă o dată” redeschide drumul de unde se mai poate ajunge la el.
+- **Butoanele strânse:** o scenă cu `bara: true` le ține într-un singur buton, în stânga jos (`strangeButoanele`, `js/joc.js`); bara de jos trebuie să le lase loc până la x = 460. Tot acolo, balonul cu cerința vine o singură dată de fiecare fel (`voce.spune(id, true, false)`), apoi doar de la difuzor.
+- **`cale()` caută cu graf, nu încercând toate drumurile** (`js/trasee.js`): pe 20 × 10 căsuțe ar îngheța jocul. Întoarce null când drumul s-a închis singur. Drumul căutat nu trece peste el însuși, doar peste ce e deja pus. Testele cer hărți tot mai mari, drumuri tot mai lungi și cel puțin două variante.
 - **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.
 - **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.
 - **Oprește doar animațiile de poziție** (`killTweensOf(el, 'x,y,scale')`), altfel piesa rămâne semitransparentă.
