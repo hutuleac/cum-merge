@@ -11,6 +11,7 @@ const FELURI = [
   ['#2f9e58', '#8d5a3a', '#1f1a18', 'cret'], ['#f0a92e', '#f3c9a5', '#c9762c', 'coada'], ['#3a5a68', '#f0c39b', '#3d3029', 'palarie'],
   ['#ef7fae', '#c98a5c', '#3a2a22', 'coc'], ['#1f9aa5', '#f3d3b8', '#e2b04a', 'scurt'], ['#c4643c', '#d9a273', '#4a3427', 'cret'],
   ['#6d8f2f', '#8d5a3a', '#1f1a18', 'coada'], ['#5560c4', '#f0c39b', '#b5532a', 'palarie'],
+  ['#d9dfe2', '#c98a5c', '#4a3427', 'scurt'],
 ];
 export const CATI = FELURI.length;
 
@@ -40,6 +41,9 @@ export function om(i) {
 
 export const COVRIG = '<circle fill="none" stroke="#7d4518" stroke-width="17" r="13"/><circle fill="none" stroke="#d08a3c" stroke-width="11" r="13"/><path stroke="#fff3d6" stroke-width="3.5" stroke-linecap="round" d="M-3 -14L1 -13M10 -8L12 -5M13 5L11 8M1 13L-3 14M-11 8L-13 4M-13 -5L-10 -8"/>';
 
+// Uitat pe scaun de cine a coborât.
+export const GHIOZDAN = `<path fill="none" ${LINIE} d="M-9 -20Q-9 -31 0 -31Q9 -31 9 -20"/><rect fill="#ffb81c" ${LINIE} x="-23" y="-22" width="46" height="46" rx="13"/><rect fill="#e2402f" ${LINIE} x="-15" y="0" width="30" height="18" rx="6"/><path ${LINIE} d="M-23 -8H23"/>`;
+
 const [ROSU, INCHIS] = ['#d63b30', '#a32920'];
 export const USA = { x: 822, y: 326 }; // capul celui care trece prin ușă
 export const VOLAN = { x: 936, y: 350 };
@@ -65,12 +69,12 @@ export const RAZA_ROTII = ROATA;
 export const geamAburit = (l) => `<g transform="translate(${l.x} ${l.y})"><rect fill="#e9f1f4" ${LINIE} x="-56" y="-46" width="112" height="116" rx="12"/><path fill="none" stroke="#c3d5dd" stroke-width="5" stroke-linecap="round" d="M-36 -30V8M-14 -34V-14M10 -30V26M34 -34V-4M-28 28V52M26 30V54"/></g>`;
 
 export const ORAS = `
-  <rect fill="#bfe3f5" x="-2000" y="-1500" width="5200" height="2000"/>
-  ${[[-560, 250, '#e8c9a0'], [-250, 330, '#c9d7dd'], [60, 270, '#efb8a0'], [370, 360, '#d8cfe6'], [690, 290, '#e8d79a'], [1010, 340, '#bcd6c4'], [1330, 260, '#e8c9a0']].map(([x, h, c]) => `<path fill="${c}" d="M${x} 480V${480 - h}H${x + 270}V480Z"/><g fill="#fff" opacity=".6">${[0, 1, 2].map((k) => `<rect x="${x + 30 + k * 80}" y="${510 - h}" width="46" height="54" rx="5"/>`).join('')}</g>`).join('')}
-  <rect fill="#a9b7a0" x="-2000" y="452" width="5200" height="30"/>
-  <rect class="drum" x="-2000" y="476" width="5200" height="70"/>
-  <rect fill="#d9d3c5" x="-2000" y="544" width="5200" height="2000"/><rect fill="#b3ab99" x="-2000" y="544" width="5200" height="12"/>
-  <path stroke="#c6bfae" stroke-width="4" d="M-2000 640H3200${Array.from({ length: 28 }, (_, i) => `M${-1000 + i * 150} 556V1400`).join('')}"/>`;
+  <rect fill="#bfe3f5" x="-2000" y="-1500" width="7000" height="2000"/>
+  ${Array.from({ length: 13 }, (_, i) => [-560 + i * 315, ...[[250, '#e8c9a0'], [330, '#c9d7dd'], [270, '#efb8a0'], [360, '#d8cfe6'], [290, '#e8d79a'], [340, '#bcd6c4']][i % 6]]).map(([x, h, c]) => `<path fill="${c}" d="M${x} 480V${480 - h}H${x + 270}V480Z"/><g fill="#fff" opacity=".6">${[0, 1, 2].map((k) => `<rect x="${x + 30 + k * 80}" y="${510 - h}" width="46" height="54" rx="5"/>`).join('')}</g>`).join('')}
+  <rect fill="#a9b7a0" x="-2000" y="452" width="7000" height="30"/>
+  <rect class="drum" x="-2000" y="476" width="7000" height="70"/>
+  <rect fill="#d9d3c5" x="-2000" y="544" width="7000" height="2000"/><rect fill="#b3ab99" x="-2000" y="544" width="7000" height="12"/>
+  <path stroke="#c6bfae" stroke-width="4" d="M-2000 640H5000${Array.from({ length: 40 }, (_, i) => `M${-1000 + i * 150} 556V1400`).join('')}"/>`;
 
 // Pictograma autobuzului: pe stâlpul stației, pe cardul de acasă și în cerințe. `oameni`: capete la geamuri.
 export const autobuzMic = (oameni = 0) => `<rect fill="${ROSU}" ${LINIE} x="-74" y="-44" width="148" height="80" rx="13"/>${[0, 1, 2, 3].map((i) => `<rect fill="#cfe6f5" ${LINIE} x="${-64 + i * 33}" y="-33" width="28" height="34" rx="5"/>${i < oameni ? `<g fill="${FELURI[i][0]}"><path d="M${-61 + i * 33} -1Q${-50 + i * 33} -17 ${-39 + i * 33} -1Z"/><circle fill="${FELURI[i][1]}" cx="${-50 + i * 33}" cy="-18" r="8"/></g>` : ''}`).join('')}${[-42, 42].map((x) => `<circle fill="#2f3437" stroke="#23404a" stroke-width="4" cx="${x}" cy="38" r="15"/><circle fill="#cfd6d8" cx="${x}" cy="38" r="6"/>`).join('')}`;

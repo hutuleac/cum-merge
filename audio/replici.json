@@ -366,6 +366,11 @@
   "statia-sterge": "Șterge geamurile și vezi câți sunt!",
   "statia-putini": "N-au ajuns! Hai să numărăm!",
   "statia-multi": "Au rămas covrigi! Îi mănâncă șoferul!",
+  "statia-urcat": "Erau cinci, acum sunt opt. Câți au urcat?",
+  "statia-coborat": "Erau nouă, acum sunt șase. Câți au coborât?",
+  "statia-uitate": "Au mai rămas ghiozdane! Hai să numărăm!",
+  "statia-prea-multe": "Nu mai sunt ghiozdane! Dă covrigul lui!",
+  "statia-inapoi": "Au toți ghiozdanele înapoi! Plecăm!",
   "statia-gata": "Fiecare are covrig! Plecăm!",
   "ajutor-statia": "Coboară, urcă, apoi numără oamenii!",
   "ajutor-scade": "Scoate roțile stricate, apoi numără ce rămâne!"
