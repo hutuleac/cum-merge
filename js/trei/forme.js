@@ -1,7 +1,7 @@
 // „Din plat în 3D”: jocul. Copilul trage, pliază sau învârte o formă plată, iar ea devine un lucru cunoscut.
-import { creeazaLumea, rotunjit } from './lume.js';
-import { M } from './unelte.js';
-import { faCorp, PODOABE } from './forme-corpuri.js';
+import { creeazaLumea } from './lume.js';
+import { M, rotunjit } from './unelte.js';
+import { faCorp, planseta, PODOABE } from './forme-corpuri.js';
 import { RUNDE, TRASE, inainteaza } from '../forme.js';
 import { punctSvg } from '../atinge.js';
 import { amesteca } from '../logica.js';
@@ -10,14 +10,15 @@ import { ascundeMana, arataMana, arataRotire } from '../mana.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 import * as sunet from '../sunet.js';
 
-const DEPARTE = 8.8, PRAG = 0.985;
+const DEPARTE = { trage: 8.8, pliaza: 10.6, invarte: 8.8, ghiceste: 8.8 }, PRAG = 0.985;
 // Înclinarea camerei: forma plată se vede de sus, corpul mai din lateral.
-const VEDERE = { trage: [1.05, 0.44], pliaza: [1.05, 0.5], invarte: [0.26, 0.42], ghiceste: [0.5, 0.5] };
+const VEDERE = { trage: [1.05, 0.44], pliaza: [1.05, 0.5], invarte: [0.34, 0.46], ghiceste: [0.5, 0.5] };
 const note = (t) => sunet.ton(330 * 2 ** (Math.round(t * 8) / 8));
 
 export function porneste(svg, panza, { voce, gata, runda }) {
   const cer = RUNDE[runda], L = creeazaLumea(svg, panza, { podeaGoala: false }), { T, scena, ochi, tinta } = L;
-  scena.add(rotunjit(13, 0.3, 8, 0.12, M.tava, [0, -0.15, -0.4]));
+  scena.add(rotunjit(13, 0.3, 8, 0.12, M.tava, [0, -0.25, -0.4]), planseta());
+  scena.environmentIntensity = 0.45;
   let stare = 'asteapta', gest = null, vedere = VEDERE[cer.fel][0], spre = vedere;
   const priveste = (t) => { const [a, b] = VEDERE[cer.fel]; spre = a + (b - a) * t; };
   const cere = (id) => { stare = 'lucru'; voce.spune(id); indiciu.asteapta(); };
@@ -31,8 +32,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       .to(c.o.rotation, { y: obiect === 'cort' ? -0.55 : 0.55, duration: 0.6, ease: 'sine.inOut' }, '<');
     if (obiect === 'cort') tl.add(culca(c, 0.6));
     p.visible = false;
-    c.o.children[0].parent.add(p);
-    if (c.interior) c.interior.add(p);
+    c.interior.add(p);
     tl.call(() => { p.visible = true; sunet.pistol(); }, null, '+=0.15');
     if (obiect === 'casa') tl.fromTo(p.scale, { y: 0.01 }, { y: 1, duration: 0.7, ease: 'power2.out' }).to(c.o.position, { y: y + 1, duration: 0.7, ease: 'power2.out' }, '<');
     else tl.fromTo(p.scale, { x: 0.3, y: 0.3, z: 0.3 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(1.6)' });
@@ -52,7 +52,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     scena.add(o);
     return { ...c, interior: c.o, o };
   }
-  const sare = (c) => { sunet.boing(); return gsap.to(c.o.position, { y: `+=${0.4}`, duration: 0.24, yoyo: true, repeat: 3, ease: 'power2.out' }); };
+  const sare = (c) => { sunet.boing(); return gsap.to(c.o.position, { y: '+=0.4', duration: 0.24, yoyo: true, repeat: 3, ease: 'power2.out' }); };
   function sfarsit(c) {
     sta();
     priveste(1);
@@ -131,7 +131,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       model.pune(1);
       model.interior.add(PODOABE[q.obiect]());
       model.o.rotation.y = 0.5;
-      lista = amesteca(q.variante).map((forma, k) => ({ forma, ...corpul(q.fel, forma, (k - 1) * 2.25, 1.35, 0.62) }));
+      lista = amesteca(q.variante).map((forma, k) => ({ forma, ...corpul(q.fel, forma, (k - 1) * 1.95, 0.95, 0.56) }));
       for (const c of [model, ...lista]) gsap.from(c.o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, ease: 'back.out(1.5)' });
       sunet.poc();
       cere('forme-ghiceste');
@@ -167,7 +167,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   }
 
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => joc.arata() });
-  const aseaza = () => { ochi.position.set(0, 0.75 + DEPARTE * Math.sin(vedere), DEPARTE * Math.cos(vedere)); tinta.set(0, 0.75, 0); };
+  const aseaza = () => { ochi.position.set(0, 0.75 + DEPARTE[cer.fel] * Math.sin(vedere), DEPARTE[cer.fel] * Math.cos(vedere)); tinta.set(0, 0.75, 0); };
   aseaza();
   const joc = cer.fel === 'pliaza' ? pliat() : cer.fel === 'ghiceste' ? ghicit() : continuu();
 

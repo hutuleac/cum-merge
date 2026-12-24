@@ -383,6 +383,13 @@
   "statia-prea-multe": "Nu mai sunt ghiozdane! Dă covrigul lui!",
   "statia-inapoi": "Au toți ghiozdanele înapoi! Plecăm!",
   "statia-gata": "Fiecare are covrig! Plecăm!",
+  "forme-trage": "Trage forma în sus!",
+  "forme-pliaza": "Ridică fețele, una câte una!",
+  "forme-invarte": "Învârte forma, roată completă!",
+  "forme-ghiceste": "Din ce formă iese?",
+  "forme-altceva": "Din asta iese altceva! Mai încercăm?",
+  "forme-gata": "Era plată, acum e un lucru adevărat!",
+  "ajutor-forme": "Trage, pliază sau învârte forma!",
   "ajutor-statia": "Coboară, urcă, apoi numără oamenii!",
   "ajutor-scade": "Scoate roțile stricate, apoi numără ce rămâne!"
 }

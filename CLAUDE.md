@@ -38,6 +38,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/statie.js`, `js/scene/statia.js`, `js/desen-statie.js` | jocul „Stația de autobuz”: rundele (`erau`, `statii`, `aburit`, `invers`), locurile și covrigii (fără DOM, testat); scena; oamenii (`om(i)`, capul în 0,0) și autobuzul, desenate la locul din stație, deci oprit are deplasarea 0. Cine e în scaun are clasa `asezat` și se vede doar bustul; nimic din coafură nu trece de y = −46, altfel iese de sub abur și trădează răspunsul |
 | `js/convoi.js`, `js/scene/convoi.js`, `js/desen-convoi.js` | „Continuă șirul”: rundele (`grup`, `n`, `lipsa`, `tava`; testul cere un singur răspuns bun), scena, vehiculele din lateral cu botul spre stânga (`convoiul('fel:culoare')`). Un singur loc gol e la rând odată. O notă pe fel de vehicul: `sunet.ton` |
 | `js/liber.js`, `js/scene/liber.js` | „Traseul meu”: rețeaua desenată cu degetul (brațele fiecărei căsuțe), mersul mașinilor și al trenului prin ea (fără DOM, testat); scena |
+| `js/forme.js`, `js/scene/forme.js`, `js/trei/forme.js`, `js/trei/forme-corpuri.js` | „Din plat în 3D”: formele, pliatul și rundele (fără DOM, testat); scena; jocul (`trage`, `pliaza`, `invarte`, `ghiceste`); corpurile (`o`, `pune(t)` de la plat la gata) și `PODOABE`, ce devin la sfârșit. La `ghiceste`, nicio altă variantă nu are voie să dea obiectul (un dreptunghi învârtit face și el un cilindru) |
 | `js/trei/foc.js` | casa care arde și jetul de apă de la drumul cu focul („Curse”, runda 8) |
 | `js/trei/garaj.js` | garajul din runda 8 de la „Curse”: paginile cu cel mult trei mașini, săgețile, tava cu cele două alese |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
@@ -100,6 +101,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 ## Capcane găsite
 
+- **O roată cu formă neregulată** se scrie în `FORME` prin `colturi` (`js/roata.js`): colțurile în jurul mijlocului de greutate, y în jos, cel mult 86 px de ax. La rundele cu `salt`, cea bună sare de peste 1,3 ori mai tare decât celelalte.
 - **Mașina din lateral e una singură** (`MASINA`, `js/scene/roti.js`), iar cea de sus la fel (`caroserieMasina`, `js/desen-sus.js`): orice schimbare se vede în toate jocurile 2D. E un 911 Targa, cu motorul în spate: lupa și aburul din `defect` pornesc de acolo. Fără `url(#…)` în desen: copiile pierd id-urile.
 - **O mașină din lateral, pe pantă, se așază cu `peDrum()`**, iar roțile se rotesc cu `rulat()` (`js/roata.js`): socotită doar pe orizontală, roata intră în rampă și se învârte prea puțin.
 - **Vehiculele văzute de sus trec prin `asazaVehiculul()`** (`js/atelier.js`): roțile rulează după drum. Când se schimbă doar privirea, podeaua se mișcă odată cu vehiculul; saltul e `salta()`, prin mărime, nu în lateral. La `drum`, ambele osii stau pe drum (`peAxe`, `js/trasee.js`).
@@ -156,6 +158,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Vârful casei trebuie să stea sub balonul cu cerința (y > 120), altfel acoperă locul piesei.
 - La `bloc`, macaraua urmărește singură piesa plecată de pe jos (`banc({ macara })`); `p.sus` spune cât e de la originea piesei până la cârlig. Peretele nevăzut al tragerii (`perete`) stă în spatele țintei: între cameră și țintă, piesa nu mai ajunge la ea.
 - La `bloc`, etajele care se aleg sunt din două în două (`TINTE`): unul singur ar fi prea îngust pentru deget. Cu un singur loc rămas, `banc` trimite piesa atinsă cu locul null.
+- Liniile (`LineSegments`) prind raza de atingere de la un metru: fără `raycast` gol, se alege altă piesă.
 - Pe un obiect three.js nu pune `id`: e doar de citit și scena nu mai pornește. Folosește alt nume (`fel`, `camera`).
 - Piesele mici din casă trec prin `faraUmbra()`, iar vata și plasa se desenează doar când casa se desface (`straturi(true)`): altfel desenările pe cadru cresc mult.
 - Culoarea aleasă la vopsit se ține în `localStorage` și se vede la mutare.

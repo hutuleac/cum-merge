@@ -65,7 +65,16 @@ const URCA = `${la(-140, -20, 0.6, om(4), 'balon-pleaca')}${sageata(-80)}${la(90
 // Șirul din desen e altul decât cele din runde, ca să nu spună răspunsul.
 const mic = (v, i) => la(-178 + i * 89, 34, 0.8, convoiul(v)), [T1, T2] = ['masina:#8a5bb0', 'tractor:#ef8a2c'], lipsa = (i) => golul(-178 + i * 89, 4, 76, 70);
 
+// Formele plate și ce se face cu ele. Ghicitul arată alt corp (cubul) decât cele din runde.
+const PLATA = '<path fill="#f0a02c" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M-46 10L10 -6L52 10L-4 28Z"/>', CUB = '<path fill="#f0a02c" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M-46 -18L6 -36L48 -20V28L-4 46L-46 28Z"/><path fill="none" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M-46 -18L-4 -2L48 -20M-4 -2V46"/>';
+const FETE = '<path fill="#e2402f" stroke="#23404a" stroke-width="4" d="M-18 -18H18V18H-18Z"/>';
+const plat = (d) => `<path fill="#8a5bb0" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="${d}"/>`;
+
 export const CERINTE = {
+  'forme-trage': `${la(-90, 14, 1.1, PLATA)}${deget(-84, 10)}${b.susJos(10, true)}${la(110, 0, 1, CUB)}`,
+  'forme-pliaza': `${[[0, 0], [-36, 0], [36, 0], [0, -36], [0, 36]].map(([x, y]) => la(-90 + x, y, 1, FETE)).join('')}${deget(-46, 6)}${sageata(10)}${la(120, 0, 1, CUB.replace('#f0a02c', '#e2402f'))}`,
+  'forme-invarte': `<path stroke="#5d666a" stroke-width="7" stroke-linecap="round" d="M0 -54V54"/><path fill="#2f7fe0" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M0 -36H34V36H0Z"/>${b.invarte(58)}${deget(50, 10)}`,
+  'forme-ghiceste': `${trei([plat('M-34 -34H34V34H-34Z'), plat('M0 -38L38 30H-38Z'), plat('M36 0A36 36 0 1 1 -36 0A36 36 0 1 1 36 0Z')], -186, 74, 0.8)}${sageata(34)}${la(140, -2, 1, CUB)}`,
   'convoi-cere': `${mic(T1, 0)}${mic(T2, 1)}${mic(T1, 2)}${mic(T2, 3)}${lipsa(4)}`,
   'convoi-mijloc': `${mic(T1, 0)}${mic(T2, 1)}${lipsa(2)}${mic(T2, 3)}${mic(T1, 4)}`,
   'convoi-multe': `${mic(T1, 0)}${mic(T2, 1)}${mic(T1, 2)}${lipsa(3)}${lipsa(4)}`,

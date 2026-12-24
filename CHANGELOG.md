@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Din plat în 3D: joc nou
+- Nouă runde în care o formă plată devine un corp. Trasă în sus: pătratul face o ladă, cercul un butoi, dreptunghiul un container, triunghiul un cort. Pliată: crucea face un cadou, steaua un acoperiș de casă. Învârtită: triunghiul face un con, semicercul o minge. La ultima se ghicește din ce formă iese un obiect
+- Ecranul de acasă: câte șapte jocuri pe rând, cu carduri puțin mai mici, ca să încapă al 19-lea
+
 ### Ce roți punem?: forme noi
 - Patru runde noi (9–12), cu roți în formă de romb, trapez, dreptunghi, paralelogram și pentagon. Fiecare se rostogolește în felul ei
 
