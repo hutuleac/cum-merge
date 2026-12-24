@@ -55,7 +55,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
 | `js/cerinte.js`, `js/cerinte-bucati.js` | cerința ca desen, în balonul de sus; id-uri ca replicile, apare singură la `voce.spune(id)`; bucățile din care se compun |
 | `js/replici.js` | vocea dată jocurilor: cerința se aude și se vede, reacția doar se aude |
-| `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec și claxoane la sfârșitul rundei (`rundaGata`); baloanele și artificiile vin rar, la întâmplare (`eBonus`) |
+| `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec și claxoane la sfârșitul rundei (`rundaGata`); artificiile vin rar, doar după ultima rundă a unui joc (`eBonus`) |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
 | `modele/` | cele trei mașini (GLB, CC BY 4.0) utilajele și mobila (CC0), cu autorii în `SURSE.md` |
@@ -83,7 +83,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată; la ultima, duce la buline.
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
-- Reușita se sărbătorește în clipa ei, din scenă, nu din `gata()`: acolo vehiculul a plecat. `rundaGata(svg, gata)` lasă o atingere să treacă mai departe, după o secundă; unde există săgeată, se cheamă fără `gata`. Ea pune și `sunet.bravo()`. Fără confetti; baloanele și artificiile rămân un bonus rar: la fiecare rundă au obosit.
+- Reușita se sărbătorește în clipa ei, din scenă, nu din `gata()`: acolo vehiculul a plecat. `rundaGata(svg, gata)` lasă o atingere să treacă mai departe, după o secundă; unde există săgeată, se cheamă fără `gata`. Ea pune și `sunet.bravo()`. La finalul unei runde nu apare nimic peste joc: fără confetti, fără baloane. Artificiile vin rar, doar după ultima rundă a unui joc.
 - Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.
 - Mecanismele sunt adevărate: rostogolirea se calculează, iar osiile sunt ca la vehiculele reale.
 
