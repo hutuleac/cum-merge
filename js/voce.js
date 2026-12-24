@@ -3,7 +3,9 @@ import { eAcasa } from './logica.js';
 
 // Vocea generată rămâne pe calculatorul de lucru până la clarificarea licenței;
 // se aude acolo și pe o tabletă din aceeași rețea. Online, fișierele nu există, așa că nu le cerem.
-export const ARE_VOCE = eAcasa(location.hostname);
+// Oprită din 24 decembrie 2026: suna prea robotic. Pentru altă voce: fișiere noi în audio/ și `true` aici.
+const PORNITA = false;
+export const ARE_VOCE = PORNITA && eAcasa(location.hostname);
 
 const fisiere = new Map();
 let acum = null, ultima = null, cerere = 0;

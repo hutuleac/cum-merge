@@ -1,8 +1,8 @@
 # Cum merge?
 
-Joc ghidat de voce despre mașini și camioane, pentru copii care încă nu citesc. Copilul pune roți, numără și vede ce se întâmplă. În lucru.
+Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care încă nu citesc. Copilul pune roți, numără și vede ce se întâmplă. În lucru.
 
-**Joacă:** https://hutuleac.github.io/cum-merge/ (deocamdată cu sunete, fără voce)
+**Joacă:** https://hutuleac.github.io/cum-merge/ (cu sunete, fără voce)
 
 ## Scenele
 
@@ -39,12 +39,12 @@ Jocul are nevoie de internet la pornire și e făcut pentru ecran orizontal. În
 ```
 python3 -m http.server 8123   # apoi http://127.0.0.1:8123/
 node --test                   # teste
-python3 tools/voce.py         # vocea, doar pe Mac, cu vocea Ioana instalată
+python3 tools/voce.py         # vocea, oprită acum; doar pe Mac, cu vocea Ioana instalată
 ```
 
 - `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse` sau `casa` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
-- Fișierele cu voce rămân locale până la clarificarea licenței, deci vocea se aude doar pe `localhost` și pe o tabletă din aceeași rețea Wi-Fi, cu `python3 tools/tableta.py`.
+- Vocea e oprită (`PORNITA` în `js/voce.js`). Fișierele ei rămân locale până la clarificarea licenței. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 
 Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md).
 

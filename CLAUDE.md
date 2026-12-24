@@ -9,8 +9,8 @@ Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte
 - Probele automate din browser rulează fără voce și cu volumul la 10% (`localStorage['cum-merge-sunet'] = '0.1'`).
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
-- Voce, pe Mac: `python3 tools/voce.py`, după orice schimbare în `audio/replici.json`
-- Joc cu voce pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
+- **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi.
+- Joc pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
 - `?scena=<id>&runda=3` pornește direct o rundă; `?proba` arată butonul de pas › (pe localhost apar mereu)
 - Publicare: push pe `main`, apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
 
@@ -72,7 +72,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128; în bara joasă de la `drum`, 158 × 112.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3 și 5, cu 4–5 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
-- Online nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
+- Nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
 - După 6 secunde repetă vocea, după 12 arată mâna; în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
