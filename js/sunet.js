@@ -177,6 +177,10 @@ function susur() {
 const BUCLE = {
   motor: { surse: [['sawtooth', 48, 130], ['sawtooth', 73, 197]], filtru: 'lowpass', taie: 750, volum: 0.09 },
   electric: { surse: [['sine', 180, 720], ['triangle', 362, 1452]], filtru: 'lowpass', taie: 2600, volum: 0.05 },
+  // Demarorul: un motoraș electric care se îngreunează la fiecare compresie. Turbina: un fluierat subțire, plus aerul tras prin filtru.
+  demaror: { surse: [['sawtooth', 70, 150], ['square', 210, 450]], filtru: 'lowpass', taie: 900, volum: 0.11 },
+  turbina: { surse: [['sine', 1500, 6800], ['sine', 1512, 6850]], filtru: 'lowpass', taie: 9000, volum: 0.014 },
+  aspira: { filtru: 'bandpass', taie: 900, volum: 0.16 },
   rulare: { filtru: 'lowpass', taie: 420, volum: 0.3 },
   apa: { filtru: 'bandpass', taie: 1100, volum: 0.3 },
 };

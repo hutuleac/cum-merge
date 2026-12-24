@@ -11,7 +11,7 @@ from pathlib import Path
 RADACINA = Path(__file__).resolve().parent.parent
 PORT = 8124
 FISIERE = {RADACINA / f for f in ("index.html", "stil.css", "manifest.webmanifest")}
-DOSARE = [RADACINA / d for d in ("js", "lib", "audio", "sunete", "icons", "modele")]
+DOSARE = [RADACINA / d for d in ("js", "lib", "audio", "sunete", "icons", "modele", "texturi")]
 
 
 class Joc(SimpleHTTPRequestHandler):

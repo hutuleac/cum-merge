@@ -5,24 +5,35 @@ const NEVAZUT = new T.Matrix4().makeScale(0, 0, 0), SUS = new T.Vector3(0, 1, 0)
 const intamplare = (k) => (Math.random() - 0.5) * k;
 
 // Praful: puncte moi, care cresc și se sting.
-function creeazaPraful(scena, cate = 160) {
+// `fum`: rotocoale neregulate, ca fumul din țeavă, în loc de puncte netede.
+export function creeazaPraful(scena, cate = 160, { fum = false } = {}) {
   const g = new T.BufferGeometry(), loc = new Float32Array(cate * 3), cul = new Float32Array(cate * 4), mar = new Float32Array(cate), lista = Array.from({ length: cate }, () => ({ t: 1, d: 1, v: new T.Vector3(), a: 0, m: 0 })), c = new T.Color();
   g.setAttribute('position', new T.BufferAttribute(loc, 3)); g.setAttribute('cul', new T.BufferAttribute(cul, 4)); g.setAttribute('mar', new T.BufferAttribute(mar, 1));
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 800 } },
-    vertexShader: 'attribute vec4 cul; attribute float mar; uniform float h; varying vec4 vC; void main(){ vC = cul; vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = mar * h * projectionMatrix[1][1] / -p.z; }',
-    fragmentShader: 'varying vec4 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vC.rgb, vC.a * pow(max(0., 1. - d), 1.4)); \n#include <colorspace_fragment>\n}' });
+    vertexShader: 'attribute vec4 cul; attribute float mar; uniform float h; varying vec4 vC; varying float vS; void main(){ vS = float(gl_VertexID) * 7.31; vC = cul; vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = mar * h * projectionMatrix[1][1] / -p.z; }',
+    fragmentShader: `${fum ? '#define FUM' : ''}
+varying vec4 vC; varying float vS;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float nor(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
+void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vC.rgb, vC.a * pow(max(0., 1. - d), 1.4));
+#ifdef FUM
+vec2 q = gl_PointCoord * 3.2 + vS; float z = nor(q) * .62 + nor(q * 2.3) * .38; gl_FragColor = vec4(vC.rgb * (.62 + .6 * z), vC.a * smoothstep(1., .25, d) * smoothstep(.22, .72, z));
+#endif
+#include <colorspace_fragment>
+}` });
   // `Points` nu cere alt material decât cel de mai sus.
   const o = new T.Points(g, m);
   o.frustumCulled = false; o.renderOrder = 3;
   scena.add(o);
   let rand = 0, vii = 0;
   return {
-    pune(de, { cat = 10, raza = 0.6, marime = 0.9, culoare = '#a88968', tare = 0.5, sus = 0.7, durata = 1, iute = 1 } = {}) {
+    pune(de, { cat = 10, raza = 0.6, marime = 0.9, culoare = '#a88968', tare = 0.5, sus = 0.7, durata = 1, iute = 1, spre = null } = {}) {
       c.set(culoare);
       for (let i = 0; i < cat; i++) {
         const k = rand++ % cate, p = lista[k], u = Math.random() * 6.28, d = Math.sqrt(Math.random()) * raza;
         p.t = 0; p.d = durata * (0.7 + Math.random() * 0.6); p.a = tare; p.m = marime * (0.6 + Math.random() * 0.7);
         p.v.set(Math.cos(u) * iute, sus * (0.4 + Math.random()), Math.sin(u) * iute);
+        if (spre) p.v.add(spre); // suflat într-o parte, ca fumul din țeavă
         loc.set([de.x + Math.cos(u) * d, de.y + Math.random() * 0.12, de.z + Math.sin(u) * d], k * 3);
         cul.set([c.r, c.g, c.b, 0], k * 4);
       }
@@ -35,11 +46,11 @@ function creeazaPraful(scena, cate = 160) {
       lista.forEach((p, k) => {
         if (p.t >= 1) { cul[k * 4 + 3] = 0; return; }
         p.t = Math.min(1, p.t + s / p.d);
-        const f = Math.exp(-3 * s);
+        const f = Math.exp((fum ? -1.1 : -3) * s);
         p.v.multiplyScalar(f);
         for (let i = 0; i < 3; i++) loc[k * 3 + i] += p.v.getComponent(i) * s;
-        mar[k] = p.m * (0.35 + 0.65 * Math.sqrt(p.t));
-        cul[k * 4 + 3] = p.a * Math.min(1, p.t * 8) * (1 - p.t);
+        mar[k] = p.m * (fum ? 0.22 + 0.95 * p.t : 0.35 + 0.65 * Math.sqrt(p.t));
+        cul[k * 4 + 3] = p.a * Math.min(1, p.t * (fum ? 40 : 8)) * (1 - p.t);
       });
       for (const a of ['position', 'cul', 'mar']) g.attributes[a].needsUpdate = true;
     },

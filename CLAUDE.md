@@ -6,6 +6,7 @@ Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte
 
 ## Comenzi
 
+- Probele automate din browser rulează fără voce și cu volumul la 10% (`localStorage['cum-merge-sunet'] = '0.1'`).
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
 - Voce, pe Mac: `python3 tools/voce.py`, după orice schimbare în `audio/replici.json`
@@ -40,7 +41,10 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |
 | `js/dinamica.js` | cum se mișcă lucrurile grele: `apropie` (pornește și se oprește lin), `arc` (se leagănă); fără DOM, testat |
 | `js/runde.js` | bulinele cu rundele unui joc |
-| `js/motor-cilindri.js`, `js/motor-deal.js` | rundele 4–6 din `motor` |
+| `js/scene/motor.js` | „Cum merge motorul?”: alege între rundele 3D (1–2) și cele desenate (3–8) |
+| `js/turatie.js` | motorul turbo: demaror, ralanti, pedală, limitator, turbină, came; fără DOM, testat |
+| `js/trei/motor.js`, `js/trei/motor-piese.js` | rundele 3D: jocul, sunetul, camera; motorul secționat, bordul cu START, turometru și pedală |
+| `js/motor-desen.js`, `js/motor-cilindri.js`, `js/motor-deal.js` | rundele desenate din `motor` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
 | `js/reparatii.js` | cele patru reparații făcute cu mâna din `defect` |
@@ -50,7 +54,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
 | `modele/` | cele trei mașini (GLB, CC BY 4.0) utilajele și mobila (CC0), cu autorii în `SURSE.md` |
-| `texturi/` | patru texturi CC0 cenușii, doar pentru detaliu, cu sursele în `SURSE.md` |
+| `texturi/` | patru texturi CC0 cenușii, doar pentru detaliu, și `atelier.hdr`, lumina de la motor, cu sursele în `SURSE.md` |
 | `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
 
 O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima arată bulinele jucate, care sar; de acolo copilul alege. O scenă nu pornește singură altă rundă.
@@ -99,6 +103,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 - `lib/three.min.js` e three.js 0.188.0 (MIT), redus la ce folosim. Ca să adaugi o clasă, exporteaz-o dintr-un fișier mic (împreună cu toate cele de acum, plus `RoundedBoxGeometry`, `mergeGeometries`, `GLTFLoader` și `MeshoptDecoder` din `three/addons`) și refă pachetul: `npx esbuild intrare.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.min.js`.
 - Se încarcă abia când e ales jocul. Scena din `js/scene/` nu importă three.js direct: testele o deschid în Node.
+- La `motor`, arborele se învârte pe ecran prin `peEcran()`, mai încet decât turația: altfel pare că stă sau merge înapoi. Sunetul, fumul și turbina folosesc turația adevărată.
+- Cama se schimbă doar cu testul „supapele nu ating niciodată pistonul”. Tăietura motorului e la z = 0; nu folosi plane de tăiere, lasă piesele goale pe dinăuntru.
+- `creeazaLumea({ atelier })` luminează cu o fotografie HDR; fără el, jocurile păstrează încăperea calculată.
 - `creeazaLumea` primește `departe`, `umbre`, `cer`; la scene mari, `lumineaza(x)` mută umbrele după acțiune.
 - O cursă nouă e o linie în `RUNDE` sau `DRUMURI` (`js/curse.js`). Testele cer: sosiri care se deosebesc cu ochiul și câștigătoare diferite.
 - La curse, camera se mișcă odată cu prima mașină și doar își netezește poziția față de ea; netezită față de pistă, rămâne în urmă și taie mașina.
