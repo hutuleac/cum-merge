@@ -26,7 +26,12 @@ const SCENE = [roti, cate, scade, remorca, perechi, ridica, rampa, drum, defect,
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
-const PROBA = cereri.has('proba') || ['localhost', '127.0.0.1'].includes(location.hostname);
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const PROBA = cereri.has('proba') || LOCAL;
+// Fără internet (sw.js). Pe laptop doar cu ?offline; prin tableta.py (http) browserul nu îl are.
+if ('serviceWorker' in navigator && (!LOCAL || cereri.has('offline'))) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }));
+}
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
 const replici = cuDesene(voce, (id) => arataCerinta(svg, id));
