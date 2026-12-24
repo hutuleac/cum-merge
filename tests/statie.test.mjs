@@ -6,8 +6,8 @@ import { CATI } from '../js/desen-statie.js';
 import { CERINTE } from '../js/cerinte.js';
 
 test('răspunsul, socotit de mână pentru fiecare rundă', () => {
-  assert.deepEqual(RUNDE.map(raspunsul), [3, 5, 3, 4, 7, 6, 5, 9, 6, 7, 7, 7, 3, 3, 5, 9]);
-  assert.deepEqual(RUNDE.slice(10).map(pePas), [[5, 7], [4, 7], [8], [6], [7, 5], [6, 9]]);
+  assert.deepEqual(RUNDE.map(raspunsul), [3, 5, 3, 4, 7, 6, 5, 9, 6, 7, 7, 7, 3, 4, 5, 9]);
+  assert.deepEqual(RUNDE.slice(10).map(pePas), [[5, 7], [4, 7], [8], [5], [7, 5], [6, 9]]);
 });
 
 test('încap toți, coboară doar cine era, fiecare are altă înfățișare, iar cifrele nu trec de 10', () => {

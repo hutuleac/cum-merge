@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Stația de autobuz, runda 14
+- Erau nouă, acum sunt cinci (nu șase): răspunsul e 4, ca să nu fie același ca în runda 13
+
 ### Stația de autobuz, rundele 11–16
 - 11 și 12: două stații la rând. Autobuzul pleacă, orașul trece pe lângă el, iar la oprirea următoare alții coboară și urcă
 - 13: erau cinci, acum sunt opt; câți au urcat? Cei vechi au deja covrig, îl primesc doar cei noi
