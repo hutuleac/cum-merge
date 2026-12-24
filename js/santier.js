@@ -59,7 +59,7 @@ export function brat(inainte, sus, cupa) {
 }
 // Unde stă excavatorul și pe unde duce cupa când sapă o zonă: atinge, trage spre el, ridică.
 export const EXCAVATOR = { x: -7.1, marime: 1.4, cupa: 0.84 };
-export const sapatura = ({ x, z }) => [{ la: [x - 0.1, -0.1, z], cupa: -0.4 }, { la: [x - 0.45, -GROAPA.adanc + 0.1, z], cupa: 1.1 }, { la: [x - 0.4, 1.7, z], cupa: 1.2 }];
+export const sapatura = ({ x, z }, adanc = 1) => [{ la: [x - 0.1, -0.1, z], cupa: -0.4 }, { la: [x - 0.45, -GROAPA.adanc * adanc + 0.1, z], cupa: 1.1 }, { la: [x - 0.4, 1.7, z], cupa: 1.2 }];
 
 // ---- zidurile ----
 export const CARAMIDA = { l: 0.5, h: 0.25 }, RANDURI = 10;

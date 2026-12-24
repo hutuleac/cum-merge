@@ -5,6 +5,7 @@ import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
 import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
+import * as bl from './cerinte-bloc.js';
 
 const { la, sageata, deget, loc, golul, trei, LADA } = b;
 const Y = 76, LAT = 480;
@@ -152,6 +153,17 @@ export const CERINTE = {
   'casa-mobila': MOBILA, 'casa-altacamera': MOBILA,
   'casa-seara': `${la(-90, 0, 1.1, `<g opacity=".45">${b.LAMPA}</g>`)}${deget(-86, 0)}${sageata(0)}${la(96, 0, 1.2, b.LAMPA)}`,
   'casa-desfa': `${la(-100, 0, 0.95, b.casuta('#f0bf4c'))}${deget(-96, 14)}${sageata(-10)}${la(110, 14, 0.75, '<path fill="#f0bf4c" stroke="#23404a" stroke-width="5" d="M-46 6H46V52H-46Z"/><path fill="#ecd27a" stroke="#23404a" stroke-width="5" d="M-46 -20H46V-4H-46Z"/><path fill="#b0482b" stroke="#23404a" stroke-width="5" d="M-58 -34L0 -72L58 -34Z"/>')}`,
+
+  'bloc-sapa': `${la(-60, 0, 1, b.cupa(false), 'balon-pleaca')}${sageata(4)}${la(130, 0, 0.9, b.GROAPA)}`,
+  'bloc-incarca': `${la(-100, 4, 1, b.cupa(true), 'balon-pleaca')}${sageata(-22)}${la(100, 4, 1.1, b.BASCULANTA)}`,
+  'bloc-fier': `${la(-110, 0, 1, bl.PLASA, 'balon-pleaca')}${sageata(-16)}${la(120, 4, 0.9, b.GROAPA)}`,
+  'bloc-toarna': `<path fill="#aab4b8" stroke="#23404a" stroke-width="4" d="M-96 -44L-20 -28V-12L-96 -24Z"/><path fill="none" stroke="#c9ced0" stroke-width="13" stroke-linecap="round" d="M-14 -16Q4 -8 6 14"/><path fill="#c9ced0" d="M-50 18H66V44H-50Z"/><path fill="none" stroke="#8a6446" stroke-width="9" d="M-56 6V48H72V6"/><circle class="balon-gol" cx="140" cy="-18" r="24"/>${deget(140, -18)}`,
+  'bloc-tronson': `${la(-120, 4, 1, bl.TRONSON, 'balon-pleaca')}${sageata(-56)}${la(80, 14, 0.8, `${bl.TRONSON}${golul(0, -62, 34, 56)}`)}`,
+  'bloc-maisus': `${la(-120, 4, 1, bl.TRONSON, 'balon-pleaca')}${sageata(-56)}${la(80, 0, 0.8, bl.MACARA)}${b.susJos(170, true)}`,
+  'bloc-greutate': `${la(-140, 0, 1, bl.GREUTATE, 'balon-pleaca')}${sageata(-72)}${la(90, 0, 0.9, `<g transform="rotate(9)">${bl.MACARA}${golul(-38, -26, 26, 26)}</g>`)}`,
+  'bloc-etaj': bl.ETAJ, 'bloc-curge': bl.ETAJ, 'bloc-nuincape': bl.ETAJ,
+  'bloc-cofraj': `${la(-90, 0, 1, `${bl.SCHELET}<path fill="#c98f4e" stroke="#8a5f2c" stroke-width="4" d="M-46 -14H46V-4H-46ZM-40 -4H-26V40H-40ZM26 -4H40V40H26Z"/>`)}${sageata(0)}${la(110, 6, 0.9, '<path fill="#c98f4e" stroke="#8a5f2c" stroke-width="4" d="M-46 -14H46V-4H-46ZM-40 -4H-26V40H-40ZM26 -4H40V40H26Z"/>', 'balon-pleaca')}`,
+  'bloc-creste': `${la(-120, 10, 0.8, bl.SCHELET, 'balon-pleaca')}${sageata(-52)}${la(70, 24, 0.62, `${la(0, 14, 1, bl.SCHELET)}${golul(0, -52, 100, 58)}`)}${b.susJos(160, true)}`,
 
   'drum-cere': drum('strada', GARAJ, CASA),
   'drum-sina': drum('sina', `<g transform="scale(.9)">${vehicul('sina')[0]}</g>`, GARA),

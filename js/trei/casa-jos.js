@@ -9,7 +9,8 @@ import * as sunet from '../sunet.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
 // ---- 1. groapa: cupa merge după deget; ridici degetul și sapă sau golește ----
-export function groapa(A) {
+// `cupe`: din câte cupe se umple un camion; la bloc, groapa adâncă umple câte unul la fiecare.
+export function groapa(A, { cupe = 4, adanc = 1, cere = ['casa-sapa', 'casa-incarca'], gata = () => A.bravo('casa-plin', 3.2), plecat } = {}) {
   const { L, scena, sol, bucati } = A, ex = excavator(), camion = basculanta(-0.6, -5.7), facut = [0, 0, 0, 0];
   scena.add(ex.tot, camion.tot);
   A.priveste([3, 11.4, 19.4], [-1.8, 1.5, -1.8]);
@@ -19,7 +20,7 @@ export function groapa(A) {
 
   function sapa(i) {
     A.sta();
-    const z = ZONE[i], u = { k: 0 }, [atinge, trage, ridica] = sapatura(z), fa = (p) => { ex.la(...p.la); ex.cupa(p.cupa); };
+    const z = ZONE[i], u = { k: 0 }, [atinge, trage, ridica] = sapatura(z, adanc), fa = (p) => { ex.la(...p.la); ex.cupa(p.cupa); };
     fa(atinge);
     gsap.delayedCall(0.75, () => {
       sunet.buf();
@@ -28,7 +29,7 @@ export function groapa(A) {
       gsap.to(u, { k: 1, duration: 0.8, ease: 'power1.inOut', onUpdate() { facut[i] = u.k; sol.pune(facut); if (Math.random() < 0.5) bucati.arunca(S.pamant, V(z.x, -0.3, z.z), V(z.x, -0.2, z.z), { arc: 0.9, risipa: 3, durata: 0.6 }); } });
     });
     gsap.delayedCall(1.7, () => { ex.incarcat(true); fa(ridica); });
-    gsap.delayedCall(2.3, () => A.cere('plina', 'casa-incarca'));
+    gsap.delayedCall(2.3, () => A.cere('plina', cere[1]));
   }
   function goleste() {
     A.sta();
@@ -39,18 +40,24 @@ export function groapa(A) {
       ex.incarcat(false);
       sunet.poc();
       for (let i = 0; i < 16; i++) gsap.delayedCall(i * 0.025, () => bucati.arunca(S.pamant, V(x, y + 0.7, z), V(x, y - 0.8, z), { arc: 0.1, risipa: 1.8, durata: 0.35, marime: 1.3 }));
-      gsap.delayedCall(0.3, () => { camion.plin(n / 4); sunet.buf(); bucati.praf(V(x, y - 0.3, z), { cat: 12, raza: 1, marime: 1.5, culoare: '#8a6446' }); });
+      gsap.delayedCall(0.3, () => { camion.plin(((n - 1) % cupe + 1) / cupe); sunet.buf(); bucati.praf(V(x, y - 0.3, z), { cat: 12, raza: 1, marime: 1.5, culoare: '#8a6446' }); });
     });
-    gsap.delayedCall(1.65, () => { odihna(); if (n < 4) A.cere('goala', 'casa-sapa'); else pleaca(); });
+    gsap.delayedCall(1.65, () => { odihna(); if (n < 4 && n % cupe) A.cere('goala', cere[0]); else pleaca(n); });
   }
-  function pleaca() {
+  function pleaca(n) {
     const u = { x: camion.tot.position.x };
+    plecat?.(n / cupe);
     sunet.claxonMare();
     gsap.to(u, { x: 17, duration: 2.6, delay: 0.8, ease: 'power2.in', onStart: sunet.camion, onUpdate() { camion.mergi(u.x); bucati.praf(V(u.x - 2, 0.1, -4.7), { cat: 1, raza: 0.4, marime: 1.7, tare: 0.4 }); } });
-    gsap.delayedCall(0.9, () => { A.bravo('casa-plin', 3.2); A.priveste([1.2, 11, 13], [-0.3, 0, -0.4], 1.8); });
+    if (n < 4) {
+      // Vine altul, gol, din stânga.
+      gsap.delayedCall(2.5, () => { u.x = -26; camion.pune(u.x, -5.7); camion.plin(0); gsap.to(u, { x: -0.6, duration: 1.9, ease: 'power2.out', onUpdate: () => camion.mergi(u.x), onComplete: () => A.cere('goala', cere[0]) }); });
+      return;
+    }
+    gsap.delayedCall(0.9, () => { gata(); A.priveste([1.2, 11, 13], [-0.3, 0, -0.4], 1.8); });
   }
   let tras = false, de = null;
-  A.cere('goala', 'casa-sapa');
+  A.cere('goala', cere[0]);
   return {
     cadru: (s) => ex.cadru(s),
     jos(e) { tras = false; de = { x: e.clientX, y: e.clientY }; },
@@ -83,7 +90,7 @@ export function groapa(A) {
 
 // ---- betonul: betoniera vine, ții degetul apăsat și curge ----
 // Cu `pompa`, oprește lângă casă, iar betonul urcă prin furtun până deasupra punctului `pompa`.
-export function turnare(A, { nivel, sus, durata = 4, gata, pompa }) {
+export function turnare(A, { nivel, sus, durata = 4, gata, pompa, cere = 'casa-toarna' }) {
   const { scena, bucati, L } = A, b = betoniera(16, pompa ? -1.2 : -6.1), la = pompa ?? V(-2.1, sus + 0.35, -2.35), u = { x: 16 };
   let plin = 0, curge = 0, tine = false, j = null, ceas = 0, timp = 0,  gura = null, invarte = 1;
   const jet = suvoi(S.betonUd), varf = V(la.x, la.y + (pompa ? 0.4 : 0), la.z), prafRoti = () => bucati.praf(V(u.x - 3 + Math.random() * 3, 0.1, b.tot.position.z + 1), { cat: 1, raza: 0.3, marime: 1.5, tare: 0.35, sus: 0.8 });
@@ -97,7 +104,7 @@ export function turnare(A, { nivel, sus, durata = 4, gata, pompa }) {
       j = pompa ? furtun(gura, la) : jgheab(gura, la);
       scena.add(j);
       gsap.from(j.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.4 });
-      A.cere('toarna', 'casa-toarna');
+      A.cere('toarna', cere);
     },
   });
   function termina() {
