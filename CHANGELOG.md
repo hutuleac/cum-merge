@@ -7,6 +7,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 ### Traseul meu, tren cu vagoane și gări
 - Cu șina aleasă, în bară apar vagoane: călători, animale, cisternă, containere, lemne. Se ating sau se trag pe hartă; trenul are cel mult cinci. Pe o linie prea scurtă, mâna arată că trebuie mai multă șină
 - Gara și depozitul se pun lângă o șină dreaptă. Trenul oprește cu vagonul potrivit în dreptul lor: oamenii coboară și urcă, marfa se descarcă și se încarcă
+- Pe o linie cu capete, trenul oprește la gară la fiecare trecere
 - Radiera ia vagonul atins, iar la gară, întâi gara și abia apoi șina
 
 ### Semafor, mai aproape de unul adevărat

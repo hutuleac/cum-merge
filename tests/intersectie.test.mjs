@@ -184,3 +184,19 @@ test('cât trece o sirenă, oamenii rămân pe trotuar', () => {
   for (let t = 0; t < 14; t += DT) { avanseaza(st, DT); if (st.trece) assert.ok(st.pietoni.every((p) => p.s === 0)); }
   assert.ok(cere(st, 'p'));
 });
+
+test('atingerea dublă nu anulează roșul; cealaltă direcție se poate cere imediat', () => {
+  const st = incepe(1);
+  comuta(st, 'h');
+  ruleaza(st, 1);
+  assert.ok(comuta(st, 'h'));
+  avanseaza(st, DT);
+  assert.equal(comuta(st, 'h'), false);
+  ruleaza(st, 3);
+  assert.equal(st.verde, null);
+  comuta(st, 'h');
+  ruleaza(st, 1);
+  comuta(st, 'h');
+  avanseaza(st, DT);
+  assert.ok(comuta(st, 'v'));
+});
