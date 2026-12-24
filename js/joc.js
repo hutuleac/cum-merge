@@ -35,7 +35,7 @@ if ('serviceWorker' in navigator && (!LOCAL || cereri.has('offline'))) {
 }
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
-const replici = cuDesene(voce, (id) => arataCerinta(svg, id));
+const replici = cuDesene(voce, (id) => arataCerinta(svg, id), { cate: (id) => progres.vazut(scena.id, id), inca: (id) => progres.incaVazut(scena.id, id) });
 let scena = null, runda = 0, ajutat = 0, ceas = null, ascunde = null;
 
 // Oprește indiciile și toate animațiile și replicile programate.
@@ -45,7 +45,7 @@ function opreste() {
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 
-// Cât se joacă, butoanele stau strânse într-unul singur, în stânga sus; la o scenă cu `bara: true`, în bara ei de jos.
+// Toate butoanele stau în stânga jos. Cât se joacă, sunt strânse într-unul singur; pe celelalte ecrane stau pe un rând.
 let strange = null;
 function deschideMeniul(da) {
   clearTimeout(strange);
@@ -53,9 +53,8 @@ function deschideMeniul(da) {
   $('meniu').setAttribute('aria-expanded', da);
   if (da) strange = setTimeout(() => deschideMeniul(false), 7000); else ascundeVolumul();
 }
-function strangeButoanele(da, jos = false) {
+function strangeButoanele(da) {
   document.body.classList.toggle('strans', da);
-  document.body.classList.toggle('jos', jos);
   deschideMeniul(false);
 }
 
@@ -66,9 +65,9 @@ function porneste(aleasa, r) {
   scena = aleasa;
   runda = r;
   progres.inceputa(scena.id, runda);
-  strangeButoanele(true, !!scena.bara);
+  strangeButoanele(true);
   $('proba').hidden = !PROBA;
-  $('repeta').classList.remove('mic');
+  document.body.classList.remove('la-acasa');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
   if (scena.runde === 1) $('runde').hidden = $('sari').hidden = true; // joc liber, fără runde
   ajutat = 0;
@@ -101,7 +100,7 @@ function acasa() {
   scena = null;
   replici.uita();
   $('proba').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
-  $('repeta').classList.add('mic');
+  document.body.classList.add('la-acasa');
   arataReset(true);
   arataAcasa(svg, (id) => {
     const s = SCENE.find((q) => q.id === id);
@@ -132,6 +131,7 @@ $('ajutor').addEventListener('pointerup', () => {
   if (ajutat) { ajutat = 0; scena.pas(); return; }
   ajutat = acum;
   voce.spune(`ajutor-${scena.id}`, false);
+  replici.deseneaza();
   arataAcum();
 });
 svg.addEventListener('pointerdown', () => { ajutat = 0; ascundeCerinta(svg); }, true);

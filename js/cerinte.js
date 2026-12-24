@@ -11,7 +11,7 @@ import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
 
 const { la, sageata, deget, loc, golul, trei, LADA } = b;
-const Y = 76, LAT = 480;
+const Y = 44, LAT = 480, MARIME = 0.55;
 
 const ROTI = trei(['patrata', 'rotunda', 'triunghi'].map(desenRoata), -198, 56, 0.38);
 // `sus` și `jos`: locurile de pe cele două părți ale vehiculului; true = roata e pusă.
@@ -203,15 +203,13 @@ export const CERINTE = {
   'drum-obstacol': `${la(-90, 0, 0.9, OBSTACOLE.bolovan, 'balon-pleaca')}${deget(-84, 6)}${sageata(-6)}${la(110, 0, 0.8, bucata('strada', 'drept'))}`,
 };
 
-// Arată cerința câteva secunde, sus, între butoane. Nu oprește degetul și dispare la prima atingere.
+// Arată cerința câteva secunde, sus la mijloc, mic: nu acoperă jocul. Nu oprește degetul și dispare la prima atingere.
 export function arataCerinta(svg, id) {
   ascundeCerinta(svg);
   if (!CERINTE[id]) return;
-  const mic = /^(drum|liber|semafor)-/.test(id); // acolo harta ajunge până sus
-  const [x, y] = mic ? [566, 54] : id === 'motor-deal' || id === 'motor-intrece' ? [650, Y] : [566, Y]; // la deal, în stânga e lupa
-  svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})${mic ? ' scale(.7)' : ''}"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
+  svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(566 ${Y}) scale(${MARIME})"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
   const balon = svg.querySelector('#balon');
-  gsap.timeline().from(balon, { opacity: 0, duration: 0.25 }).to(balon, { opacity: 0, duration: 0.4, delay: 4.5, onComplete: () => balon.remove() });
+  gsap.timeline().from(balon, { opacity: 0, duration: 0.25 }).to(balon, { opacity: 0, duration: 0.4, delay: 3, onComplete: () => balon.remove() });
   const misca = (clasa, altele) => { const el = balon.querySelectorAll(clasa); if (el.length) gsap.to(el, altele); };
   misca('.balon-pleaca', { x: 14, duration: 0.45, repeat: 9, yoyo: true, stagger: 0.12, ease: 'sine.inOut' });
   misca('.balon-deget', { y: -16, duration: 0.4, repeat: 11, yoyo: true, ease: 'sine.inOut' });

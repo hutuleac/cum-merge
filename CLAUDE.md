@@ -84,9 +84,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3 și 5, cu 4–5 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
 - Nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
-- După 12 secunde arată mâna (la 6 se repetă cerința, ca desen, mai puțin la `drum` și `liber`); în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
-- Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
-- Balonul cu cerința la `drum` și `liber` e mic și stă sus: harta ajunge până acolo (`arataCerinta`).
+- După 12 secunde arată mâna (atunci se repetă și cerința, ca desen, mai puțin la `drum` și `liber`); în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
+- Butonul „?” arată cerința desenată și mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
+- Balonul cu cerința e mic și stă sus (`arataCerinta`). Vine singur doar în primele două runde în care apare cerința, o dată pe rundă (`cuDesene`, numărate în `progres`, șterse cu ↺); apoi doar de la indiciu, difuzor sau „?”.
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
 - Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată; la ultima, duce la buline.
@@ -110,8 +110,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **Mașinile din `liber`** merg pe dreapta (`BANDA`), deci trebuie să fie mai înguste de 40. Una nouă: un rând în `MASINI` (`js/liber.js`) și unul în `MASINUTE` (`js/desen-drum.js`), în aceeași ordine. Într-o intersecție intră doar cine are și unde ieși; un blocaj în cerc îl desface `dezleaga()`. Testele le pun pe toate pe șase hărți.
 - **Trenul din `liber`** apare doar dacă încape pe linie fără să acopere trecerea (`vagoanePe`); altfel bariera nu s-ar mai ridica. Vagoanele cerute (`marfa`, salvate) pot fi mai multe decât cele legate (`vagoane`): restul se leagă singure, la coadă, când linia are loc. Un inel mic scurtează trenul, ca să nu-și calce coada (`inelul`).
 - **Gările din `liber`** (`h.gari`) stau doar lângă o șină dreaptă, fără trecere; `curata` le scoate când nu mai e așa. Trenul oprește cu vagonul potrivit în dreptul lor, iar `schimba` mută oamenii sau marfa. Un vagon nou: numele în `VAGOANE` (`js/liber.js`) și desenul, plin și gol, în `FELURI` (`js/desen-drum.js`).
-- **Butoanele strânse:** cât se joacă, toate stau într-un singur buton (`strangeButoanele`, `js/joc.js`), în stânga sus: un pătrat de 90 × 90 px care rămâne liber în orice joc. O scenă cu `bara: true` (`drum`, `liber`) îl are în stânga jos și se deschide în sus; piesele ei încep imediat lângă el, de la x = 184. Pe `body` nu pune nume de clase folosite în desene: `.bara` colora toate SVG-urile.
-- **La `drum`, balonul cu cerința** vine o singură dată de fiecare fel (`voce.spune(id, true, false)`), apoi doar de la difuzor.
+- **Butoanele stau mereu în stânga jos**, pe orice ecran. Cât se joacă, sunt strânse într-unul singur (`strangeButoanele`, `js/joc.js`), care se deschide în sus: un pătrat de 90 × 90 px, în colț, rămâne liber în orice joc. Acasă și la buline stau pe un rând, sub carduri și buline (nimic mai jos de y = 660 în stânga). La `drum` și `liber`, piesele din bară încep de la x = 184. Pe `body` nu pune nume de clase folosite în desene: `.bara` colora toate SVG-urile.
 - **`cale()` caută cu graf, nu încercând toate drumurile** (`js/trasee.js`): pe 20 × 10 căsuțe ar îngheța jocul. Întoarce null când drumul s-a închis singur. Drumul căutat nu trece peste el însuși, doar peste ce e deja pus. Testele cer hărți tot mai mari, drumuri tot mai lungi și cel puțin două variante.
 - **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.
 - **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.

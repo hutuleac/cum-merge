@@ -17,10 +17,13 @@ function scrie(joc, schimba, unde) {
   incearca(() => unde.setItem(CHEIE, JSON.stringify(t)));
 }
 export const inceputa = (joc, runda, unde = globalThis.localStorage) => scrie(joc, (j) => ({ ...j, acum: runda }), unde);
-export const terminata = (joc, runda, unde = globalThis.localStorage) => scrie(joc, (j) => ({ facute: [...new Set([...j.facute, runda])], acum: null }), unde);
+export const terminata = (joc, runda, unde = globalThis.localStorage) => scrie(joc, (j) => ({ ...j, facute: [...new Set([...j.facute, runda])], acum: null }), unde);
 // Ce a construit copilul într-un joc fără runde; se șterge odată cu progresul.
 export const tine = (joc, lucru, unde = globalThis.localStorage) => scrie(joc, (j) => ({ ...j, lucru }), unde);
 export const tinut = (joc, unde = globalThis.localStorage) => tot(unde)[joc]?.lucru ?? null;
+// De câte ori a venit singur desenul unei cerințe; se șterge odată cu progresul.
+export const vazut = (joc, id, unde = globalThis.localStorage) => tot(unde)[joc]?.vazute?.[id] ?? 0;
+export const incaVazut = (joc, id, unde = globalThis.localStorage) => scrie(joc, (j) => ({ ...j, vazute: { ...j.vazute, [id]: (j.vazute?.[id] ?? 0) + 1 } }), unde);
 // Alt copil începe de la zero, la toate jocurile.
 export const sterge = (unde = globalThis.localStorage) => incearca(() => unde.removeItem(CHEIE));
 // La fel, dar numai pentru un joc.

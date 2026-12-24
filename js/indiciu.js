@@ -1,4 +1,4 @@
-// După 6 s fără atingere vocea repetă; după 12 s, și apoi la fiecare 12 s, mâna arată gestul.
+// După 12 s fără atingere se repetă cerința și mâna arată gestul; apoi doar mâna, la fiecare 12 s.
 // În prima rundă a unui joc, la prima cerere, mâna vine imediat: online, cerința nu se aude.
 let acum = null, devreme = false;
 export const arataDevreme = (da) => { devreme = da; };
@@ -11,7 +11,7 @@ export function creeazaIndiciu({ repeta, arata, ascunde }) {
   const mana = () => { devreme = false; arata(); ceasuri.push(setTimeout(mana, 12000)); };
   const reia = () => {
     opreste();
-    if (pornit) ceasuri = [setTimeout(repeta, 6000), setTimeout(mana, devreme ? 2000 : 12000)];
+    if (pornit) ceasuri = [setTimeout(repeta, 12000), setTimeout(mana, devreme ? 2000 : 12000)];
   };
   return {
     asteapta() { pornit = true; reia(); acum = () => { reia(); arata(); }; },

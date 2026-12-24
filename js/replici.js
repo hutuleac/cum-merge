@@ -1,11 +1,23 @@
 // Vocea dată jocurilor: cerința se aude (dacă există voce) și se vede; reacțiile doar se aud.
-// `desen` = false: cerința se aude, dar balonul nu apare; o arată tot difuzorul.
-export function cuDesene(voce, arata) {
-  let ceruta = null;
+// Desenul unei cerințe vine singur doar în primele două runde în care apare, o dată pe rundă. După aceea copilul știe:
+// îl mai aduc difuzorul, „?” și indiciul, când stă pe loc. `vazute` ține minte de câte ori a venit fiecare.
+const DE_ORI = 2;
+export function cuDesene(voce, arata, vazute) {
+  let ceruta = null, acum = new Set();
+  const deseneaza = () => { if (ceruta) arata(ceruta); };
   return {
     ...voce,
-    spune(id, cerinta = true, desen = true) { voce.spune(id, cerinta); if (cerinta) { ceruta = id; if (desen) arata(id); } },
-    repeta(desen = true) { voce.repeta(); if (ceruta && desen) arata(ceruta); },
-    uita() { ceruta = null; },
+    spune(id, cerinta = true) {
+      voce.spune(id, cerinta);
+      if (!cerinta) return;
+      ceruta = id;
+      if (acum.has(id) || vazute.cate(id) >= DE_ORI) return;
+      acum.add(id);
+      vazute.inca(id);
+      deseneaza();
+    },
+    repeta(desen = true) { voce.repeta(); if (desen) deseneaza(); },
+    deseneaza,
+    uita() { ceruta = null; acum = new Set(); },
   };
 }

@@ -16,7 +16,7 @@ import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const TAP = 10, MASA_Z = -3, TAVA_Y = -0.53, MIC = 0.5, STRALUCIRE = '#ffb020';
 // Pe tavă, piesele se văd cam la fel de mari și stau pe mijloc.
-const PAS_TAVA = { 3: 0.84, 4: 0.6, 5: 0.48 }, MARIME = { ventilator: 0.68, filtru: 0.9, bujie: 0.95, piston: 0.75, bobina: 0.62, cablu: 0.8, buson: 1.1, siguranta: 1.05 }, MUTA = { cablu: [0.09, 0.08], filtru: [0.05, 0.06], bujie: [0.07, 0.07], piston: [-0.03, 0.05] };
+const PAS_TAVA = { 3: 0.84, 4: 0.55, 5: 0.44 }, TAVA_X = 0.04, /* tava lasă loc butonului din stânga jos */ MARIME = { ventilator: 0.68, filtru: 0.9, bujie: 0.95, piston: 0.75, bobina: 0.62, cablu: 0.8, buson: 1.1, siguranta: 1.05 }, MUTA = { cablu: [0.09, 0.08], filtru: [0.05, 0.06], bujie: [0.07, 0.07], piston: [-0.03, 0.05] };
 const ETAPE = { transparent: (A) => interior(A, {}), defect: (A) => interior(A, { defect: true }), montaj };
 
 export function porneste(svg, panza, { voce, gata, runda }) {
@@ -237,7 +237,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     // Locurile de pe tavă sunt amestecate: șirul lor nu arată ordinea.
     const n = stiva(ales.d).length;
     tavi ??= amesteca(Array.from({ length: n }, (_, i) => i));
-    aseazaPeTava(p, { x: (tavi.pop() - (n - 1) / 2) * PAS_TAVA[4], y: TAVA_Y }, 0.88);
+    aseazaPeTava(p, { x: (tavi.pop() - (n - 1) / 2) * PAS_TAVA[4] + TAVA_X, y: TAVA_Y }, 0.88);
     lista.push(p);
     if (stivuite.length) { indiciu.asteapta(); return; }
     stare = 'asteapta';
@@ -267,7 +267,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     lista = amesteca(rest).map((fel, i) => {
       // garnitura și siguranța nouă au forma capacului mașinii alese
       const p = fel === ales.d.capac.fel && cer.capac ? pentruCapac(fel, ales.d.capac, false) : Object.assign(grup(PIESE[fel]()), { fel });
-      aseazaPeTava(p, { x: (i - (n - 1) / 2) * pas, y: TAVA_Y }, k);
+      aseazaPeTava(p, { x: (i - (n - 1) / 2) * pas + TAVA_X, y: TAVA_Y }, k);
       p.position.copy(p.acasa);
       p.quaternion.copy(p.unghi);
       p.scale.setScalar(0.01);

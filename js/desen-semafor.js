@@ -35,7 +35,7 @@ export const fond = (st) => {
   ${[60, 210].map((d) => `<path fill="none" stroke="#eef2f3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(${xd - 8} ${n.y + d})" d="${SPRE_DREAPTA}"/>`).join('')}` : ''}
   ${colt(CX - DRUM, CY - DRUM, -1, -1)}${colt(CX + DRUM, CY - DRUM, 1, -1)}${colt(CX - DRUM, CY + DRUM, -1, 1)}${colt(CX + DRUM + est, CY + DRUM, 1, 1)}
   <path fill="none" stroke="#eef2f3" stroke-width="5" stroke-dasharray="26 24" d="M${e.x - 24} ${CY}H-2000M${w.x + 24} ${CY}H3600M${CX} ${s.y - 24}V-1500M${CX} ${n.y + 24}V2900"/>
-  ${casa(140, 214, '#e8a06a')}${casa(318, 226, '#d8c07a')}${casa(1190, 720, '#9fbcd0')}
+  ${casa(140, 214, '#e8a06a')}${casa(318, 226, '#d8c07a')}${st.pietoni.length ? '' : casa(1190, 720, '#9fbcd0')}
   ${copac(446, 250, 38)}${copac(1084, 116, 40)}${copac(1230, 150, 48)}${copac(1130, 240, 30)}${copac(1110, 620, 36)}${copac(1060, 780, 44)}`;
 };
 
@@ -64,8 +64,8 @@ export const PIETONI = {
 };
 
 export const LAMPI = { rosu: '#e2402f', galben: '#ffc42e', verde: '#34c759' };
-// Semafoarele copilului: trei plăci mari, în stânga jos. Desenul de pe ele spune cine pornește.
-const PLACI = { h: 98, v: 254, p: 410 }, PLACA_Y = 708;
+// Semafoarele copilului: plăci mari, jos: mașinile lângă butonul din stânga, oamenii în dreapta drumului. Desenul de pe ele spune cine pornește.
+const PLACI = { h: 192, v: 348, p: 1229 }, PLACA_Y = 708;
 export const SEMAFOARE = Object.fromEntries(Object.entries(PLACI).map(([axa, x]) => [axa, { x: x * K, y: (PLACA_Y - 20) * K }])); // pe ecran, pentru mână
 const cine = {
   h: `<rect fill="#8b949a" x="-64" y="-26" width="128" height="52"/><path stroke="#eef2f3" stroke-width="3" stroke-dasharray="10 8" d="M-64 26H64M-64 -26H64"/><g transform="scale(.78)">${mica(0)}</g>`,
