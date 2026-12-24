@@ -17,8 +17,9 @@ const POMPIERI = `${[-58, 14, 62].map((x) => `<rect fill="#23303a" x="${x - 17}"
 const CULORI_AUTO = [0, 1, 3];
 export const vehicul = (fel, id) => fel === 'politie' ? POLITIE : fel === 'pompieri' ? POMPIERI : mica(CULORI_AUTO[id % 3]);
 
-// Zona de atins a unei mașini: toată, cu puțin în plus.
-export const zona = (fel) => `<rect fill="transparent" x="${-LUNGIME[fel] / 2}" y="-40" width="${LUNGIME[fel]}" height="80"/>`;
+// Zona de atins a unei mașini: cel puțin 128 × 128 px pe ecran. Zonele vecine se suprapun; scena alege mașina cea mai apropiată de deget.
+export const LAT_ZONA = Math.ceil(128 / K);
+export const zona = (fel) => { const l = Math.max(LAT_ZONA, LUNGIME[fel]); return `<rect class="zona" fill="transparent" x="${-l / 2}" y="${-LAT_ZONA / 2}" width="${l}" height="${LAT_ZONA}"/>`; };
 
 const copac = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#6aa84f"/><circle cx="${x - r / 4}" cy="${y - r / 4}" r="${r * 0.6}" fill="#82bd63"/>`;
 const casa = (x, y, culoare) => `<g transform="translate(${x} ${y})"><rect x="-52" y="-42" width="104" height="84" rx="8" fill="${culoare}"/><path d="M-52 0H52" stroke="#23404a" stroke-width="4" opacity=".35"/></g>`;

@@ -87,6 +87,16 @@ export function asezare(st, v) {
   return { x: (a.x + b.x) / 2 - Math.sin(u) * v.lat, y: (a.y + b.y) / 2 + Math.cos(u) * v.lat, rot: (u * 180) / Math.PI };
 }
 
+// Vehiculul cel mai apropiat de un punct de pe hartă, măsurat până la linia din mijlocul lui.
+export function celMaiAproape(st, x, y) {
+  const cat = (v) => {
+    const p = asezare(st, v), u = (p.rot * Math.PI) / 180, dx = x - p.x, dy = y - p.y, l = LUNGIME[v.fel] / 2 - JUMATE[v.fel];
+    const t = Math.max(-l, Math.min(l, dx * Math.cos(u) + dy * Math.sin(u)));
+    return Math.hypot(dx - t * Math.cos(u), dy - t * Math.sin(u));
+  };
+  return st.vehicule.map((v) => [cat(v), v]).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null;
+}
+
 function inchide(st) {
   if (st.verde && st.verde !== 'p') { st.galben = st.verde; st.ceas = GALBEN; } // la oameni nu e galben
   st.verde = null;

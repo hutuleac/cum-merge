@@ -6,6 +6,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ### Semafor, copilul face loc sirenei
 - Pompierii și poliția nu mai trec singuri: așteaptă până le face copilul loc. El atinge mașinile din fața lor, care se trag la margine, sau oprește cealaltă direcție, dacă are verde. Abia apoi sirena trece, și pe roșu. Merge și cu verde pe direcția ei
+- Mașinile se prind mai ușor cu degetul: zona de atins e mai mare decât desenul, iar o atingere între două o alege pe cea mai apropiată
 - Două cerințe noi, desenate: mașina atinsă care se dă la o parte și semaforul de făcut roșu
 
 ### Traseul meu, tren cu vagoane și gări
