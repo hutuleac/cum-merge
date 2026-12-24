@@ -47,7 +47,8 @@ const om = (haina, par, m) => `<g transform="scale(${m * 1.6})"><ellipse fill="$
 export const PIETONI = {
   copil: om('#e8463a', '#6b4a33', 0.95),
   bunica: `<path stroke="#6b4a33" stroke-width="6" stroke-linecap="round" d="M12 28L42 40"/>${om('#8a5bb0', '#d9dde0', 1.1)}`,
-  caine: `<g transform="translate(-10 8)">${om('#2f8f5b', '#2b2b2b', 1.05)}</g><path stroke="#23404a" stroke-width="3" fill="none" d="M0 -8Q18 -38 32 -24"/><g transform="translate(32 -24) scale(1.6)"><ellipse fill="#c98b4a" stroke="#23404a" stroke-width="2" rx="12" ry="7"/><circle fill="#c98b4a" stroke="#23404a" stroke-width="2" cx="12" r="6"/></g>`,
+  // câinele așteaptă în spate, pe trotuar, și o ia înainte când pornesc (`scena` îl mută)
+  caine: `<path class="lesa" stroke="#23404a" stroke-width="3" fill="none" d="M0 0H-34"/><g class="caine" transform="translate(-34 0) scale(1.6)"><ellipse fill="#c98b4a" stroke="#23404a" stroke-width="2" rx="12" ry="7"/><circle fill="#c98b4a" stroke="#23404a" stroke-width="2" cx="12" r="6"/></g>${om('#2f8f5b', '#2b2b2b', 1.05)}`,
 };
 
 export const LAMPI = { rosu: '#e2402f', galben: '#ffc42e', verde: '#34c759' };

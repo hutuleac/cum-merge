@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Semafor, mărunțișuri la pietoni
+- Câinele așteaptă pe trotuar, în spatele stăpânului, și o ia înainte la trecere
+- Mâna nu mai arată semaforul cu om cât așteaptă o sirenă, iar după sirenă cerința arată iar oamenii
+
 ### Semafor cu pietoni
 - Patru runde noi (9–12): un al treilea semafor, cu om. La verde pentru pietoni mașinile stau, iar un copil, o bunică și cineva cu un câine trec pe zebră. Cât așteaptă pompierii sau poliția, oamenii rămân pe trotuar. Zebre apar doar în rundele cu pietoni
 

@@ -30,7 +30,8 @@ export default {
     indiciu = creeazaIndiciu({
       repeta: voce.repeta, ascunde: ascundeMana,
       arata() {
-        const axe = axele.filter((a) => asteapta(st, a));
+        // cât așteaptă o sirenă, semaforul cu om nu răspunde: mâna nu-l arată
+        const axe = axele.filter((a) => asteapta(st, a) && !(a === 'p' && sirenaLaRand(st)));
         if (axe.length) arataMana(SEMAFOARE[axe[rand++ % axe.length]]);
       },
     });
@@ -68,6 +69,11 @@ export default {
         const [[ax, ay], [bx, by]] = TRECERI[p.zebra], u = p.s / ZEBRA, mers = p.s > 0 && u < 1;
         $(`[data-pieton="${p.id}"]`).setAttribute('transform', `translate(${(ax + (bx - ax) * u).toFixed(1)} ${(ay + (by - ay) * u).toFixed(1)}) rotate(${(Math.atan2(by - ay, bx - ax) * 180) / Math.PI + (mers ? Math.sin(timp * 14 + p.id) * 8 : 0)})`);
       }
+      for (const p of st.pietoni.filter((q) => q.fel === 'caine')) {
+        const x = -34 + 80 * Math.min(1, p.s / 60), el = $(`[data-pieton="${p.id}"]`);
+        el.querySelector('.caine').setAttribute('transform', `translate(${x} 0) scale(1.6)`);
+        el.querySelector('.lesa').setAttribute('d', `M0 0H${x}`);
+      }
       for (const axa of axele) {
         const lampa = st.verde === axa ? 'verde' : st.galben === axa ? 'galben' : 'rosu';
         toate(`.semafor[data-axa="${axa}"] .lampa`).forEach((el) => el.setAttribute('opacity', el.classList.contains(lampa) ? 1 : 0.18));
@@ -89,7 +95,7 @@ export default {
         sunet.claxonMare();
         // cerința nu rămâne la cine a plecat: următoarea sirenă, altfel doar verdele (fără balon, pentru difuzor)
         const alta = st.vehicule.find((q) => SIRENE.includes(q.fel));
-        if (alta) voce.spune(CERE[alta.fel]); else voce.spune('semafor-cere', true, false);
+        if (alta) voce.spune(CERE[alta.fel]); else voce.spune(asteapta(st, 'p') ? 'semafor-pietoni' : 'semafor-cere', true, false);
       }
       deseneaza();
       if (st.pietoni.length && !trecuti && st.pietoni.every((p) => p.s >= ZEBRA)) {
