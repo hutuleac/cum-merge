@@ -49,7 +49,7 @@ export const FINIS = `${linie('M0 44V-46')}<g transform="translate(3 -46)">${PAT
 export const stegulet = (c) => `${linie('M0 40V-40', '#23404a', 6)}${plin('M2 -40H40V-12H2Z', c)}`;
 // Mașinile de la curse, după culoare.
 export const masina = (c, x = 0) => `<g transform="translate(${x} 0)">${plin('M-44 14V-2Q-42 -10 -26 -12L-12 -28H14L28 -11Q44 -9 45 2V14Z', c)}<path fill="#dff1f8" d="M-14 -13L-7 -23H11L19 -13Z"/><circle cx="-24" cy="15" r="11" fill="#2f3437"/><circle cx="24" cy="15" r="11" fill="#2f3437"/><circle cx="-24" cy="15" r="4" fill="#fff"/><circle cx="24" cy="15" r="4" fill="#fff"/></g>`;
-export const ROSIE = '#d8352a', ALBASTRA = '#2f63c1', GRI = '#8d989d';
+export const GALBENA = '#f5b800', ALBASTRA = '#2f63c1', GRI = '#8d989d';
 export const VITEZA = linie('M-12 -16H-40M-8 0H-48M-12 16H-36', '#8fb9c9', 6);
 export const cauciuc = (d) => `<rect x="-20" y="-32" width="40" height="64" rx="9" fill="#23282b"/>${linie(d, '#8d989d', 4)}`;
 export const SEMAFOR = `<rect x="-92" y="-32" width="184" height="64" rx="32" fill="#23404a"/>${['#e2402f', '#ffc42e', '#3fbf62'].map((c, i) => `<circle cx="${(i - 1) * 58}" r="23" fill="${c}"/>`).join('')}`;
