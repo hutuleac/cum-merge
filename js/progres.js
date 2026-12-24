@@ -11,6 +11,13 @@ export function citeste(joc, total, unde = globalThis.localStorage) {
   return { facute, urmatoarea: buna(j.acum) ? j.acum : libera ?? 0 };
 }
 
+// Pentru cine se uită cât a făcut copilul: rundele jucate, unde a rămas (null = neînceput sau terminat) și dacă le-a jucat pe toate.
+export function stadiu(joc, total, unde = globalThis.localStorage) {
+  const { facute, urmatoarea } = citeste(joc, total, unde), gata = facute.length === total;
+  const inceput = facute.length > 0 || Number.isInteger(tot(unde)[joc]?.acum);
+  return { facute, acum: inceput && !gata ? urmatoarea : null, gata };
+}
+
 function scrie(joc, schimba, unde) {
   const t = tot(unde);
   t[joc] = schimba({ facute: [], acum: null, ...t[joc] });

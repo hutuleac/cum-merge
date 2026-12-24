@@ -70,6 +70,11 @@ function porneste(aleasa, r) {
   document.body.classList.remove('la-acasa');
   $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
   if (scena.runde === 1) $('runde').hidden = $('sari').hidden = true; // joc liber, fără runde
+  // Numărul rundei stă pe buton, în aceleași culori ca bulinele.
+  $('etapa').hidden = scena.runde === 1;
+  $('etapa').textContent = runda + 1;
+  $('etapa').classList.toggle('facuta', progres.stadiu(scena.id, scena.runde).facute.includes(runda));
+  $('meniu').setAttribute('aria-label', scena.runde === 1 ? 'Butoane' : `Butoane, runda ${runda + 1} din ${scena.runde}`);
   ajutat = 0;
   replici.uita();
   arataDevreme(runda === 0);
@@ -105,7 +110,7 @@ function acasa() {
   arataAcasa(svg, (id) => {
     const s = SCENE.find((q) => q.id === id);
     intra(s, progres.citeste(id, s.runde).urmatoarea);
-  });
+  }, Object.fromEntries(SCENE.filter((s) => s.runde > 1).map((s) => [s.id, { total: s.runde, ...progres.stadiu(s.id, s.runde) }])));
   if (venit) voce.spune('acasa-cere');
 }
 
@@ -159,7 +164,7 @@ $('reset').addEventListener('pointerdown', () => {
   vorbesteReset(scena ? 'Ține apăsat: jocul acesta o ia de la zero' : 'Ține apăsat: toate jocurile o iau de la zero');
   $('reset').classList.add('tine');
   ceas = setTimeout(() => {
-    if (scena) { progres.stergeJoc(scena.id); runda = 0; alegeRunda(); } else progres.sterge();
+    if (scena) { progres.stergeJoc(scena.id); runda = 0; alegeRunda(); } else { progres.sterge(); acasa(); }
     lasaReset();
     bravo();
     vorbesteReset('Gata, de la zero!');
