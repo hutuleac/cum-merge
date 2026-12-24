@@ -142,6 +142,8 @@ export const pufait = () => suflu('lowpass', 1300, 350, 0.22, 0.14);
 export const clopot = () => { nota('sine', 1180, 1170, 0.14, 0.4); nota('sine', 1770, 1760, 0.07, 0.3); };
 export const clic = () => nota('square', 1500, 900, 0.05, 0.03);
 export const zap = () => { nota('square', 1900, 300, 0.05, 0.12); suflu('highpass', 6000, 3000, 0.15, 0.12); };
+// Claxonul într-un tunel: se întoarce de trei ori, tot mai slab.
+export const ecou = () => { for (const i of [0, 1, 2, 3]) { nota('square', 392, 388, 0.05 / 2 ** i, 0.16, i * 0.24); nota('square', 494, 490, 0.05 / 2 ** i, 0.16, i * 0.24); } };
 export const claxonSlab = () => nota('square', 300, 150, 0.03, 0.5);
 export const lumina = () => nota('sine', 700, 1400, 0.15, 0.25);
 
