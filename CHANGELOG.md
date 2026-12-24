@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Drumul cu focul
+- La „Curse”, runda 8: dacă pompierii sunt printre cele două alese, în locul dealului apare un drum cu o casă care arde. Cealaltă mașină poate ajunge prima, dar numai pompierii au apă: sting focul și ei sunt câștigătorii
+
 ### Garaj, corecturi la poliție și pompieri
 - Camionul de pompieri e roșu aprins, fără steme și etichete, iar în tavă apar aceleași desene ca la „Semafor”
 

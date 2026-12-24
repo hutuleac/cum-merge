@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PILOTI, NOI, GARAJ, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime, coada } from '../js/curse.js';
+import { PILOTI, NOI, GARAJ, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime, coada, FOC, drumuriPentru, castigatorul } from '../js/curse.js';
 
 const om = 1609.344 / 3600, piloti = Object.fromEntries(PILOTI.map((p) => [p.id, p]));
 // Cifrele publicate; sursele sunt în PLAN.md și în capul lui js/curse.js.
@@ -188,4 +188,16 @@ test('derapajul: coada fuge doar la cine are tracțiune spate și îi patinează
   // dintr-o parte în alta, iar pe loc mai puțin decât în mers
   assert.ok(Array.from({ length: 200 }, (_, i) => coada(piloti.sport, patina, 'noroi', i / 50)).some((u) => u < -0.05));
   assert.ok(varf(piloti.sport, { patineaza: true, v: 0 }, 'noroi') < noroi / 2);
+});
+
+test('drumul cu focul apare doar cu pompierii, în locul dealului; numai ei câștigă acolo', () => {
+  assert.deepEqual(drumuriPentru(['gt3', 'jeep']).map((d) => d.id), ['drept', 'noroi', 'deal']);
+  assert.deepEqual(drumuriPentru(['gt3', 'pompieri']).map((d) => d.id), ['drept', 'noroi', 'foc']);
+  for (const id of TOATE_NOUA.filter((i) => i !== 'pompieri')) {
+    const r = rezultat({ ...FOC, masini: [id, 'pompieri'] }, undefined, dinGaraj);
+    assert.ok(r.every((q) => q.s.durata < 12), id);
+    assert.equal(castigatorul(FOC, r.map((q) => ({ id: q.id, durata: q.s.durata }))), 'pompieri', id);
+  }
+  assert.equal(castigatorul(DRUMURI[0], [{ id: 'gt3', durata: 9 }, { id: 'jeep', durata: 8 }]), 'jeep');
+  assert.equal(castigatorul(DRUMURI[1], [{ id: 'gt3', durata: Infinity }]), undefined);
 });

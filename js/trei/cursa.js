@@ -5,7 +5,8 @@ import { masina, incarcaMasinile, clipeste } from './masini.js';
 import { creeazaGarajul } from './garaj.js';
 import { creeazaPanou, SEMAFOR, MAI } from './panou.js';
 import { grup, inel, cilindru } from './unelte.js';
-import { coada, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, avansPotrivit, steaguri, inaltime } from '../curse.js';
+import { creeazaFocul } from './foc.js';
+import { coada, pilotul, dinGaraj, RUNDE, drumuriPentru, castigatorul, simuleaza, turatie, pilotiPentru, avansPotrivit, steaguri, inaltime } from '../curse.js';
 import { amesteca } from '../logica.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -24,9 +25,11 @@ const PROFILE = {
   iarna: `${[-54, -34, -14, 6, 26, 46].map((y) => `<path d="M-46 ${y + 8}L-24 ${y - 4}L0 ${y + 8}L24 ${y - 4}L46 ${y + 8}" fill="none" stroke="#8b979d" stroke-width="7"/>`).join('')}<g transform="translate(44 -52)"><circle r="29" fill="#2f7fc1" stroke="#fff" stroke-width="4"/><g transform="scale(.8)">${FULG}</g></g>`,
 };
 const DRUM = '<path d="M-52 70L-14 -62H14L52 70Z" fill="#4d5459"/><path d="M0 62V38M0 16V-4M0 -22V-38" stroke="#fff" stroke-width="7"/>';
+const CASA_ARDE = '<g transform="translate(0 -30)"><path d="M-30 -4H30V34H-30Z" fill="#ffe7a8"/><path d="M-40 -2L0 -34L40 -2Z" fill="#e2402f"/><path d="M-16 -16Q-28 -44 -6 -50Q-8 -34 4 -40Q4 -58 14 -64Q34 -42 18 -16Z" fill="#ff6a13"/><path d="M-6 -16Q-14 -32 2 -38Q4 -28 10 -32Q18 -22 8 -16Z" fill="#ffc42e"/></g>';
 const VEDERI = {
   drept: `<rect x="-104" y="-74" width="208" height="148" rx="22" fill="#7fb35c"/>${DRUM}<circle cx="70" cy="-42" r="19" fill="#ffc42e"/>`,
   noroi: `<rect x="-104" y="-74" width="208" height="148" rx="22" fill="#7fb35c"/>${DRUM}<path d="M-46 52Q-58 26 -34 14Q-32 -14 -16 -24Q6 -36 18 -20Q40 -6 38 16Q58 34 44 54Q0 70 -46 52Z" fill="#5b3d28"/><ellipse cx="-10" cy="34" rx="20" ry="8" fill="#38251a"/><ellipse cx="14" cy="4" rx="12" ry="5" fill="#38251a"/>${[[-70, 8, 9], [66, -8, 8], [-60, -22, 6], [74, 34, 10]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5b3d28"/>`).join('')}`,
+  foc: `<rect x="-104" y="-74" width="208" height="148" rx="22" fill="#7fb35c"/><path d="M-52 70L-14 -10H14L52 70Z" fill="#4d5459"/><path d="M0 62V42M0 22V8" stroke="#fff" stroke-width="7"/>${CASA_ARDE}`,
   deal: `<rect x="-104" y="-74" width="208" height="148" rx="22" fill="#bfe3f2"/><path d="M-104 52Q-40 50 0 4T72 -40H104V52Q104 74 82 74H-82Q-104 74 -104 52Z" fill="#7fb35c"/><path d="M-104 50Q-40 48 0 2T72 -42H104" fill="none" stroke="#6b4a33" stroke-width="16"/>`,
 };
 
@@ -37,6 +40,10 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   let stare = 'asteapta', a_mea = null, alegere, castiga = null, t = 0, ritm = 1, turat = 0, sosite = [], prag = 0;
   const vrea = { ochi: new T.Vector3(), tinta: new T.Vector3() }, fata = { x: 0, y: 0 };
   const h = (x) => inaltime(r.relief, x);
+  const focul = creeazaFocul(scena);
+  let drumuri = [], stins = null;
+  // Cadrul de la final, la drumul cu foc: linia de sosire și casa.
+  const laCasa = () => ({ ochi: [r.lungime + 24.5, 12, 38], tinta: [r.lungime + 26.5, 3.2, 0] });
 
   svg.querySelector('#mana').insertAdjacentHTML('beforebegin', '<g id="bara-cursa" pointer-events="none"></g><g id="roti-de-ales"></g><g id="garaj"></g><g id="drumuri"></g>');
   const panou = creeazaPanou(svg, { start, incheie }), bulina = (o) => svg.querySelector(`[data-masina="${o.d.id}"]`);
@@ -55,6 +62,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     semn.removeFromParent();
     tractorul?.removeFromParent();
     tractorul = null;
+    focul.sterge();
     masini.forEach((o) => { if (o.tras) arunca(o.tras); o.inele.forEach(arunca); o.removeFromParent(); });
     masini = [];
   }
@@ -102,6 +110,16 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     o.position.y = (a + b) / 2 - o.afund;
     return Math.atan((a - b) / 2.6);
   }
+  // Întâi se vede casa care arde, apoi camera se întoarce la start.
+  function arataFocul() {
+    focul.arde(r.lungime + 36);
+    const start = [ochi.position.clone(), tinta.clone()], c = laCasa();
+    ochi.position.set(...c.ochi);
+    tinta.set(...c.tinta);
+    L.lumineaza(r.lungime + 28);
+    [ochi.position, tinta].forEach((p, i) => gsap.to(p, { x: start[i].x, y: start[i].y, z: start[i].z, delay: 2.2, duration: 1.2, ease: 'power2.inOut' }));
+    gsap.delayedCall(3.5, () => { L.lumineaza(0); panou.apare('#semafor'); cere('semafor', 'curse-foc'); });
+  }
   function inelLa(o, w, m, raza = 1.12) {
     const e = inel(w.raza * raza, 0.07, m, [w.x, w.y, w.z + Math.sign(w.z) * 0.16]);
     e.castShadow = false;
@@ -115,6 +133,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     t = turat = 0; ritm = 1; sosite = []; stare = 'asteapta'; alegere = undefined; castiga = null; a_mea = null; blocate = []; opritLa = null;
     tractorul?.removeFromParent();
     gsap.killTweensOf([ochi.position, tinta]);
+    stins?.kill();
     fum.sterge(); panou.stinge();
     locuri.forEach(arunca);
     locuri = [];
@@ -140,7 +159,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (r.alege === 'roata') arataRoti();
     if (r.alege === 'steag') arataSteaguri();
     // Mașinile și drumul sunt alese deja: rămâne semaforul. Fanionul e pe prima aleasă.
-    if (r.alege === 'drum') { insemneaza(masini.find((o) => o.d.id === alese[0])); gsap.delayedCall(0.6, () => { panou.apare('#semafor'); cere('semafor', 'curse-semafor'); }); return; }
+    if (r.alege === 'drum') { insemneaza(masini.find((o) => o.d.id === alese[0])); if (r.foc) arataFocul(); else gsap.delayedCall(0.6, () => { panou.apare('#semafor'); cere('semafor', 'curse-semafor'); }); return; }
     cere(r.alege, r.cere);
   }
   function insemneaza(o) {
@@ -232,17 +251,18 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function arataDrumuri() {
     a_mea = null;
     stare = 'asteapta';
+    drumuri = drumuriPentru(alese);
     const loc = svg.querySelector('#drumuri');
-    loc.innerHTML = `<rect x="-2000" y="-1500" width="5200" height="4000" fill="#14283c" fill-opacity=".28"/>${DRUMURI.map((d, i) => `<g transform="translate(${246 + i * 320} 400)"><g class="piesa" data-drum="${i}" role="button" aria-label="Drumul ${d.id}"><rect x="-142" y="-112" width="284" height="224" rx="38" fill="#fff"/><g transform="scale(1.18)">${VEDERI[d.id]}</g></g></g>`).join('')}`;
+    loc.innerHTML = `<rect x="-2000" y="-1500" width="5200" height="4000" fill="#14283c" fill-opacity=".28"/>${drumuri.map((d, i) => `<g transform="translate(${246 + i * 320} 400)"><g class="piesa" data-drum="${i}" role="button" aria-label="Drumul ${d.id}"><rect x="-142" y="-112" width="284" height="224" rx="38" fill="#fff"/><g transform="scale(1.18)">${VEDERI[d.id]}</g></g></g>`).join('')}`;
     gsap.fromTo(loc.querySelectorAll('.piesa'), { autoAlpha: 0, scale: 0.6, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.1, ease: 'back.out(1.7)' });
-    cere('drum', 'curse-drum');
+    cere('drum', drumuri.some((d) => d.foc) ? 'curse-drum-foc' : 'curse-drum');
   }
   function alegeDrum(i) {
     if (stare !== 'drum') return;
     stare = 'asteapta';
     indiciu.opreste();
     sunet.prinde();
-    const d = { ...DRUMURI[i], masini: alese };
+    const d = { ...drumuri[i], masini: alese };
     // Tractarea vine doar unde se poate împotmoli cineva; dacă nu se încarcă, cursa merge și fără ea.
     (d.noroi || d.relief ? incarcaMasinile(['tractare']).then(() => true, () => false) : Promise.resolve(false)).then((cu) => {
       if (iesit) return;
@@ -265,7 +285,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sunet.porneste();
     pilotiPentru(r, alegere).forEach((q) => { const o = masini.find((m) => m.d.id === q.id); o.avans = q.avans ?? 0; o.drum = simuleaza(o.d, r.lungime - o.avans, q); o.cauciuc = q.cauciuc; });
     blocate = masini.filter((o) => o.drum.durata === Infinity);
-    castiga = masini.filter((o) => !blocate.includes(o)).sort((a, b) => a.drum.durata - b.drum.durata)[0] ?? null;
+    const primul = castigatorul(r, masini.map((o) => ({ id: o.d.id, durata: o.drum.durata })));
+    castiga = masini.find((o) => o.d.id === primul) ?? null;
     gsap.to({}, { duration: 2.1, onUpdate() { turat = 0.25 + 0.45 * Math.abs(Math.sin(this.progress() * 9)); } });
     panou.numara(() => {
       gsap.to('#bara-cursa', { autoAlpha: 1, duration: 0.3 });
@@ -280,8 +301,9 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function unde(o) {
     if (t <= o.drum.durata) { const p = t < 0 ? { x: o.drum.la(0).v * t, v: o.drum.la(0).v } : o.drum.la(t); return { ...p, x: p.x + o.avans }; }
     // După sosire frânează și iese din cadru.
-    const v0 = o.drum.la(o.drum.durata).v, s = Math.min(t - o.drum.durata, v0 / FRANA);
-    return { x: r.lungime + v0 * s - (FRANA * s * s) / 2, v: v0 - FRANA * s };
+    // În fața casei care arde frânează pe cel mult 18 m.
+    const v0 = o.drum.la(o.drum.durata).v, frana = r.foc ? Math.max(FRANA, (v0 * v0) / 36) : FRANA, s = Math.min(t - o.drum.durata, v0 / frana);
+    return { x: r.lungime + v0 * s - (frana * s * s) / 2, v: v0 - frana * s };
   }
   function inainteaza(s) {
     t += s * ritm;
@@ -333,6 +355,13 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       return;
     }
     if (t < 0) return;
+    if (r.foc && sosite.length) {
+      const k = 1 - Math.exp(-s * 2.2), c = laCasa();
+      ochi.position.lerp(vrea.ochi.set(...c.ochi), k);
+      tinta.lerp(vrea.tinta.set(...c.tinta), k);
+      L.lumineaza(r.lungime + 28);
+      return;
+    }
     // Camera fuge în fața primei mașini și privește înapoi: se vede cine rămâne în urmă și cât.
     // Rămâne lângă banda ei; după sosire, pe mijloc, ca să le prindă și pe celelalte.
     const banda = sosite.length ? 0 : primul.banda, in_urma = primul.x - ultimul;
@@ -348,7 +377,9 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   const maiVin = () => masini.some((o) => o.drum.durata < Infinity && !sosite.includes(o));
   function ajunge(o) {
     sosite.push(o);
-    if (sosite.length === 1) {
+    // La foc, sărbătoarea vine abia când s-a stins.
+    if (r.foc) claxoneaza(o);
+    else if (sosite.length === 1) {
       // Încetinitor când trece prima pe sub poartă, ca să se vadă cât de departe sunt celelalte.
       raspunsBun();
       ritm = 0.12;
@@ -366,6 +397,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     panou.dispare('#bara-cursa');
     if (r.noroi && blocate.length && tractorul) { panou.clipeste(tracteaza); return; }
     panou.clipeste(aseaza);
+    if (r.foc) { stins = gsap.delayedCall(1.4, stinge); return; }
     const impreuna = r.id === 'avans' && Math.abs(masini[0].drum.durata - masini[1].drum.durata) < 0.02, ghicit = r.id === 'avans' ? impreuna : a_mea === castiga;
     gsap.delayedCall(0.9, () => {
       voce.spune(r.id === 'avans' ? (ghicit ? 'curse-impreuna' : 'curse-avans-nu') : ghicit ? 'curse-ghicit' : r.alege === 'roata' ? 'curse-aluneca' : r.relief ? 'curse-trage' : 'curse-ajunge', false);
@@ -382,6 +414,19 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     });
     if (r.deCe) gsap.delayedCall(3.9, () => { voce.spune(r.deCe, false); EXPLICA[r.arata](); });
     gsap.delayedCall(r.deCe ? 7 : 4.2, butoanele);
+  }
+  // Pompierii sting focul; abia atunci e sărbătoarea, oricare mașină ar fi a ta.
+  function stinge() {
+    claxoneaza(castiga);
+    stins = focul.stropeste({ x: castiga.position.x + 0.5, y: castiga.sus + 0.2, z: castiga.position.z });
+    stins.then(() => {
+      if (iesit || stare !== 'asteapta' || !r.foc) return;
+      raspunsBun();
+      rundaGata(svg);
+      sare(castiga);
+      voce.spune('curse-foc-da', false);
+      stins = gsap.delayedCall(1.6, butoanele);
+    });
   }
   const butoanele = () => { panou.apare('#iar'); panou.apare('#mai'); sunet.ia(); cere('final', 'curse-iar'); };
   const sfoara = (de, pana, y) => { const s = cilindru(0.06, pana - de, F.galben, [(de + pana) / 2, y, 0], 'x', 0.06, 8); scena.add(s); return s; };
@@ -448,6 +493,12 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       gsap.to(d, { v: 0, duration: 2.6, ease: 'power1.out', onUpdate() { tot.forEach((o, i) => { o.position.x = acasa[i] + d.v; }); lant.forEach((o) => rotile(o, d.v - inainte)); inainte = d.v; } });
       ochi.position.set(x + 9, y + 6.5, 17);
       tinta.set(x - 6.5, y - 0.8, 0);
+    } else if (r.foc) {
+      // Pompierii în fața casei, cealaltă în urmă, pe banda ei.
+      sosite.sort((a, b) => (b === castiga) - (a === castiga)).forEach((o, i) => o.position.set(x - i * 8, y, i ? 3.9 : 0));
+      const c = laCasa();
+      ochi.position.set(...c.ochi);
+      tinta.set(...c.tinta);
     } else {
       // Ca pe un podium: prima pe mijloc și cel mai aproape de noi.
       sosite.forEach((o, i) => o.position.set(x - (alaturi ? 0 : i * 5), y, alaturi ? [-2.6, 2.6][i] : [0, 3.9, -3.9][i]));
@@ -513,6 +564,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function cadru(timp, dt) {
     const s = Math.min(0.05, dt / 1000);
     clipeste(timp);
+    focul.cadru(Math.min(0.05, dt / 1000));
     if (stare === 'numara') masini.forEach((o) => { if (!o.d.electric) o.caroserie.rotation.x = Math.sin(timp * 60) * 0.004; });
     if (stare === 'cursa') {
       inainteaza(s);
@@ -569,6 +621,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     opreste() {
       iesit = true;
       suna?.kill();
+      stins?.kill();
+      focul.sterge();
       if (garaj) garaj.opreste();
       gsap.ticker.remove(cadru);
       indiciu.opreste();
