@@ -105,6 +105,8 @@ export const tuse = () => mostra('tuse', () => { for (const i of [0, 0.22, 0.44]
 export const tren = () => mostra('tren', () => { nota('triangle', 660, 650, 0.2, 0.3); nota('triangle', 880, 870, 0.2, 0.5, 0.32); }, { rar: 0.35 });
 export const pistol = () => mostra('pistol', () => { for (let i = 0; i < 7; i++) nota('square', 150, 120, 0.05, 0.03, i * 0.045); suflu('bandpass', 1800, 2600, 0.12, 0.34); }, { rar: 0.12 });
 export const lemn = () => mostra('lemn', () => { nota('triangle', 420, 210, 0.4, 0.07); nota('triangle', 310, 160, 0.3, 0.08, 0.06); });
+// O notă scurtă, curată: ritmul convoiului.
+export const ton = (hz) => nota('triangle', hz, hz * 0.995, 0.3, 0.3);
 export const poc = () => mostra('poc', () => { nota('sine', 170, 42, 0.6, 0.2); suflu('lowpass', 1600, 200, 0.3, 0.16); });
 export const pompa = () => mostra('pompa', () => { suflu('bandpass', 700, 2600, 0.35, 0.28); nota('sine', 150, 80, 0.3, 0.1, 0.22); });
 export const mac = () => mostra('mac', () => { for (const i of [0, 0.2]) { nota('sawtooth', 430, 260, 0.09, 0.13, i); nota('square', 640, 420, 0.03, 0.12, i); } });

@@ -36,6 +36,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
 | `js/statie.js`, `js/scene/statia.js`, `js/desen-statie.js` | jocul „Stația de autobuz”: rundele (`erau`, `statii`, `aburit`, `invers`), locurile și covrigii (fără DOM, testat); scena; oamenii (`om(i)`, capul în 0,0) și autobuzul, desenate la locul din stație, deci oprit are deplasarea 0. Cine e în scaun are clasa `asezat` și se vede doar bustul; nimic din coafură nu trece de y = −46, altfel iese de sub abur și trădează răspunsul |
+| `js/convoi.js`, `js/scene/convoi.js`, `js/desen-convoi.js` | „Continuă șirul”: rundele (`grup`, `n`, `lipsa`, `tava`; testul cere un singur răspuns bun), scena, vehiculele din lateral cu botul spre stânga (`convoiul('fel:culoare')`). Un singur loc gol e la rând odată. O notă pe fel de vehicul: `sunet.ton` |
 | `js/liber.js`, `js/scene/liber.js` | „Traseul meu”: rețeaua desenată cu degetul (brațele fiecărei căsuțe), mersul mașinilor și al trenului prin ea (fără DOM, testat); scena |
 | `js/trei/foc.js` | casa care arde și jetul de apă de la drumul cu focul („Curse”, runda 8) |
 | `js/trei/garaj.js` | garajul din runda 8 de la „Curse”: paginile cu cel mult trei mașini, săgețile, tava cu cele două alese |

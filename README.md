@@ -25,7 +25,7 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, ridică zidurile, etajul și acoperișul, pune geamurile, apoi apa, curentul, haina casei și mobila | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 | **Construim un bloc** (3D) | Sapă groapa adâncă, toarnă placa mare, înalță macaraua și îi pune contragreutăți, face un etaj în ordine, le ridică pe toate cinci, pune pereții, liftul, apa, lumina și fațada, apoi mută vecinii | Echilibru, ordinea pașilor, numărat, cifre, modele care se repetă |
 
-Jocurile se aleg din ecranul de acasă, după desen. Cele mai multe au 8 runde, tot mai grele; blocul are 10, motorul 9, casa 12, semaforul 16, stația de autobuz 16, iar drumul 20. „Traseul meu” nu are runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
+Jocurile se aleg din ecranul de acasă, după desen. Cele mai multe au 8 runde, tot mai grele; blocul are 10, motorul 9, casa 12, semaforul 16, stația de autobuz 16, continuă șirul 12, iar drumul 20. „Traseul meu” nu are runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
 Difuzorul mare arată din nou cerința și arată un slider de volum, care merge până la mut și ține minte alegerea.
 
@@ -45,7 +45,7 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, oprită acum; doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `statia` sau `liber` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `statia`, `convoi` sau `liber` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Vocea e oprită (`PORNITA` în `js/voce.js`). Fișierele ei rămân locale până la clarificarea licenței. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 

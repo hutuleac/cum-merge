@@ -4,6 +4,12 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Continuă șirul, joc nou
+- 12 runde: un convoi în care același grup de vehicule se repetă, iar copilul pune ce lipsește. Întâi la coadă, apoi la mijloc, două odată și, la final, un grup întreg
+- Fiecare fel de vehicul are nota lui și sare când îi vine rândul: modelul se vede și se aude
+- Cine nu se potrivește tușește, scoate fum și se întoarce, iar grupurile care se repetă se colorează pe drum
+- Când e întreg, convoiul își cântă melodia, se face verde și pleacă
+
 ### Stația de autobuz, runda 14
 - Erau nouă, acum sunt cinci (nu șase): răspunsul e 4, ca să nu fie același ca în runda 13
 
