@@ -6,6 +6,7 @@ import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
 import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
 
 const FLACARA = '<path d="M-18 14Q-34 -12 -8 -24Q-10 -8 2 -14Q0 -36 14 -46Q36 -20 22 14Z" fill="#ff6a13"/><path d="M-8 14Q-16 -2 0 -10Q2 0 8 -4Q18 6 10 14Z" fill="#ffc42e"/>';
+import { convoiul } from './desen-convoi.js';
 import { autobuzMic, om, COVRIG, GHIOZDAN, geamAburit } from './desen-statie.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
@@ -61,7 +62,13 @@ const STRICATA = '<path fill="none" stroke="#23404a" stroke-width="15" d="M9 -25
 const COBOARA = `${la(-90, 0, 1, autobuzMic(3))}${sageata(18)}${la(130, -20, 0.6, om(4), 'balon-pleaca')}`;
 const URCA = `${la(-140, -20, 0.6, om(4), 'balon-pleaca')}${sageata(-80)}${la(90, 0, 1, autobuzMic(2))}`;
 
+// Șirul din desen e altul decât cele din runde, ca să nu spună răspunsul.
+const mic = (v, i) => la(-178 + i * 89, 34, 0.8, convoiul(v)), [T1, T2] = ['masina:#8a5bb0', 'tractor:#ef8a2c'], lipsa = (i) => golul(-178 + i * 89, 4, 76, 70);
+
 export const CERINTE = {
+  'convoi-cere': `${mic(T1, 0)}${mic(T2, 1)}${mic(T1, 2)}${mic(T2, 3)}${lipsa(4)}`,
+  'convoi-mijloc': `${mic(T1, 0)}${mic(T2, 1)}${lipsa(2)}${mic(T2, 3)}${mic(T1, 4)}`,
+  'convoi-multe': `${mic(T1, 0)}${mic(T2, 1)}${mic(T1, 2)}${lipsa(3)}${lipsa(4)}`,
   'statia-coboara-unul': COBOARA, 'statia-coboara': COBOARA, 'statia-urca-unul': URCA, 'statia-urca': URCA,
   'statia-cate': `${la(-170, -14, 0.62, om(4))}${la(-112, 6, 1, COVRIG)}${la(-50, -14, 0.62, om(5))}${la(8, 6, 1, COVRIG)}${sageata(56)}${la(152, 0, 1.1, LADA)}`,
   // Știi câți erau și câți sunt; în ladă vine câți au urcat, respectiv câte ghiozdane au uitat cei coborâți.
