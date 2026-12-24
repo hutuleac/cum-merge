@@ -5,7 +5,7 @@ import { punctSvg } from '../atinge.js';
 import { creeazaCerul, mediuAfara } from './cer.js';
 
 const PRIVIRE = 30, RAPORT = 1133 / 744;
-let randare = null, mediu = null, afaraMediu = null;
+let randare = null, mediu = null, afaraMediu = null, atelierMediu = null;
 
 // O încăpere simplă cu geamuri luminoase, ca metalul să aibă ce oglindi.
 function camera() {
@@ -19,8 +19,8 @@ function camera() {
   return s;
 }
 
-// `departe`: până unde vede camera; `umbre`: cât se întind umbrele în jurul punctului luminat, în metri. `afara`: cer adevărat, cu nori și vreme, în loc de încăpere.
-export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8ebe9', podeaGoala = true, afara = false } = {}) {
+// `departe`: până unde vede camera; `umbre`: cât se întind umbrele în jurul punctului luminat, în metri. `afara`: cer adevărat, cu nori și vreme, în loc de încăpere. `atelier`: o fotografie HDR care luminează scena și se vede neclar în spate.
+export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8ebe9', podeaGoala = true, afara = false, atelier = null } = {}) {
   if (!randare) {
     randare = new T.WebGLRenderer({ canvas: panza, antialias: true });
     randare.toneMapping = 7; // neutru: culorile lacului rămân pline, nu se spală spre alb
@@ -35,6 +35,11 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
   scena.background = new T.Color(cer);
   scena.environment = afara ? (afaraMediu ??= mediuAfara(randare)) : mediu;
   scena.environmentIntensity = 0.75;
+  if (atelier) {
+    if (!atelierMediu) { const p = new T.PMREMGenerator(randare); atelierMediu = p.fromEquirectangular(atelier).texture; p.dispose(); }
+    scena.background = scena.environment = atelierMediu;
+    scena.backgroundBlurriness = 0.1;
+  }
   const soare = new T.DirectionalLight('#fff3dc', 2.1);
   soare.position.set(3.5, 7, 5);
   soare.castShadow = true;

@@ -8,3 +8,5 @@ Sunt sub [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), de la [P
 | iarba.jpg | [Leafy Grass](https://polyhaven.com/a/leafy_grass) |
 | beton.jpg | [Brushed Concrete](https://polyhaven.com/a/brushed_concrete) |
 | tencuiala.jpg | [Plastered Wall](https://polyhaven.com/a/plastered_wall) |
+
+`atelier.hdr` e lumina și fundalul de la „Cum merge motorul?”: [Workshop](https://polyhaven.com/a/workshop), de Dimitrios Savva și Jarod Guest, tot CC0, la 1K, neschimbat.

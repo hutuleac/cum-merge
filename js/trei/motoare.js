@@ -7,12 +7,12 @@ const la = (g, ...loc) => { g.position.set(...loc); return g; };
 const tabla = Object.assign(M.aluminiu.clone(), { side: 2 });
 
 // Furtun sau țeavă cu coliere la capete.
-const colier = (r, loc, axa = 'x') => [cilindru(r * 1.1, 0.045, M.prelucrat, loc, axa, r * 1.1, 28), rotunjit(0.05, 0.05, 0.05, 0.012, M.prelucrat, [loc[0], loc[1] + (axa === 'y' ? 0 : r * 1.15), loc[2] + (axa === 'y' ? r * 1.15 : 0)])];
+export const colier = (r, loc, axa = 'x') => [cilindru(r * 1.1, 0.045, M.prelucrat, loc, axa, r * 1.1, 28), rotunjit(0.05, 0.05, 0.05, 0.012, M.prelucrat, [loc[0], loc[1] + (axa === 'y' ? 0 : r * 1.15), loc[2] + (axa === 'y' ? r * 1.15 : 0)])];
 // Țeavă scurtă, goală pe dinăuntru.
 const gura = (r, h, m, loc, axa) => [strunjit([[r, 0], [r, h], [r * 0.86, h], [r * 0.86, h * 0.15], [0, h * 0.15]], m, loc, axa), cilindru(r * 0.84, 0.01, M.lucios, [0, 1, 2].map((k) => loc[k] + ('xyz'[k] === axa ? h * 0.3 : 0)), axa)];
 
 // Cureaua lată care înconjoară fuliile [a, b, rază], într-un plan; `lat` = lățimea ei.
-function curea(fulii, lat, gros = 0.022) {
+export function curea(fulii, lat, gros = 0.022) {
   const contur = (plus) => {
     const p = fulii.flatMap(([a, b, r]) => deJur(48, r + plus, (x, y) => [a + x, b + y])).sort((q, w) => q[0] - w[0] || q[1] - w[1]);
     const jumatate = (l) => l.reduce((h, q) => { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (q[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (q[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(q); return h; }, []);
@@ -26,7 +26,7 @@ function curea(fulii, lat, gros = 0.022) {
   return corp(g, M.cauciuc);
 }
 // Fulie cu șanțuri, găuri și șurub în mijloc.
-const fulie = (r, lat, axa, v, sant = 4) => {
+export const fulie = (r, lat, axa, v, sant = 4) => {
   const p = [[0, -lat / 2], [r + 0.02, -lat / 2]];
   for (let i = 0; i <= sant; i++) { const y = -lat * 0.36 + (lat * 0.72 * i) / sant; p.push([r, y - lat * 0.03], [r - 0.014, y]); }
   p.push([r + 0.02, lat * 0.44], [r + 0.02, lat / 2], [r * 0.86, lat / 2], [r * 0.8, lat * 0.2], [r * 0.36, lat * 0.2], [r * 0.3, lat * 0.62], [0, lat * 0.62]);
