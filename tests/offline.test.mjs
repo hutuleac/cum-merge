@@ -38,8 +38,7 @@ const porneste = (retea) => {
   };
   vm.runInNewContext(SW, {
     self: { addEventListener: (t, f) => { ascultatori[t] = f; }, location: new URL(BAZA + 'sw.js') },
-    caches, URL, fetch: retea, setTimeout: (f) => setTimeout(f, 5),
-    Request: class { constructor(url) { this.url = new URL(url, BAZA).href; } },
+    caches, URL, fetch: retea,     Request: class { constructor(url) { this.url = new URL(url, BAZA).href; } },
   });
   const eveniment = async (tip) => { let p; ascultatori[tip]({ waitUntil: (x) => { p = x; } }); await p; };
   const cere = (cale, fel = {}) => {
@@ -51,25 +50,25 @@ const porneste = (retea) => {
 };
 const ok = (corp) => ({ ok: true, corp });
 
-test('cu net vine varianta nouă, fără net cea salvată, și cu ?scena=', { timeout: 5000 }, async () => {
+test('pornește din varianta salvată, chiar cu net; noutățile vin cu versiunea următoare', { timeout: 5000 }, async () => {
   let net = async () => ok('vechi');
   const s = porneste((c) => net(c));
   await s.eveniment('install');
   net = async () => ok('nou');
-  assert.equal((await s.cere('js/joc.js')).corp, 'nou');
-  net = async () => { throw new TypeError('fără net'); };
   assert.equal((await s.cere('js/joc.js')).corp, 'vechi');
   assert.equal((await s.cere('./?scena=casa&runda=12', { mode: 'navigate' })).corp, 'vechi');
+  // un fișier care nu e salvat vine din rețea, și ca pagină
+  assert.equal((await s.cere('sunete/asculta.html', { mode: 'navigate' })).corp, 'nou');
 });
 
-test('net care nu răspunde sau dă eroare: după scurt timp, varianta salvată', { timeout: 5000 }, async () => {
+test('net care nu răspunde: ce e salvat vine imediat; o pagină nesalvată, fără net, deschide jocul', { timeout: 5000 }, async () => {
   let net = async () => ok('vechi');
   const s = porneste((c) => net(c));
   await s.eveniment('install');
   net = () => new Promise(() => {});
   assert.equal((await s.cere('index.html')).corp, 'vechi');
-  net = async () => ({ ok: false, corp: '503' });
-  assert.equal((await s.cere('index.html')).corp, 'vechi');
+  net = async () => { throw new TypeError('fără net'); };
+  assert.equal((await s.cere('altceva', { mode: 'navigate' })).corp, 'vechi');
 });
 
 test('salvarea e totul sau nimic, iar versiunile vechi se șterg fără să atingă alte proiecte', { timeout: 5000 }, async () => {
