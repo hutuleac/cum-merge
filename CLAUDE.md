@@ -28,7 +28,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/joc.js` | lista scenelor (`SCENE`), pornire, continuare, butoane |
 | `js/acasa.js` | ecranul de acasă: câte un desen pentru fiecare joc |
 | `js/scene/*.js` | `roti`, `cate`, `scade`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `liber` |
-| `js/intersectie.js`, `js/scene/semafor.js`, `js/desen-semafor.js` | jocul „Semafor”: benzile, verdele și rundele (fără DOM, testat); scena; intersecția și mașinile cu girofar. Nicio mașină nu intră cât e cineva de pe cealaltă direcție la mijloc |
+| `js/intersectie.js`, `js/scene/semafor.js`, `js/desen-semafor.js` | jocul „Semafor”: benzile, verdele și rundele (fără DOM, testat); scena; intersecția și mașinile cu girofar. Nicio mașină nu intră cât e cineva de pe cealaltă direcție la mijloc sau un om pe zebră. Rundele 9–12 au pietoni: al treilea semafor, `p`, iar mașinile se opresc cu `retras` mai în spate |
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: sosirea vehiculului (la rejucare vine altul), întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |

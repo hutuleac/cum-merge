@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Semafor cu pietoni
+- Patru runde noi (9–12): un al treilea semafor, cu om. La verde pentru pietoni mașinile stau, iar un copil, o bunică și cineva cu un câine trec pe zebră. Cât așteaptă pompierii sau poliția, oamenii rămân pe trotuar. Zebre apar doar în rundele cu pietoni
+
 ### Derapaj pe zăpadă, corectat
 - Cu cauciucuri de vară derapează și camioneta; cu cauciucuri de iarnă mașina merge drept
 

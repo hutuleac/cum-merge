@@ -1,6 +1,6 @@
 // Cerințele ca desene, pentru jocul fără voce: ce iei → unde îl pui. Aceleași id-uri ca replicile.
 // Un desen spune ce e de făcut, nu care e răspunsul.
-import { vehicul as masinaSemafor } from './desen-semafor.js';
+import { PIETONI, vehicul as masinaSemafor } from './desen-semafor.js';
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
 import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
@@ -51,6 +51,7 @@ const STRICATA = '<path fill="none" stroke="#23404a" stroke-width="15" d="M9 -25
 
 export const CERINTE = {
   'semafor-cere': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1, masinaSemafor('auto', 0), 'balon-pleaca')}`,
+  'semafor-pietoni': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1.7, PIETONI.copil, 'balon-pleaca')}`,
   'semafor-pompieri': sirenaTrece('pompieri'), 'semafor-politie': sirenaTrece('politie'),
   'roti-cere': roti, 'roti-altele': roti, 'roti-compara': roti,
   // Aici se caută roata care sare: mașina e în aer, peste valuri.

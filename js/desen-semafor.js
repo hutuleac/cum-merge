@@ -33,11 +33,28 @@ export const FOND = `<rect x="-2000" y="-1500" width="5200" height="4000" fill="
 const bara = (axa, x, y, w, h) => `<rect class="oprire-${axa}" fill="#e2402f" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
 export const OPRIRI = `${bara('h', CX - STOP, CY, 10, DRUM)}${bara('h', CX + STOP - 10, CY - DRUM, 10, DRUM)}${bara('v', CX, CY + STOP - 10, DRUM, 10)}${bara('v', CX - DRUM, CY - STOP, DRUM, 10)}`;
 
+// Trecerile de pietoni: dungi de-a lungul mersului mașinilor, câte una pe fiecare braț.
+const dungi = (x, y, culcate) => Array.from({ length: 6 }, (_, i) => `<rect x="${culcate ? x : x + 6 + i * 26}" y="${culcate ? y + 6 + i * 26 : y}" width="${culcate ? 32 : 16}" height="${culcate ? 16 : 32}" rx="3"/>`).join('');
+export const ZEBRE = `<g fill="#eef2f3">${dungi(CX - 116, CY - DRUM, true)}${dungi(CX + 84, CY - DRUM, true)}${dungi(CX - DRUM, CY - 116)}${dungi(CX - DRUM, CY + 84)}</g>`;
+
+// De unde pornește și unde ajunge un om, pe fiecare zebră: fiecare din alt colț, ca să nu stea unul peste altul.
+export const TRECERI = {
+  w: [[CX - 100, CY - 104], [CX - 100, CY + 104]], e: [[CX + 100, CY + 104], [CX + 100, CY - 104]],
+  n: [[CX + 104, CY - 100], [CX - 104, CY - 100]], s: [[CX - 104, CY + 100], [CX + 104, CY + 100]],
+};
+// Văzuți de sus, cu fața spre +x.
+const om = (haina, par, m) => `<g transform="scale(${m * 1.6})"><ellipse fill="${haina}" stroke="#23404a" stroke-width="2.5" rx="11" ry="20"/><circle fill="${par}" stroke="#23404a" stroke-width="2.5" r="11"/><circle fill="#f1c7a0" cx="7" r="5"/></g>`;
+export const PIETONI = {
+  copil: om('#e8463a', '#6b4a33', 0.95),
+  bunica: `<path stroke="#6b4a33" stroke-width="6" stroke-linecap="round" d="M12 28L42 40"/>${om('#8a5bb0', '#d9dde0', 1.1)}`,
+  caine: `<g transform="translate(-10 8)">${om('#2f8f5b', '#2b2b2b', 1.05)}</g><path stroke="#23404a" stroke-width="3" fill="none" d="M0 -8Q18 -38 32 -24"/><g transform="translate(32 -24) scale(1.6)"><ellipse fill="#c98b4a" stroke="#23404a" stroke-width="2" rx="12" ry="7"/><circle fill="#c98b4a" stroke="#23404a" stroke-width="2" cx="12" r="6"/></g>`,
+};
+
 export const LAMPI = { rosu: '#e2402f', galben: '#ffc42e', verde: '#34c759' };
-export const SEMAFOARE = { h: { x: CX - 190, y: CY + 190 }, v: { x: CX + 190, y: CY - 180 } };
-const SAGEATA = { h: 'M-24 0H24M-14 -10L-25 0L-14 10M14 -10L25 0L14 10', v: 'M0 -24V24M-10 -14L0 -25L10 -14M-10 14L0 25L10 14' };
+export const SEMAFOARE = { h: { x: CX - 190, y: CY + 190 }, v: { x: CX + 190, y: CY - 180 }, p: { x: CX + 190, y: CY + 190 } };
+const SAGEATA = { h: 'M-24 0H24M-14 -10L-25 0L-14 10M14 -10L25 0L14 10', v: 'M0 -24V24M-10 -14L0 -25L10 -14M-10 14L0 25L10 14', p: 'M2 -20a3 3 0 1 0 .1 0M0 -8L-2 6L-11 21M-2 6L8 12L10 22M-1 -6L-12 1M0 -5L12 0' };
 export const semafor = (axa) => `<g transform="translate(${SEMAFOARE[axa].x} ${SEMAFOARE[axa].y})"><g class="piesa semafor" data-axa="${axa}" role="button" aria-label="Semaforul">
   <rect fill="transparent" x="-75" y="-112" width="150" height="224"/>
   <rect fill="#23404a" x="-42" y="-108" width="84" height="164" rx="30"/>
-  ${Object.keys(LAMPI).map((l, i) => `<circle class="lampa ${l}" cy="${-76 + i * 50}" r="21" fill="${LAMPI[l]}"/>`).join('')}
+  ${Object.keys(LAMPI).map((l, i) => (axa === 'p' && l === 'galben' ? '' : `<circle class="lampa ${l}" cy="${-76 + i * 50}" r="21" fill="${LAMPI[l]}"/>`)).join('')}
   <circle fill="#fff" cy="84" r="33"/><path fill="none" stroke="#23404a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 84)" d="${SAGEATA[axa]}"/></g></g>`;
