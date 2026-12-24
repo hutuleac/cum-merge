@@ -188,6 +188,7 @@ export function mutaPiese(L, { piese, tinte, pus, atinsLoc, aleasa, sus = 1, tav
   const inapoi = (o) => { const d = Math.hypot(o.position.x - o.acasa.x, o.position.z - o.acasa.z); zboara(o, o.acasa, 0.5, Math.min(1.1, d * 0.2)); };
   return {
     inapoi,
+    apasa(o) { if (o) pus(o, null); },
     jos(e) {
       start = { x: e.clientX, y: e.clientY, miscat: false };
       p = L.ceAtinge(e, piese(), rezerva);

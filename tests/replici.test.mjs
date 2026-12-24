@@ -19,7 +19,7 @@ test('scenele declară exact replicile care există', () => {
 test('replicile rostite în cod sunt declarate de scenă', () => {
   fisiere.forEach((f, i) => {
     const cod = readFileSync(new URL(f, dosar), 'utf8');
-    for (const [, id] of cod.matchAll(/'((?:roti|cate|scade|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse|casa|liber)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
+    for (const [, id] of cod.matchAll(/'((?:roti|cate|scade|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse|casa|bloc|liber)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
   });
 });
 
@@ -33,8 +33,8 @@ test('rundele 3D ale motorului rostesc exact replicile declarate', () => {
   assert.deepEqual([...new Set(rostite)].sort(), [...motor.replici].sort());
 });
 
-test('etapele casei rostesc exact replicile declarate', () => {
-  const trei = new URL('../js/trei/', import.meta.url), casa = scene.find((s) => s.id === 'casa');
-  const rostite = readdirSync(trei).filter((f) => f.startsWith('casa')).flatMap((f) => [...readFileSync(new URL(f, trei), 'utf8').matchAll(/'(casa-[a-z-]+)'/g)].map(([, id]) => id));
-  assert.deepEqual([...new Set(rostite)].sort(), [...casa.replici].sort());
+for (const joc of ['casa', 'bloc']) test(`etapele de la ${joc} rostesc exact replicile declarate`, () => {
+  const trei = new URL('../js/trei/', import.meta.url), { replici: declarate } = scene.find((s) => s.id === joc);
+  const rostite = readdirSync(trei).filter((f) => f.startsWith(joc)).flatMap((f) => [...readFileSync(new URL(f, trei), 'utf8').matchAll(/'([a-z]+-[a-z-]+)'/g)].map(([, id]) => id)).filter((id) => id.startsWith(`${joc}-`));
+  assert.deepEqual([...new Set(rostite)].sort(), [...declarate].sort());
 });
