@@ -170,7 +170,7 @@ function restul(cald, caldut) {
     cilindru(0.13, 0.5, M.otelInchis, [1.92, -0.2, 0.49], 'x'), cilindru(0.138, 0.05, M.prelucrat, [2.16, -0.2, 0.49], 'x'), cilindru(0.115, 0.1, M.aluminiu, [1.64, -0.2, 0.49], 'x'), cilindru(0.065, 0.34, M.negru, [1.88, -0.01, 0.49], 'x'), surub(0.02, M.cupru, [2.06, -0.01, 0.49], [1, 0, 0]), rotunjit(0.12, 0.62, 0.12, 0.02, M.otelInchis, [1.95, -0.62, 0.45]),
     // Suportul expoziției.
     [-1, 1].map((k) => [rotunjit(0.16, 0.24, 0.6, 0.02, M.negru, [k * 1.0, -0.93, -0.26]), rotunjit(0.3, 0.05, 0.75, 0.015, M.negru, [k * 1.0, -1.03, -0.26])]), rotunjit(0.08, 1.8, 0.08, 0.015, M.negru, [2.3, -0.12, -0.42]), rotunjit(0.24, 0.05, 0.4, 0.01, M.negru, [2.3, 0.79, -0.24]), [2.36, 2.64].map((x) => rotunjit(0.05, 0.3, 0.3, 0.01, M.negru, [x, -0.95, -0.2])),
-    rotunjit(0.06, 1.75, 0.06, 0.01, M.negru, [3.05, -0.1, -0.1]), inel(0.2, 0.018, M.negru, [3.05, y, 0], [0, P, 0])];
+    rotunjit(0.06, 1.75, 0.06, 0.01, M.negru, [3.05, -0.1, -0.02]), inel(0.2, 0.018, M.negru, [3.05, y, 0], [0, P, 0])];
 }
 
 const GAZ = ['#7cc4ee', '#2f86d8', '#ff7a1e', '#8a8f94'].map((c) => new T.Color(c)), ALB = new T.Color('#fff3c4');
@@ -238,9 +238,10 @@ export function motorul() {
 
 // Bordul: butonul START, turometrul și pedala. Stau în fața camerei, la distanța `Z`.
 export const Z = -3;
-export const BORD = { start: [-0.66, -0.6], cadran: [0, -0.585], pedala: [0.62, -0.57] };
+export const BORD = { start: [-0.66, -0.6], cadran: [0, -0.585], frana: [0.27, -0.585], pedala: [0.62, -0.57] };
+const CADRAN_CU_FRANA = [-0.17, -0.585]; // face loc pedalei de frână
 const textura = (n, deseneaza) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.translate(n / 2, n / 2); deseneaza(x, n / 2); const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; t.anisotropy = 4; return t; };
-export function bordul() {
+export function bordul(cuFrana) {
   const g = new T.Group(), disc = (r, tex, plus) => corp(new T.CircleGeometry(r, 64), new T.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0, ...plus }));
   const panou = rotunjit(3.9, 0.36, 0.06, 0.03, copie(M.negru, { roughness: 0.42 }), [0, -0.8, Z - 0.3], [-0.2, 0, 0]);
   // Buton
@@ -261,18 +262,21 @@ export function bordul() {
   fata.material.emissiveMap = fata.material.map;
   const ac = grup(rotunjit(0.135, 0.007, 0.004, 0.002, new T.MeshStandardMaterial({ color: '#ff3a1c', emissive: '#ff2a10', emissiveIntensity: 0.9 }), [0.048, 0, 0.012]), cilindru(0.018, 0.014, M.lucios, [0, 0, 0.012], 'z'));
   const cadran = grup(strunjit([[0.156, 0], [0.156, 0.02], [0.172, 0.026], [0.182, 0.014], [0.184, 0]], copie(M.crom, { side: 2 }), [0, 0, 0], 'z', 64), fata, ac);
-  cadran.position.set(...BORD.cadran, Z);
+  cadran.position.set(...(cuFrana ? CADRAN_CU_FRANA : BORD.cadran), Z);
   // Pedala de aluminiu, cu crampoane de cauciuc; se apleacă din balamaua de jos.
-  const talpa = grup(rotunjit(0.17, 0.3, 0.02, 0.03, M.prelucrat, [0, 0.16, 0]), sir(5, (i) => rotunjit(0.12, 0.024, 0.014, 0.01, M.cauciuc, [0, 0.06 + i * 0.05, 0.013])), [-1, 1].map((k) => sir(2, (i) => cilindru(0.007, 0.006, M.otelInchis, [k * 0.07, 0.035 + i * 0.25, 0.011], 'z'))), cilindru(0.014, 0.2, M.otelInchis, [0, 0, -0.01], 'x'));
-  const pedala = topeste(talpa), brat = grup(pedala);
-  brat.position.set(BORD.pedala[0], BORD.pedala[1] - 0.16, Z + 0.02);
+  const pedala = (h, loc, ...piese) => { const g = grup(topeste(grup(piese))); g.position.set(loc[0], loc[1] - h, Z + 0.02); return g; };
+  const brat = pedala(0.16, BORD.pedala, rotunjit(0.17, 0.3, 0.02, 0.03, M.prelucrat, [0, 0.16, 0]), sir(5, (i) => rotunjit(0.12, 0.024, 0.014, 0.01, M.cauciuc, [0, 0.06 + i * 0.05, 0.013])), [-1, 1].map((k) => sir(2, (i) => cilindru(0.007, 0.006, M.otelInchis, [k * 0.07, 0.035 + i * 0.25, 0.011], 'z'))), cilindru(0.014, 0.2, M.otelInchis, [0, 0, -0.01], 'x'));
+  // Frâna e mai lată și mai joasă decât accelerația, ca la mașină, și stă în stânga ei.
+  const frana = cuFrana && pedala(0.11, BORD.frana, rotunjit(0.27, 0.2, 0.022, 0.035, M.prelucrat, [0, 0.12, 0]), sir(4, (i) => rotunjit(0.21, 0.024, 0.014, 0.01, M.cauciuc, [0, 0.06 + i * 0.04, 0.014])), cilindru(0.016, 0.16, M.otelInchis, [0, -0.02, -0.01], 'y'));
+  if (frana) g.add(frana);
   g.add(panou, buton, cadran, brat);
   g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
   return {
     g,
-    arata(n, gaz, apasat, culoare) {
+    arata(n, gaz, apasat, culoare, franeaza = 0) {
       ac.rotation.z = unghi(Math.max(0, Math.min(8, n / 1000)));
       brat.rotation.x = -0.1 - 0.62 * gaz;
+      if (frana) frana.rotation.x = -0.1 - 0.55 * franeaza;
       capac.position.z = -0.018 * apasat;
       inelLumina.emissive.set(culoare);
     },

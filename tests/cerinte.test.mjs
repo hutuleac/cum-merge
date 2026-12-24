@@ -10,7 +10,7 @@ const replici = JSON.parse(readFileSync(new URL('../audio/replici.json', import.
 const fisiere = ['../js/', '../js/scene/', '../js/trei/'].flatMap((d) => readdirSync(new URL(d, import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL(d + f, import.meta.url), 'utf8')));
 const cerute = new Set(fisiere.flatMap((cod) => [...cod.matchAll(/\bcere(?:\(|: )[^;\n]*|voce\.spune\((?![^;\n]*false)[^;\n]*/g)].flatMap(([t]) => [...t.matchAll(/'([a-z]+-[a-z0-9-]+)'/g)].map(([, id]) => id))).filter((id) => replici[id]));
 // Nu cer nimic sau se înțeleg din ecran: cardurile de acasă, butoanele de la final, reacțiile, vehiculul care pleacă singur.
-const FARA_DESEN = ['acasa-cere', 'motor-gata', 'motor-pornit', 'motor-turat', 'curse-iar', 'curse-impreuna', 'curse-avans-nu', 'curse-ghicit', 'curse-aluneca', 'curse-ajunge',
+const FARA_DESEN = ['acasa-cere', 'motor-gata', 'motor-pornit', 'motor-turat', 'motor-oprit', 'curse-iar', 'curse-impreuna', 'curse-avans-nu', 'curse-ghicit', 'curse-aluneca', 'curse-ajunge',
   'curse-otel', 'curse-sport', 'curse-iarna', 'curse-greu', 'drum-condu-tren', 'drum-condu-masina', 'casa-lung'];
 
 test('fiecare desen are o replică, iar fiecare cerință are un desen', () => {

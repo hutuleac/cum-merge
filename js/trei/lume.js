@@ -58,9 +58,10 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
   ochi.position.set(0, 2.3, 9.4);
   const tinta = new T.Vector3(0, 1, 0);
 
+  let pixeli = 2;
   function masoara() {
     const l = innerWidth, h = innerHeight, a = l / h;
-    randare.setPixelRatio(Math.min(devicePixelRatio, 2));
+    randare.setPixelRatio(Math.min(devicePixelRatio, pixeli));
     randare.setSize(l, h, false);
     ochi.aspect = a;
     // Aceeași parte din scenă încape ca în desenul SVG, orice formă are ecranul.
@@ -74,6 +75,8 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
   const raza = new T.Raycaster(), v2 = new T.Vector2();
   const spre = (e) => { v2.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); ochi.updateMatrixWorld(); raza.setFromCamera(v2, ochi); return raza; };
   return {
+    // Pentru dispozitive care nu țin pasul (vezi js/calitate.js).
+    calitate(c) { pixeli = c.pixeli; soare.castShadow = c.umbre; masoara(); },
     T, scena, masa, ochi, tinta, deseneaza, cerul, desenate: () => randare.info.render,
     // Umbrele urmăresc acțiunea când scena e mai mare decât ele.
     lumineaza(x, y = 0) { soare.target.position.set(x, y, 0); soare.position.set(x + umbre * 0.58, y + umbre * 1.17, umbre * 0.83); },

@@ -23,14 +23,14 @@ export function creeazaMotorul() {
     opreste() { m.stare = 'oprit'; },
     // Direct la ralanti, când runda începe cu motorul pornit.
     laRalanti() { m.stare = 'pornit'; m.n = RALANTI; },
-    // `gaz` = pedala, 0…1.
-    pas(s, gaz = 0) {
+    // `gaz` = pedala, 0…1; `sarcina` = cât îl trage înapoi roata, în rotații pe minut pe secundă.
+    pas(s, gaz = 0, sarcina = 0) {
       const parti = Math.max(1, Math.ceil(s * 120));
-      for (let i = 0; i < parti; i++) mic(s / parti, gaz);
+      for (let i = 0; i < parti; i++) mic(s / parti, gaz, sarcina);
       return m;
     },
   };
-  function mic(h, gaz) {
+  function mic(h, gaz, sarcina) {
     t += h;
     clapeta += (gaz - clapeta) * Math.min(1, h / 0.07);
     const frecare = m.n > 0 ? 500 + 0.35 * m.n : 0;
@@ -40,7 +40,7 @@ export function creeazaMotorul() {
       // Cât aer lasă clapeta; la turație mare, același aer se împarte la mai multe curse.
       const ralanti = Math.max(0, Math.min(0.07, 0.019 + (RALANTI - m.n) * 0.0003)), aer = ralanti + 0.6 * Math.pow(clapeta, 1.5);
       m.plin = Math.min(1, aer / Math.max(0.05, m.n / LIMITA));
-      m.n += (taiat ? 0 : 5200 * m.plin * (0.85 + 0.35 * m.turbo)) * h - frecare * h;
+      m.n += (taiat ? 0 : 5200 * m.plin * (0.85 + 0.35 * m.turbo)) * h - (frecare + sarcina) * h;
     } else if (m.stare === 'demaror') {
       m.plin = 0;
       // Fiecare compresie îl îngreunează puțin.
@@ -57,4 +57,28 @@ export function creeazaMotorul() {
     m.turbo += (tinta - m.turbo) * Math.min(1, h * 0.6);
   }
   return m;
+}
+
+// Roata legată de motor printr-o cutie automată: motorul o trage după el, dar o lasă să stea când frânezi.
+// `v` = turația roții, în aceleași unități cu a motorului; `cald` = discul, 0…1.
+export function creeazaRoata(motor) {
+  const r = {
+    v: 0, cald: 0,
+    pas(s, gaz = 0, frana = 0) {
+      // Ca la mașinile de azi: când calci frâna, accelerația nu mai contează.
+      if (frana > 0.1) gaz = 0;
+      const parti = Math.max(1, Math.ceil(s * 120)), h = s / parti;
+      for (let i = 0; i < parti; i++) {
+        const trage = motor.stare === 'pornit' ? 1.5 * Math.max(0, motor.n - r.v) * (motor.n / LIMITA) ** 1.5 : 0;
+        motor.pas(h, gaz, trage * 0.45);
+        const freaca = 3200 * frana * h, inainte = r.v;
+        r.v = Math.max(0, r.v + (trage - 60 - 0.05 * r.v) * h - freaca);
+        // Frâna schimbă mișcarea în căldură: câtă viteză ia, atât se încălzește discul.
+        const luat = frana > 0 ? Math.min(freaca, inainte) * (inainte / LIMITA) : 0;
+        r.cald = Math.min(1, Math.max(0, r.cald + luat / 1900 - 0.12 * r.cald * h));
+      }
+      return r;
+    },
+  };
+  return r;
 }

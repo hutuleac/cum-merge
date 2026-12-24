@@ -2,9 +2,9 @@
 import { scena3d } from '../scena3d.js';
 import desen from '../motor-desen.js';
 
-const IN_3D = 2;
+const IN_3D = 3;
 const trei = scena3d({
-  id: 'motor', runde: IN_3D, replici: ['motor-start', 'motor-pornit', 'motor-pedala', 'motor-turat'],
+  id: 'motor', runde: IN_3D, replici: ['motor-start', 'motor-pornit', 'motor-pedala', 'motor-turat', 'motor-roata', 'motor-frana', 'motor-oprit'],
   incarca: () => import('../trei/motor.js'),
   modele: () => import('../trei/motor.js').then((m) => m.incarcaAtelierul()),
 });

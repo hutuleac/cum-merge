@@ -75,6 +75,8 @@ export const CERINTE = {
 
   'motor-start': `${la(-110, 0, 1, b.START)}${deget(-106, 12)}${sageata(-10)}${la(110, 4, 1, b.MOTOR, 'balon-sare')}`,
   'motor-pedala': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 0, 1, b.TURATIE)}`,
+  'motor-roata': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 4, 0.8, desenRoata('rotunda'))}${la(100, 4, 1, b.invarte(56))}`,
+  'motor-frana': `${la(-120, -4, 1, b.FRANA)}${deget(-112, 2)}${sageata(-24)}${la(100, 0, 1, b.DISC)}`,
   'motor-invarte': `${b.MANIVELA}${b.invarte(56)}${deget(4, 24)}`,
   'motor-scanteie': `${la(0, 6, 0.85, b.cilindru(true))}${la(-62, -20, 1, b.SCANTEIE)}${deget(10, -24)}`,
   'motor-maneta': `<path stroke="#8fb9c9" stroke-width="16" stroke-linecap="round" d="M-120 0H60"/><circle cx="-60" r="24" fill="#e2402f"/>${sageata(4)}${deget(-56, 4)}${la(142, 0, 0.75, desenRoata('rotunda'))}`,
@@ -161,7 +163,7 @@ export function arataCerinta(svg, id) {
   ascundeCerinta(svg);
   if (!CERINTE[id]) return;
   // La motor, bujiile sunt sus: balonul stă în dreapta sau, la mai mulți cilindri, jos.
-  const [x, y] = id.startsWith('motor-care') ? [860, 656] : id.startsWith('motor-') && !['motor-start', 'motor-pedala'].includes(id) ? [650, Y] : [566, Y];
+  const [x, y] = id.startsWith('motor-care') ? [860, 656] : id.startsWith('motor-') && !['motor-start', 'motor-pedala', 'motor-roata', 'motor-frana'].includes(id) ? [650, Y] : [566, Y];
   svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
   const balon = svg.querySelector('#balon');
   gsap.timeline().from(balon, { opacity: 0, duration: 0.25 }).to(balon, { opacity: 0, duration: 0.4, delay: 4.5, onComplete: () => balon.remove() });
