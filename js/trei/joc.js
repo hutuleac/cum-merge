@@ -3,7 +3,7 @@
 // Rundele cu `etapa` își au pașii în `interior.js` și `montaj.js`; aici rămân mașina, tava, degetul și plecarea.
 import { creeazaLumea } from './lume.js';
 import { MASINI, RUNDE, SURUBURI, INCLINARE, peTava, stiva, vedem, spreNoi } from './date.js';
-import { motor, bucataDinStiva, surubMare, PIESE } from './motoare.js';
+import { motor, bucataDinStiva, pentruCapac, surubMare, PIESE } from './motoare.js';
 import { masina, LOC_MOTOR } from './masini.js';
 import { M, cilindru, grup } from './unelte.js';
 import { interior } from './interior.js';
@@ -99,7 +99,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     masini.filter((q) => q !== o).forEach((q) => gsap.to(q.position, { x: q.position.x < o.position.x ? -9 : 9, duration: 0.7, ease: 'power2.in', onComplete: () => { q.visible = false; } }));
     if (etapa) m = etapa.motor(o.d); else pregateste(o.d);
     rotitor.add(m.tot);
-    if (etapa) Object.assign(rot, m.rot); else rot.y = cer.lipsesc > 1 ? o.d.startMulte : cer.lipsesc ? o.d.start : spreNoi(m.locuri[o.d.capac.loc].normala, 0) + Math.PI - 0.4;
+    if (etapa) Object.assign(rot, m.rot); else rot.y = cer.lipsesc > 1 ? o.d.startMulte : cer.lipsesc ? o.d.start : spreNoi(m.locuri[locCapac(o.d)].normala, 0) + Math.PI - 0.4;
     m.tot.scale.setScalar(0.01);
     if (etapa?.aseaza) {
       m.tot.scale.setScalar(1);
@@ -114,6 +114,9 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     gsap.to(tinta, { y: 1.35, duration: 1, delay: 0.3 });
   }
 
+  // Locul cu capacul în șuruburi e adăugat după locurile pieselor; o stivă cu `loc` stă peste o piesă.
+  const locCapac = (d) => (cer.capac || d.stiva.loc === undefined ? d.locuri.length : d.stiva.loc);
+
   // Motorul rundei: cu locuri goale, cu capac în șuruburi sau cu piesele una peste alta.
   function pregateste(d) {
     if (cer.lipsesc) {
@@ -121,11 +124,13 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       rest = peTava(d, cer);
       return;
     }
-    const c = d.capac;
-    m = motor(d, [c.loc], { [c.loc]: c.raza + 0.32 });
-    const l = m.locuri[c.loc];
-    stivuite = (cer.stiva ? stiva(d) : ['capac']).map((fel) => {
-      const p = bucataDinStiva(fel, c, l.fel);
+    const c = d.capac, i = locCapac(d), cuCapac = i === d.locuri.length;
+    m = motor(d, [i], cuCapac ? {} : { [i]: d.locuri[i].raza + 0.32 },
+      { capac: cuCapac && c, curea: cer.stiva && d.stiva.piese.includes('curea'), mufa: cer.stiva && d.stiva.mufa });
+    const l = m.locuri[i];
+    // cu șuruburi: piesa stricată sub capac; altfel stiva întreagă, de la fund spre afară
+    stivuite = (cer.stiva ? stiva(d) : ['veche', 'capac']).map((fel) => {
+      const p = fel === 'veche' ? pentruCapac(c.fel, c, true) : bucataDinStiva(fel, c);
       p.position.z = p.z;
       l.add(p);
       return p;
@@ -133,8 +138,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (!cer.capac) return;
     rest = peTava(d, cer);
     suruburi = Array.from({ length: SURUBURI }, (_, i) => {
-      const s = surubMare(), a = Math.PI / 4 + (i * Math.PI) / 2, r = c.raza + 0.1;
-      s.strans = new T.Vector3(r * Math.cos(a), r * Math.sin(a), 0.08);
+      const s = surubMare();
+      s.strans = new T.Vector3((i % 3 ? -1 : 1) * (c.lat / 2 - 0.09), (i < 2 ? 1 : -1) * (c.inalt / 2 - 0.09), 0.11);
       s.position.copy(s.strans);
       l.add(s);
       return s;
@@ -143,7 +148,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   // ---- 2. rotești până se vede locul căutat ----
   function cauta() {
-    if (!cer.lipsesc) cere('cauta', 'desfa-capac');
+    if (!cer.lipsesc) cere('cauta', cer.capac ? 'desfa-capac' : 'desfa-demontat');
     else if (goale().length < cer.lipsesc) cere('cauta', 'desfa-inca');
     else cere('cauta', 'desfa-cauta');
   }
@@ -155,7 +160,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sunet.lumina();
     // Unde ajunge locul, față de mijlocul motorului, după ce se întoarce spre noi.
     const { x, y, z } = l.position, spre = spreNoi(l.normala, rot.y) + (cer.stiva ? 0.3 : cer.capac ? 0.05 : 0.22), lat = x * Math.cos(spre) + z * Math.sin(spre), iesit = z * Math.cos(spre) - x * Math.sin(spre), mare = l.raza > 0.5;
-    const adanc = cer.lipsesc ? 0 : ales.d.capac.adanc;
+    const adanc = cer.lipsesc ? 0 : 0.5;
     gsap.to(rot, { y: spre, x: 0.1 + l.normala[1] * 0.4, duration: 0.7, ease: 'power2.inOut' });
     // Camera se apropie singură: copilul nu are nevoie de două degete.
     gsap.to(ochi.position, { x: lat * (cer.capac ? 1 : 0.8), y: 1.9 + y * 0.35, z: (mare ? 8.2 : 7) + Math.max(0, iesit - 1) + adanc, duration: 0.9, ease: 'power2.inOut' });
@@ -211,17 +216,25 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     const p = stivuite.pop();
     lumineaza(null);
     sunet.ia();
-    if (p.fel === 'piulita') sunet.pistol();
+    if (p.fel === 'piulita' || p.fel === 'capac-filtru') sunet.pistol();
     if (cer.capac) {
       stare = 'asteapta';
       indiciu.opreste();
+      if (p.veche) { // piesa stricată se aruncă, apoi alegem una nouă
+        masa.attach(p);
+        gsap.to(p.position, { x: -3, y: -0.5, z: MASA_Z, duration: 0.6, ease: 'power1.in', onComplete: () => { sunet.cioc(); p.visible = false; ofera(); } });
+        gsap.to(p.scale, { x: 0.2, y: 0.2, z: 0.2, duration: 0.6 });
+        return;
+      }
+      capac = p;
       aseazaPeTava(p, { x: -0.98, y: 0.22 }, 0.62, false);
-      gsap.delayedCall(0.6, () => { capac = p; ofera(); });
+      gsap.delayedCall(0.6, () => cere('scoate', 'desfa-veche'));
       return;
     }
     // Locurile de pe tavă sunt amestecate: șirul lor nu arată ordinea.
-    const k = tavi.pop();
-    aseazaPeTava(p, { x: (k - 1.5) * PAS_TAVA[4], y: TAVA_Y }, 0.88);
+    const n = stiva(ales.d).length;
+    tavi ??= amesteca(Array.from({ length: n }, (_, i) => i));
+    aseazaPeTava(p, { x: (tavi.pop() - (n - 1) / 2) * PAS_TAVA[4], y: TAVA_Y }, 0.88);
     lista.push(p);
     if (stivuite.length) { indiciu.asteapta(); return; }
     stare = 'asteapta';
@@ -231,13 +244,13 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   }
   const INTORS = new T.Group(); // cum stau piesele pe tavă
   INTORS.rotation.set(0.25, -0.5, 0);
-  const tavi = amesteca([0, 1, 2, 3]);
+  let tavi = null;
   let capac = null;
 
   // ---- 3c. pui piesele ----
   // Locul unei piese pe tavă: cam la fel de mari toate și pe mijlocul farfuriei. `k` = mai mici, când sunt mai multe.
   function aseazaPeTava(p, { x, y }, k, cuTava = true) {
-    const s = (p.mare ? 0.2 / p.mare : MIC * MARIME[p.fel]) * k, [mx, my] = p.mare ? [0, 0] : MUTA[p.fel] ?? [0, 0];
+    const s = (p.mare ? 0.2 / p.mare : MIC * MARIME[p.fel]) * k, [mx, my] = p.mare ? p.muta ?? [0, 0] : MUTA[p.fel] ?? [0, 0];
     if (cuTava) {
       p.tava = cilindru(0.265 * k, 0.02, M.tava, [x * 1.13, y * 1.13, MASA_Z - 0.4], 'z', 0.265 * k, 48);
       masa.add(p.tava);
@@ -249,7 +262,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function ofera() {
     const n = rest.length, k = { 3: 1, 4: 0.88, 5: 0.76 }[n] ?? 1, pas = PAS_TAVA[n] ?? 0.84;
     lista = amesteca(rest).map((fel, i) => {
-      const p = Object.assign(grup(PIESE[fel]()), { fel });
+      // garnitura și siguranța nouă au forma capacului mașinii alese
+      const p = fel === ales.d.capac.fel && cer.capac ? pentruCapac(fel, ales.d.capac, false) : Object.assign(grup(PIESE[fel]()), { fel });
       aseazaPeTava(p, { x: (i - (n - 1) / 2) * pas, y: TAVA_Y }, k);
       p.position.copy(p.acasa);
       p.quaternion.copy(p.unghi);

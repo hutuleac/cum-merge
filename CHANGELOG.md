@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Desfă motorul, mai aproape de realitate
+- Runda 4: capacul e lung, cât cel adevărat. La boxer și la motorul în linie e capacul de supape: scoți garnitura ruptă și pui una nouă. La cel electric e capacul cutiei cu electronică: schimbi siguranța arsă
+- Runda 5: la boxer desfaci piulița, fulia, cureaua și ventilatorul; la motorul în linie capacul filetat al filtrului, inelul de cauciuc și cartușul; la cel electric capacul, garnitura și siguranța
+- Nu mai există capac peste filtrul care se înșurubează singur și nici peste ventilator
+
 ### Pornire
 - Jocul pornește din ce a salvat, chiar și cu internet. O variantă nouă se descarcă singură și apare la următoarea deschidere
 

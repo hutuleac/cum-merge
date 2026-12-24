@@ -2,13 +2,20 @@
 // `locuri`: unde stau piesele care se pot scoate; primul e cel din runda 1. `normala`: încotro privește locul; `gat`: cât iese din motor.
 // `start`: cum stă motorul în runda 1, cu locul ascuns; `startMulte`: la fel, când pot lipsi piese din toate părțile.
 // `altele`: ce mai e pe tavă în runda 1; `straine`: piese care nu se potrivesc nicăieri la motorul acesta.
-// `capac`: care loc stă sub capacul galben, cu raza și adâncimea capacului.
+// `capac`: capacul cu șuruburi și ce se schimbă sub el; `vede` e direcția din care trebuie privit, `normala` cum stă așezat.
+// `stiva`: ce se desface pe rând, ca în realitate; fără `loc`, stiva e sub capacul de mai sus.
 export const MASINI = [
-  { id: 'sport', start: 0.5, startMulte: Math.PI / 2, altele: ['filtru', 'bujie'], straine: ['cablu', 'siguranta'], capac: { loc: 0, raza: 0.66, adanc: 0.46 },
+  { id: 'sport', start: 0.5, startMulte: Math.PI / 2, altele: ['filtru', 'bujie'], straine: ['cablu', 'siguranta'], 
+    capac: { fel: 'garnitura', loc: [-1.56, 0, 0], normala: [-1, 0, 0], vede: [-1, 0, 0], lat: 2.3, inalt: 0.62, adanc: 0.2, raza: 0.6 },
+    stiva: { loc: 0, piese: ['ventilator', 'curea', 'fulie', 'piulita'] },
     locuri: [{ fel: 'ventilator', loc: [0, 0.72, -1.42], normala: [0, 0, -1], raza: 0.62 }, { fel: 'bujie', loc: [1.58, 0, 0.32], normala: [1, 0, 0], raza: 0.2 }, { fel: 'filtru', loc: [-0.5, 0.66, 1.42], normala: [0, 0, 1], raza: 0.3, gat: 0.5 }] },
-  { id: 'berlina', start: -0.45, startMulte: -Math.PI / 2, altele: ['ventilator', 'cablu'], straine: ['cablu', 'siguranta'], capac: { loc: 0, raza: 0.3, adanc: 0.76 },
+  { id: 'berlina', start: -0.45, startMulte: -Math.PI / 2, altele: ['ventilator', 'cablu'], straine: ['cablu', 'siguranta'], 
+    capac: { fel: 'garnitura', loc: [0, 0.66, 0], normala: [0, 1, 0], vede: [0, 0.7, 0.71], lat: 2.7, inalt: 0.78, adanc: 0.2, raza: 0.6 },
+    stiva: { loc: 0, mufa: 'carcasa', piese: ['cartus', 'inel', 'capac-filtru'] },
     locuri: [{ fel: 'filtru', loc: [0.95, -0.22, -0.42], normala: [0, 0, -1], raza: 0.3 }, { fel: 'ventilator', loc: [-1.64, 0.1, 0.08], normala: [-1, 0, 0], raza: 0.62, gat: 0.12 }, { fel: 'buson', loc: [0.42, 1.04, 0.38], normala: [0, 0.6, 0.8], raza: 0.2, gat: 0.42 }] },
-  { id: 'otel', start: 0.4, startMulte: -Math.PI / 2, altele: ['bujie', 'filtru'], straine: ['bujie', 'buson'], electric: true, capac: { loc: 2, raza: 0.3, adanc: 0.76 },
+  { id: 'otel', start: 0.4, startMulte: -Math.PI / 2, altele: ['bujie', 'filtru'], straine: ['bujie', 'buson'], electric: true, 
+    capac: { fel: 'siguranta', loc: [-0.1, 1.05, 0], normala: [0, 1, 0], vede: [0, 0.7, 0.71], lat: 1.6, inalt: 1.12, adanc: 0.14, raza: 0.6 },
+    stiva: { piese: ['siguranta', 'garnitura', 'capac'] },
     locuri: [{ fel: 'cablu', loc: [-0.25, 0.86, -0.56], normala: [0, 0, -1], raza: 0.3 }, { fel: 'siguranta', loc: [-0.88, 0.84, -0.2], normala: [-1, 0, 0], raza: 0.24 }, { fel: 'filtru', loc: [0.6, -0.14, 0.74], normala: [0, 0, 1], raza: 0.3, gat: 0.1 }] },
 ];
 
@@ -18,9 +25,9 @@ export const SURUBURI = 4;
 export const RUNDE = [{ lipsesc: 1 }, { lipsesc: 2 }, { lipsesc: 3 }, { capac: true }, { stiva: true }, { etapa: 'transparent' }, { etapa: 'defect' }, { etapa: 'montaj' }];
 
 // Ce e pe tavă când lipsesc piesele `goale`: ele și două care nu se potrivesc.
-export const peTava = (d, runda) => (runda.lipsesc === 1 ? [d.locuri[0].fel, ...d.altele] : runda.lipsesc ? [...d.locuri.slice(0, runda.lipsesc).map((l) => l.fel), ...d.straine] : [d.locuri[d.capac.loc].fel, ...d.straine]);
+export const peTava = (d, runda) => (runda.lipsesc === 1 ? [d.locuri[0].fel, ...d.altele] : runda.lipsesc ? [...d.locuri.slice(0, runda.lipsesc).map((l) => l.fel), ...d.straine] : [d.capac.fel, ...d.straine]);
 // De la fund spre afară: așa se pun; se scot invers.
-export const stiva = (d) => ['garnitura', d.locuri[d.capac.loc].fel, 'piulita', 'capac'];
+export const stiva = (d) => d.stiva.piese;
 
 export const INCLINARE = 0.45; // cât se poate apleca motorul, în sus sau în jos
 
