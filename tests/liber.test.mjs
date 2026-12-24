@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COL, LIN, L, gol, vecin, spre, brate, eAmestec, leaga, pune, curata, sterge, citita, prin, asaza, legate, reia, misca, eInchisa, PAS_VAGON, JUMATE } from '../js/liber.js';
+import { COL, LIN, L, gol, vecin, spre, brate, eAmestec, leaga, pune, curata, sterge, citita, prin, asaza, legate, reia, misca, eInchisa, PAS_VAGON, MASINI } from '../js/liber.js';
 import { lungime, punct } from '../js/trasee.js';
 
 const zaruri = (s) => () => (s = (s * 48271) % 2147483647) / 2147483647;
@@ -58,27 +58,28 @@ test('vehiculul stă mereu pe rețea și merge fără salturi, oricum s-ar schim
     const rnd = zaruri(samanta), h = inel(gol(), 'strada', 1, 1, 5, 3);
     linie(h, 'sina', la(3, 0), la(3, 4), la(8, 4), la(8, 0));
     linie(h, 'strada', la(5, 2), la(7, 2));
-    const w = { masina: asaza(h, 'strada', rnd), tren: asaza(h, 'sina', rnd) };
+    const w = { masini: [asaza(h, 'strada', rnd)], tren: asaza(h, 'sina', rnd) };
     let mers = 0;
     for (let k = 0; k < 60 * 90; k++) {
       let mutat = false;
       if (k % 211 === 210) {
         const i = Math.floor(rnd() * COL * LIN);
         if (rnd() < 0.3) sterge(h, i); else { leaga(h, rnd() < 0.5 ? 'strada' : 'sina', i, Math.floor(rnd() * 4)); curata(h); }
-        for (const [cine, tip] of [['masina', 'strada'], ['tren', 'sina']]) { w[cine] = reia(h, w[cine], rnd) ?? asaza(h, tip, rnd); }
+        w.masini = [reia(h, w.masini[0], rnd) ?? asaza(h, 'strada', rnd)].filter(Boolean);
+        w.tren = reia(h, w.tren, rnd) ?? asaza(h, 'sina', rnd);
         mutat = true;
       }
-      const inainte = Object.values(w).map((v) => v && punct(v.seg, v.d));
+      const inainte = [w.tren, ...w.masini].map((v) => v && punct(v.seg, v.d));
       misca(h, w, 1 / 60, rnd);
-      Object.values(w).forEach((v, n) => {
+      [w.tren, ...w.masini].forEach((v, n) => {
         if (!v) return;
         const p = punct(v.seg, v.d), i = la(Math.floor(p.x / L), Math.floor(p.y / L)), pas = Math.hypot(p.x - inainte[n].x, p.y - inainte[n].y);
         if (!mutat) assert.ok(pas < 4, `salt de ${pas}`);
         mers += pas;
         // Botul și fiecare vagon, pe o căsuță care are drumul lui.
         for (let q = 0; q < v.vagoane; q++) { const z = punct(v.seg, v.d - q * PAS_VAGON), e = 1e-6; assert.ok([[e, e], [-e, -e], [e, -e], [-e, e]].some(([x, y]) => h[v.tip][la(Math.floor((z.x + x) / L), Math.floor((z.y + y) / L))] != null), `${v.tip} în afara drumului, la ${i}`); }
-        assert.ok(v.d - (v.vagoane - 1) * PAS_VAGON - JUMATE > -1 || v.tip === 'strada', 'coada trenului');
-        assert.ok(v.d + JUMATE < lungime(v.seg) + 1);
+        assert.ok(v.d - (v.vagoane - 1) * PAS_VAGON - v.jum > -1 || v.tip === 'strada', 'coada trenului');
+        assert.ok(v.d + v.jum < lungime(v.seg) + 1);
       });
     }
     assert.ok(mers > 5000, `${mers}`);
@@ -87,9 +88,9 @@ test('vehiculul stă mereu pe rețea și merge fără salturi, oricum s-ar schim
 
 test('mașina întoarce la capătul străzii, iar trenul se întoarce la capătul liniei', () => {
   const h = linie(linie(gol(), 'strada', la(1, 1), la(4, 1)), 'sina', la(0, 3), la(7, 3)), rnd = zaruri(1);
-  const w = { masina: asaza(h, 'strada', rnd), tren: asaza(h, 'sina', rnd) }, x = { masina: [], tren: [] };
+  const w = { masini: [asaza(h, 'strada', rnd)], tren: asaza(h, 'sina', rnd) }, x = { masina: [], tren: [] };
   let capete = 0;
-  for (let k = 0; k < 60 * 30; k++) { capete += misca(h, w, 1 / 60, rnd).filter((q) => q === 'capat').length; for (const v of ['masina', 'tren']) x[v].push(punct(w[v].seg, w[v].d).x); }
+  for (let k = 0; k < 60 * 30; k++) { capete += misca(h, w, 1 / 60, rnd).filter((q) => q === 'capat').length; for (const [v, u] of [['masina', w.masini[0]], ['tren', w.tren]]) x[v].push(punct(u.seg, u.d).x); }
   // Strada merge de la mijlocul căsuței 1 la mijlocul căsuței 4: mașina ajunge aproape de ambele.
   assert.ok(Math.min(...x.masina) < 1.7 * L && Math.max(...x.masina) > 4.3 * L);
   assert.ok(capete >= 3);
@@ -99,12 +100,12 @@ test('mașina întoarce la capătul străzii, iar trenul se întoarce la capătu
 test('la trecere, mașina și trenul nu sunt niciodată împreună, iar bariera se și ridică', () => {
   const h = linie(inel(gol(), 'strada', 0, 1, 4, 3), 'sina', la(2, 0), la(2, 4), la(8, 4), la(8, 0)), rnd = zaruri(8);
   assert.ok(eAmestec(h, la(2, 1)) && eAmestec(h, la(2, 3)));
-  const w = { masina: asaza(h, 'strada', rnd), tren: asaza(h, 'sina', rnd) }, vazut = new Set();
+  const w = { masini: [asaza(h, 'strada', rnd)], tren: asaza(h, 'sina', rnd) }, vazut = new Set();
   let asteptari = 0, ture = 0, sus = false;
   for (let k = 0; k < 60 * 120; k++) {
     asteptari += misca(h, w, 1 / 60, rnd).includes('asteapta');
     vazut.add(eInchisa(h, w.tren, la(2, 1)));
-    const m = punct(w.masina.seg, w.masina.d);
+    const m = punct(w.masini[0].seg, w.masini[0].d);
     if (m.y < 2 * L !== sus) { sus = !sus; ture++; }
     for (let q = 0; q < w.tren.vagoane; q++) { const t = punct(w.tren.seg, w.tren.d - q * PAS_VAGON); assert.ok(Math.hypot(t.x - m.x, t.y - m.y) > 45, `ciocnire la ${k / 60}s`); }
   }
@@ -114,13 +115,79 @@ test('la trecere, mașina și trenul nu sunt niciodată împreună, iar bariera 
 
 test('o bucată pornește de unde s-a terminat cea dinainte', () => {
   for (const a of [0, 1, 2, 3]) for (const b of [0, 1, 2, 3].filter((q) => q !== a)) {
-    const s = prin(la(4, 2), a, b), q = punct([s], s.lung), n = prin(vecin(la(4, 2), b), (b + 2) % 4, b);
+    for (const banda of [0, 20]) {
+    const s = prin(la(4, 2), a, b, banda), q = punct([s], s.lung), n = prin(vecin(la(4, 2), b), (b + 2) % 4, b, banda);
     assert.ok(Math.hypot(q.x - n.x, q.y - n.y) < 1e-6);
-  }
+  }}
 });
 
 test('două drumuri nelegate se deosebesc, iar vehiculul se așază pe cel cerut', () => {
   const h = linie(linie(gol(), 'strada', la(0, 0), la(3, 0)), 'strada', la(5, 4), la(8, 4));
   assert.ok(legate(h, 'strada', la(0, 0), la(3, 0)) && !legate(h, 'strada', la(0, 0), la(6, 4)));
   assert.ok(legate(h, 'strada', la(8, 4), asaza(h, 'strada', zaruri(2), la(8, 4)).seg[0].i));
+});
+
+// Hărți cu tot ce poate încurca mașinile: fundături, intersecții lipite, treceri la nivel.
+const HARTI = {
+  inel: () => inel(gol(), 'strada', 0, 0, 8, 4),
+  linie: () => linie(gol(), 'strada', la(0, 2), la(8, 2), la(8, 4), la(1, 4)),
+  opt: () => linie(linie(inel(gol(), 'strada', 0, 0, 8, 4), 'strada', la(4, 0), la(4, 4)), 'strada', la(0, 2), la(8, 2)),
+  lipite: () => linie(linie(inel(gol(), 'strada', 1, 1, 6, 3), 'strada', la(3, 0), la(3, 4)), 'strada', la(4, 0), la(4, 4)),
+  plin: () => { const h = gol(); for (let i = 0; i < COL * LIN; i++) for (const d of [0, 1]) leaga(h, 'strada', i, d); return h; },
+  tren: () => linie(linie(inel(gol(), 'strada', 0, 1, 6, 3), 'strada', la(3, 1), la(3, 3)), 'sina', la(1, 0), la(1, 4), la(8, 4), la(8, 0), la(5, 0), la(5, 4)),
+};
+const corp = (m) => [-1, -0.5, 0, 0.5, 1].map((k) => punct(m.seg, m.d + k * m.jum));
+for (const [nume, face] of Object.entries(HARTI)) test(`cinci mașini circulă împreună fără să se lovească și fără să se blocheze: ${nume}`, () => {
+  let fantome = 0;
+  for (const samanta of [2, 41, 777]) {
+    const rnd = zaruri(samanta), h = face(), masini = [];
+    for (let fel = 0; fel < MASINI.length; fel++) { const m = asaza(h, 'strada', rnd, null, { fel, alte: masini }); if (m) masini.push(m); }
+    assert.equal(masini.length, 5);
+    const tren = asaza(h, 'sina', rnd), stat = masini.map(() => 0);
+    let lovite = 0;
+    for (let k = 0; k < 60 * 100; k++) {
+      const era = masini.map((m) => m.fantoma > 0);
+      misca(h, { masini, tren }, 1 / 60, rnd);
+      masini.forEach((m, n) => {
+        if (m.fantoma > 0 && !era[n]) fantome++;
+        stat[n] = m.v < 12 ? stat[n] + 1 : 0;
+        assert.ok(stat[n] < 60 * 25, `mașina ${n} stă de 25 s`);
+      });
+      if (k % 6) continue;
+      const c = masini.map(corp);
+      for (let x = 0; x < 5; x++) for (let y = 0; y < x; y++) if (!masini[x].fantoma && !masini[y].fantoma && c[x].some((p) => c[y].some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 24))) lovite++;
+    }
+    assert.ok(lovite < 10, `${lovite} atingeri din 1000 de clipe, sămânța ${samanta}`);
+  }
+  console.log(nume, 'treceri prin celelalte:', fantome);
+  assert.ok(fantome <= 6, `${fantome} blocaje în 5 minute`);
+});
+
+test('pe un drum scurt încape o singură mașină; restul așteaptă unul mai lung', () => {
+  const h = linie(gol(), 'strada', la(1, 1), la(4, 1)), rnd = zaruri(4), a = asaza(h, 'strada', rnd);
+  assert.equal(asaza(h, 'strada', rnd, null, { fel: 1, alte: [a] }), null);
+  linie(h, 'strada', la(4, 1), la(4, 4), la(8, 4));
+  assert.ok(asaza(h, 'strada', rnd, null, { fel: 1, alte: [a] }));
+});
+
+test('bariera nu ține mașinile la nesfârșit, oricât de scurtă e linia', () => {
+  for (const [sus, jos, cuTren] of [[0, 2, false], [0, 3, true], [0, 4, true]]) {
+    const h = linie(inel(gol(), 'strada', 0, 1, 6, 3), 'sina', la(3, sus), la(3, jos === 3 ? 4 : jos)), rnd = zaruri(6);
+    if (jos === 3) { linie(h, 'sina', la(3, 0), la(5, 0)); }
+    const tren = asaza(h, 'sina', rnd), masini = [];
+    assert.equal(!!tren, cuTren);
+    for (let fel = 0; fel < 4; fel++) masini.push(asaza(h, 'strada', rnd, null, { fel, alte: [...masini] }));
+    const stat = masini.map(() => 0);
+    for (let k = 0; k < 60 * 180; k++) {
+      misca(h, { masini, tren }, 1 / 60, rnd);
+      masini.forEach((m, n) => { stat[n] = m.v < 12 ? stat[n] + 1 : 0; assert.ok(stat[n] < 60 * 25, `linia ${sus}-${jos}: mașina ${n} stă de 25 s`); });
+    }
+  }
+});
+
+test('trenul care nu mai are loc lângă o trecere nouă pleacă de pe linie', () => {
+  const h = linie(gol(), 'sina', la(3, 0), la(3, 2)), rnd = zaruri(6), tren = asaza(h, 'sina', rnd);
+  assert.ok(tren);
+  linie(h, 'strada', la(1, 1), la(5, 1));
+  assert.equal(reia(h, tren, rnd), null);
 });
