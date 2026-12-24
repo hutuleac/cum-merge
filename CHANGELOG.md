@@ -4,6 +4,13 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Stația de autobuz, rundele 11–16
+- 11 și 12: două stații la rând. Autobuzul pleacă, orașul trece pe lângă el, iar la oprirea următoare alții coboară și urcă
+- 13: erau cinci, acum sunt opt; câți au urcat? Cei vechi au deja covrig, îl primesc doar cei noi
+- 14: erau nouă, acum sunt șase; câți au coborât? Și-au uitat ghiozdanele pe scaune, iar șoferul le dă înapoi. Dacă numărul e prea mare, își dă și covrigii lui
+- 15 și 16: două stații, cu geamurile aburite
+- Runda 4 e acum 6 fără 2, ca răspunsul să nu fie mereu 3 la început
+
 ### Stația de autobuz, joc nou
 - 10 runde de adunare și scădere cu oameni: unii coboară, alții urcă, cu degetul sau cu o atingere. Apoi copilul alege câți covrigi îi trebuie șoferului, câte unul de fiecare
 - Prea puțini: cei rămași fără ridică mâna, iar numărătoarea merge mai departe cu ei. Prea mulți: îi mănâncă ursul de la volan

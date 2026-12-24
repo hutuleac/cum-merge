@@ -1,20 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RUNDE, LOCURI, cati, imparte, sterse } from '../js/statie.js';
+import { RUNDE, LOCURI, cati, pePas, raspunsul, imparte, sterse } from '../js/statie.js';
 import { variante } from '../js/logica.js';
+import { CATI } from '../js/desen-statie.js';
+import { CERINTE } from '../js/cerinte.js';
 
-test('câți rămân în autobuz, socotit de mână pentru fiecare rundă', () => {
-  assert.deepEqual(RUNDE.map(cati), [3, 5, 3, 3, 7, 6, 5, 9, 6, 7]);
+test('răspunsul, socotit de mână pentru fiecare rundă', () => {
+  assert.deepEqual(RUNDE.map(raspunsul), [3, 5, 3, 4, 7, 6, 5, 9, 6, 7, 7, 7, 3, 3, 5, 9]);
+  assert.deepEqual(RUNDE.slice(10).map(pePas), [[5, 7], [4, 7], [8], [6], [7, 5], [6, 9]]);
 });
 
-test('încap toți, coboară doar cine era, iar cifrele nu trec de 10', () => {
+test('încap toți, coboară doar cine era, fiecare are altă înfățișare, iar cifrele nu trec de 10', () => {
   for (const r of RUNDE) {
-    assert.ok(r.coboara < r.erau && r.erau <= LOCURI.length && cati(r) <= LOCURI.length);
-    assert.ok(r.urca <= 4, 'pe trotuar încap patru');
-    for (let i = 0; i < 40; i++) {
-      const v = variante(cati(r), Math.random, 1, 10);
-      assert.ok(v.includes(cati(r)) && v.every((c) => c >= 1 && c <= 10) && new Set(v).size === 3);
+    let sunt = r.erau;
+    for (const { coboara = 0, urca = 0 } of r.statii) {
+      assert.ok(coboara < sunt && urca <= 4, 'pe trotuar încap patru');
+      sunt += urca - coboara;
+      assert.ok(sunt <= LOCURI.length);
     }
+    assert.ok(r.erau + r.statii.reduce((t, s) => t + (s.urca ?? 0), 0) <= CATI);
+    for (let i = 0; i < 40; i++) {
+      const v = variante(raspunsul(r), Math.random, 1, 10);
+      assert.ok(v.includes(raspunsul(r)) && v.every((c) => c >= 1 && c <= 10) && new Set(v).size === 3);
+    }
+  }
+});
+
+test('la întrebarea întoarsă, desenul cerinței are cifrele rundei', () => {
+  for (const r of RUNDE.filter((q) => q.invers)) {
+    assert.deepEqual([...CERINTE[`statia-${r.invers}`].matchAll(/>(\d+)<\/text>/g)].map(([, n]) => +n), [r.erau, cati(r)]);
   }
 });
 
