@@ -107,21 +107,21 @@ svg { display: block; }
 #ecran svg { fill: none; stroke: #5b6468; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Butoanele strânse într-unul singur, în stânga sus; atins, le arată pe celelalte sub el.
-   `jos`: la jocurile cu bară jos, stă în ea, cu celelalte în dreapta lui. */
+   `jos`: la jocurile cu bară jos, stă în ea, cu celelalte deasupra lui; în dreapta lui încep uneltele. */
 #meniu { display: none; }
 .strans #meniu, .strans #repeta, .strans #ajutor, .strans #runde, .strans #sari, .strans #acasa {
   --m: min(72px, 6.4vw, 11vh); --loc: 0;
   position: absolute; z-index: 1; display: block; width: var(--m); height: var(--m); padding: calc(var(--m) * .08); opacity: 1; cursor: pointer;
   inset: calc(12px + env(safe-area-inset-top) + var(--loc) * var(--m)) auto auto calc(12px + env(safe-area-inset-left));
 }
-.strans.jos :is(#meniu, #repeta, #ajutor, #runde, #sari, #acasa) { inset: auto auto calc(max(8px, env(safe-area-inset-bottom)) + 1vh) calc(12px + env(safe-area-inset-left) + var(--loc) * var(--m)); }
+.strans.jos :is(#meniu, #repeta, #ajutor, #runde, #sari, #acasa) { inset: auto auto calc(max(8px, env(safe-area-inset-bottom)) + 1vh + var(--loc) * var(--m)) calc(12px + env(safe-area-inset-left)); }
 .strans #repeta { --loc: 1.15; } .strans #ajutor { --loc: 2.15; } .strans #runde { --loc: 3.15; } .strans #sari { --loc: 4.15; } .strans #acasa { --loc: 5.15; }
 .strans #meniu svg, .strans #repeta svg, .strans #ajutor svg, .strans #runde svg, .strans #sari svg, .strans #acasa svg { display: block; width: 100%; height: 100%; padding: 20%; }
 #meniu svg { border-radius: 50%; background: #fff; fill: none; stroke: #23404a; stroke-width: 2.8; stroke-linecap: round; }
 #meniu:active svg { transform: scale(.92); } .deschis #meniu svg { background: #23404a; stroke: #fff; }
 .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #sari, #acasa), .strans #ecran { display: none; }
 .strans #volum { inset: calc(12px + env(safe-area-inset-top) + min(72px, 6.4vw, 11vh) * 1.15) auto auto calc(24px + env(safe-area-inset-left) + min(72px, 6.4vw, 11vh)); }
-.strans.jos #volum { inset: auto auto calc(max(8px, env(safe-area-inset-bottom)) + 14vh) calc(12px + env(safe-area-inset-left) + min(72px, 6.4vw, 11vh) * 1.15); }
+.strans.jos #volum { inset: auto auto calc(max(8px, env(safe-area-inset-bottom)) + 1vh + min(72px, 6.4vw, 11vh) * 1.15) calc(24px + env(safe-area-inset-left) + min(72px, 6.4vw, 11vh)); }
 
 /* Doar pentru probe */
 #proba { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top)); right: calc(192px + env(safe-area-inset-right)); display: flex; gap: 8px; }
@@ -129,7 +129,7 @@ svg { display: block; }
 #proba svg { fill: none; stroke: #5b6468; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Butonul de probă stă lângă meniu, doar cât meniul e strâns. */
-.strans #proba { inset: 14px auto auto 100px; } .strans.jos #proba { inset: auto auto 20px 100px; } .strans.deschis #proba { display: none; }
+.strans #proba { inset: 14px auto auto 100px; } .strans.jos #proba { inset: auto 20px 20px auto; } .strans.deschis #proba { display: none; }
 
 #roteste { position: absolute; z-index: 2; inset: 0; display: none; place-items: center; background: #f6efe2; }
 #roteste svg { width: 60vmin; animation: roteste 2.4s ease-in-out infinite; }

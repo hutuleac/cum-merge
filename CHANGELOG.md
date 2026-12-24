@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Uneltele din bară, mai la stânga
+- La „Construiește drumul” și la „Traseul meu”, piesele din bara de jos stau în stânga, lângă butonul de meniu. Butoanele din meniu se deschid acum în sus
+
 ### Drumul cu focul
 - La „Curse”, runda 8: dacă pompierii sunt printre cele două alese, în locul dealului apare un drum cu o casă care arde. Cealaltă mașină poate ajunge prima, dar numai pompierii au apă: sting focul și ei sunt câștigătorii
 
