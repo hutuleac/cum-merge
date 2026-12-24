@@ -1,9 +1,9 @@
 // Corpurile din „Din plat în 3D”: forma plată care crește, se pliază sau se învârte, și ce devine la sfârșit.
 // Fiecare corp are `o` (grupul) și `pune(t)`, de la plat (0) la gata (1).
 import * as T from '../../lib/three.min.js';
-import { M, corp, cutie, rotunjit, cilindru, inel, bila, teava, strunjit, grup, sir, topeste } from './unelte.js';
+import { M, corp, cutie, rotunjit, cilindru, inel, bila, teava, strunjit, grup, sir, deJur, topeste } from './unelte.js';
 import { detaliu, frunzis } from './materiale.js';
-import { TRASE, INVARTITE, PLIATE, PIRAMIDA, inclinata } from '../forme.js';
+import { TRASE, INVARTITE, PLIATE, PIRAMIDA, DINTI, COMBINATII, inclinata } from '../forme.js';
 
 const GROS = 0.03, PAS = 0.15; // foaia plată; distanța dintre urmele foilor puse una peste alta
 const vopsea = (culoare, k = 1, plus) => new T.MeshStandardMaterial({ color: new T.Color(culoare).multiplyScalar(k), roughness: 0.5, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...plus });
@@ -32,7 +32,10 @@ function invartita({ profil, culoare }) {
   const urme = linii(new T.BufferGeometry().setFromPoints(sir(SECTOARE / FELIE, urma).flat()), 0.45), peUrma = (profil.length - 1) * 2;
   const pePas = (plin.geometry.attributes.position.count / (SECTOARE + 1) - 1) * 6;
   const foaie = (plus) => grup(cuMuchii(corp(placa(profil, GROS).translate(0, 0, -GROS / 2), vopsea(culoare, 1.05, plus))));
-  const prima = foaie({ transparent: true, opacity: 0.5, depthWrite: false }), acum = foaie(), sus = profil.at(-1)[1], bat = cilindru(0.03, sus + 0.3, M.fier, [0, sus / 2 + 0.1, 0]);
+  const prima = foaie({ transparent: true, opacity: 0.5, depthWrite: false }), acum = foaie(), sus = Math.max(...profil.map(([, y]) => y)), bat = cilindru(0.03, sus + 0.3, M.fier, [0, sus / 2 + 0.1, 0]);
+  // Forma care nu ajunge la băț e ținută de un braț.
+  const [r0] = profil.reduce((a, p) => (p[0] < a[0] ? p : a));
+  if (r0 > 0) acum.add(cilindru(0.02, r0, M.fier, [r0 / 2, sus / 2, 0], 'x'));
   return {
     o: grup(plin, prima, acum, bat, urme),
     pune(t) {
@@ -128,6 +131,57 @@ export const PODOABE = {
     return grup(cutie(l, l, 0.24, m, [0, 0.72, 0]), cutie(0.24, l, l, m, [0, 0.72, 0]), [-1, 1].map((k) => { const f = inel(0.2, 0.07, m, [k * 0.21, 1.6, 0], [0, 0, k * 0.5]); f.scale.set(1.25, 0.75, 1.6); return f; }), rotunjit(0.18, 0.18, 0.22, 0.06, m, [0, 1.5, 0]));
   },
   casa: () => casuta(),
+  creion() {
+    const r = TRASE.hexagon.puncte[0][0], h = TRASE.hexagon.inalt, sase = (r1, r2, i, y, m) => { const c = cilindru(r1, i, m, [0, y, 0], 'y', r2, 6); c.rotation.y = Math.PI / 6; return c; };
+    return grup(sase(r, 0.11, 0.55, h + 0.275, vopsea('#e6bd86')), sase(0.11, 0.004, 0.19, h + 0.645, vopsea('#2a2f33')), cilindru(r + 0.03, 0.24, M.otel, [0, 0.32, 0]), [0.25, 0.39].map((y) => inel(r + 0.03, 0.018, M.otel, [0, y, 0], [Math.PI / 2, 0, 0])), cilindru(r + 0.02, 0.2, vopsea('#ee8f9b'), [0, 0.1, 0]));
+  },
+  // Stă pe loc cât roata se învârte: osiile și roata pereche, cu dinții în golurile primei.
+  dintate() {
+    const { inalt } = TRASE.dintata, p = trasa({ ...TRASE.dintata, culoare: '#d8a945' }), butuc = () => [cilindru(0.16, 0.14, M.otel, [0, inalt + 0.05, 0]), deJur(5, 0.45, (x, z) => cilindru(0.1, 0.02, vopsea('#2f3a40'), [x, inalt + 0.005, z]))];
+    p.pune(1);
+    const pereche = grup(p.o, butuc()), a = grup(butuc()), o = grup(pereche, a);
+    pereche.position.x = 1.72;
+    pereche.rotation.y = Math.PI / DINTI;
+    Object.assign(o.userData, { pereche, a });
+    return o;
+  },
+  // Colacul e culcat; mijlocul lui e la 0,3 de jos.
+  cauciuc: () => grup(topeste(grup(sir(3, (k) => deJur(26, 1.035, (x, z, a) => cutie(0.05, 0.13, 0.15, M.negru, [x, 0.3 + (k - 1) * 0.16, z], [0, -a + (k - 1) * 0.35, 0]))))),
+    inel(0.47, 0.05, M.otel, [0, 0.44, 0], [Math.PI / 2, 0, 0]), cilindru(0.48, 0.2, vopsea('#5d666a'), [0, 0.26, 0]), deJur(5, 0.27, (x, z, a) => cutie(0.42, 0.08, 0.13, M.otel, [x, 0.42, z], [0, -a, 0])), cilindru(0.13, 0.12, M.otel, [0, 0.44, 0]), cilindru(0.06, 0.03, vopsea('#e2402f'), [0, 0.51, 0])),
+
+  inghetata() {
+    const R = 0.655, y = 1.73, cioco = strunjit(sir(21, (i) => { const a = Math.PI * 0.42 + (i / 20) * Math.PI * 0.58; return [i === 20 ? 0 : R * Math.sin(a), y - R * Math.cos(a)]; }), vopsea('#5b3320'), [0, 0, 0], 'y', 48);
+    const picuri = deJur(9, R * 0.965, (x, z, a) => bila(0.085, vopsea('#5b3320'), [x, y - 0.13 - 0.05 * Math.sin(a * 5), z], [0.9, 1.5, 0.9]));
+    const boabe = sir(34, (i) => { const u = 0.15 + ((i * 0.37) % 1) * 1.05, a = i * 2.4; return cutie(0.085, 0.028, 0.028, vopsea(['#ffc42e', '#3fbf62', '#2f7fe0', '#fbf8ef', '#f08cc0'][i % 5]), [R * Math.sin(u) * Math.cos(a), y + R * Math.cos(u), R * Math.sin(u) * Math.sin(a)], [i, i * 2, u * Math.sin(a)]); });
+    // Vafa: două rânduri de linii care se încrucișează pe con.
+    const vafa = [-1, 1].flatMap((s) => sir(12, (j) => teava(sir(9, (i) => { const t = 0.1 + (i / 8) * 0.88, a = (j / 12) * 2 * Math.PI + s * t * 1.3; return [0.625 * t * Math.cos(a), 0.05 + 1.5 * t, 0.625 * t * Math.sin(a)]; }), 0.013, vopsea('#a86a26'), 10, 5)));
+    return topeste(grup(cioco, picuri, boabe, vafa, bila(0.13, vopsea('#c4140c'), [0, y + R + 0.08, 0]), teava([[0, y + R + 0.18, 0], [0.04, y + R + 0.32, 0], [0.13, y + R + 0.4, 0]], 0.013, vopsea('#4f8436')), rotunjit(1, 0.62, 1, 0.06, vopsea(LEMN), [0, 0.31, 0])));
+  },
+  racheta() {
+    const aripa = (i) => { const g = grup(corp(placa([[0.5, 0], [1.05, -0.3], [1.05, 0.12], [0.5, 0.85]], 0.07).translate(0, 0.35, -0.035), vopsea('#e2402f'))); g.rotation.y = (i * Math.PI) / 2 + Math.PI / 4; return g; };
+    const flacara = grup(bila(0.3, vopsea('#ff7a1c', 1, { emissive: '#ff5a00', emissiveIntensity: 0.9 }), [0, -0.05, 0], [1, 2, 1]), bila(0.18, vopsea('#ffd23c', 1, { emissive: '#ffb400', emissiveIntensity: 1 }), [0, 0, 0], [1, 2, 1]));
+    flacara.visible = false;
+    const o = grup(topeste(grup(sir(4, aripa), strunjit([[0.42, 0.12], [0.3, 0.36]], M.otel), inel(0.25, 0.05, M.otel, [0, 1.3, 0.58]), cilindru(0.22, 0.05, M.geamDeschis, [0, 1.3, 0.585], 'z'), cilindru(0.612, 0.1, vopsea(ALB), [0, 0.55, 0], 'y', 0.612, 64), cilindru(0.612, 0.1, vopsea(ALB), [0, 1.72, 0], 'y', 0.612, 64))), flacara);
+    o.userData.flacara = flacara;
+    return o;
+  },
+  castel() {
+    const piatra = vopsea('#d8c8a6'), inchis = vopsea('#4a3322'), g2 = grup(['turn', 'coif'].map((f, i) => { const c = faCorp(i ? 'invarte' : 'trage', f); c.pune(1); c.o.position.set(1.15, i * TRASE.turn.inalt, 0); return c.o; }));
+    const steag = (x, c) => [cilindru(0.015, 0.45, M.otel, [x, 2.82, 0]), corp(placa([[0, -0.1], [0.34, 0], [0, 0.1]], 0.015), vopsea(c), [x, 2.92, 0])];
+    const geam = (x, y) => [cutie(0.13, 0.26, 0.04, inchis, [x, y, 0.44]), cilindru(0.065, 0.04, inchis, [x, y + 0.13, 0.44], 'z')];
+    return grup(g2, topeste(grup(sir(6, (i) => [-1, 1].map((z) => cutie(0.17, 0.2, 0.12, piatra, [-0.7 + i * 0.28, 1.1, z * 0.19]))), cutie(0.52, 0.42, 0.06, inchis, [0, 0.21, 0.25]), cilindru(0.26, 0.06, inchis, [0, 0.42, 0.25], 'z'), sir(3, (i) => cutie(0.025, 0.62, 0.02, M.otel, [-0.13 + i * 0.13, 0.31, 0.29])),
+      [-1.15, 1.15].flatMap((x) => [geam(x, 1.15), geam(x, 0.55), inel(0.46, 0.04, piatra, [x, 1.66, 0], [Math.PI / 2, 0, 0])]), steag(-1.15, '#2f7fe0'), steag(1.15, '#ffc42e'), rotunjit(3.6, 0.06, 1.9, 0.03, vopsea('#5f8f45'), [0, -0.005, 0.1]), cutie(0.5, 0.03, 0.75, vopsea('#b8a27a'), [0, 0.03, 0.65]))));
+  },
+  // Botul spre +x. `roti`: se învârt când pleacă.
+  locomotiva() {
+    const R = 0.32, roti = [-0.9, -0.1, 0.75].flatMap((x) => [-1, 1].map((z) => { const g = grup(cilindru(R, 0.1, vopsea('#c4261c'), [0, 0, 0], 'z'), inel(R, 0.035, M.otel), deJur(6, 0.16, (a, b, u) => cutie(0.24, 0.045, 0.13, vopsea('#8d1a13'), [a, b, 0], [0, 0, u])), cilindru(0.07, 0.17, M.otel, [0, 0, 0], 'z')); g.position.set(x, R + 0.04, z * 0.47); return g; }));
+    const rama = vopsea('#1f5f38'), auriu = M.auriu;
+    const o = grup(roti, topeste(grup(cutie(1.08, 0.07, 1.06, vopsea('#c4261c'), [-0.8, 1.64, 0]), [-1, 1].map((z) => [cutie(0.44, 0.4, 0.03, M.geamDeschis, [-0.8, 1.32, z * 0.45]), cutie(0.52, 0.05, 0.04, rama, [-0.8, 1.54, z * 0.455]), cutie(0.52, 0.05, 0.04, rama, [-0.8, 1.1, z * 0.455]), cutie(1.7, 0.05, 0.03, M.otel, [-0.08, R + 0.04, z * 0.56])]), cutie(0.03, 0.3, 0.6, M.geamDeschis, [-0.34, 1.42, 0]),
+      [-0.05, 0.45, 1.05].map((x) => inel(0.425, 0.022, auriu, [x, 1.12, 0], [0, Math.PI / 2, 0])), cilindru(0.36, 0.05, M.otelInchis, [1.17, 1.12, 0], 'x'), bila(0.13, auriu, [0.32, 1.55, 0], [1, 1.1, 1]), cilindru(0.13, 0.14, auriu, [1.24, 1.3, 0], 'x'), cilindru(0.1, 0.02, M.lumina, [1.32, 1.3, 0], 'x'), [-1, 1].map((z) => [cilindru(0.05, 0.16, M.otel, [1.38, 0.55, z * 0.28], 'x'), cilindru(0.1, 0.04, M.otel, [1.46, 0.55, z * 0.28], 'x')]),
+      corp(placa([[1.2, 0.08], [1.55, 0.08], [1.3, 0.4], [1.2, 0.4]], 0.8).translate(0, 0, -0.4), vopsea('#c4261c')))));
+    o.userData.roti = roti;
+    return o;
+  },
   con() {
     const r = (y) => 0.8 * (1 - y / 1.9) + 0.012, m = vopsea(ALB);
     return grup([[0.5, 0.82], [1.1, 1.34]].map(([a, b]) => strunjit([[r(a), a], [r(b), b]], m, [0, 0, 0], 'y', 64)), rotunjit(1.95, 0.1, 1.95, 0.04, vopsea('#f2690d', 0.85), [0, 0.05, 0]));
@@ -146,4 +200,18 @@ export function planseta() {
   for (let z = -2; z <= 2; z += 0.5) puncte.push([-l / 2 + 0.1, z], [l / 2 - 0.1, z]);
   const patratele = linii(new T.BufferGeometry().setFromPoints(puncte.map(([x, z]) => new T.Vector3(x, -0.018, z))), 0.13);
   return grup(rotunjit(l, 0.08, a, 0.03, vopsea('#9dbcc0'), [0, -0.06, 0]), patratele);
+}
+
+// Bucățile unui obiect compus, fiecare la locul ei. `umbra`: doar conturul lor, ca să se vadă ce urmează.
+export function bucati(obiect, umbra) {
+  const ceata = umbra && new T.MeshStandardMaterial({ color: '#3f6f80', transparent: true, opacity: 0.22, depthWrite: false, roughness: 1 });
+  return COMBINATII[obiect].map(({ fel, forma, k = 1, la, rot = [0, 0, 0] }) => {
+    const c = faCorp(fel, forma);
+    c.pune(1);
+    c.o.position.set(...la);
+    c.o.rotation.set(...rot);
+    c.o.scale.setScalar(k);
+    if (umbra) c.o.traverse((m) => { if (m.isMesh) { m.material = ceata; m.castShadow = m.receiveShadow = false; } });
+    return c.o;
+  });
 }

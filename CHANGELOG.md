@@ -8,6 +8,8 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Nouă runde în care o formă plată devine un corp. Trasă în sus: pătratul face o ladă, cercul un butoi, dreptunghiul un container, triunghiul un cort. Pliată: crucea face un cadou, steaua un acoperiș de casă. Învârtită: triunghiul face un con, semicercul o minge. La ultima se ghicește din ce formă iese un obiect
 - Conul și mingea se construiesc văzute mai de sus, pornesc din stânga și cresc prin față. Până se închid sunt transparente, ca să se vadă înăuntru forma care se învârte
 - Piramida devine o casă ca în realitate: ziduri cu ferestre și obloane, țigle așezate rând cu rând, horn, curte cu gard și flori
+- Opt runde noi (10–17). Forme mai complexe: hexagonul face un creion, roata dințată plată face două roți care se învârt una pe alta, iar un cerc care se învârte la distanță de băț face un cauciuc
+- Obiecte din mai multe corpuri, făcute pe rând și adunate într-o umbră a obiectului: înghețata, racheta (decolează), castelul și locomotiva (pleacă). La ultima se caută toate formele din care e făcut un obiect
 - Ecranul de acasă: câte șapte jocuri pe rând, cu carduri puțin mai mici, ca să încapă al 19-lea
 
 ### Ce roți punem?: forme noi
