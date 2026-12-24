@@ -119,7 +119,7 @@ test('garajul are unsprezece mașini, cel mult trei pe pagină, fiecare o singur
   assert.deepEqual(GARAJ.at(-1), ['politie', 'pompieri']);
 });
 
-test('poliția: 0–60 mph în 5,5 s; pompierii: 0–35 mph sub 25 s (NFPA) și termină dreapta', () => {
+test('poliția: 0–60 mph în 5,5 s; pompierii (cifre alese de noi): 0–35 mph sub 25 s și termină dreapta', () => {
   const politie = simuleaza(pilotul('politie'), 2000).candV(60 * om);
   assert.ok(Math.abs(politie - 5.5) < 0.5, `${politie}`);
   const pompieri = simuleaza(pilotul('pompieri'), 200);
