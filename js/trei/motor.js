@@ -150,7 +150,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   // ---- te uiți în jur: tragi de motor ----
   let deget = null;
-  svg.onpointerdown = (e) => { indiciu.atins(); if (e.isPrimary && !e.target.closest?.('.piesa')) deget = { id: e.pointerId, x: punctSvg(svg, e.clientX, e.clientY).x, de: rotit }; };
+  svg.onpointerdown = (e) => { indiciu.atins(); if (!e.target.closest?.('.piesa')) deget = { id: e.pointerId, x: punctSvg(svg, e.clientX, e.clientY).x, de: rotit }; };
   svg.onpointermove = (e) => { if (deget?.id === e.pointerId) rotit = Math.max(-0.85, Math.min(0.85, deget.de - (punctSvg(svg, e.clientX, e.clientY).x - deget.x) / 260)); };
   svg.onpointerup = svg.onpointercancel = (e) => { if (deget?.id === e.pointerId) deget = null; };
 

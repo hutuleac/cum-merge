@@ -399,7 +399,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   const sfertDeTura = () => { indiciu.atins(); sunet.clic(); gsap.to(rot, { x: 0, y: rot.y + Math.PI / 2, duration: 0.6, ease: 'power2.inOut', overwrite: true }); };
   svg.onpointerdown = (e) => {
     indiciu.atins();
-    if (start || !e.isPrimary) return;
+    if (start) { if (start.miscat) return; lasa({ type: 'pointercancel', pointerId: start.id }); } // un deget doar sprijinit lasă locul celui nou
     start = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, t: e.timeStamp, miscat: false };
     if (stare === 'alege') lumineaza(L.ceAtinge(e, masini, 150)); else etapa?.jos(e);
     if (stare === 'cauta') { gsap.killTweensOf(rot); viteza.y = 0; tras = 'motor'; }
