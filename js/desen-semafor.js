@@ -22,12 +22,10 @@ export const zona = (fel) => `<rect fill="transparent" x="${-LUNGIME[fel] / 2}" 
 
 const copac = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#6aa84f"/><circle cx="${x - r / 4}" cy="${y - r / 4}" r="${r * 0.6}" fill="#82bd63"/>`;
 const casa = (x, y, culoare) => `<g transform="translate(${x} ${y})"><rect x="-52" y="-42" width="104" height="84" rx="8" fill="${culoare}"/><path d="M-52 0H52" stroke="#23404a" stroke-width="4" opacity=".35"/></g>`;
-const zebra = (x, y, orizontal) => Array.from({ length: 5 }, (_, i) => `<rect fill="#eef2f3" opacity=".8" x="${x + (orizontal ? 0 : -64 + i * 29)}" y="${y + (orizontal ? -64 + i * 29 : 0)}" width="${orizontal ? 26 : 14}" height="${orizontal ? 14 : 26}" rx="3"/>`).join('');
 
 export const FOND = `<rect x="-2000" y="-1500" width="5200" height="4000" fill="#cfe9b9"/>
   <rect fill="#8b949a" x="-2000" y="${CY - DRUM}" width="5200" height="${2 * DRUM}"/><rect fill="#8b949a" x="${CX - DRUM}" y="-1500" width="${2 * DRUM}" height="4000"/>
   <path fill="none" stroke="#eef2f3" stroke-width="4" stroke-dasharray="22 20" d="M0 ${CY}H${CX - STOP - 30}M${CX + STOP + 30} ${CY}H1133M${CX} 0V${CY - STOP - 30}M${CX} ${CY + STOP + 30}V744"/>
-  ${zebra(CX - STOP - 26 + 2, CY, true)}${zebra(CX + STOP - 2, CY, true)}${zebra(CX, CY - STOP - 24, false)}${zebra(CX, CY + STOP - 2, false)}
   ${casa(210, 200, '#e8a06a')}${casa(380, 196, '#d8c07a')}${casa(1040, 620, '#9fbcd0')}
   ${copac(120, 620, 46)}${copac(230, 670, 34)}${copac(420, 610, 40)}${copac(90, 200, 34)}${copac(520, 190, 30)}${copac(940, 640, 36)}${copac(1070, 130, 42)}`;
 

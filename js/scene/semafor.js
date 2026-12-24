@@ -22,10 +22,13 @@ export default {
     const $ = (s) => svg.querySelector(s), toate = (s) => svg.querySelectorAll(s);
     let timp = 0, sunaPana = 4, sta = false, incheiat = false, rand = Math.random() < 0.5 ? 1 : 0;
     gsap.set('#mana', { autoAlpha: 0 });
-    // mâna arată pe rând cele două semafoare: nu spune pe care să-l alegi
+    // mâna arată, pe rând, doar semafoarele la care așteaptă cineva: nu spune pe care să-l alegi
     indiciu = creeazaIndiciu({
       repeta: voce.repeta, ascunde: ascundeMana,
-      arata: () => arataMana(SEMAFOARE[rand++ % 2 ? 'v' : 'h']),
+      arata() {
+        const axe = ['h', 'v'].filter((a) => asteapta(st, a));
+        if (axe.length) arataMana(SEMAFOARE[axe[rand++ % axe.length]]);
+      },
     });
     svg.onpointerdown = () => indiciu.atins();
 
@@ -71,7 +74,12 @@ export default {
       for (const v of avanseaza(st, dt)) {
         desenate.get(v.id).remove();
         desenate.delete(v.id);
-        if (SIRENE.includes(v.fel)) { raspunsBun(); sunet.claxonMare(); }
+        if (!SIRENE.includes(v.fel)) continue;
+        raspunsBun();
+        sunet.claxonMare();
+        // cerința nu rămâne la cine a plecat: următoarea sirenă, altfel doar verdele (fără balon, pentru difuzor)
+        const alta = st.vehicule.find((q) => SIRENE.includes(q.fel));
+        if (alta) voce.spune(CERE[alta.fel]); else voce.spune('semafor-cere', true, false);
       }
       deseneaza();
       const sirene = st.vehicule.filter((v) => SIRENE.includes(v.fel));
