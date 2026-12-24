@@ -1,40 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RUNDE, BANDE, LUNGIME, CUTIE, DISTANTA, incepe, atinge, avanseaza, pas, gata, asezare, inCutie, asteapta, ZEBRA } from '../js/intersectie.js';
+import { RUNDE, LUNGIME, JUMATE, LAT, INALT, incepe, cere, comuta, avanseaza, pas, gata, asezare, inCutie, asteapta, axaLui, clipeste, peZebra, ZEBRA } from '../js/intersectie.js';
 
 const DT = 1 / 30;
 const ruleaza = (st, secunde) => { for (let t = 0; t < secunde; t += DT) avanseaza(st, DT); };
 // numere „la întâmplare”, aceleași la fiecare rulare
 const sir = (samanta) => () => (samanta = (samanta * 48271) % 2147483647) / 2147483647;
+const eSirena = (v) => v.fel !== 'auto';
+const cate = (st, axa) => st.vehicule.filter((v) => axaLui(v) === axa).length;
 
-function verifica(st, unde) {
-  for (const banda of Object.keys(BANDE)) {
-    const pe = st.vehicule.filter((v) => v.banda === banda).sort((a, b) => b.s - a.s);
-    for (let i = 1; i < pe.length; i++) {
-      assert.ok(pe[i].s <= pe[i - 1].s - LUNGIME[pe[i - 1].fel] - DISTANTA + 0.5, `${unde}: se ating pe ${banda}`);
-    }
+// Dreptunghiul fiecărui vehicul, cu 1 px mai mic pe fiecare parte; două care se suprapun s-au lovit.
+function colturi(st, v) {
+  const { x, y, rot } = asezare(st, v), u = (rot * Math.PI) / 180, l = LUNGIME[v.fel] / 2 - 1, j = JUMATE[v.fel] - 1;
+  return [[l, j], [l, -j], [-l, -j], [-l, j]].map(([a, b]) => [x + a * Math.cos(u) - b * Math.sin(u), y + a * Math.sin(u) + b * Math.cos(u)]);
+}
+function seLovesc(a, b) {
+  for (const p of [a, b]) for (const k of [0, 1]) {
+    const n = [p[k + 1][1] - p[k][1], p[k][0] - p[k + 1][0]], pe = (q) => q.map(([x, y]) => x * n[0] + y * n[1]);
+    if (Math.max(...pe(a)) <= Math.min(...pe(b)) || Math.max(...pe(b)) <= Math.min(...pe(a))) return false;
   }
-  const axe = new Set(st.vehicule.filter((v) => inCutie(v, st.retras)).map((v) => BANDE[v.banda].axa));
+  return true;
+}
+function verifica(st, unde) {
+  const c = st.vehicule.map((v) => colturi(st, v));
+  for (let i = 0; i < c.length; i++) for (let j = 0; j < i; j++) assert.ok(!seLovesc(c[i], c[j]), `${unde}: ${st.vehicule[i].fel} (${st.vehicule[i].banda}) lovește ${st.vehicule[j].fel} (${st.vehicule[j].banda}) la ${st.timp.toFixed(1)}s`);
+  const axe = new Set(st.vehicule.filter((v) => inCutie(st, v) && v.banda !== 'd').map(axaLui));
   assert.ok(axe.size < 2, `${unde}: amândouă direcțiile în intersecție`);
+  assert.ok(!peZebra(st) || !st.vehicule.some((v) => inCutie(st, v)), `${unde}: mașină printre oameni`);
 }
 
-test('la început nu pornește nimeni și toată lumea se vede', () => {
+test('la început toată lumea se vede, iar pe roșu stau toți în afară de sirene și de cine face la dreapta', () => {
   RUNDE.forEach((_, r) => {
     const st = incepe(r);
-    ruleaza(st, 3);
     for (const v of st.vehicule) {
-      const { x, y } = asezare(v);
-      assert.ok(v.s <= 0.5, `runda ${r + 1}: a trecut pe roșu`);
-      assert.ok(x > 0 && x < 1133 && y > 0 && y < 744, `runda ${r + 1}: ${v.fel} pe ${v.banda} nu se vede`);
+      const { x, y } = asezare(st, v);
+      assert.ok(x > 0 && x < LAT && y > 0 && y < INALT, `runda ${r + 1}: ${v.fel} pe ${v.banda} nu se vede`);
     }
-    verifica(st, `runda ${r + 1}`);
+    const obisnuite = st.vehicule.filter((v) => !eSirena(v) && v.banda !== 'd');
+    for (let t = 0; t < 12; t += DT) { avanseaza(st, DT); verifica(st, `runda ${r + 1}`); }
+    assert.ok(obisnuite.every((v) => v.s <= 0.5 && st.vehicule.includes(v)), `runda ${r + 1}: a trecut pe roșu`);
   });
 });
 
 test('verde pe o direcție: trec doar cei de pe ea', () => {
-  const st = incepe(1);
-  const peV = st.vehicule.filter((v) => BANDE[v.banda].axa === 'v').length;
-  atinge(st, 'h');
+  const st = incepe(1), peV = cate(st, 'v');
+  cere(st, 'h');
   ruleaza(st, 15);
   assert.equal(st.vehicule.length, peV);
   assert.ok(st.vehicule.every((v) => v.s <= 0.5));
@@ -42,104 +52,135 @@ test('verde pe o direcție: trec doar cei de pe ea', () => {
 
 test('verdele nou vine abia după ce intersecția e goală', () => {
   const st = incepe(1);
-  atinge(st, 'h');
-  for (let t = 0; t < 10 && !st.vehicule.some(inCutie); t += DT) avanseaza(st, DT);
-  atinge(st, 'v');
+  cere(st, 'h');
+  for (let t = 0; t < 10 && !st.vehicule.some((v) => inCutie(st, v)); t += DT) avanseaza(st, DT);
+  cere(st, 'v');
   avanseaza(st, DT);
   assert.equal(st.galben, 'h');
   for (let t = 0; t < 10 && st.verde !== 'v'; t += DT) { avanseaza(st, DT); verifica(st, 'schimbare'); }
   assert.equal(st.verde, 'v');
 });
 
-test('oricât s-ar atinge semafoarele, mașinile nu se ciocnesc', () => {
-  RUNDE.forEach((_, r) => {
-    for (let samanta = 1; samanta <= 20; samanta++) {
-      const st = incepe(r), rnd = sir(samanta + r * 100);
-      for (let i = 0; i < 900 && !gata(st); i++) {
-        if (rnd() < 0.06) atinge(st, rnd() < 0.5 ? 'h' : 'v');
-        avanseaza(st, DT);
-        verifica(st, `runda ${r + 1}, proba ${samanta}`);
-      }
-      // din orice stare, „?” de câteva ori termină runda
-      for (let i = 0; i < 40 && !gata(st); i++) { pas(st); ruleaza(st, 2); }
-      assert.ok(gata(st), `runda ${r + 1}, proba ${samanta}: blocat`);
-    }
-  });
+test('atins pe verde, semaforul se face roșu: cine n-a ajuns la linie oprește, apoi pornește iar la verde', () => {
+  const st = incepe(1); // trei mașini pe orizontală
+  comuta(st, 'h');
+  for (let t = 0; t < 10 && !st.vehicule.some((v) => inCutie(st, v)); t += DT) avanseaza(st, DT);
+  ruleaza(st, 0.6);
+  assert.ok(comuta(st, 'h'));
+  assert.equal(st.verde, null);
+  assert.equal(st.galben, 'h');
+  ruleaza(st, 8);
+  assert.ok(cate(st, 'h') > 0 && cate(st, 'h') < 3, `au rămas ${cate(st, 'h')}`);
+  assert.ok(st.vehicule.every((v) => v.s <= 0.5 && v.v < 1), 'pe roșu stau toți');
+  comuta(st, 'h');
+  ruleaza(st, 10);
+  assert.equal(cate(st, 'h'), 0);
 });
 
-test('fiecare mașină cu sirenă întâlnește și una care trebuie să-i facă loc sau vine mai târziu', () => {
-  const sirene = RUNDE.flatMap((r) => [...Object.values(r.coada).flat(), ...(r.vine ?? []).map((v) => v.fel)]).filter((f) => f !== 'auto');
-  assert.ok(sirene.includes('pompieri') && sirene.includes('politie'));
-  assert.ok(RUNDE.length === 12 && CUTIE === 192);
-  assert.ok(RUNDE.every((_, r) => asteapta(incepe(r), 'h') && asteapta(incepe(r), 'v')), 'în fiecare rundă se alege între cele două direcții');
-});
-
-const CU_PIETONI = [8, 9, 10, 11];
-const peZebra = (st) => st.pietoni.some((p) => p.s > 0 && p.s < ZEBRA);
-const sireneLaRand = (st) => st.vehicule.some((v) => v.fel !== 'auto' && v.s <= 0.5);
-
-test('pietoni: doar în rundele 9–12, iar toți se văd și ei, și mașinile', () => {
-  RUNDE.forEach((_, r) => assert.equal(incepe(r).pietoni.length > 0, CU_PIETONI.includes(r), `runda ${r + 1}`));
-  for (const r of CU_PIETONI) {
-    const st = incepe(r);
-    for (const v of st.vehicule) {
-      const { x, y } = asezare(v, st.retras);
-      assert.ok(x > 0 && x < 1133 && y > 0 && y < 744, `runda ${r + 1}: ${v.fel} pe ${v.banda} nu se vede`);
+test('nimeni nu frânează pe loc: viteza scade treptat și când vine roșul', () => {
+  // Ultimul pas dinaintea opririi (sub 3 px) se face dintr-odată; o frână pe loc ar tăia până la 260.
+  for (let k = 1; k < 60; k++) {
+    const st = incepe(6);
+    cere(st, 'h');
+    let inainte = new Map();
+    for (let i = 0; i < 150; i++) {
+      if (i === k * 2) comuta(st, 'h');
+      avanseaza(st, DT);
+      for (const v of st.vehicule) assert.ok((inainte.get(v.id) ?? 0) - v.v < 60, `roșu după ${k * 2} cadre: de la ${inainte.get(v.id)} la ${v.v}`);
+      inainte = new Map(st.vehicule.map((v) => [v.id, v.v]));
     }
   }
 });
 
+test('a doua atingere, dată imediat, nu stinge verdele; „?” nu oprește niciodată mașinile', () => {
+  const st = incepe(1);
+  comuta(st, 'h');
+  avanseaza(st, DT);
+  assert.equal(st.verde, 'h');
+  assert.equal(comuta(st, 'h'), false);
+  assert.equal(st.verde, 'h');
+  ruleaza(st, 1);
+  pas(st);
+  assert.equal(st.verde, 'h');
+});
+
+test('sirena trece pe roșu, iar celelalte mașini îi fac loc, chiar și pe verde', () => {
+  for (const r of [2, 3, 7, 10]) {
+    const st = incepe(r);
+    ruleaza(st, 14);
+    assert.ok(!st.vehicule.some(eSirena), `runda ${r + 1}: sirena a rămas la semafor`);
+    assert.ok(st.vehicule.every((v) => v.s <= 0.5 && v.lat === 0), `runda ${r + 1}: celelalte așteaptă, înapoi pe banda lor`);
+  }
+  // Runda 6: pompierii vin de sus cât e verde pe orizontală.
+  const st = incepe(5);
+  cere(st, 'h');
+  let peVerde = false;
+  for (let t = 0; t < 20 && !gata(st); t += DT) {
+    avanseaza(st, DT);
+    verifica(st, 'runda 6');
+    const p = st.vehicule.find(eSirena);
+    if (p && inCutie(st, p) && st.verde === 'h') { peVerde = true; assert.ok(st.vehicule.every((v) => v === p || !inCutie(st, v))); }
+  }
+  assert.ok(peVerde, 'au trecut cât celelalte aveau verde');
+});
+
+test('la dreapta, pe săgeata care clipește: trec singure, dar după mașinile care au verde', () => {
+  const singure = incepe(12);
+  assert.ok(clipeste(singure));
+  ruleaza(singure, 12);
+  assert.equal(cate(singure, 'd'), 0);
+  assert.equal(singure.vehicule.length, 3);
+  const st = incepe(13);
+  cere(st, 'h');
+  for (let t = 0; t < 20 && cate(st, 'd') === 2; t += DT) { avanseaza(st, DT); verifica(st, 'dreapta'); if (st.vehicule.some((v) => v.banda === 'd' && v.s > 0.5)) assert.equal(st.vehicule.filter((v) => v.banda === 'e' && v.s <= 0.5).length, 0); }
+  assert.ok(cate(st, 'd') < 2);
+});
+
+test('la dreapta: oamenii de pe zebră trec întâi', () => {
+  const st = incepe(14);
+  assert.ok(comuta(st, 'p'));
+  let vazut = false;
+  for (let t = 0; t < 20 && cate(st, 'd'); t += DT) { avanseaza(st, DT); verifica(st, 'oameni'); vazut ||= peZebra(st); }
+  assert.ok(vazut);
+  assert.equal(cate(st, 'd'), 0);
+});
+
+test('oricât s-ar atinge semafoarele, nimeni nu lovește pe nimeni și runda se termină', () => {
+  RUNDE.forEach((_, r) => {
+    for (let samanta = 1; samanta <= 30; samanta++) {
+      const st = incepe(r), rnd = sir(samanta + r * 100), unde = `runda ${r + 1}, proba ${samanta}`;
+      for (let i = 0; i < 900 && !gata(st); i++) {
+        if (rnd() < 0.05) (rnd() < 0.7 ? comuta : cere)(st, ['h', 'v', 'p'][Math.floor(rnd() * 3)]);
+        avanseaza(st, DT);
+        verifica(st, unde);
+      }
+      // din orice stare, „?” de câteva ori termină runda
+      for (let i = 0; i < 60 && !gata(st); i++) { pas(st); for (let t = 0; t < 2; t += DT) { avanseaza(st, DT); verifica(st, unde); } }
+      assert.ok(gata(st), `${unde}: blocat`);
+    }
+  });
+});
+
+test('rundele: sirene, pietoni și dreapta apar pe rând, iar copilul are mereu de ales', () => {
+  const are = (f) => RUNDE.flatMap((r, i) => (f(r) ? [i + 1] : []));
+  assert.deepEqual(are((r) => r.pietoni), [9, 10, 11, 12, 15, 16]);
+  assert.deepEqual(are((r) => r.coada.d), [13, 14, 15, 16]);
+  assert.ok(RUNDE.every((_, r) => asteapta(incepe(r), 'h') && asteapta(incepe(r), 'v')));
+  // Zebra de jos ar trece peste banda de dreapta.
+  assert.ok(RUNDE.every((r) => !r.coada.d || !(r.pietoni ?? []).some(([, z]) => z === 's')));
+});
+
 test('verde la pietoni: trec toți, iar mașinile stau', () => {
   const st = incepe(8);
-  assert.ok(atinge(st, 'p'));
+  assert.ok(cere(st, 'p'));
   ruleaza(st, 6);
   assert.ok(st.pietoni.every((p) => p.s >= ZEBRA));
   assert.ok(st.vehicule.every((v) => v.s <= 0.5));
 });
 
-test('cât e cineva pe zebră, nicio mașină nu pleacă', () => {
-  const st = incepe(8);
-  atinge(st, 'p');
-  ruleaza(st, 0.5);
-  atinge(st, 'h');
-  for (let t = 0; t < 10 && st.verde !== 'h'; t += DT) { avanseaza(st, DT); assert.ok(!peZebra(st) || st.vehicule.every((v) => v.s <= 0.5)); }
-  assert.equal(st.verde, 'h');
-  assert.ok(!peZebra(st));
-});
-
-test('pietonii nu pornesc cât mai e o mașină în intersecție', () => {
-  const st = incepe(8);
-  atinge(st, 'h');
-  for (let t = 0; t < 10 && !st.vehicule.some((v) => inCutie(v, st.retras)); t += DT) avanseaza(st, DT);
-  atinge(st, 'p');
-  for (let t = 0; t < 10 && st.verde !== 'p'; t += DT) {
-    avanseaza(st, DT);
-    if (peZebra(st)) assert.ok(!st.vehicule.some((v) => inCutie(v, st.retras)));
-  }
-  assert.equal(st.verde, 'p');
-});
-
-test('cât așteaptă o sirenă, oamenii rămân pe trotuar', () => {
+test('cât trece o sirenă, oamenii rămân pe trotuar', () => {
   const st = incepe(10);
-  assert.ok(sireneLaRand(st));
-  assert.equal(atinge(st, 'p'), false);
-  ruleaza(st, 5);
-  assert.ok(st.pietoni.every((p) => p.s === 0));
-});
-
-test('pietoni: oricât s-ar atinge, nimeni nu dă peste nimeni și runda se termină', () => {
-  for (const r of CU_PIETONI) {
-    for (let samanta = 1; samanta <= 20; samanta++) {
-      const st = incepe(r), rnd = sir(samanta + r * 100);
-      const vazut = () => assert.ok(!peZebra(st) || !st.vehicule.some((v) => inCutie(v, st.retras)), `runda ${r + 1}, proba ${samanta}: mașină printre oameni`);
-      for (let i = 0; i < 900 && !gata(st); i++) {
-        if (rnd() < 0.06) atinge(st, ['h', 'v', 'p'][Math.floor(rnd() * 3)]);
-        avanseaza(st, DT);
-        verifica(st, `runda ${r + 1}, proba ${samanta}`);
-        vazut();
-      }
-      for (let i = 0; i < 60 && !gata(st); i++) { pas(st); for (let t = 0; t < 2; t += DT) { avanseaza(st, DT); vazut(); } }
-      assert.ok(gata(st), `runda ${r + 1}, proba ${samanta}: blocat`);
-    }
-  }
+  assert.equal(cere(st, 'p'), false);
+  for (let t = 0; t < 14; t += DT) { avanseaza(st, DT); if (st.trece) assert.ok(st.pietoni.every((p) => p.s === 0)); }
+  assert.ok(cere(st, 'p'));
 });

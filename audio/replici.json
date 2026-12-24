@@ -350,10 +350,11 @@
   "scade-8-2": "Opt fără două fac șase!",
   "scade-8-4": "Opt fără patru fac patru!",
   "semafor-cere": "Dă verde mașinilor!",
+  "semafor-dreapta": "Săgeata verde clipește: la dreapta, cu grijă!",
   "semafor-pompieri": "Lasă pompierii să treacă!",
   "semafor-politie": "Lasă poliția să treacă!",
   "semafor-pietoni": "Lasă oamenii să treacă!",
   "semafor-gata": "Toți au ajuns!",
-  "ajutor-semafor": "Atinge semaforul și mașinile pornesc!",
+  "ajutor-semafor": "Atinge semaforul: verde pornesc, roșu se opresc!",
   "ajutor-scade": "Scoate roțile stricate, apoi numără ce rămâne!"
 }
