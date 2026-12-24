@@ -358,5 +358,15 @@
   "semafor-pietoni": "Lasă oamenii să treacă!",
   "semafor-gata": "Toți au ajuns!",
   "ajutor-semafor": "Atinge semaforul: verde pornesc, roșu se opresc!",
+  "statia-coboara-unul": "Cineva vrea să coboare!",
+  "statia-coboara": "Ajută-i să coboare!",
+  "statia-urca-unul": "Acum urcă un om!",
+  "statia-urca": "Acum urcă oamenii!",
+  "statia-cate": "Câte un covrig de fiecare. Câți covrigi?",
+  "statia-sterge": "Șterge geamurile și vezi câți sunt!",
+  "statia-putini": "N-au ajuns! Hai să numărăm!",
+  "statia-multi": "Au rămas covrigi! Îi mănâncă șoferul!",
+  "statia-gata": "Fiecare are covrig! Plecăm!",
+  "ajutor-statia": "Coboară, urcă, apoi numără oamenii!",
   "ajutor-scade": "Scoate roțile stricate, apoi numără ce rămâne!"
 }

@@ -4,6 +4,12 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Stația de autobuz, joc nou
+- 10 runde de adunare și scădere cu oameni: unii coboară, alții urcă, cu degetul sau cu o atingere. Apoi copilul alege câți covrigi îi trebuie șoferului, câte unul de fiecare
+- Prea puțini: cei rămași fără ridică mâna, iar numărătoarea merge mai departe cu ei. Prea mulți: îi mănâncă ursul de la volan
+- Autobuzul are etaj, cu două rânduri de câte cinci locuri: șapte se vede ca „cinci și încă doi”
+- În rundele 9 și 10 geamurile se aburesc după ce i-am numărat: copilul socotește, alege, apoi le șterge cu degetul și vede câți sunt
+
 ### Cum merge motorul, circuite separate
 - Apa are circuitul ei: radiator cu capac, furtun cald pe sus, furtun rece pe jos, termostat și pompă trasă de curea. Doar apa e albastră
 - Aerul nu mai trece pe la radiator: turbina îl trimite în răcitorul lui, de aluminiu, sus în dreapta, și de acolo în motor, prin furtunuri negre
