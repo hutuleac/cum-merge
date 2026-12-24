@@ -20,7 +20,7 @@ export const NOI = [
   { id: 'jeep', masa: 1555, putere: 135e3, folos: 0.56, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.4, maxim: 170 / 3.6 },
   { id: 'monstru', masa: 5440, putere: 1119e3, folos: 0.6, trag: ['fata', 'spate'], peTractiune: 0.8, aer: 3, maxim: 129 / 3.6 },
   // Poliția: SUV-ul Ford Police Interceptor cu motor de 3 litri (400 CP, 0–60 mph în 5,5 s în testele poliției din Michigan); greutatea e aproximativă.
-  // Pompierii: nu e un model anume; greutate, putere și 65 mph (105 km/h) tipice unei autopompe.
+  // Pompierii: nu e un model anume; greutatea, puterea (450 CP) și viteza maximă (105 km/h) sunt alese de noi, ca ale unei autopompe.
   { id: 'politie', masa: 2250, putere: 298e3, folos: 0.58, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.1, maxim: 220 / 3.6 },
   { id: 'pompieri', masa: 15000, putere: 336e3, folos: 0.65, trag: ['spate'], peTractiune: 0.65, aer: 5, maxim: 105 / 3.6 },
 ];

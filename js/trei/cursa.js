@@ -42,7 +42,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   const panou = creeazaPanou(svg, { start, incheie }), bulina = (o) => svg.querySelector(`[data-masina="${o.d.id}"]`);
   const sare = (o, cat = 0.35) => { const y = h(o.position.x); return gsap.timeline().to(o.position, { y: y + cat, duration: 0.16, ease: 'power2.out' }).to(o.position, { y, duration: 0.4, ease: 'bounce.out' }); };
   // cine are girofar sună din sirenă, o clipă
-  const sirena = () => gsap.to({}, { duration: 1.6, onUpdate() { sunet.bucla('sirena', (this.progress() * 1.6) % 0.8 < 0.4 ? 0.65 : 1); } });
+  let suna = null;
+  const sirena = () => suna = gsap.to({}, { duration: 1.6, onUpdate() { sunet.bucla('sirena', (this.progress() * 1.6) % 0.8 < 0.4 ? 0.65 : 1); } });
   const claxonul = (d) => (d.id === 'politie' || d.id === 'pompieri' ? sirena() : d.electric ? sunet.lumina() : d.id === 'monstru' ? sunet.claxonMare() : sunet.claxon()), claxoneaza = (o) => claxonul(o.d);
   function cere(nou, id) { stare = nou; voce.spune(id); indiciu.asteapta(); }
   const arunca = (o) => { o.traverse((q) => q.geometry?.dispose()); o.removeFromParent(); };
@@ -567,6 +568,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     },
     opreste() {
       iesit = true;
+      suna?.kill();
       if (garaj) garaj.opreste();
       gsap.ticker.remove(cadru);
       indiciu.opreste();

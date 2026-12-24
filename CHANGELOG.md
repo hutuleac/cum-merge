@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Garaj, corecturi la poliție și pompieri
+- Camionul de pompieri e roșu aprins, fără steme și etichete, iar în tavă apar aceleași desene ca la „Semafor”
+
 ### Poliția și pompierii în garaj
 - O pagină nouă la „Curse”, runda 8: mașina de poliție și mașina de pompieri, cu girofaruri care clipesc și sirenă. Au cauciucuri de șosea: în noroi și la deal se opresc și vine tractarea
 - Cauciucurile de șosea se îmbâcsesc în noroi: mașinile joase se opresc puțin mai devreme decât înainte

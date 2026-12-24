@@ -5,6 +5,7 @@ import { M, cutie, cilindru, inel, grup, topeste } from './unelte.js';
 import { plan, F } from './pista.js';
 import { masina as masinaDesenata } from '../cerinte-bucati.js';
 import { GARAJ } from '../curse.js';
+import { vehicul as cuGirofar } from '../desen-semafor.js';
 import { punctSvg } from '../atinge.js';
 import * as sunet from '../sunet.js';
 
@@ -29,9 +30,11 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
     <g transform="translate(${TAVA.x} ${TAVA.y})" id="alese"></g>`;
   gsap.set(loc, { autoAlpha: 0 });
 
+  // Poliția și pompierii au desenele pe care copilul le știe de la „Semafor”.
+  const desenul = (id) => (id === 'politie' || id === 'pompieri' ? `<g transform="scale(${id === 'pompieri' ? 0.64 : 0.95})">${cuGirofar(id, 0)}</g>` : `<g transform="scale(1.5)">${masinaDesenata(culori[id])}</g>`);
   function tava() {
     loc.querySelector('#alese').innerHTML = `<rect x="-190" y="-62" width="380" height="124" rx="62" fill="#fff"/>${[-88, 88].map((x, i) => (alese[i]
-      ? `<g transform="translate(${x} 0)"><g class="aleasa" data-aleasa="${alese[i]}" role="button" aria-label="Mașina aleasă"><rect x="-64" y="-56" width="128" height="112" fill="transparent"/><g transform="scale(1.5)">${masinaDesenata(culori[alese[i]])}</g></g></g>`
+      ? `<g transform="translate(${x} 0)"><g class="aleasa" data-aleasa="${alese[i]}" role="button" aria-label="Mașina aleasă"><rect x="-64" y="-56" width="128" height="112" fill="transparent"/>${desenul(alese[i])}</g></g>`
       : `<rect x="${x - 62}" y="-36" width="124" height="72" rx="30" fill="none" stroke="#9fb0b6" stroke-width="6" stroke-dasharray="14 12"/>`)).join('')}`;
   }
   const lumina = (o, da) => { gsap.killTweensOf(o.cerc.scale); gsap.to(o.cerc.scale, { x: da ? 1 : 0.01, y: da ? 1 : 0.01, duration: 0.35, ease: da ? 'back.out(1.8)' : 'power2.in' }); };
