@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Semafor, copilul face loc sirenei
+- Pompierii și poliția nu mai trec singuri: așteaptă până le face copilul loc. El atinge mașinile din fața lor, care se trag la margine, sau oprește cealaltă direcție, dacă are verde. Abia apoi sirena trece, și pe roșu. Merge și cu verde pe direcția ei
+- Două cerințe noi, desenate: mașina atinsă care se dă la o parte și semaforul de făcut roșu
+
 ### Traseul meu, tren cu vagoane și gări
 - Cu șina aleasă, în bară apar vagoane: călători, animale, cisternă, containere, lemne. Se ating sau se trag pe hartă; trenul are cel mult cinci. Pe o linie prea scurtă, mâna arată că trebuie mai multă șină
 - Gara și depozitul se pun lângă o șină dreaptă. Trenul oprește cu vagonul potrivit în dreptul lor: oamenii coboară și urcă, marfa se descarcă și se încarcă
