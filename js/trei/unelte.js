@@ -32,7 +32,7 @@ export const M = {
   portocaliu: mat('#f2690d', 0, 0.42), albastru: mat('#1f5fae', 0, 0.45), galben: mat('#e8a300', 0.05, 0.38), alb: mat('#f3f1ea', 0, 0.35), portelan: mat('#fbfaf5', 0, 0.12),
   rosu: mat('#b8150e', 0.05, 0.35, aspru(0.3)), tava: mat('#e3bf86', 0, 0.75),
   // caroserie
-  vopseaRosie: lac('#b00a08', 0.25), vopseaAlbastra: lac('#0f4a96', 0.5), otel: mat('#a9afb2', 0.95, 0.42, { bumpMap: periat, bumpScale: 0.04, roughnessMap: periat }),
+  vopseaGalbena: lac('#ffcf00', 0), vopseaAlbastra: lac('#0f4a96', 0.5), otel: mat('#a9afb2', 0.95, 0.42, { bumpMap: periat, bumpScale: 0.04, roughnessMap: periat }),
   geam: mat('#0b1417', 0.1, 0.04, { transparent: true, opacity: 0.55 }), sticla: mat('#ffffff', 0, 0.03, { transparent: true, opacity: 0.22 }), oglinda: mat('#dfe6e8', 1, 0.03),
   burta: mat('#141718', 0, 0.95, { side: 2 }), stop: mat('#d01414', 0, 0.2, { emissive: '#c00c0c', emissiveIntensity: 0.75 }),
   lumina: mat('#ffffff', 0, 0.3, { emissive: '#fff4d8', emissiveIntensity: 1.1 }),
