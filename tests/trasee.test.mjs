@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HARTI, stare, cale, celule, inCopaci, loculObstacolelor, treceri, treceriPe, scurteaza, segmente, lungime, laMijloc, punct, aproapeDe, peAxe } from '../js/trasee.js';
+import { HARTI, stare, cale, celule, inCopaci, loculObstacolelor, treceri, treceriPe, scurteaza, caleCuLivrare, segmente, lungime, laMijloc, punct, aproapeDe, peAxe } from '../js/trasee.js';
 
 const L = 140;
 const HARTA = { col: 4, lin: 2, start: { c: 0, l: 0, dir: 0 }, final: { c: 3, l: 1 }, balta: [[3, 0]], copaci: [] };
@@ -102,11 +102,11 @@ test('degetul trage vehiculul la cel mai apropiat loc de pe drum, fără salturi
 
 test('hărțile mari se rezolvă repede și nu pun nimic pe garaj, pe final sau pe șine', () => {
   for (const h of HARTI) {
-    const pline = [...h.balta, ...h.copaci, ...(h.culege ?? []).map(([c, l]) => [c, l]), ...(h.pisica ? [[h.pisica.c, h.pisica.l]] : [])].map(String), t = performance.now();
+    const pline = [...h.balta, ...h.copaci, ...[...(h.culege ?? []), ...(h.casute ?? [])].map(([c, l]) => [c, l]), ...(h.pisica ? [[h.pisica.c, h.pisica.l]] : [])].map(String), t = performance.now();
     cale(h, []);
     assert.ok(performance.now() - t < 50);
     assert.equal(new Set([...pline, `${h.start.c},${h.start.l}`, `${h.final.c},${h.final.l}`]).size, pline.length + 2);
-    assert.ok([...h.balta, ...h.copaci, ...(h.culege ?? []), [h.final.c, h.final.l]].every(([c, l]) => c < h.col && l < h.lin && !(h.benzi ?? []).some((b) => b.c === c || b.l === l)));
+    assert.ok([...h.balta, ...h.copaci, ...(h.culege ?? []), ...(h.casute ?? []), [h.final.c, h.final.l]].every(([c, l]) => c < h.col && l < h.lin && !(h.benzi ?? []).some((b) => b.c === c || b.l === l)));
   }
 });
 
@@ -219,4 +219,46 @@ test('vehiculul nu se întoarce brusc nicăieri pe hartă', () => {
       u = v;
     }
   }
+});
+
+test('muntele se trece doar drept, printr-un tunel, iar podul mobil se deosebește de cel obișnuit', () => {
+  const h = { ...HARTA, balta: [], benzi: [{ fel: 'munte', c: 2 }] };
+  assert.equal(stare(h, ['drept']).peste, 'munte');
+  assert.equal(stare(h, ['drept', 'dreapta']).fel, 'blocat');
+  assert.equal(stare(h, ['drept', 'drept']).fel, 'liber');
+  const r = { ...HARTA, balta: [], benzi: [{ fel: 'rau', c: 2, vapor: true }] };
+  assert.equal(stare(r, ['drept']).peste, 'vapor');
+  // Podul începe după jumătate de garaj și o căsuță.
+  assert.deepEqual(treceri(r, ['drept', 'drept'], L, 'vapor'), [1.5 * L]);
+  assert.deepEqual(treceri(r, ['drept', 'drept'], L), []);
+});
+
+test('munții și râurile cu vapor nu se întâlnesc cu nimic, iar drumul scurt trece pe la ele', () => {
+  for (const [i, h] of HARTI.entries()) for (const b of h.benzi.filter((q) => q.vapor || q.fel === 'munte')) {
+    assert.ok(h.benzi.every((q) => (q.c === undefined) === (b.c === undefined)), `${i + 1}`);
+    if (b.vapor) assert.equal(h.fel, 'strada'); // coada trenului ar putea fi încă pe un pod
+    // Lângă un tunel nu e nimic la care vehiculul să oprească: ar sta ascuns sub munte.
+    else assert.ok([...h.benzi.filter((q) => q !== b).map((q) => q.c), h.final.c, h.start.c].every((c) => Math.abs(c - b.c) > 1), `${i + 1}`);
+    assert.ok(treceriPe(h, cale(h, [])).some((p) => p.peste === (b.vapor ? 'vapor' : 'munte')), `${i + 1}`);
+  }
+  assert.ok(HARTI.filter((h) => h.benzi.some((b) => b.fel === 'munte')).length >= 5);
+});
+
+test('fiecare căsuță își poate primi lucrul: întâi pe la el, apoi pe la ea, apoi acasă', () => {
+  for (const [i, h] of HARTI.entries()) for (const [c, l, fel] of h.casute ?? []) {
+    const de = h.culege.find((q) => q[2] === fel);
+    assert.ok(de, `${i + 1}: nimeni nu are ${fel}`);
+    const drum = caleCuLivrare({ c: de[0], l: de[1] }, { c, l })(h, []);
+    assert.equal(stare(h, drum).fel, 'gata');
+    const pe = celule(h, drum), unde = (x, y) => pe.findIndex((p) => p.c === x && p.l === y);
+    assert.ok(unde(de[0], de[1]) >= 0 && unde(de[0], de[1]) < unde(c, l), `${i + 1}`);
+  }
+});
+
+test('un drum care a trecut întâi pe la căsuță se scurtează până dinaintea ei', () => {
+  const h = { col: 6, lin: 5, start: { c: 0, l: 2, dir: 0 }, final: { c: 5, l: 4 }, balta: [], copaci: [], benzi: [] };
+  const drum = ['drept', 'drept', 'drept', 'drept', 'dreapta', 'drept'];
+  assert.equal(stare(h, drum).fel, 'gata');
+  // Lucrul în (4, 2), căsuța în (3, 2): după prima bucată se mai poate ocoli pe sus; după a doua, drumul intră deja la căsuță.
+  assert.deepEqual(scurteaza(h, drum, caleCuLivrare({ c: 4, l: 2 }, { c: 3, l: 2 })), ['drept']);
 });

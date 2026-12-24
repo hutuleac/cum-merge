@@ -2,7 +2,7 @@
 // Un desen spune ce e de făcut, nu care e răspunsul.
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
-import { bucata, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE } from './desen-drum.js';
+import { bucata, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
 
@@ -157,6 +157,8 @@ export const CERINTE = {
   'drum-sina': drum('sina', `<g transform="scale(.9)">${vehicul('sina')[0]}</g>`, GARA),
   'drum-trecere': `${la(-110, 0, 0.8, TRECERE, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('sina', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
   'drum-pod': `${la(-110, 0, 0.8, POD, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<path stroke="#6cc3ea" stroke-width="80" d="M0 -66V66"/>${golul(0, 0, 100, 90)}`)}`,
+  'drum-tunel': `${la(-110, 0, 0.8, peste('strada', 'munte'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `${MUNTE}${golul(0, 0, 100, 100)}`)}`,
+  'drum-livrare': `${la(-160, 0, 0.8, GARAJ)}${sageata(-84)}${la(0, 4, 0.95, LUCRURI.minge, 'balon-sare')}${sageata(76)}${la(174, 4, 0.72, casuta('minge'))}`,
   'drum-ia': `${la(-160, 0, 0.8, GARAJ)}${sageata(-84)}${la(0, 4, 0.95, PISICA, 'balon-sare')}${sageata(82)}${la(162, 0, 0.8, CASA)}`,
   'drum-peste': `${la(-110, 0, 0.8, peste('strada', 'drum'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('strada', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
   'drum-culege': `${la(-184, 0, 0.6, GARAJ)}${sageata(-126)}${['capsuna', 'cadou', 'minge'].map((f, i) => la(-64 + i * 62, 0, 0.7, LUCRURI[f], 'balon-sare')).join('')}${sageata(112)}${la(182, 0, 0.6, CASA)}`,
