@@ -1,6 +1,6 @@
 // Jocul fără internet: cu net se ia din rețea, fără net din ce s-a salvat.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '9f691a769a09';
+const VERSIUNE = '7b9f021a768c';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -20,11 +20,13 @@ const FISIERE = [
   'js/cilindru.js',
   'js/curse.js',
   'js/desen-drum.js',
+  'js/desen-semafor.js',
   'js/desen-sus.js',
   'js/desen.js',
   'js/dinamica.js',
   'js/explica.js',
   'js/indiciu.js',
+  'js/intersectie.js',
   'js/joc.js',
   'js/liber.js',
   'js/logica.js',
@@ -52,6 +54,7 @@ const FISIERE = [
   'js/scene/ridica.js',
   'js/scene/roti.js',
   'js/scene/scade.js',
+  'js/scene/semafor.js',
   'js/sunet.js',
   'js/tragere.js',
   'js/trasee.js',

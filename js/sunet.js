@@ -184,6 +184,7 @@ const BUCLE = {
   turbina: { surse: [['sine', 1500, 6800], ['sine', 1512, 6850]], filtru: 'lowpass', taie: 9000, volum: 0.014 },
   aspira: { filtru: 'bandpass', taie: 900, volum: 0.16 },
   placute: { filtru: 'bandpass', taie: 2700, volum: 0.13 },
+  sirena: { surse: [['triangle', 200, 960]], filtru: 'lowpass', taie: 3000, volum: 0.05 },
   rulare: { filtru: 'lowpass', taie: 420, volum: 0.3 },
   apa: { filtru: 'bandpass', taie: 1100, volum: 0.3 },
 };
