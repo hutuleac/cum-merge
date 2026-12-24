@@ -12,6 +12,8 @@ Toate sunt sub licența [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/
 | g80.glb | [Low Poly BMW G80 M3](https://sketchfab.com/3d-models/low-poly-bmw-g80-m3-ea3e807ff69e40fe82c5577ee9f0a2f4) | [SharkyStudios](https://sketchfab.com/sharkycat109) |
 | bronco.glb | [Low Poly Bronco](https://sketchfab.com/3d-models/low-poly-bronco-1bf9217bd55a450984c779a3588cd032) | [lord_syrup](https://sketchfab.com/lord_syrup) |
 | jeep.glb | [Jeep Wrangler (free)](https://sketchfab.com/3d-models/jeep-wrangler-free-4528c95e2c0c425585fc3a3f49f6bad9) | [3DFU_XXX](https://sketchfab.com/3DFU_XXX) |
+| politie.glb | [Lowpoly Generic SUV Police](https://sketchfab.com/3d-models/lowpoly-generic-suv-police-259fc16c23d548ba8d5802c563d8ebdc) | [mk2design](https://sketchfab.com/mk2design) |
+| pompieri.glb | [Firetruck](https://sketchfab.com/3d-models/firetruck-27a6b95f768d415282e2f5de48ba6d99) | [OzerGokmen](https://sketchfab.com/OzerGokmen) |
 | monstru.glb | [Monster Truck Game – Lunchbox Van](https://sketchfab.com/3d-models/monster-truck-game-lunchbox-van-70a16d116a594328a701a7c079044ad6) | [Jorma Rysky (Joona Venäläinen)](https://sketchfab.com/Rysky) |
 | clasic.glb | [Porsche 911](https://sketchfab.com/3d-models/porsche-911-e5d5f35870344bd4a005ef5599a63313) | [Philipp Busse](https://sketchfab.com/WoTiger) |
 | tractare.glb | [Lightbody '90 MD Tow Truck](https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7) | [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |

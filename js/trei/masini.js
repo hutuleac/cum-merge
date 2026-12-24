@@ -5,6 +5,10 @@ import { M, cuGranulatie } from './unelte.js';
 // La Vision GT, unele fețe privesc înăuntru; se desenează din ambele părți.
 const dublu = (m) => Object.assign(m.clone(), { side: 2 });
 // Materialele din fișier pe care le înlocuim cu ale noastre, după nume; restul rămân cu texturile lor.
+// Girofarurile: două lumini care clipesc pe rând, de cel mult două ori pe secundă fiecare.
+const girofar = (color) => new T.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0, emissive: color, emissiveIntensity: 0.4 });
+const ROSU = girofar('#d81f1f'), ALBASTRU = girofar('#1f5fe0');
+export const clipeste = (t) => { const prima = t % 0.6 < 0.3; ROSU.emissiveIntensity = prima ? 2.4 : 0.15; ALBASTRU.emissiveIntensity = prima ? 0.15 : 2.4; };
 const MATERIALE = {
   sport: { paint: M.vopseaAlbastra, glass: M.geam, plate: M.alb, '930_chromes': M.crom, black: M.negru, '930_lights_refraction': M.sticla },
   berlina: { CarPaint: M.vopseaGalbena, Windows: M.geam, Cover: M.lucios, Plastic: M.negru, Exhaust: M.crom, Mirror: M.oglinda, RearLights: M.stop },
@@ -14,6 +18,7 @@ const MATERIALE = {
   bronco: { 'car_paint.001': M.vopseaTurcoaz, white_details: M.vopseaAlba, chrome: M.crom, brake_lights: M.stop, glass: M.geamDeschis },
   // Acestea își păstrează texturile.
   jeep: {}, monstru: {}, clasic: {}, tractare: {},
+  politie: { Police_Glass_Red: ROSU, Police_Glass_Blue: ALBASTRU }, pompieri: { tepe_lambas: ALBASTRU },
   otel: { Base: M.otel, TeslaBlack: M.negru, 'Material.004': M.geam, TeslaFrontLight: M.lumina, TeslaRearLight: M.stop, 'Material.001': M.lumina },
 };
 const gata = {}, vin = {};

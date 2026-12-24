@@ -19,20 +19,26 @@ export const NOI = [
   { id: 'bronco', masa: 1560, putere: 99e3, folos: 0.5, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.3, maxim: 145 / 3.6 },
   { id: 'jeep', masa: 1555, putere: 135e3, folos: 0.56, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.4, maxim: 170 / 3.6 },
   { id: 'monstru', masa: 5440, putere: 1119e3, folos: 0.6, trag: ['fata', 'spate'], peTractiune: 0.8, aer: 3, maxim: 129 / 3.6 },
+  // Poliția: SUV-ul Ford Police Interceptor cu motor de 3 litri (400 CP, 0–60 mph în 5,5 s în testele poliției din Michigan); greutatea e aproximativă.
+  // Pompierii: nu e un model anume; greutate, putere și 65 mph (105 km/h) tipice unei autopompe.
+  { id: 'politie', masa: 2250, putere: 298e3, folos: 0.58, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.1, maxim: 220 / 3.6 },
+  { id: 'pompieri', masa: 15000, putere: 336e3, folos: 0.65, trag: ['spate'], peTractiune: 0.65, aer: 5, maxim: 105 / 3.6 },
 ];
 export const pilotul = (id) => PILOTI.find((p) => p.id === id) ?? NOI.find((p) => p.id === id);
 // În garaj, camioneta e versiunea cu două motoare (Tesla: 600 CP, 4,1 s, 112 mph), ca să fie mai aproape de celelalte.
 const IN_GARAJ = { otel: { ...pilotul('otel'), masa: 3009, putere: 447e3, folos: 0.645, maxim: 112 * 0.44704 } };
 export const dinGaraj = (id) => IN_GARAJ[id] ?? pilotul(id);
 // Câte trei pe ecran; în prima pagină, trei care nu seamănă deloc.
-export const GARAJ = [['gt3', 'jeep', 'monstru'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel']];
+export const GARAJ = [['gt3', 'jeep', 'monstru'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel'], ['politie', 'pompieri']];
 // Cât loc e sub mașină, în metri, și dacă are cauciucuri de teren. Garda e rotunjită, după felul mașinii; la Jeep, cu roțile mari din model.
-const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45 };
+const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45, politie: 0.2, pompieri: 0.3 };
 // Camioneta are cauciucuri mixte, nu de noroi.
 const CAUCIUC = { otel: 'mixt', bronco: 'teren', jeep: 'teren', monstru: 'teren' }, cauciucul = (id) => CAUCIUC[id] ?? 'sosea';
 // Noroiul: cât e de adânc și cât ține roata pe loc; ce atinge cu burta ține mult mai tare.
 const ADANC = 0.22, TINE = 0.1, BURTA = 3;
-const infundare = (id) => TINE + BURTA * Math.max(0, ADANC - GARDA[id]);
+// Cauciucurile de șosea se îmbâcsesc și țin și ele pe loc.
+const SOSEA_IN_NOROI = 0.2;
+const infundare = (id) => TINE + BURTA * Math.max(0, ADANC - GARDA[id]) + (cauciucul(id) === 'sosea' ? SOSEA_IN_NOROI : 0);
 
 // Cât prind roțile. Asfaltul iese din teste; zăpada și noroiul sunt alese de noi, ca urmarea să se vadă bine.
 const ADERENTA = { asfalt: 1.05, noroi: 0.32, iarna: 0.3, vara: 0.12, neted: 0.08, sosea: 0.14, mixt: 0.38, teren: 0.5 };

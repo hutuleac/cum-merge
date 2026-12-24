@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Poliția și pompierii în garaj
+- O pagină nouă la „Curse”, runda 8: mașina de poliție și mașina de pompieri, cu girofaruri care clipesc și sirenă. Au cauciucuri de șosea: în noroi și la deal se opresc și vine tractarea
+- Cauciucurile de șosea se îmbâcsesc în noroi: mașinile joase se opresc puțin mai devreme decât înainte
+
 ### Semafor, mărunțișuri la pietoni
 - Câinele așteaptă pe trotuar, în spatele stăpânului, și o ia înainte la trecere
 - Mâna nu mai arată semaforul cu om cât așteaptă o sirenă, iar după sirenă cerința arată iar oamenii

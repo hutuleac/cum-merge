@@ -40,7 +40,8 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
     g.rotation.y = -0.95;
     cerc.castShadow = false;
     cerc.scale.set(0.01, 0.01, 1);
-    const o = Object.assign(grup(g, cerc), { car: id, g, cerc, loc: LOCURI[i] });
+    // o pagină cu mai puțin de trei mașini stă centrată
+    const o = Object.assign(grup(g, cerc), { car: id, g, cerc, loc: LOCURI[i] + (LOCURI.length - GARAJ[pagina].length) * 3 });
     if (alese.includes(id)) lumina(o, true);
     return o;
   }

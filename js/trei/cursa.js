@@ -1,7 +1,7 @@
 // Cursele: alegi (mașina, roata, locul de plecare sau drumul), dai startul la semafor, vezi cine ajunge prima și de ce.
 import { creeazaLumea } from './lume.js';
 import { pista, creeazaFum, fanion, ninsoare, steaguriMari, remorca, F, BENZI } from './pista.js';
-import { masina, incarcaMasinile } from './masini.js';
+import { masina, incarcaMasinile, clipeste } from './masini.js';
 import { creeazaGarajul } from './garaj.js';
 import { creeazaPanou, SEMAFOR, MAI } from './panou.js';
 import { grup, inel, cilindru } from './unelte.js';
@@ -14,7 +14,7 @@ import { arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
-const CULORI = { sport: '#1f5fae', berlina: '#f5b800', otel: '#aeb6ba', gt3: '#3aa32a', vision: '#f1f1ec', g80: '#7a45c4', bronco: '#2f9fb5', jeep: '#6f8f45', monstru: '#c9302a' }, FRANA = 9;
+const CULORI = { sport: '#1f5fae', berlina: '#f5b800', otel: '#aeb6ba', gt3: '#3aa32a', vision: '#f1f1ec', g80: '#7a45c4', bronco: '#2f9fb5', jeep: '#6f8f45', monstru: '#c9302a', politie: '#1b2a4a', pompieri: '#ff7a00' }, FRANA = 9;
 const BARA = { x: 356, y: 52, lat: 400 };
 const FULG = '<path d="M0 -20V20M-17 -10L17 10M-17 10L17 -10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
 // Roata văzută din față, cu desenul ei: neted, cu șanțuri drepte sau cu crestături și fulg.
@@ -41,7 +41,9 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   svg.querySelector('#mana').insertAdjacentHTML('beforebegin', '<g id="bara-cursa" pointer-events="none"></g><g id="roti-de-ales"></g><g id="garaj"></g><g id="drumuri"></g>');
   const panou = creeazaPanou(svg, { start, incheie }), bulina = (o) => svg.querySelector(`[data-masina="${o.d.id}"]`);
   const sare = (o, cat = 0.35) => { const y = h(o.position.x); return gsap.timeline().to(o.position, { y: y + cat, duration: 0.16, ease: 'power2.out' }).to(o.position, { y, duration: 0.4, ease: 'bounce.out' }); };
-  const claxonul = (d) => (d.electric ? sunet.lumina() : d.id === 'monstru' ? sunet.claxonMare() : sunet.claxon()), claxoneaza = (o) => claxonul(o.d);
+  // cine are girofar sună din sirenă, o clipă
+  const sirena = () => gsap.to({}, { duration: 1.6, onUpdate() { sunet.bucla('sirena', (this.progress() * 1.6) % 0.8 < 0.4 ? 0.65 : 1); } });
+  const claxonul = (d) => (d.id === 'politie' || d.id === 'pompieri' ? sirena() : d.electric ? sunet.lumina() : d.id === 'monstru' ? sunet.claxonMare() : sunet.claxon()), claxoneaza = (o) => claxonul(o.d);
   function cere(nou, id) { stare = nou; voce.spune(id); indiciu.asteapta(); }
   const arunca = (o) => { o.traverse((q) => q.geometry?.dispose()); o.removeFromParent(); };
 
@@ -509,6 +511,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   function cadru(timp, dt) {
     const s = Math.min(0.05, dt / 1000);
+    clipeste(timp);
     if (stare === 'numara') masini.forEach((o) => { if (!o.d.electric) o.caroserie.rotation.x = Math.sin(timp * 60) * 0.004; });
     if (stare === 'cursa') {
       inainteaza(s);
