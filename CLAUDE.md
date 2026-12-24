@@ -1,12 +1,12 @@
 # Cum merge?
 
-Joc ghidat de voce, pentru copii care încă nu citesc. Rulează pe iPad (orizontal, 1133 × 744) și în browser. Site static: HTML, SVG, module JavaScript, GSAP local. Fără npm, framework, build sau server.
+Joc ghidat de desene și sunete, pentru copii care încă nu citesc. Rulează pe iPad (orizontal, 1133 × 744) și în browser. Site static: HTML, SVG, module JavaScript, GSAP local. Fără npm, framework, build sau server.
 
 Planul, backlogul și starea sunt în `PLAN.md`, doar local. Citește-l înainte să construiești ceva.
 
 ## Comenzi
 
-- Probele automate din browser rulează fără voce și cu volumul la 10% (`localStorage['cum-merge-sunet'] = '0.1'`).
+- Probele automate din browser rulează cu volumul la 10% (`localStorage['cum-merge-sunet'] = '0.1'`).
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
 - **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi.
@@ -70,12 +70,13 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 - Totul se înțelege fără citit. O singură cerință odată, cel mult 8 cuvinte.
 - Alegerea pornește direct urmarea, fără buton de play. „Runda următoare” e mereu săgeata `MAI_DEPARTE` (`js/desen.js`).
-- Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128; în bara joasă de la `drum`, 158 × 112.
+- Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128; în bara joasă de la `drum` și `liber`, 158 × 112.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3 și 5, cu 4–5 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
 - Nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
-- După 6 secunde repetă vocea, după 12 arată mâna; în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
+- După 12 secunde arată mâna (la 6 se repetă cerința, ca desen, mai puțin la `drum` și `liber`); în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
 - Butonul „?” explică și arată mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
+- Balonul cu cerința la `drum` și `liber` e mic și stă sus: harta ajunge până acolo (`arataCerinta`).
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
 - Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată; la ultima, duce la buline.
