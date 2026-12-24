@@ -15,7 +15,7 @@ export const RUNDE = [
   { erau: 3, statii: [{ urca: 2 }, { coboara: 1, urca: 3 }] },
   { erau: 6, statii: [{ coboara: 2 }, { coboara: 1, urca: 4 }] },
   { erau: 5, statii: [{ urca: 3 }], aburit: true, invers: 'urcat' },
-  { erau: 9, statii: [{ coboara: 3 }], aburit: true, invers: 'coborat' },
+  { erau: 9, statii: [{ coboara: 4 }], aburit: true, invers: 'coborat' },
   { erau: 4, statii: [{ urca: 3 }, { coboara: 2 }], aburit: true },
   { erau: 7, statii: [{ coboara: 3, urca: 2 }, { urca: 3 }], aburit: true },
 ];
