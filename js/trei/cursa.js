@@ -5,7 +5,7 @@ import { masina, incarcaMasinile } from './masini.js';
 import { creeazaGarajul } from './garaj.js';
 import { creeazaPanou, SEMAFOR, MAI } from './panou.js';
 import { grup, inel, cilindru } from './unelte.js';
-import { pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, avansPotrivit, steaguri, inaltime } from '../curse.js';
+import { coada, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, avansPotrivit, steaguri, inaltime } from '../curse.js';
 import { amesteca } from '../logica.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -62,7 +62,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     tot.updateMatrixWorld(true);
     g.traverse((o) => { if (o.userData.roata) { const p = o.getWorldPosition(new T.Vector3()); roti.push({ o, raza: o.userData.roata, fata: p.x > 0, x: p.x, y: p.y, z: p.z - z }); } });
     const cutia = new T.Box3().setFromObject(g);
-    return Object.assign(tot, { d, g, caroserie: g.getObjectByName('caroserie'), arc: arc(9, 0.4), roti, tras: null, banda: z, sus: cutia.max.y, bot: cutia.max.x, spate: cutia.min.x, x0: 2.2 - cutia.max.x, x: 0, v: 0, afund: 0, inele: [] });
+    return Object.assign(tot, { d, g, caroserie: g.getObjectByName('caroserie'), arc: arc(9, 0.4), coada: arc(12, 0.8), roti, tras: null, banda: z, sus: cutia.max.y, bot: cutia.max.x, spate: cutia.min.x, x0: 2.2 - cutia.max.x, x: 0, v: 0, afund: 0, inele: [] });
   }
   function construieste(noua) {
     r = noua;
@@ -123,7 +123,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       Object.assign(o, { x: 0, v: 0, afund: 0, inele: [] });
       o.rotation.set(0, 0, 0);
       o.caroserie.rotation.set(0, 0, 0);
-      o.arc.x = o.arc.v = 0;
+      o.arc.x = o.arc.v = o.coada.x = o.coada.v = 0;
       o.position.z = o.banda;
       o.rotation.z = pePista(o, 0);
       gsap.set(bulina(o), { attr: { cx: BARA.x, stroke: '#fff' } });
@@ -260,7 +260,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     indiciu.opreste();
     voce.taci();
     sunet.porneste();
-    pilotiPentru(r, alegere).forEach((q) => { const o = masini.find((m) => m.d.id === q.id); o.avans = q.avans ?? 0; o.drum = simuleaza(o.d, r.lungime - o.avans, q); });
+    pilotiPentru(r, alegere).forEach((q) => { const o = masini.find((m) => m.d.id === q.id); o.avans = q.avans ?? 0; o.drum = simuleaza(o.d, r.lungime - o.avans, q); o.cauciuc = q.cauciuc; });
     blocate = masini.filter((o) => o.drum.durata === Infinity);
     castiga = masini.filter((o) => !blocate.includes(o)).sort((a, b) => a.drum.durata - b.drum.durata)[0] ?? null;
     gsap.to({}, { duration: 2.1, onUpdate() { turat = 0.25 + 0.45 * Math.abs(Math.sin(this.progress() * 9)); } });
@@ -296,7 +296,10 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       const plus = p.x >= r.lungime ? -0.012 : r.dinMers ? 0 : 0.02 * Math.exp(-Math.abs(p.v) / 25);
       if (r.relief) o.rotation.z = deal;
       o.caroserie.rotation.z = o.arc.pas(s, plus);
-      if (r.iarna) o.rotation.y = p.patineaza && o.drum.durata > 7 ? Math.sin(t * 2.3 + o.banda) * 0.13 : o.rotation.y * 0.94;
+      // Coada fuge în lături, iar botul rămâne pe banda lui; revine lin când roțile prind.
+      const loc = glod || r.relief ? 'noroi' : r.iarna ? (o.cauciuc === 'iarna' ? 'iarna' : 'vara') : 'asfalt';
+      o.rotation.y = o.coada.pas(s, coada(o.d, p, loc, t + o.banda));
+      o.position.z = o.banda + Math.sin(o.rotation.y) * o.bot;
       o.v = p.v;
       if (pufaie && p.patineaza) o.roti.filter((w) => !w.fata).forEach((w) => fum.pufai({ x: o.position.x + w.x - 0.3, z: o.position.z + w.z, jos: h(o.position.x + w.x) }, r.iarna || r.noroi ? 0.6 : 1));
       bulina(o).setAttribute('cx', BARA.x + BARA.lat * Math.max(0, Math.min(1, p.x / r.lungime)));
@@ -329,7 +332,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (t < 0) return;
     // Camera fuge în fața primei mașini și privește înapoi: se vede cine rămâne în urmă și cât.
     // Rămâne lângă banda ei; după sosire, pe mijloc, ca să le prindă și pe celelalte.
-    const banda = sosite.length ? 0 : primul.position.z, in_urma = primul.x - ultimul;
+    const banda = sosite.length ? 0 : primul.banda, in_urma = primul.x - ultimul;
     // Se ține față de prima mașină, nu față de pistă; altfel rămâne în urmă la viteză mare.
     const k = 1 - Math.exp(-s * 2.2), dx = x - fata.x;
     fata.x = x;

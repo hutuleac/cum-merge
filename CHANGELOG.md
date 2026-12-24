@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Curse cu derapaj
+- Când roțile din spate patinează, coada mașinii fuge într-o parte și în alta: puțin la plecarea pe asfalt, mai mult în noroi și pe zăpadă cu cauciucuri de vară. Mașinile cu tracțiune pe toate roțile merg drept. Timpii și câștigătoarele nu s-au schimbat
+
 ### Desfă motorul, în atelier
 - Motorul și mașinile sunt luminate ca într-un atelier adevărat, cu reflexii pe metal și pe vopsea, iar în spate se vede atelierul, neclar
 
