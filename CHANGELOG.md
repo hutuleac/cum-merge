@@ -6,7 +6,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ### Butoanele în stânga jos, balonul mai mic și mai rar
 - Toate butoanele stau în stânga jos, pe orice ecran: în joc, strânse într-unul singur; acasă și la alegerea rundei, pe un rând
-- Balonul cu cerința e cam de trei ori mai mic și stă mai puțin. Fiecare cerință apare singură doar în primele două runde în care e nevoie de ea, o dată pe rundă. Apoi vine doar când copilul stă pe loc 12 secunde sau când atinge difuzorul ori „?”
+- Balonul cu cerința e mai mic peste tot (cam o treime din cât era în majoritatea jocurilor) și stă mai puțin. Fiecare cerință apare singură doar în primele două runde în care e nevoie de ea, o dată pe rundă. Apoi vine doar când copilul stă pe loc 12 secunde sau când atinge difuzorul ori „?”
 - „?” arată și cerința desenată, nu doar mâna
 - Semafor: plăcile mașinilor stau lângă buton, iar cea a oamenilor în dreapta jos
 - Desfă motorul: piesele de pe tavă stau mai strâns, ca să nu ajungă sub buton
