@@ -14,10 +14,11 @@ const MIJLOC = 566;
 const TAVI = [270, 566, 862];
 const TAVA_Y = 632;
 
-const SPUNE = { rotunda: 'roti-lin', mica: 'roti-lin', patrata: 'roti-patrata', triunghi: 'roti-triunghi', hexagon: 'roti-hexagon', stea: 'roti-stea', ovala: 'roti-ovala', descentrata: 'roti-descentrata', 'rotunda-mica': 'roti-stramb', 'mica-rotunda': 'roti-stramb' };
+const SPUNE = { rotunda: 'roti-lin', mica: 'roti-lin', patrata: 'roti-patrata', triunghi: 'roti-triunghi', hexagon: 'roti-hexagon', stea: 'roti-stea', ovala: 'roti-ovala', descentrata: 'roti-descentrata', pentagon: 'roti-pentagon', romb: 'roti-romb', dreptunghi: 'roti-dreptunghi', trapez: 'roti-trapez', paralelogram: 'roti-paralelogram', 'rotunda-mica': 'roti-stramb', 'mica-rotunda': 'roti-stramb' };
 
 // Conturul roții, cu o latură în jos, în jurul axului.
-function contur({ laturi, colt }, scara = 1) {
+function contur({ laturi, colt, puncte }, scara = 1) {
+  if (puncte) return puncte.map(([x, y]) => `${(x * scara).toFixed(1)},${(y * scara).toFixed(1)}`).join(' ');
   const p = [];
   for (let i = 0; i < laturi; i++) {
     const a = Math.PI / 2 - Math.PI / laturi + (i * 2 * Math.PI) / laturi;
@@ -41,10 +42,11 @@ export function desenRoata(forma) {
     const stea = (k) => Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 - Math.PI / 5 + (i * Math.PI) / 5, c = (i % 2 ? 0.52 : 1) * r.colt * k; return `${(Math.cos(a) * c).toFixed(1)},${(Math.sin(a) * c).toFixed(1)}`; }).join(' ');
     return `<polygon class="cauciuc" points="${stea(1)}" stroke-width="${r.raza * 2}"/><polygon class="janta" points="${stea(0.5)}" stroke-width="12"/><circle class="butuc" r="10"/>`;
   }
-  const strat = (clasa, scara, raza) => (r.laturi
+  const cuColturi = r.laturi || r.puncte;
+  const strat = (clasa, scara, raza) => (cuColturi
     ? `<polygon class="${clasa}" points="${contur(r, scara)}" stroke-width="${raza * 2}"/>`
     : `<circle class="${clasa}" r="${raza}" stroke="none"/>`);
-  return `${strat('cauciuc', 1, r.raza)}${r.laturi ? strat('janta', 0.55, 8) : strat('janta', 1, 39)}${suruburi()}<circle class="butuc" r="10"/>`;
+  return `${strat('cauciuc', 1, r.raza)}${cuColturi ? strat('janta', 0.55, 8) : strat('janta', 1, 39)}${suruburi(r.puncte ? 0.75 : 1)}<circle class="butuc" r="10"/>`;
 }
 // Pe tavă: o roată sau, când contează și care e în față, perechea spate–față.
 const pePiesa = (p, pereche) => (pereche

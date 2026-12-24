@@ -8,6 +8,9 @@ const poligon = (laturi, colt, raza) => {
   return { ...f, inaltime: (u) => ruleaza(f, u).inaltime };
 };
 
+// O formă convexă oarecare, cu axul în 0,0 și y în jos, ca în desen: drumul e sub colțul ei cel mai de jos.
+const colturi = (puncte, raza = 10) => ({ puncte, raza, inaltime: (u) => Math.max(...puncte.map(([x, y]) => x * Math.sin(u) + y * Math.cos(u))) + raza });
+
 export const FORME = {
   rotunda: poligon(0, 0, 62),
   patrata: poligon(4, 66, 12),
@@ -17,6 +20,11 @@ export const FORME = {
   ovala: { a: 72, b: 42, inaltime: (u) => Math.hypot(42 * Math.cos(u), 72 * Math.sin(u)) },
   descentrata: { raza: 56, e: 24, inaltime: (u) => 56 - 24 * Math.cos(u) },
   mica: poligon(0, 0, 36),
+  pentagon: poligon(5, 62, 12),
+  romb: colturi([[0, 42], [-66, 0], [0, -42], [66, 0]]),
+  dreptunghi: colturi([[62, 34], [-62, 34], [-62, -34], [62, -34]]),
+  trapez: colturi([[62, 34], [-62, 34], [-32, -42], [32, -42]]),
+  paralelogram: colturi([[30, 32], [-66, 32], [-30, -32], [66, -32]]),
 };
 
 const PASI = 720;
@@ -56,6 +64,10 @@ export const RUNDE = [
   { piese: [la('rotunda'), la('stea'), la('hexagon')], buna: 'rotunda', final: 'roti-gata' },
   { piese: [la('rotunda'), la('rotunda', 'patrata'), la('triunghi', 'rotunda')], buna: 'rotunda', final: 'roti-gata' },
   { piese: [la('hexagon'), la('patrata'), la('ovala')], buna: 'ovala', final: 'roti-gata-salt', salt: true },
+  { piese: [la('rotunda'), la('romb'), la('trapez')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('rotunda'), la('dreptunghi'), la('pentagon')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('rotunda'), la('paralelogram'), la('romb')], buna: 'rotunda', final: 'roti-gata' },
+  { piese: [la('pentagon'), la('patrata'), la('dreptunghi')], buna: 'dreptunghi', final: 'roti-gata-salt', salt: true },
 ];
 
 // Cum stă o mașină cu două roți rotunde pe un drum oarecare. `sol(x)` e înălțimea drumului, cu + în sus.
