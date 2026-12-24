@@ -118,7 +118,8 @@ export const CERINTE = {
   'curse-frana': `${la(-130, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.GALBENA, 8)}`, 'balon-pleaca')}${sageata(-42)}${STEAGURI.map((d, i) => la(34 + i * 62, 0, 1, d)).join('')}${deget(98, 10)}`,
   'curse-zapada': `${trei([b.cauciuc('M-14 -18L0 -26L14 -18M-14 0L0 -8L14 0M-14 18L0 10L14 18'), b.cauciuc('M-8 -26V26M8 -26V26'), b.cauciuc('')], -176, 66, 1)}${sageata(26)}${la(134, 4, 1.2, b.masina(b.GALBENA))}<path stroke="#9fd8f2" stroke-width="10" stroke-linecap="round" d="M70 42H200"/>`,
   'curse-avans': `${STEAGURI.map((d, i) => la(-196 + i * 58, 0, 0.9, d)).join('')}${deget(-124, 10)}${sageata(-8)}${la(74, -20, 0.75, b.masina(b.GRI))}${la(74, 26, 0.75, b.masina(b.GALBENA))}${la(150, 0, 1, b.FINIS)}`,
-  'curse-drum': `${trei(['normal', 'gheata', 'nisip'].map(b.petic), -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,
+  'curse-garaj': `${treiMasini}${deget(-70, 10)}${sageata(66)}${[116, 186].map((x) => golul(x, 0, 58, 34)).join('')}`,
+  'curse-drum': `${trei([b.petic('normal'), `${b.petic('normal')}<ellipse cx="0" cy="8" rx="66" ry="34" fill="#5b3d28"/>`, la(0, 0, 1.2, b.deal(-10))], -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,
 
   'casa-sapa': `${la(-60, 0, 1, b.cupa(false), 'balon-pleaca')}${sageata(4)}${la(130, 0, 0.9, b.GROAPA)}`,
   'casa-incarca': `${la(-100, 4, 1, b.cupa(true), 'balon-pleaca')}${sageata(-22)}${la(100, 4, 1.1, b.BASCULANTA)}`,

@@ -7,6 +7,14 @@ Toate sunt sub licența [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/
 | sport.glb | [FREE 1975 Porsche 911 (930) Turbo](https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e) | [Karol Miklas / Lionsharp Studios](https://sketchfab.com/karolmiklas) |
 | berlina.glb | [BMW E36 M3](https://sketchfab.com/3d-models/bmw-e36-m3-762b90efd3dc413cb61c3e3c8097b8ac) | [Martin Trafas](https://sketchfab.com/Bexxie) |
 | otel.glb | [Tesla Cybertruck](https://sketchfab.com/3d-models/tesla-cybertruck-1ab0c3f248fa47019c4311abce9731a0) | [PolyDucky](https://sketchfab.com/salphytheunemployed) |
+| gt3.glb | [TOON : Porsche 911 GT3 RS 2018](https://sketchfab.com/3d-models/toon-porsche-911-gt3-rs-2018-ad3cb0c4f4f745ae9f5ff2fee0170d51) | [LePoint_BAT](https://sketchfab.com/LePointBAT) |
+| vision.glb | [Porsche Vision GT Concept (low-poly)](https://sketchfab.com/3d-models/porsche-vision-gt-concept-low-poly-1bd71a852cc44acb9ff5a6faf65c38cd) | [LagzDesign](https://sketchfab.com/LagzDesign) |
+| g80.glb | [Low Poly BMW G80 M3](https://sketchfab.com/3d-models/low-poly-bmw-g80-m3-ea3e807ff69e40fe82c5577ee9f0a2f4) | [SharkyStudios](https://sketchfab.com/sharkycat109) |
+| bronco.glb | [Low Poly Bronco](https://sketchfab.com/3d-models/low-poly-bronco-1bf9217bd55a450984c779a3588cd032) | [lord_syrup](https://sketchfab.com/lord_syrup) |
+| jeep.glb | [Jeep Wrangler (free)](https://sketchfab.com/3d-models/jeep-wrangler-free-4528c95e2c0c425585fc3a3f49f6bad9) | [3DFU_XXX](https://sketchfab.com/3DFU_XXX) |
+| monstru.glb | [Monster Truck Game – Lunchbox Van](https://sketchfab.com/3d-models/monster-truck-game-lunchbox-van-70a16d116a594328a701a7c079044ad6) | [Jorma Rysky (Joona Venäläinen)](https://sketchfab.com/Rysky) |
+| clasic.glb | [Porsche 911](https://sketchfab.com/3d-models/porsche-911-e5d5f35870344bd4a005ef5599a63313) | [Philipp Busse](https://sketchfab.com/WoTiger) |
+| tractare.glb | [Lightbody '90 MD Tow Truck](https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7) | [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |
 
 # De unde vin utilajele
 
