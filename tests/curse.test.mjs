@@ -169,9 +169,13 @@ test('derapajul: coada fuge doar la cine are tracțiune spate și îi patinează
   const patina = { patineaza: true, v: 10 }, prinde = { patineaza: false, v: 10 };
   assert.equal(varf(piloti.sport, prinde, 'noroi'), 0);
   assert.equal(varf(piloti.otel, patina, 'noroi'), 0); // trage pe toate roțile
+  assert.equal(varf(piloti.otel, patina, 'asfalt'), 0);
+  // pe zăpadă, roata face diferența: cu cea de vară alunecă și 4×4, cu cea de iarnă merge drept
+  assert.ok(varf(piloti.otel, patina, 'vara') > 0.1);
   const [asfalt, noroi, vara, iarna] = ['asfalt', 'noroi', 'vara', 'iarna'].map((loc) => varf(piloti.sport, patina, loc));
-  assert.ok(iarna < asfalt && asfalt < vara && vara <= noroi, `${iarna} ${asfalt} ${vara} ${noroi}`);
-  assert.ok(iarna > 0 && noroi <= 0.15);
+  assert.equal(iarna, 0);
+  assert.ok(asfalt < vara && vara <= noroi, `${asfalt} ${vara} ${noroi}`);
+  assert.ok(noroi <= 0.15);
   // dintr-o parte în alta, iar pe loc mai puțin decât în mers
   assert.ok(Array.from({ length: 200 }, (_, i) => coada(piloti.sport, patina, 'noroi', i / 50)).some((u) => u < -0.05));
   assert.ok(varf(piloti.sport, { patineaza: true, v: 0 }, 'noroi') < noroi / 2);

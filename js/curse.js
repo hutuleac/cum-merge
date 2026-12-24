@@ -115,10 +115,11 @@ export function simuleaza({ masa, putere, folos, peTractiune, aer, maxim }, lung
 }
 
 // Derapajul, doar ca să se vadă (timpii rămân cei calculați): cu cât e rotită mașina cu tracțiune spate, în radiani, cât îi patinează roțile.
-// `loc`: pe ce alunecă – asfalt, noroi sau, pe zăpadă, cauciucul (`iarna`, `vara`). La 4×4 coada nu fuge.
-const ALUNECA = { iarna: 0.035, asfalt: 0.07, vara: 0.13, noroi: 0.14 };
+// `loc`: pe ce alunecă – asfalt, noroi sau, pe zăpadă, cauciucul (`iarna`, `vara`).
+// La 4×4 coada nu fuge, în afară de zăpada cu cauciucuri de vară; cu cele de iarnă toți merg drept.
+const ALUNECA = { iarna: 0, asfalt: 0.07, vara: 0.13, noroi: 0.14 };
 export function coada({ trag }, { patineaza, v }, loc, t) {
-  if (!patineaza || trag.length > 1) return 0;
+  if (!patineaza || (trag.length > 1 && loc !== 'vara')) return 0;
   return ALUNECA[loc] * Math.min(1, 0.3 + Math.abs(v) / 8) * Math.sin(t * 5);
 }
 
