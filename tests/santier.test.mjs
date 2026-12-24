@@ -132,7 +132,7 @@ test('haina casei: izolație, plasă, tencuială, una peste alta, fără goluri'
   assert.equal(urmareHaina('izolatie', 0), 'bun');
   assert.equal(urmareHaina('plasa', 0), 'cade');
   assert.equal(urmareHaina('tencuiala', 0), 'frig');
-  assert.equal(urmareHaina('tencuiala', 1), 'frig');
+  assert.equal(urmareHaina('tencuiala', 1), 'cade'); // vata ține deja căldura; fără plasă, tencuiala n-are de ce să se prindă
   assert.equal(urmareHaina('tencuiala', 2), 'bun');
 });
 

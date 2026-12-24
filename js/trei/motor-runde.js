@@ -40,7 +40,7 @@ function aerul(J) {
   });
   const locul = (p) => J.L.peEcran(p.loc), ramase = () => lista.filter((p) => !p.pusa);
   function pune(p) {
-    p.pusa = true;
+    p.pusa = true; p.tras = false;
     tava.laLoc(p, () => {
       sunet.pistol();
       m.piese[p.id].visible = true;
@@ -124,7 +124,7 @@ function benzina(J) {
       if (M.stare === 'pornit') { plin = Math.max(0.25, plin - s * 0.09 * M.gaze); m.nivel(plin); }
     },
     arata() { if (J.stare !== 'toarna') return false; arataMana(J.L.peEcran(bidon.o), gura()); return true; },
-    pas() { if (J.stare !== 'toarna') return false; if (!gata && !singur) { singur = true; varsa(); } return true; },
+    pas() { if (J.stare !== 'toarna') return false; if (!gata && !singur) { singur = true; bidon.tras = false; varsa(); } return true; },
   };
 }
 
@@ -151,7 +151,7 @@ function turbina(J) {
       const v = Math.abs(iute) / 26, c = curgeri(J);
       if (v > 0.05) sunet.bucla('aspira', v * 0.8);
       curg.cadru(s, { aer: M.stare === 'pornit' ? 0.1 + 0.9 * M.turbo : v > 0.04 ? v * 0.5 : 0, gaze: c.gaze });
-      if (J.stare === 'invarte') { rotit += Math.abs(iute) * s; if (rotit > DE_INVARTIT) { zona.activa(false); raspunsBun(); J.asteapta(); J.dupa(1.1, () => J.cere('start', 'motor-start')); } }
+      if (J.stare === 'invarte') { rotit += Math.abs(iute) * s; if (rotit > DE_INVARTIT) { zona.activa(false); raspunsBun(); J.asteapta(); J.dupa(1.1, () => { if (M.stare === 'oprit') J.cere('start', 'motor-start'); }); } }
       if (J.stare === 'pedala' && M.turbo > 0.3) { tare += s; if (tare > 2) J.reuseste(); }
     },
     arata() { if (J.stare !== 'invarte') return false; const p = J.L.peEcran(mijloc); arataMana({ x: p.x, y: p.y - 70 }, { x: p.x, y: p.y + 70 }); return true; },
@@ -279,12 +279,12 @@ function nuPorneste(J) {
   }
   const scantei = (de, cat) => J.fum.pune(de, { cat, raza: 0.03, marime: 0.2, culoare: '#ffe27a', tare: 1, sus: 0.8, iute: 1.3, durata: 0.35 });
   function alege(p) {
-    ocupat = true;
+    ocupat = true; p.tras = false;
     J.asteapta();
     const bun = p.id === defecte[k];
     tava.laLoc(p, () => { if (p.id === 'bidon' && bun) varsa = 1; else if (bun) repara(p); else degeaba(p); });
   }
-  const tava = creeazaTava(J, lista, { activ: () => J.stare === 'alege' && !ocupat, lasata(p, q) { if (q && q.y > 540) return; alege(p); } });
+  const tava = creeazaTava(J, lista, { activ: () => J.stare === 'alege' && !ocupat, lasata(p, q) { if (ocupat || (q && q.y > 540)) return; alege(p); } });
   tava.ascunde(true);
   m.piese.buson.visible = false;
   strica(defecte[0]);

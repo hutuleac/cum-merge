@@ -59,14 +59,20 @@ export function macara(tronsoane, { cuBrat = true, greutati = 3 } = {}) {
       M.odihna.set(-12, 0, -8);
       const t = gsap.timeline({ delay: 1.4 });
       while (n > 1) { const o = bucati.pop(); n--; t.call(sunet.jos).to(cap.position, { y: inaltMacara(n), duration: 0.4 }).to(o.position, { x: -2.5, y: 0, duration: 0.4 }, '<').to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.2 }, '>-0.1'); }
-      t.call(sunet.camion).to(tot.position, { x: -34, duration: 1.8, ease: 'power1.in', onComplete: () => tot.removeFromParent() });
+      t.call(sunet.camion).to(tot.position, { x: -34, duration: 1.8, ease: 'power1.in', onComplete() { tot.removeFromParent(); tot.traverse((o) => o.geometry?.dispose()); } });
       return 1.4 + t.duration();
     },
     montezBratul() { cap.add(bratul()); cap.visible = true; },
     locGreutate: (i) => new T.Vector3(-MACARA.contra - 0.55 + i * 0.68, -0.35, 0),
     greutate(o = contragreutate()) { o.removeFromParent(); o.position.copy(M.locGreutate(puse.length)); o.rotation.set(0, 0, 0); cap.add(o); puse.push(o); },
     greutati: () => puse.length,
-    tine(o) { if (o !== duce) { if (o) sunet.sus(); duce = o; } },
+    tine(o) {
+      if (o === duce) return;
+      if (duce) gsap.to(duce.rotation, { z: 0, duration: 0.2 }); // lăsată din cârlig, piesa stă dreaptă
+      leagan.x = leagan.v = 0;
+      if (o) { gsap.killTweensOf(o.rotation, 'z'); sunet.sus(); }
+      duce = o;
+    },
     odihna: new T.Vector3(1.5, 0, 4.2),
     cadru(s) {
       const la = duce ? tinta.copy(duce.position).setY(duce.position.y + (duce.sus ?? 0.8)) : tinta.copy(M.odihna).setY(cap.position.y - 1.2), k = 1 - Math.exp(-(duce ? 16 : 2.2) * s);

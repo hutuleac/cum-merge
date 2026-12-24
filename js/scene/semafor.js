@@ -105,15 +105,15 @@ export default {
         if (!SIRENE.includes(v.fel)) continue;
         raspunsBun();
         sunet.claxonMare();
-        // cerința nu rămâne la cine a plecat: următoarea sirenă, altfel doar verdele (fără balon, pentru difuzor)
+        // cerința nu rămâne la cine a plecat: următoarea sirenă, altfel doar verdele
         const alta = st.vehicule.find((q) => SIRENE.includes(q.fel));
-        if (alta) voce.spune(cerinta(st, alta)); else voce.spune(asteapta(st, 'p') ? 'semafor-pietoni' : 'semafor-cere', true, false);
+        if (alta) voce.spune(cerinta(st, alta)); else voce.spune(asteapta(st, 'p') ? 'semafor-pietoni' : 'semafor-cere');
       }
       deseneaza();
       if (st.pietoni.length && !trecuti && st.pietoni.every((p) => p.s >= ZEBRA)) {
         trecuti = true;
         raspunsBun();
-        if (!sirenaLaRand(st)) voce.spune('semafor-cere', true, false);
+        if (!sirenaLaRand(st)) voce.spune('semafor-cere');
       }
       const sirene = st.vehicule.filter((v) => SIRENE.includes(v.fel));
       if (sirene.length && (timp < sunaPana || sirene.some((v) => v.v > 1))) sunet.bucla('sirena', timp % 1.2 < 0.6 ? 0.65 : 1);

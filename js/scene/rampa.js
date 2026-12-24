@@ -88,6 +88,7 @@ export default {
       const ordine = amesteca(cer.piese);
       $('#rampele').innerHTML = ordine.map((p) => `<g class="piesa" data-h="${p.h}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${cer.alegeDrumul ? petic(p.drum) : `<g transform="translate(-10 62)">${pana(p.h, 0.52)}</g>`}</g>`).join('');
       lista = [...$('#rampele').children].map((el, i) => ({ el, ...ordine[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
+      gsap.set(lista.map((p) => p.el), { autoAlpha: 0 }); // până vin pe tăvi
       piese(svg, lista, { activ: () => stare === 'alege', ridica: sunet.ia, laTinta: ({ y }) => y < DRUM + 20, pus: monteaza });
       // Când alegi drumul, rampa e deja pusă.
       if (cer.alegeDrumul) gsap.to(poz, { h: buna.h, duration: 0.5, delay: 1 });

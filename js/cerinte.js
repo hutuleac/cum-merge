@@ -36,7 +36,7 @@ const masini = (lista, final = b.FINIS) => `${lista}${sageata(96)}${la(156, 0, 1
 const treiMasini = trei([b.ALBASTRA, b.GALBENA, b.GRI].map((c) => b.masina(c)), -178, 98, 0.9, 6);
 const piuliteLipsa = trei([b.cauciuc('M0 -20V20'), '<circle r="30" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><circle r="10" fill="#23404a"/>', b.dintata(26)], -176, 72, 0.9);
 const STEAGURI = ['#d8352a', '#f0b429', '#2f7fe0'].map(b.stegulet);
-const strat = (puse, apa) => `${trei([b.PIETRE, b.FOLIE, b.PLASA], -186, 82, 0.85)}${sageata(50)}${la(158, 0, 0.8, b.straturi(puse, apa))}`;
+const strat = (puse, apa) => `${trei([b.FOLIE, b.PLASA, b.PIETRE], -186, 82, 0.85)}${sageata(50)}${la(158, 0, 0.8, b.straturi(puse, apa))}`;
 const PIATRA = '#c9c6bb', FOLIA = '#2f7fe0';
 const RAMA = `${trei([b.PATRAT, b.TRIUNGHI], -178, 92, 0.9)}${sageata(-14)}${la(118, 0, 1, `${b.ETAJ}${golul(0, -26, 104, 40)}`)}`;
 const TIGLE = `${la(-140, 0, 1, b.TIGLA, 'balon-pleaca')}${sageata(-56)}${la(92, 0, 1, b.PANTA)}`;
@@ -148,7 +148,7 @@ export const CERINTE = {
   'desfa-unde-motor': `${la(-124, 6, 0.7, b.MOTOR, 'balon-pleaca')}${sageata(-46)}${la(86, 2, 1.7, b.masina('#cfd8dc'))}${[36, 86, 136].map((x) => golul(x, 0, 32, 32)).join('')}`,
 
   'curse-alege': masini(treiMasini),
-  'curse-maxim': masini(`${la(-120, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ALBASTRA, 8)}`, 'balon-pleaca')}${la(14, 0, 1, b.masina(b.GRI), 'balon-pleaca')}`),
+  'curse-maxim': masini(`${la(-130, 0, 0.9, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ALBASTRA, 8)}`, 'balon-pleaca')}${la(8, 0, 0.9, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.GRI)}`, 'balon-pleaca')}`),
   'curse-remorca': masini(`${la(-176, 0, 1, b.masina(b.GALBENA), 'balon-pleaca')}${la(0, 0, 1, `<path fill="#c98f4e" stroke="#23404a" stroke-width="4" d="M-108 -14H-58V12H-108Z"/><circle cx="-82" cy="16" r="10" fill="#2f3437"/><path stroke="#23404a" stroke-width="5" d="M-58 8H-44"/>${b.masina(b.GRI)}`, 'balon-pleaca')}`),
   'curse-deal': `${treiMasini}${la(150, 0, 0.8, b.deal(6))}${la(190, -24, 0.5, b.FINIS)}`,
   'curse-semafor': `${b.SEMAFOR}${deget(62, 10)}`,

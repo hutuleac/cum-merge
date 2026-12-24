@@ -95,7 +95,7 @@ export function avansPotrivit(r) {
   return r.lungime - simuleaza(incet, r.lungime).la(simuleaza(repede, r.lungime).durata).x;
 }
 // Trei locuri de ales; cel bun e primul, al doilea sau al treilea, după `k`.
-export const steaguri = (bun, k) => [[1, 1.4, 1.8], [0.6, 1, 1.4], [0.4, 0.7, 1]][k].map((f) => (f === 1 ? bun : bun * f));
+export const steaguri = (bun, k) => [[1, 1.4, 1.8], [0.6, 1, 1.4], [0.2, 0.6, 1]][k].map((f) => (f === 1 ? bun : bun * f));
 
 // Drumul întreg, calculat înainte de start. `la(t)` spune unde e mașina, cât de repede merge și dacă îi patinează roțile.
 // Cine nu poate urca dealul alunecă înapoi și mai încearcă, iar cine se împotmolește stă pe loc: durata e infinită.

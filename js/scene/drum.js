@@ -90,7 +90,7 @@ export default {
     const deDus = (q) => !q.luat || (q.casuta && !q.casuta.dus);
     let poduri = [], opriri = []; // ce acoperă vehiculul: podurile peste propriul drum și tunelurile; locurile unde se oprește la condus
 
-    gsap.set('#casute > g', { svgOrigin: '0 0' }); // altfel se micșorează spre colțul balonului
+    if (casute.length) gsap.set('#casute > g', { svgOrigin: '0 0' }); // altfel se micșorează spre colțul balonului
     gsap.set(['#mana', '#alegeri', '#pisica', '#stropi circle', '#loc-liber', '#piesele > g', '#trenul-mare', '#vaporul'], { autoAlpha: 0 });
 
     // Motorul sau aburii se aud după cât a mers vehiculul, nu după cât ține degetul apăsat.

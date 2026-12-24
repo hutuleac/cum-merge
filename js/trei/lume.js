@@ -119,7 +119,7 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
     },
     inchide() {
       removeEventListener('resize', masoara);
-      scena.traverse((o) => o.geometry?.dispose());
+      scena.traverse((o) => { o.geometry?.dispose(); if (o.material?.map?.isCanvasTexture) o.material.map.dispose(); });
       soare.shadow.map?.dispose();
     },
   };
