@@ -2,7 +2,7 @@
 import { creeazaLumea } from './lume.js';
 import { pista, creeazaFum, steaguriMari, plan, F } from './pista.js';
 import { masina } from './masini.js';
-import { creeazaPanou, SEMAFOR, MAI } from './panou.js';
+import { creeazaPanou, MAI } from './panou.js';
 import { cutie, grup } from './unelte.js';
 import { RUNDE, oprire, franare, steaguri } from '../curse.js';
 import { creeazaIndiciu } from '../indiciu.js';
@@ -144,7 +144,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     repeta: voce.repeta, ascunde: ascundeMana,
     arata() {
       if (stare === 'alege') arataMana(L.peEcran(locuri[Math.floor(Math.random() * 3)]));
-      else if (stare === 'semafor') arataMana(SEMAFOR);
+      else if (stare === 'semafor') arataMana(panou.semafor());
       else if (stare === 'final') arataMana(MAI);
     },
   });

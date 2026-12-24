@@ -3,7 +3,7 @@ import { creeazaLumea } from './lume.js';
 import { pista, creeazaFum, fanion, ninsoare, steaguriMari, remorca, F, BENZI } from './pista.js';
 import { masina, incarcaMasinile, clipeste } from './masini.js';
 import { creeazaGarajul } from './garaj.js';
-import { creeazaPanou, SEMAFOR, MAI } from './panou.js';
+import { creeazaPanou, MAI } from './panou.js';
 import { grup, inel, cilindru } from './unelte.js';
 import { creeazaFocul } from './foc.js';
 import { coada, pilotul, dinGaraj, RUNDE, drumuriPentru, castigatorul, simuleaza, turatie, pilotiPentru, avansPotrivit, steaguri, inaltime } from '../curse.js';
@@ -152,6 +152,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     });
     fata.x = Math.max(...masini.map((o) => o.x0));
     fata.y = 0;
+    panou.asaza(!!r.relief);
     if (r.relief) camera(9);
     else if (r.remorca) { ochi.position.set(14, 6.4, 9.5); tinta.set(-1.6, 0.1, 0.4); } else { ochi.position.set(14, 4, 4.4); tinta.set(0, -0.3, 0.1); }
     L.lumineaza(0);
@@ -599,7 +600,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       else if (stare === 'steag') arataMana(L.peEcran(una(locuri)));
       else if (stare === 'roata') arataMana(una(roti).acasa, L.peEcran(a_mea));
       else if (stare === 'drum') arataMana({ x: 246 + 320 * Math.floor(Math.random() * 3), y: 400 });
-      else if (stare === 'semafor') arataMana(SEMAFOR);
+      else if (stare === 'semafor') arataMana(panou.semafor());
       else if (stare === 'final') arataMana(MAI);
     },
   });
