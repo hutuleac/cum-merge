@@ -6,8 +6,8 @@ import * as sunet from '../sunet.js';
 const MASA_Z = -3, TAVA_Y = -0.56, PAS = 0.4;
 
 export const bidonul = () => topeste(grup(
-  rotunjit(0.78, 0.86, 0.36, 0.09, M.albastru, [0, 0, 0]), [-1, 1].map((k) => rotunjit(0.05, 0.92, 0.03, 0.012, M.albastru, [0, 0, 0.185], [0, 0, k * 0.72])),
-  rotunjit(0.42, 0.06, 0.09, 0.025, M.albastru, [-0.12, 0.56, 0]), [-0.3, 0.06].map((x) => rotunjit(0.06, 0.16, 0.09, 0.02, M.albastru, [x, 0.49, 0])),
+  rotunjit(0.78, 0.86, 0.36, 0.09, M.rosu, [0, 0, 0]), [-1, 1].map((k) => rotunjit(0.05, 0.92, 0.03, 0.012, M.rosu, [0, 0, 0.185], [0, 0, k * 0.72])),
+  rotunjit(0.42, 0.06, 0.09, 0.025, M.rosu, [-0.12, 0.56, 0]), [-0.3, 0.06].map((x) => rotunjit(0.06, 0.16, 0.09, 0.02, M.rosu, [x, 0.49, 0])),
   cilindru(0.085, 0.08, M.auriu, [0.27, 0.46, 0]), teava([[0.27, 0.46, 0], [0.3, 0.6, 0], [0.42, 0.72, 0], [0.62, 0.78, 0]], 0.05, M.negru, 20, 14)));
 export const CIOC = new T.Vector3(0.62, 0.78, 0); // de unde curge
 // O copie a piesei, cu mijlocul ei în origine, ca să se micșoreze și să se rotească pe loc.

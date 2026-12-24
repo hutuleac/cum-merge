@@ -14,7 +14,7 @@ import * as sunet from '../sunet.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), departe = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Cât aer și câte gaze curg, după turație.
-const curgeri = ({ M }) => { const v = M.stare === 'pornit' ? 0.12 + 0.88 * (M.n / LIMITA) : 0; return { aer: v, gaze: v, benzina: v && Math.max(0.15, M.gaze * 1.6) }; };
+const curgeri = ({ M }) => { const v = M.stare === 'pornit' ? 0.12 + 0.88 * (M.n / LIMITA) : 0; return { aer: v, gaze: v, apa: v, benzina: v && Math.max(0.15, M.gaze * 1.6) }; };
 
 // ---- bidonul: turnatul benzinei, la runda 5 și la reparat ----
 const TOARNA = { rot: [0, 0, -1.25], marime: 0.72 };
@@ -28,7 +28,7 @@ function jetul(J) {
 
 // ---- 4. Aerul: filtrul și furtunul lipsesc ----
 function aerul(J) {
-  const { m, M } = J, curg = creeazaCurgerea(J.L.scena, ['aer']), NUME = { filtru: 'Filtrul de aer', furtun: 'Furtunul' };
+  const { m, M } = J, curg = creeazaCurgerea(J.L.scena, ['aer', 'apa']), NUME = { filtru: 'Filtrul de aer', furtun: 'Furtunul' };
   // Locul gol se vede ca o umbră luminoasă a piesei.
   const umbra = new T.MeshBasicMaterial({ color: '#9fe0ff', transparent: true, opacity: 0.25, depthWrite: false });
   const lista = amesteca(Object.keys(NUME)).map((id) => {
@@ -57,7 +57,7 @@ function aerul(J) {
     lasata(p, q) {
       const alta = ramase().find((r) => r !== p);
       if (q && q.y > 540) return;
-      if (q && alta && departe(q, locul(alta)) < 170 && departe(q, locul(p)) > 220) { sunet.boing(); return; }
+      if (q && alta && departe(q, locul(alta)) < 110 && departe(q, locul(p)) > 140) { sunet.boing(); return; }
       pune(p);
     },
   });
@@ -244,7 +244,7 @@ function incetinitorul(J) {
 
 // ---- 8. Nu pornește: aer, benzină sau scânteie? ----
 function nuPorneste(J) {
-  const { m, M } = J, curg = creeazaCurgerea(J.L.scena, ['aer', 'benzina']), jet = jetul(J), defecte = amesteca(['filtru', 'bidon', 'fisa']).slice(0, 2);
+  const { m, M } = J, curg = creeazaCurgerea(J.L.scena, ['aer', 'benzina', 'apa']), jet = jetul(J), defecte = amesteca(['filtru', 'bidon', 'fisa']).slice(0, 2);
   const LIPSA = { filtru: 'aer', bidon: 'benzina', fisa: 'scanteie' }, varf = V(LOCURI.fisa.x + 0.33, 1.14, 0.44);
   const LOCUL = { filtru: LOCURI.filtru, fisa: LOCURI.fisa };
   const bidon = piesaBidon(), lista = amesteca([

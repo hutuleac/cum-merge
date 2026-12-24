@@ -9,6 +9,8 @@ const FLACARA = '<path d="M-18 14Q-34 -12 -8 -24Q-10 -8 2 -14Q0 -36 14 -46Q36 -2
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
+// Bidonul albastru e de apă, cel roșu de benzină.
+const BENZINA = BIDON.replace('class="bidon"', 'fill="#c4261c"').replace('class="picatura"', 'fill="#ffc42e"');
 
 const { la, sageata, deget, loc, golul, trei, LADA } = b;
 const Y = 44, LAT = 480, MARIME = 0.55;
@@ -95,14 +97,14 @@ export const CERINTE = {
   'motor-roata': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 4, 0.8, desenRoata('rotunda'))}${la(100, 4, 1, b.invarte(56))}`,
   'motor-frana': `${la(-120, -4, 1, b.FRANA)}${deget(-112, 2)}${sageata(-24)}${la(100, 0, 1, b.DISC)}`,
   'motor-aer': `${la(-168, 0, 0.8, b.FILTRU, 'balon-pleaca')}${la(-86, 0, 0.8, b.FURTUN, 'balon-pleaca')}${sageata(-14)}${la(104, 8, 1.05, b.MOTOR)}`,
-  'motor-rezervor': `${la(-120, -6, 0.75, `<g transform="rotate(50)">${BIDON}</g>`, 'balon-pleaca')}${sageata(-34)}${la(94, 6, 1, b.REZERVOR)}`,
+  'motor-rezervor': `${la(-120, -6, 0.75, `<g transform="rotate(50)">${BENZINA}</g>`, 'balon-pleaca')}${sageata(-34)}${la(94, 6, 1, b.REZERVOR)}`,
   'motor-turbina': `${la(-6, 0, 0.8, b.TURBINA)}${la(-6, 0, 1, b.invarte(56))}${deget(20, 10)}`,
   'motor-gaze': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 0, 0.8, b.TURBINA)}${la(100, 0, 1, b.invarte(56))}`,
   'motor-trage': `${la(-30, 4, 0.9, b.cilindru(true))}${b.susJos(50, false)}${deget(-24, 8)}`,
   'motor-strange': `${la(-30, 4, 0.9, b.cilindru(false))}${b.susJos(50, true)}${deget(-24, 30)}`,
   'motor-arde': `${la(0, 6, 0.85, b.cilindru(true))}${la(-62, -20, 1, b.SCANTEIE)}${deget(10, -24)}`,
   'motor-scoate': `${la(-30, 4, 0.9, b.cilindru(false))}${b.susJos(50, true)}${la(96, 10, 1, b.FUM)}${deget(-24, 30)}`,
-  'motor-lipseste': `${la(-186, 0, 0.72, b.FILTRU, 'balon-pleaca')}${la(-106, 0, 0.5, BIDON, 'balon-pleaca')}${la(-34, 0, 0.8, b.FISA, 'balon-pleaca')}${sageata(36)}${la(142, 8, 1, b.MOTOR)}`,
+  'motor-lipseste': `${la(-186, 0, 0.72, b.FILTRU, 'balon-pleaca')}${la(-106, 0, 0.5, BENZINA, 'balon-pleaca')}${la(-34, 0, 0.8, b.FISA, 'balon-pleaca')}${sageata(36)}${la(142, 8, 1, b.MOTOR)}`,
   'motor-deal': roataDintata(`${la(136, 0, 0.85, b.deal(6))}${la(96, 8, 0.12, `<g transform="rotate(-20)">${b.CU_ROTI}</g>`, 'balon-pleaca')}${la(182, -14, 0.5, b.FINIS)}`),
   'motor-intrece': roataDintata(`${la(120, 24, 0.19, b.CU_ROTI, 'balon-pleaca')}${la(82, -28, 0.42, VACA)}${la(186, 0, 0.8, b.FINIS)}`),
 
