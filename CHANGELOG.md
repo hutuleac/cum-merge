@@ -2,6 +2,11 @@
 
 Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentru detalii: `git show <cod>`.
 
+## 25 decembrie 2026
+
+### Ce roți punem?: forme noi
+- Patru runde noi (9–12), cu roți în formă de romb, trapez, dreptunghi, paralelogram și pentagon. Fiecare se rostogolește în felul ei
+
 ## 24 decembrie 2026
 
 ### Reparații, după o verificare a fiecărui joc
