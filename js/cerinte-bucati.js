@@ -119,4 +119,10 @@ export const PEDALA = `<rect x="-24" y="-46" width="48" height="88" rx="9" fill=
 export const TURATIE = `<path fill="#23404a" d="M-62 34A62 62 0 1 1 62 34Z"/>${linie('M34 -34A48 48 0 0 1 48 14', '#e2402f', 9)}${linie('M0 14L26 -26', '#ffc42e', 7)}<circle cy="14" r="9" fill="#ffc42e"/>`;
 export const FRANA = `<rect x="-40" y="-32" width="80" height="58" rx="10" fill="#aab4b8" stroke="#23404a" stroke-width="5"/>${linie('M-24 -16H24M-24 -2H24M-24 12H24', '#23404a', 7)}${linie('M0 28V46', '#23404a', 9)}`;
 // Discul de frână cu etrierul galben.
+// Piesele motorului 3D: filtrul, furtunul, rezervorul, turbina, fișa bujiei.
+export const FILTRU = `${plin('M-30 -30L30 -40V40L-30 30Z', '#c4261c')}${linie('M-16 -30V30M0 -33V33M16 -35V35', '#7d120c', 4)}<rect x="-46" y="-22" width="18" height="44" rx="5" fill="#2456b0" stroke="#23404a" stroke-width="4"/>`;
+export const FURTUN = `${linie('M-30 36Q-34 -26 34 -28', '#23404a', 36)}${linie('M-30 36Q-34 -26 34 -28', '#2456b0', 27)}`;
+export const REZERVOR = `<rect x="-62" y="-26" width="124" height="68" rx="14" fill="#2b3236" stroke="#23404a" stroke-width="5"/><rect x="-46" y="-10" width="92" height="36" rx="6" fill="#fff"/><rect x="-46" y="20" width="92" height="6" fill="#e09a1c"/>${linie('M-36 -28V-46', '#23404a', 15)}`;
+export const TURBINA = `<circle r="46" fill="#aab4b8" stroke="#23404a" stroke-width="5"/>${[0, 60, 120, 180, 240, 300].map((a) => `<path transform="rotate(${a})" fill="#5d686d" d="M0 -8Q16 -20 8 -40Q-10 -30 0 -8Z"/>`).join('')}<circle r="10" fill="#e2402f"/>`;
+export const FISA = `${linie('M34 -40Q34 4 0 0', '#23404a', 9)}<rect x="-16" y="-8" width="26" height="44" rx="7" fill="#c4261c" stroke="#23404a" stroke-width="4"/>`;
 export const DISC = `<circle r="46" fill="#c3cacd" stroke="#23404a" stroke-width="5"/><circle r="17" fill="#6d787d" stroke="#23404a" stroke-width="4"/>${[0, 60, 120, 180, 240, 300].map((a) => `<circle transform="rotate(${a})" cx="30" r="4" fill="#23404a"/>`).join('')}<path fill="#f5b800" stroke="#23404a" stroke-width="4" d="M30 -26H58Q64 0 58 26H30Q38 0 30 -26Z"/>`;

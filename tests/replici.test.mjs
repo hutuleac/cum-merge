@@ -27,6 +27,12 @@ test('fiecare replică are cel mult 8 cuvinte', () => {
   for (const [id, text] of Object.entries(replici)) assert.ok(text.split(/\s+/).length <= 8, id);
 });
 
+test('rundele 3D ale motorului rostesc exact replicile declarate', () => {
+  const trei = new URL('../js/trei/', import.meta.url), motor = scene.find((s) => s.id === 'motor'), toateDin = (f) => [...readFileSync(new URL(f, import.meta.url), 'utf8').matchAll(/'(motor-[a-z]+(?:-[a-z]+)*)'/g)].map(([, id]) => id);
+  const rostite = [...readdirSync(trei).filter((f) => /^motor(-|\.)/.test(f)).flatMap((f) => toateDin(`../js/trei/${f}`)), ...toateDin('../js/motor-deal.js')];
+  assert.deepEqual([...new Set(rostite)].sort(), [...motor.replici].sort());
+});
+
 test('etapele casei rostesc exact replicile declarate', () => {
   const trei = new URL('../js/trei/', import.meta.url), casa = scene.find((s) => s.id === 'casa');
   const rostite = readdirSync(trei).filter((f) => f.startsWith('casa')).flatMap((f) => [...readFileSync(new URL(f, trei), 'utf8').matchAll(/'(casa-[a-z-]+)'/g)].map(([, id]) => id));

@@ -77,12 +77,15 @@ export const CERINTE = {
   'motor-pedala': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 0, 1, b.TURATIE)}`,
   'motor-roata': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 4, 0.8, desenRoata('rotunda'))}${la(100, 4, 1, b.invarte(56))}`,
   'motor-frana': `${la(-120, -4, 1, b.FRANA)}${deget(-112, 2)}${sageata(-24)}${la(100, 0, 1, b.DISC)}`,
-  'motor-invarte': `${b.MANIVELA}${b.invarte(56)}${deget(4, 24)}`,
-  'motor-scanteie': `${la(0, 6, 0.85, b.cilindru(true))}${la(-62, -20, 1, b.SCANTEIE)}${deget(10, -24)}`,
-  'motor-maneta': `<path stroke="#8fb9c9" stroke-width="16" stroke-linecap="round" d="M-120 0H60"/><circle cx="-60" r="24" fill="#e2402f"/>${sageata(4)}${deget(-56, 4)}${la(142, 0, 0.75, desenRoata('rotunda'))}`,
-  'motor-benzina': `${la(-60, -6, 0.75, `<g transform="rotate(50)">${BIDON}</g>`, 'balon-pleaca')}${sageata(16)}${la(110, 6, 0.8, b.cilindru(false))}`,
-  'motor-monteaza': `${trei(['<rect x="-28" y="-20" width="56" height="40" rx="5" fill="#9aa5aa" stroke="#4d5a60" stroke-width="5"/>', b.MANIVELA, b.SCANTEIE], -176, 78, 0.75)}${sageata(50)}${golul(140, 0, 90, 90)}`,
-  ...Object.fromEntries(['motor-care-2', 'motor-care-4'].map((id) => [id, `${la(-90, 6, 0.8, b.cilindru(true))}${b.susJos(-160, true)}${sageata(0)}${la(90, 6, 0.8, b.cilindru(true))}${la(150, -10, 1, b.SCANTEIE)}${deget(94, -34)}`])),
+  'motor-aer': `${la(-168, 0, 0.8, b.FILTRU, 'balon-pleaca')}${la(-86, 0, 0.8, b.FURTUN, 'balon-pleaca')}${sageata(-14)}${la(104, 8, 1.05, b.MOTOR)}`,
+  'motor-rezervor': `${la(-120, -6, 0.75, `<g transform="rotate(50)">${BIDON}</g>`, 'balon-pleaca')}${sageata(-34)}${la(94, 6, 1, b.REZERVOR)}`,
+  'motor-turbina': `${la(-6, 0, 0.8, b.TURBINA)}${la(-6, 0, 1, b.invarte(56))}${deget(20, 10)}`,
+  'motor-gaze': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 0, 0.8, b.TURBINA)}${la(100, 0, 1, b.invarte(56))}`,
+  'motor-trage': `${la(-30, 4, 0.9, b.cilindru(true))}${b.susJos(50, false)}${deget(-24, 8)}`,
+  'motor-strange': `${la(-30, 4, 0.9, b.cilindru(false))}${b.susJos(50, true)}${deget(-24, 30)}`,
+  'motor-arde': `${la(0, 6, 0.85, b.cilindru(true))}${la(-62, -20, 1, b.SCANTEIE)}${deget(10, -24)}`,
+  'motor-scoate': `${la(-30, 4, 0.9, b.cilindru(false))}${b.susJos(50, true)}${la(96, 10, 1, b.FUM)}${deget(-24, 30)}`,
+  'motor-lipseste': `${la(-186, 0, 0.72, b.FILTRU, 'balon-pleaca')}${la(-106, 0, 0.5, BIDON, 'balon-pleaca')}${la(-34, 0, 0.8, b.FISA, 'balon-pleaca')}${sageata(36)}${la(142, 8, 1, b.MOTOR)}`,
   'motor-deal': roataDintata(`${la(136, 0, 0.85, b.deal(6))}${la(96, 8, 0.12, `<g transform="rotate(-20)">${b.CU_ROTI}</g>`, 'balon-pleaca')}${la(182, -14, 0.5, b.FINIS)}`),
   'motor-intrece': roataDintata(`${la(120, 24, 0.19, b.CU_ROTI, 'balon-pleaca')}${la(82, -28, 0.42, VACA)}${la(186, 0, 0.8, b.FINIS)}`),
 
@@ -162,8 +165,7 @@ export const CERINTE = {
 export function arataCerinta(svg, id) {
   ascundeCerinta(svg);
   if (!CERINTE[id]) return;
-  // La motor, bujiile sunt sus: balonul stă în dreapta sau, la mai mulți cilindri, jos.
-  const [x, y] = id.startsWith('motor-care') ? [860, 656] : id.startsWith('motor-') && !['motor-start', 'motor-pedala', 'motor-roata', 'motor-frana'].includes(id) ? [650, Y] : [566, Y];
+  const [x, y] = id === 'motor-deal' || id === 'motor-intrece' ? [650, Y] : [566, Y]; // la deal, în stânga e lupa
   svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
   const balon = svg.querySelector('#balon');
   gsap.timeline().from(balon, { opacity: 0, duration: 0.25 }).to(balon, { opacity: 0, duration: 0.4, delay: 4.5, onComplete: () => balon.remove() });
