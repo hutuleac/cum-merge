@@ -20,11 +20,14 @@ const PAS_TAVA = { 3: 0.84, 4: 0.6, 5: 0.48 }, MARIME = { ventilator: 0.68, filt
 const ETAPE = { transparent: (A) => interior(A, {}), defect: (A) => interior(A, { defect: true }), montaj };
 
 export function porneste(svg, panza, { voce, gata, runda }) {
-  const L = creeazaLumea(svg, panza), { T, scena, masa, ochi, tinta } = L;
+  const L = creeazaLumea(svg, panza, { atelier: true }), { T, scena, masa, ochi, tinta } = L;
   const suport = new T.Group(), rotitor = new T.Group();
   suport.position.set(0, 1.45, 0);
   suport.add(rotitor);
   scena.add(suport);
+  // Atelierul rămâne în umbră în spate: pe o fereastră luminoasă motorul de sticlă nu se vede.
+  scena.backgroundRotation.y = 1.6;
+  scena.backgroundIntensity = 0.4;
   const cer = RUNDE[runda];
   // `loc`: locul la care lucrăm; `rest`: ce mai e de pus din tavă; `ordine`: ce urmează, când contează ordinea.
   let stare = 'asteapta', ales = null, m = null, loc = null, lista = [], rest = [], ordine = null, stivuite = [], suruburi = [], stranse = 0, tras = null, stins = null, merge = 0, vazut = 0;

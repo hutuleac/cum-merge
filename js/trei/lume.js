@@ -7,6 +7,15 @@ import { creeazaCerul, mediuAfara } from './cer.js';
 const PRIVIRE = 30, RAPORT = 1133 / 744;
 let randare = null, mediu = null, afaraMediu = null, atelierMediu = null;
 
+let atelier = null; // fotografia HDR, comună jocurilor din atelier
+export async function incarcaAtelierul() {
+  if (atelier) return;
+  const t = await new T.HDRLoader().loadAsync('texturi/atelier.hdr'), d = t.image.data, { fromHalfFloat: din, toHalfFloat: inapoi } = T.DataUtils;
+  // Neoanele din fotografie bat în verde: balansul de alb le aduce la alb.
+  for (let i = 0; i < d.length; i += 4) { d[i] = inapoi(Math.min(65000, din(d[i]) * 1.01)); d[i + 1] = inapoi(din(d[i + 1]) * 0.9); }
+  atelier = t;
+}
+
 // O încăpere simplă cu geamuri luminoase, ca metalul să aibă ce oglindi.
 function camera() {
   const s = new T.Scene(), alb = (i) => new T.MeshBasicMaterial({ color: new T.Color(i, i, i) });
@@ -19,8 +28,8 @@ function camera() {
   return s;
 }
 
-// `departe`: până unde vede camera; `umbre`: cât se întind umbrele în jurul punctului luminat, în metri. `afara`: cer adevărat, cu nori și vreme, în loc de încăpere. `atelier`: o fotografie HDR care luminează scena și se vede neclar în spate.
-export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8ebe9', podeaGoala = true, afara = false, atelier = null } = {}) {
+// `departe`: până unde vede camera; `umbre`: cât se întind umbrele în jurul punctului luminat, în metri. `afara`: cer adevărat, cu nori și vreme, în loc de încăpere. `atelier`: fotografia adusă de `incarcaAtelierul()` luminează scena și se vede neclar în spate.
+export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8ebe9', podeaGoala = true, afara = false, atelier: inAtelier = false } = {}) {
   if (!randare) {
     randare = new T.WebGLRenderer({ canvas: panza, antialias: true });
     randare.toneMapping = 7; // neutru: culorile lacului rămân pline, nu se spală spre alb
@@ -35,10 +44,12 @@ export function creeazaLumea(svg, panza, { departe = 60, umbre = 6, cer = '#d8eb
   scena.background = new T.Color(cer);
   scena.environment = afara ? (afaraMediu ??= mediuAfara(randare)) : mediu;
   scena.environmentIntensity = 0.75;
-  if (atelier) {
+  if (inAtelier && atelier) {
     if (!atelierMediu) { const p = new T.PMREMGenerator(randare); atelierMediu = p.fromEquirectangular(atelier).texture; p.dispose(); }
     scena.background = scena.environment = atelierMediu;
     scena.backgroundBlurriness = 0.1;
+    scena.environmentIntensity = 0.9;
+    scena.backgroundIntensity = 0.55;
   }
   const soare = new T.DirectionalLight('#fff3dc', 2.1);
   soare.position.set(3.5, 7, 5);
