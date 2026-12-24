@@ -119,6 +119,9 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.
 - **Oprește doar animațiile de poziție** (`killTweensOf(el, 'x,y,scale')`), altfel piesa rămâne semitransparentă.
 - **Safari pornește sunetul la ridicarea degetului**, nu la apăsare. Nu condiționa jocul de `resume()`.
+- **„?” se poate apăsa cu o piesă în mână.** Când `pas` preia piesa, gestul trebuie oprit (`tras = false`, `singur`), altfel ridicarea degetului o pune a doua oară sau o ia înapoi și runda se blochează. În 3D, `etape.js` îl anulează singur (`pointercancel` cu `pas: true`).
+- **Un deget sprijinit pe ecran nu oprește jocul:** nu filtra cu `isPrimary`. Dacă primul deget stă nemișcat, cel nou preia; dacă trage o piesă, rămâne la ea.
+- **Ce apare cu `apar()` se ascunde întâi** (`autoAlpha: 0`), altfel piesele stau la vedere în colțul din stânga sus până le vine rândul.
 - **Golește `#degete`** la plecarea vehiculului, altfel acoperă următoarea alegere.
 - **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; `joc.js` le oprește la ieșire. GSAP nu le oprește.
 - O atingere de joacă (`viu.js`) răspunde doar cu sunet și mișcare: o replică ar întrerupe cerința.
@@ -176,4 +179,4 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 
 ## Verificare înainte de push
 
-Testele, apoi în browser: fiecare vehicul schimbat, cu tragere **și** cu atingere, cu răspuns corect **și** greșit, până la scena următoare, fără erori în consolă. Uită-te la capturi: o piesă poate fi la locul ei și totuși nedesenată. Emularea nu înlocuiește iPad-ul real.
+Testele, apoi în browser: fiecare vehicul schimbat, cu tragere **și** cu atingere, cu răspuns corect **și** greșit, până la scena următoare, fără erori în consolă. Uită-te la capturi: o piesă poate fi la locul ei și totuși nedesenată. Probele gata scrise (gesturi la întâmplare, piesă ținută, deget sprijinit) sunt local, în `handoffs/probe/jocuri/CITESTE.md`. Emularea nu înlocuiește iPad-ul real.
