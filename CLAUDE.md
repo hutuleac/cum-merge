@@ -41,9 +41,10 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/scena3d.js` | învelișul comun al jocurilor 3D: încărcare, ieșire, rezervă fără 3D |
 | `js/dinamica.js` | cum se mișcă lucrurile grele: `apropie` (pornește și se oprește lin), `arc` (se leagănă); fără DOM, testat |
 | `js/runde.js` | bulinele cu rundele unui joc |
-| `js/scene/motor.js` | „Cum merge motorul?”: alege între rundele 3D (1–2) și cele desenate (3–8) |
-| `js/turatie.js` | motorul turbo: demaror, ralanti, pedală, limitator, turbină, came; fără DOM, testat |
-| `js/trei/motor.js`, `js/trei/motor-piese.js` | rundele 3D: jocul, sunetul, camera; motorul secționat, bordul cu START, turometru și pedală |
+| `js/scene/motor.js` | „Cum merge motorul?”: alege între rundele 3D (1–3) și cele desenate (4–9) |
+| `js/turatie.js` | motorul turbo: demaror, ralanti, pedală, limitator, turbină, came; roata trasă de motor și frâna ei; fără DOM, testat |
+| `js/calitate.js` | scade singură rezoluția, apoi umbrele, când dispozitivul nu ține pasul; fără DOM, testat, folosit la `motor` prin `L.calitate()` |
+| `js/trei/motor.js`, `js/trei/motor-piese.js`, `js/trei/motor-roata.js` | rundele 3D, cu roata și frâna din runda 3: jocul, sunetul, camera; motorul secționat, bordul cu START, turometru și pedală |
 | `js/motor-desen.js`, `js/motor-cilindri.js`, `js/motor-deal.js` | rundele desenate din `motor` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |

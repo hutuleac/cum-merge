@@ -117,3 +117,6 @@ export const CAMERE = `<path fill="#f1e4c9" stroke="#23404a" stroke-width="5" d=
 export const START = '<circle r="46" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><circle r="34" fill="#c8201c"/><path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" d="M0 -20V-2M-13 -13A17 17 0 1 0 13 -13"/>';
 export const PEDALA = `<rect x="-24" y="-46" width="48" height="88" rx="9" fill="#aab4b8" stroke="#23404a" stroke-width="5"/>${linie('M-10 -28H10M-10 -10H10M-10 8H10M-10 26H10', '#23404a', 7)}`;
 export const TURATIE = `<path fill="#23404a" d="M-62 34A62 62 0 1 1 62 34Z"/>${linie('M34 -34A48 48 0 0 1 48 14', '#e2402f', 9)}${linie('M0 14L26 -26', '#ffc42e', 7)}<circle cy="14" r="9" fill="#ffc42e"/>`;
+export const FRANA = `<rect x="-40" y="-32" width="80" height="58" rx="10" fill="#aab4b8" stroke="#23404a" stroke-width="5"/>${linie('M-24 -16H24M-24 -2H24M-24 12H24', '#23404a', 7)}${linie('M0 28V46', '#23404a', 9)}`;
+// Discul de frână cu etrierul galben.
+export const DISC = `<circle r="46" fill="#c3cacd" stroke="#23404a" stroke-width="5"/><circle r="17" fill="#6d787d" stroke="#23404a" stroke-width="4"/>${[0, 60, 120, 180, 240, 300].map((a) => `<circle transform="rotate(${a})" cx="30" r="4" fill="#23404a"/>`).join('')}<path fill="#f5b800" stroke="#23404a" stroke-width="4" d="M30 -26H58Q64 0 58 26H30Q38 0 30 -26Z"/>`;
