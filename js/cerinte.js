@@ -6,6 +6,7 @@ import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
 import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
 
 const FLACARA = '<path d="M-18 14Q-34 -12 -8 -24Q-10 -8 2 -14Q0 -36 14 -46Q36 -20 22 14Z" fill="#ff6a13"/><path d="M-8 14Q-16 -2 0 -10Q2 0 8 -4Q18 6 10 14Z" fill="#ffc42e"/>';
+import { autobuzMic, om, COVRIG, geamAburit } from './desen-statie.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
@@ -56,7 +57,14 @@ const faLoc = (fel) => `${la(-100, -14, 0.8, masinaSemafor(fel, 0))}${la(60, 22,
 // Un inel rupt: piesa stricată de sub capac.
 const STRICATA = '<path fill="none" stroke="#23404a" stroke-width="15" d="M9 -25A26 26 0 1 1 -12 -23"/><path fill="none" stroke="#e2402f" stroke-width="6" stroke-linecap="round" d="M-4 -36L2 -26L-6 -20L0 -10"/>';
 
+// Un om coboară din autobuz sau urcă în el; câte un covrig de fiecare; geamul aburit, șters cu degetul.
+const COBOARA = `${la(-90, 0, 1, autobuzMic(3))}${sageata(18)}${la(130, -20, 0.6, om(4), 'balon-pleaca')}`;
+const URCA = `${la(-140, -20, 0.6, om(4), 'balon-pleaca')}${sageata(-80)}${la(90, 0, 1, autobuzMic(2))}`;
+
 export const CERINTE = {
+  'statia-coboara-unul': COBOARA, 'statia-coboara': COBOARA, 'statia-urca-unul': URCA, 'statia-urca': URCA,
+  'statia-cate': `${la(-170, -14, 0.62, om(4))}${la(-112, 6, 1, COVRIG)}${la(-50, -14, 0.62, om(5))}${la(8, 6, 1, COVRIG)}${sageata(56)}${la(152, 0, 1.1, LADA)}`,
+  'statia-sterge': `${la(0, -8, 0.8, geamAburit({ x: 0, y: 0 }))}${deget(6, 10)}`,
   'semafor-cere': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1, masinaSemafor('auto', 0), 'balon-pleaca')}`,
   'semafor-dreapta': `${la(-120, 0, 1, '<rect fill="#23404a" x="-46" y="-34" width="92" height="68" rx="16"/><path class="balon-sare" fill="none" stroke="#34e06a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M-24 0H22M4 -19L24 0L4 19"/>')}${sageata(-34)}${la(100, 0, 1, masinaSemafor('auto', 0), 'balon-pleaca')}`,
   'semafor-pietoni': `${la(-130, 0, 0.9, SEMAFOR)}${sageata(-48)}${la(80, 0, 1.7, PIETONI.copil, 'balon-pleaca')}`,
