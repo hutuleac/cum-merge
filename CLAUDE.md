@@ -11,6 +11,7 @@ Orice schimbare pe care o vede sau o aude copilul primește un rând în `CHANGE
 - Probele automate din browser rulează cu volumul la 10% (`localStorage['cum-merge-sunet'] = '0.1'`).
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
+- După orice fișier al jocului schimbat, adăugat sau șters: `node tools/offline.mjs`, apoi teste (altfel `sw.js` rămâne în urmă și testul pică)
 - **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi.
 - Joc pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
 - `?scena=<id>&runda=3` pornește direct o rundă; `?proba` arată butonul de pas › (pe localhost apar mereu)
@@ -50,6 +51,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/runde.js` | bulinele cu rundele unui joc |
 | `js/scene/motor.js` | „Cum merge motorul?”: alege între rundele 3D (1–8) și dealul desenat (9) |
 | `js/turatie.js` | motorul turbo: demaror, ralanti, pedală, limitator, turbină, came; roata trasă de motor și frâna ei; fără DOM, testat |
+| `sw.js`, `tools/offline.mjs` | jocul fără internet: întâi rețeaua, apoi ce s-a salvat; lista și versiunea le scrie unealta. Pe localhost doar cu `?offline` |
 | `js/calitate.js` | scade singură rezoluția, apoi umbrele, când dispozitivul nu ține pasul; fără DOM, testat, folosit la `motor` prin `L.calitate()` |
 | `js/trei/motor.js`, `js/trei/motor-piese.js`, `js/trei/motor-roata.js` | rundele 3D, cu roata și frâna din runda 3: jocul, sunetul, camera; motorul secționat, bordul cu START, turometru și pedală |
 | `js/trei/motor-runde.js`, `js/trei/motor-tava.js`, `js/trei/motor-curge.js` | rundele 4–8 (aer, benzină, turbină, încetinitor, nu pornește); tava cu piese care se trag sau se ating; bobițele de aer, gaze și benzină din țevi |

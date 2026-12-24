@@ -4,6 +4,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 24 decembrie 2026
 
+### Fără internet
+- Jocul merge și fără internet, după ce a fost deschis o dată cu net. Cu net ia mereu varianta nouă
+
 ### Jocuri și runde noi
 - **Curse**, runda 8: garajul cu nouă mașini, din care alegi două; trei drumuri noi (asfalt, noroi, deal). Mașinile joase se împotmolesc în noroi, iar tractarea vine și le scoate
 - **Construim o casă**, etapa 12: la final, mașina familiei vine pe alee, lângă casă
