@@ -2,7 +2,7 @@
 // Un desen spune ce e de făcut, nu care e răspunsul.
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
-import { bucata, vehicul, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA } from './desen-drum.js';
+import { bucata, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE } from './desen-drum.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import * as b from './cerinte-bucati.js';
 
@@ -158,15 +158,18 @@ export const CERINTE = {
   'drum-trecere': `${la(-110, 0, 0.8, TRECERE, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('sina', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
   'drum-pod': `${la(-110, 0, 0.8, POD, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<path stroke="#6cc3ea" stroke-width="80" d="M0 -66V66"/>${golul(0, 0, 100, 90)}`)}`,
   'drum-ia': `${la(-160, 0, 0.8, GARAJ)}${sageata(-84)}${la(0, 4, 0.95, PISICA, 'balon-sare')}${sageata(82)}${la(162, 0, 0.8, CASA)}`,
-  'drum-vaca': `${la(0, -4, 1, VACA)}${deget(20, 6)}`,
+  'drum-peste': `${la(-110, 0, 0.8, peste('strada', 'drum'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('strada', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
+  'drum-culege': `${la(-184, 0, 0.6, GARAJ)}${sageata(-126)}${['capsuna', 'cadou', 'minge'].map((f, i) => la(-64 + i * 62, 0, 0.7, LUCRURI[f], 'balon-sare')).join('')}${sageata(112)}${la(182, 0, 0.6, CASA)}`,
+  'drum-obstacol': `${la(-90, 0, 0.9, OBSTACOLE.bolovan, 'balon-pleaca')}${deget(-84, 6)}${sageata(-6)}${la(110, 0, 0.8, bucata('strada', 'drept'))}`,
 };
 
 // Arată cerința câteva secunde, sus, între butoane. Nu oprește degetul și dispare la prima atingere.
 export function arataCerinta(svg, id) {
   ascundeCerinta(svg);
   if (!CERINTE[id]) return;
-  const [x, y] = id === 'motor-deal' || id === 'motor-intrece' ? [650, Y] : [566, Y]; // la deal, în stânga e lupa
-  svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
+  const mic = id.startsWith('drum-'); // acolo harta ajunge până sus
+  const [x, y] = mic ? [566, 54] : id === 'motor-deal' || id === 'motor-intrece' ? [650, Y] : [566, Y]; // la deal, în stânga e lupa
+  svg.insertAdjacentHTML('beforeend', `<g id="balon" transform="translate(${x} ${y})${mic ? ' scale(.7)' : ''}"><rect class="balon-fond" x="${-LAT / 2}" y="-66" width="${LAT}" height="132" rx="38"/>${CERINTE[id]}</g>`);
   const balon = svg.querySelector('#balon');
   gsap.timeline().from(balon, { opacity: 0, duration: 0.25 }).to(balon, { opacity: 0, duration: 0.4, delay: 4.5, onComplete: () => balon.remove() });
   const misca = (clasa, altele) => { const el = balon.querySelectorAll(clasa); if (el.length) gsap.to(el, altele); };
