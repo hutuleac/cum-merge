@@ -129,7 +129,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - O rundă nouă la `motor` e o intrare în `RUNDE` (`js/trei/motor-runde.js`): ce piese cere separate de motor și pașii ei, care conduc totul prin `J`. Ce nu e cerut rămâne lipit, ca desenările să nu crească.
 - `M.lipsa` (`js/turatie.js`) spune ce îi lipsește motorului: demarorul se chinuie, apoi se oprește singur, deci START se poate apăsa oricând. Fără filtru, un motor adevărat merge; de aceea, la „nu pornește”, filtrul e înfundat, nu lipsă.
 - Zonele de atins de pe motor (`J.zona`) se pot suprapune: `activa(false)` pentru cea care nu e la rând, altfel o acoperă pe cealaltă. Camera nu vine mai aproape de 4, altfel motorul trece prin bord.
-- `creeazaLumea({ atelier })` luminează cu o fotografie HDR; fără el, jocurile păstrează încăperea calculată.
+- `creeazaLumea({ atelier: true })` luminează cu fotografia HDR adusă de `incarcaAtelierul()` (`lume.js`), la `motor` și `desfa`; fără el, jocurile păstrează încăperea calculată.
 - `creeazaLumea` primește `departe`, `umbre`, `cer`; la scene mari, `lumineaza(x)` mută umbrele după acțiune.
 - `incarcaMasinile(ids)` aduce doar mașinile cerute; fără listă, cele trei vechi (`VECHI`, pentru „Desfă motorul”). `modele(runda)` din scenă spune ce cere runda.
 - O mașină nouă în garaj: fișierul, `MATERIALE` (`masini.js`), cifrele în `NOI`, `GARDA` și `GARAJ` (`js/curse.js`), culoarea în `CULORI` (`cursa.js`). Puterea și greutatea sunt cele publicate; ce e ales de noi se spune în comentariu.

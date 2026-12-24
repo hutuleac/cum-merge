@@ -16,15 +16,6 @@ import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { rundaGata } from '../sarbatoare.js';
 
-let atelier = null;
-export async function incarcaAtelierul() {
-  if (atelier) return;
-  const t = await new T.HDRLoader().loadAsync('texturi/atelier.hdr'), d = t.image.data, { fromHalfFloat: din, toHalfFloat: inapoi } = T.DataUtils;
-  // Neoanele din fotografie bat în verde: balansul de alb le aduce la alb.
-  for (let i = 0; i < d.length; i += 4) { d[i] = inapoi(Math.min(65000, din(d[i]) * 1.01)); d[i + 1] = inapoi(din(d[i + 1]) * 0.9); }
-  atelier = t;
-}
-
 const MAI = { x: 1046, y: 640 }, DE_TURAT = 2.2, REPEDE = 3600; // câte secunde peste 3.500 rot/min; de unde roata merge destul de repede ca să se vadă frâna
 const calitate = creeazaCalitatea(); // rămâne de la o rundă la alta
 // Camera: unghi în jurul motorului, înălțime, distanță și punctul privit. Mai aproape de 4, motorul trece prin bord.
@@ -42,9 +33,7 @@ const CADRE = {
 
 export function porneste(svg, panza, { voce, gata, runda }) {
   const cuFrana = runda === 2, alta = RUNDE[runda];
-  const L = creeazaLumea(svg, panza, { departe: 80, umbre: cuFrana ? 6 : 4.6, podeaGoala: false, atelier }), { scena, ochi, tinta, masa } = L;
-  scena.environmentIntensity = 0.9;
-  scena.backgroundIntensity = 0.55;
+  const L = creeazaLumea(svg, panza, { departe: 80, umbre: cuFrana ? 6 : 4.6, podeaGoala: false, atelier: true }), { scena, ochi, tinta, masa } = L;
   const m = motorul(alta?.piese), b = bordul(cuFrana), fum = creeazaPraful(scena, 260, { fum: true }), M = creeazaMotorul(), R = cuFrana && creeazaRoata(M), Rm = cuFrana && roata();
   if (Rm) scena.add(Rm.g);
   L.calitate(calitate.acum);

@@ -7,7 +7,7 @@ const trei = scena3d({
   id: 'motor', runde: IN_3D, replici: ['motor-start', 'motor-pornit', 'motor-pedala', 'motor-turat', 'motor-roata', 'motor-frana', 'motor-oprit', 'motor-aer', 'motor-filtrat', 'motor-rezervor', 'motor-urca',
     'motor-turbina', 'motor-gaze', 'motor-turbo', 'motor-trage', 'motor-strange', 'motor-arde', 'motor-scoate', 'motor-patru', 'motor-lipseste', 'motor-reparat'],
   incarca: () => import('../trei/motor.js'),
-  modele: () => import('../trei/motor.js').then((m) => m.incarcaAtelierul()),
+  modele: () => import('../trei/lume.js').then((m) => m.incarcaAtelierul()),
 });
 const desenat = { porneste(svg, cu) { this.pas = deal.porneste(svg, cu); }, opreste: deal.opreste };
 let activ = trei;
