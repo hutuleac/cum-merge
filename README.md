@@ -17,14 +17,15 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj, pe asfalt, gheață sau nisip | Predicție, cauză și efect |
 | **Construiește drumul** | Pune bucăți de stradă sau de cale ferată până la destinație, cu poduri, tuneluri și bariere; strânge lucruri, le duce la căsuțele care le așteaptă și dă la o parte ce stă pe drum | Planificare, orientare |
 | **Traseul meu** | Desenează cu degetul străzi și șine, cum vrei; până la cinci mașini și un tren circulă singure pe ele | Joc liber |
+| **Semafor** | Dă verde pe rând mașinilor, pompierilor și poliției, iar la final și oamenilor de pe zebră | Atenție, rând pe rând, reguli de circulație |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile | Observație, deducție |
 | **Cum merge motorul?** | În 3D: pornește un motor turbo secționat, apasă pedala, apoi frânează roata pe care o învârte. Pune filtrul și furtunul, toarnă benzină, învârte turbina, mișcă pistonul prin cei patru timpi și află de ce nu pornește. La final, alege roata dințată pentru deal | Cauză și efect, mecanisme |
 | **Desfă motorul** (3D) | Alege mașina, rotește motorul și pune piesele care lipsesc; apoi desface capacul cu șuruburi, scoate piesele și le pune la loc; vezi prin motor cum se mișcă pistoanele, găsește piesa stricată și coboară motorul în mașină cu macaraua | Privit din toate părțile, potrivirea formelor, ordinea pașilor, tipuri de motoare |
-| **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce; la final, își alege mașinile din garaj și drumul: asfalt, noroi sau deal | Predicție, distanță, viteză și frânare, greutate, aderență |
+| **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce; la final, își alege mașinile din garaj și drumul: asfalt, noroi sau deal. Cu pompierii în cursă, în locul dealului e o casă care arde, și numai ei o pot stinge | Predicție, distanță, viteză și frânare, greutate, aderență |
 | **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, ridică zidurile, etajul și acoperișul, pune geamurile, apoi apa, curentul, haina casei și mobila | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
 | **Construim un bloc** (3D) | Sapă groapa adâncă, toarnă placa mare, înalță macaraua și îi pune contragreutăți, face un etaj în ordine, le ridică pe toate cinci, pune pereții, liftul, apa, lumina și fațada, apoi mută vecinii | Echilibru, ordinea pașilor, numărat, cifre, modele care se repetă |
 
-Jocurile se aleg din ecranul de acasă, după desen. Cele mai multe au 8 runde, tot mai grele; blocul are 10, motorul 9, casa 12, iar drumul 20. „Traseul meu” nu are runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
+Jocurile se aleg din ecranul de acasă, după desen. Cele mai multe au 8 runde, tot mai grele; blocul are 10, motorul 9, casa 12, semaforul 12, iar drumul 20. „Traseul meu” nu are runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
 Difuzorul mare arată din nou cerința și arată un slider de volum, care merge până la mut și ține minte alegerea.
 
@@ -34,7 +35,7 @@ Nu există scor sau „greșit”. Dacă răspunsul nu se potrivește, copilul v
 
 În Safari: Partajare → Adaugă la ecranul principal. Pornit de acolo, ocupă tot ecranul. Accesul ghidat ține copilul în joc.
 
-Jocul are nevoie de internet la pornire și e făcut pentru ecran orizontal. Încă nu a fost verificat pe un iPad real.
+După prima deschidere cu internet, jocul pornește și fără; o publicare nouă apare la a doua deschidere. E făcut pentru ecran orizontal. A fost încercat pe un iPad doar în parte.
 
 ## Pentru dezvoltare
 
