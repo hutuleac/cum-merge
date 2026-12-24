@@ -7,5 +7,5 @@ export default scena3d({
   runde: RUNDE.length,
   replici: ['forme-trage', 'forme-pliaza', 'forme-invarte', 'forme-ghiceste', 'forme-altceva', 'forme-gata'],
   incarca: () => import('../trei/forme.js'),
-  modele: () => null,
+  modele: () => import('../trei/materiale.js').then((m) => m.incarcaTexturile()),
 });

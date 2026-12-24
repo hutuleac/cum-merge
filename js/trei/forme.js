@@ -12,15 +12,15 @@ import * as sunet from '../sunet.js';
 
 const DEPARTE = { trage: 8.8, pliaza: 10.6, invarte: 8.8, ghiceste: 8.8 }, PRAG = 0.985;
 // Înclinarea camerei: forma plată se vede de sus, corpul mai din lateral.
-const VEDERE = { trage: [1.05, 0.44], pliaza: [1.05, 0.5], invarte: [0.34, 0.46], ghiceste: [0.5, 0.5] };
+const VEDERE = { trage: [1.05, 0.44], pliaza: [1.05, 0.5], invarte: [0.62, 0.46], semicerc: [0.78, 0.46], ghiceste: [0.5, 0.5] };
 const note = (t) => sunet.ton(330 * 2 ** (Math.round(t * 8) / 8));
 
 export function porneste(svg, panza, { voce, gata, runda }) {
   const cer = RUNDE[runda], L = creeazaLumea(svg, panza, { podeaGoala: false }), { T, scena, ochi, tinta } = L;
   scena.add(rotunjit(13, 0.3, 8, 0.12, M.tava, [0, -0.25, -0.4]), planseta());
   scena.environmentIntensity = 0.45;
-  let stare = 'asteapta', gest = null, vedere = VEDERE[cer.fel][0], spre = vedere;
-  const priveste = (t) => { const [a, b] = VEDERE[cer.fel]; spre = a + (b - a) * t; };
+  let stare = 'asteapta', gest = null, vedere = (VEDERE[cer.forma] ?? VEDERE[cer.fel])[0], spre = vedere, aproape = DEPARTE[cer.fel], departe = aproape;
+  const priveste = (t) => { const [a, b] = VEDERE[cer.forma] ?? VEDERE[cer.fel]; spre = a + (b - a) * t; };
   const cere = (id) => { stare = 'lucru'; voce.spune(id); indiciu.asteapta(); };
   const sta = () => { stare = 'asteapta'; indiciu.opreste(); };
   const punct = (x, y, z) => L.peEcran(new T.Vector3(x, y, z));
@@ -34,9 +34,17 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     p.visible = false;
     c.interior.add(p);
     tl.call(() => { p.visible = true; sunet.pistol(); }, null, '+=0.15');
-    if (obiect === 'casa') tl.fromTo(p.scale, { y: 0.01 }, { y: 1, duration: 0.7, ease: 'power2.out' }).to(c.o.position, { y: y + 1, duration: 0.7, ease: 'power2.out' }, '<');
+    if (obiect === 'casa') casa(c, p.userData, tl);
     else tl.fromTo(p.scale, { x: 0.3, y: 0.3, z: 0.3 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(1.6)' });
     return tl;
+  }
+  // Zidurile cresc sub acoperiș, țiglele se așază rând cu rând, apoi apare curtea.
+  function casa(c, { ziduri, randuri, curte, inalt }, tl) {
+    for (const o of [...randuri, curte]) o.visible = false;
+    tl.call(() => { aproape = 8.2; c.interior.traverse((o) => { if (o.isLineSegments) o.visible = false; }); })
+      .fromTo(ziduri.scale, { y: 0.01 }, { y: 1, duration: 0.8, ease: 'power2.out' }).to(c.o.position, { y: inalt, duration: 0.8, ease: 'power2.out' }, '<');
+    randuri.forEach((o, i) => tl.call(() => { o.visible = true; if (i % 2 === 0) sunet.lemn(); }, null, '+=0.09'));
+    tl.call(() => { curte.visible = true; sunet.poc(); }).fromTo(curte.scale, { x: 0.45, z: 0.45 }, { x: 1, z: 1, duration: 0.5, ease: 'back.out(1.3)' });
   }
   // Prisma se culcă pe o față: triunghiul ajunge în față, cu vârful în sus.
   function culca(c, durata) {
@@ -49,6 +57,8 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     o.add(c.o);
     o.position.set(x, 0, z);
     o.scale.setScalar(marime);
+    // Învârtitul pornește din stânga și trece întâi prin față: se vede cum crește corpul.
+    if (fel === 'invarte') o.rotation.y = Math.PI - 0.3;
     scena.add(o);
     return { ...c, interior: c.o, o };
   }
@@ -56,8 +66,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   function sfarsit(c) {
     sta();
     priveste(1);
-    devine(c, cer.obiect).call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); sare(c); }, null, '+=0.1');
-    gsap.delayedCall(5.6, gata);
+    devine(c, cer.obiect).call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); if (cer.obiect !== 'casa') sare(c); }, null, '+=0.1').call(gata, null, '+=3.6');
   }
 
   // Trasul în sus și învârtitul: un singur număr, de la plat la gata.
@@ -144,7 +153,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       const bun = c.forma === q.buna;
       const tl = gsap.timeline().add(cresti(c, 1));
       if (!bun) {
-        tl.call(() => { sunet.boing(); voce.spune('forme-altceva', false); }).to(c.o.rotation, { y: 0.35, duration: 0.12, yoyo: true, repeat: 5 }).add(cresti(c, 0), '+=0.9').call(() => cere('forme-ghiceste'));
+        tl.call(() => { sunet.boing(); voce.spune('forme-altceva', false); }).to(c.o.rotation, { y: '+=0.35', duration: 0.12, yoyo: true, repeat: 5 }).add(cresti(c, 0), '+=0.9').call(() => cere('forme-ghiceste'));
         return;
       }
       tl.add(devine(c, q.obiect)).call(() => { raspunsBun(); sare(c); sare(model); });
@@ -167,12 +176,13 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   }
 
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => joc.arata() });
-  const aseaza = () => { ochi.position.set(0, 0.75 + DEPARTE[cer.fel] * Math.sin(vedere), DEPARTE[cer.fel] * Math.cos(vedere)); tinta.set(0, 0.75, 0); };
+  const aseaza = () => { ochi.position.set(0, 0.75 + departe * Math.sin(vedere), departe * Math.cos(vedere)); tinta.set(0, 0.75, 0); };
   aseaza();
   const joc = cer.fel === 'pliaza' ? pliat() : cer.fel === 'ghiceste' ? ghicit() : continuu();
 
   function cadru(_, dt) {
     vedere += (spre - vedere) * Math.min(1, (dt / 1000) * 5);
+    departe += (aproape - departe) * Math.min(1, (dt / 1000) * 3);
     aseaza();
     L.deseneaza();
   }

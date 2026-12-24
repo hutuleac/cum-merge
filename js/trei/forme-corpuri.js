@@ -1,8 +1,9 @@
 // Corpurile din „Din plat în 3D”: forma plată care crește, se pliază sau se învârte, și ce devine la sfârșit.
 // Fiecare corp are `o` (grupul) și `pune(t)`, de la plat (0) la gata (1).
 import * as T from '../../lib/three.min.js';
-import { M, corp, cutie, rotunjit, cilindru, inel, strunjit, grup, sir } from './unelte.js';
-import { TRASE, INVARTITE, PLIATE } from '../forme.js';
+import { M, corp, cutie, rotunjit, cilindru, inel, bila, teava, strunjit, grup, sir, topeste } from './unelte.js';
+import { detaliu, frunzis } from './materiale.js';
+import { TRASE, INVARTITE, PLIATE, PIRAMIDA, inclinata } from '../forme.js';
 
 const GROS = 0.03, PAS = 0.15; // foaia plată; distanța dintre urmele foilor puse una peste alta
 const vopsea = (culoare, k = 1, plus) => new T.MeshStandardMaterial({ color: new T.Color(culoare).multiplyScalar(k), roughness: 0.5, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...plus });
@@ -21,22 +22,28 @@ function trasa({ puncte, inalt, culoare }) {
   return { o: grup(m, urme), pune(t) { const h = Math.max(GROS, t * inalt); m.scale.y = h; urme.geometry.setDrawRange(0, Math.floor((h - 0.02) / PAS) * puncte.length * 2); } };
 }
 
-// Forma prinsă de un băț, care se învârte și lasă în urmă corpul.
-const SECTOARE = 96;
+// Forma prinsă de un băț, care se învârte și lasă în urmă corpul. Până se închide, corpul e transparent:
+// se văd înăuntru forma care merge și urmele ei, din FELIE în FELIE.
+const SECTOARE = 96, FELIE = 8;
 function invartita({ profil, culoare }) {
   const plin = strunjit(profil, vopsea(culoare, 0.9, { side: 2 }), [0, 0, 0], 'y', SECTOARE);
   plin.rotation.y = Math.PI / 2; // începe din planul foii
+  const m = plin.material, urma = (k) => profil.slice(1).flatMap((p, i) => [profil[i], p].map(([x, y]) => { const a = (k * FELIE * 2 * Math.PI) / SECTOARE; return new T.Vector3(x * Math.cos(a), y, -x * Math.sin(a)); }));
+  const urme = linii(new T.BufferGeometry().setFromPoints(sir(SECTOARE / FELIE, urma).flat()), 0.45), peUrma = (profil.length - 1) * 2;
   const pePas = (plin.geometry.attributes.position.count / (SECTOARE + 1) - 1) * 6;
-  const foaie = () => grup(cuMuchii(corp(placa(profil, GROS).translate(0, 0, -GROS / 2), vopsea(culoare, 1.05))));
-  const prima = foaie(), acum = foaie(), sus = profil.at(-1)[1], bat = cilindru(0.03, sus + 0.3, M.fier, [0, sus / 2 + 0.1, 0]);
+  const foaie = (plus) => grup(cuMuchii(corp(placa(profil, GROS).translate(0, 0, -GROS / 2), vopsea(culoare, 1.05, plus))));
+  const prima = foaie({ transparent: true, opacity: 0.5, depthWrite: false }), acum = foaie(), sus = profil.at(-1)[1], bat = cilindru(0.03, sus + 0.3, M.fier, [0, sus / 2 + 0.1, 0]);
   return {
-    o: grup(plin, prima, acum, bat),
+    o: grup(plin, prima, acum, bat, urme),
     pune(t) {
       const k = Math.round(t * SECTOARE);
       plin.visible = k > 0;
       plin.geometry.setDrawRange(0, k * pePas);
       acum.rotation.y = (k / SECTOARE) * 2 * Math.PI;
-      prima.visible = acum.visible = bat.visible = k < SECTOARE;
+      const inca = k < SECTOARE;
+      prima.visible = acum.visible = bat.visible = urme.visible = inca;
+      urme.geometry.setDrawRange(0, (Math.floor(k / FELIE) + 1) * peUrma);
+      if (m.transparent !== inca) { Object.assign(m, { transparent: inca, opacity: inca ? 0.42 : 1, depthWrite: !inca, needsUpdate: true }); plin.castShadow = !inca; }
     },
   };
 }
@@ -64,6 +71,39 @@ export const faCorp = (fel, forma) => {
   return c;
 };
 
+// Piramida devine acoperișul unei case adevărate. `userData`: ce vine pe rând, întâi zidurile, apoi țiglele, apoi curtea.
+function casuta() {
+  const { latura: l } = PIRAMIDA, h = 1.05, z = 0.71, panta = inclinata(PIRAMIDA), alb = vopsea('#f4f1e8'), lemn = vopsea('#7a4a26'), piatra = detaliu(vopsea('#8d8a83'), 'beton', 1.6, 1.1);
+  const tencuiala = detaliu(vopsea('#efdcae'), 'tencuiala', 0.9, 0.9), tigle = ['#b4472a', '#a03a22', '#c25a35'].map((c) => vopsea(c));
+  const intors = (i, ...copii) => { const g = grup(...copii); g.rotation.y = (i * Math.PI) / 2; return g; };
+  const fereastra = (x) => grup(cutie(0.4, 0.44, 0.03, alb, [x, -0.44, z]), cutie(0.32, 0.36, 0.02, M.geamDeschis, [x, -0.44, z + 0.012]), cutie(0.025, 0.36, 0.035, alb, [x, -0.44, z + 0.015]), cutie(0.32, 0.025, 0.035, alb, [x, -0.4, z + 0.015]),
+    cutie(0.48, 0.035, 0.09, piatra, [x, -0.675, z + 0.03]), [-1, 1].map((k) => [cutie(0.13, 0.42, 0.025, lemn, [x + k * 0.27, -0.44, z + 0.02]), sir(6, (i) => cutie(0.1, 0.012, 0.035, tigle[1], [x + k * 0.27, -0.6 + i * 0.065, z + 0.02]))]));
+  const usa = grup(cutie(0.44, 0.76, 0.03, alb, [-0.34, -h + 0.42, z]), cutie(0.35, 0.7, 0.04, lemn, [-0.34, -h + 0.41, z + 0.01]), [[0.16, 0.26], [0.53, 0.3]].map(([y, i]) => [-1, 1].map((k) => cutie(0.12, i, 0.05, vopsea('#8d5a30'), [-0.34 + k * 0.075, -h + 0.08 + y, z + 0.012]))), bila(0.022, M.auriu, [-0.2, -h + 0.4, z + 0.05]),
+    cutie(0.6, 0.05, 0.3, piatra, [-0.34, -h + 0.035, z + 0.14]), cutie(0.54, 0.03, 0.26, tigle[1], [-0.34, -0.2, z + 0.12], [0.22, 0, 0]), bila(0.035, M.lumina, [-0.03, -0.34, z + 0.05]));
+  const ziduri = topeste(grup(cutie(1.42, h, 1.42, tencuiala, [0, -h / 2, 0]), cutie(1.48, 0.14, 1.48, piatra, [0, -h + 0.07, 0]), cutie(l - 0.04, 0.05, l - 0.04, alb, [0, -0.03, 0]), usa, fereastra(0.34), intors(1, fereastra(-0.34), fereastra(0.34)), intors(2, fereastra(0)), intors(3, fereastra(-0.34), fereastra(0.34)),
+    sir(4, (i) => intors(i, cilindru(0.03, l + 0.06, M.otelInchis, [0, -0.01, l / 2 + 0.02], 'x'))), cilindru(0.022, h, M.otelInchis, [0.7, -h / 2, 0.74])));
+  // Fiecare rând ocolește tot acoperișul; pe pantă, y e în lungul ei și x în afară.
+  const RANDURI = 11, pas = panta / RANDURI, inPanta = (i, ...copii) => { const g = grup(...copii); g.position.x = l / 2; g.rotation.z = Math.atan2(l / 2, PIRAMIDA.inalt); return intors(i, g); };
+  const oTigla = (y, zz, m) => { const t = cilindru(0.048, pas * 1.25, m, [0.018, y, zz], 'y', 0.042, 10); t.scale.x = 0.62; t.rotation.z = 0.07; return t; };
+  const randuri = sir(RANDURI, (k) => {
+    const y = (k + 0.45) * pas, lat = l * (1 - (k + 0.8) / RANDURI), n = Math.max(1, Math.floor(lat / 0.086));
+    return topeste(grup(sir(4, (i) => inPanta(i, sir(n, (j) => oTigla(y, (j - (n - 1) / 2) * (n > 1 ? lat / n : 0), tigle[(j * 7 + k * 5 + i * 3 + ((j * k) % 4)) % 3]))))));
+  });
+  // Coamele, pe muchiile dintre fețe, și vârful.
+  const colt = [l / 2, 0, l / 2], coame = topeste(grup(sir(4, (i) => intors(i, teava([colt, [l / 4, PIRAMIDA.inalt / 2, l / 4], [0, PIRAMIDA.inalt, 0]], 0.045, tigle[1]))), bila(0.07, tigle[1], [0, PIRAMIDA.inalt + 0.01, 0])));
+  const caramida = detaliu(vopsea('#a5523a'), 'beton', 2.4, 1);
+  const horn = topeste(grup(cutie(0.24, 0.85, 0.24, caramida, [-0.34, 0.95, -0.22]), sir(6, (i) => cutie(0.246, 0.012, 0.246, alb, [-0.34, 0.86 + i * 0.09, -0.22])), cutie(0.31, 0.06, 0.31, piatra, [-0.34, 1.4, -0.22]), cilindru(0.07, 0.12, tigle[1], [-0.34, 1.48, -0.22])));
+  randuri.push(grup(coame, horn));
+  const verde = frunzis('#4f8f35'), tufa = (x, zz, k) => grup(bila(0.2 * k, verde, [x, -h + 0.15 * k, zz]), bila(0.15 * k, verde, [x + 0.17 * k, -h + 0.11 * k, zz + 0.05]), bila(0.14 * k, verde, [x - 0.16 * k, -h + 0.1 * k, zz + 0.03]));
+  const gard = (x) => cutie(0.06, 0.26, 0.02, alb, [x, -h + 0.18, -1.3]), sipci = sir(19, (i) => -1.26 + i * 0.14);
+  const curte = topeste(grup(rotunjit(3, 0.08, 3, 0.04, detaliu(vopsea('#4f8436'), 'iarba', 0.7, 1), [0, -h, 0]), sir(3, (i) => cilindru(0.17 - i * 0.012, 0.03, piatra, [-0.34 + (i % 2) * 0.07, -h + 0.045, 1.02 + i * 0.2 - 0.02])), tufa(0.34, 0.95, 1), tufa(-1, 0.85, 0.9), tufa(1.05, -0.4, 1.2),
+    ['#e2402f', '#ffc42e', '#f3f1ea', '#e2402f', '#ffc42e'].map((c, i) => [cilindru(0.008, 0.13, verde, [0.75 + (i % 3) * 0.17, -h + 0.1, 0.95 + (i % 2) * 0.2]), bila(0.035, vopsea(c), [0.75 + (i % 3) * 0.17, -h + 0.17, 0.95 + (i % 2) * 0.2])]),
+    [0, 1, 3].map((i) => intors(i, sipci.map(gard), [0.1, 0.24].map((y) => cutie(2.6, 0.025, 0.02, alb, [0, -h + y, -1.32]))))));
+  const o = grup(ziduri, randuri, curte);
+  Object.assign(o.userData, { ziduri, randuri, curte, inalt: h });
+  return o;
+}
+
 const LEMN = '#b9782f', ALB = '#fbf8ef';
 // Ce se adaugă pe corpul gata făcut, în coordonatele lui.
 export const PODOABE = {
@@ -87,11 +127,7 @@ export const PODOABE = {
     const m = vopsea('#ffc42e'), l = 1.46;
     return grup(cutie(l, l, 0.24, m, [0, 0.72, 0]), cutie(0.24, l, l, m, [0, 0.72, 0]), [-1, 1].map((k) => { const f = inel(0.2, 0.07, m, [k * 0.21, 1.6, 0], [0, 0, k * 0.5]); f.scale.set(1.25, 0.75, 1.6); return f; }), rotunjit(0.18, 0.18, 0.22, 0.06, m, [0, 1.5, 0]));
   },
-  // Piramida devine acoperiș: casa crește sub ea.
-  casa() {
-    const h = 1, usa = vopsea('#2f7fc1'), geam = vopsea('#bfe3f5');
-    return grup(cutie(1.42, h, 1.42, vopsea('#f7e6bd'), [0, -h / 2, 0]), cutie(0.36, 0.66, 0.05, usa, [-0.32, -h + 0.33, 0.72]), cutie(0.4, 0.36, 0.05, geam, [0.32, -0.46, 0.72]), cutie(0.05, 0.36, 0.5, geam, [0.72, -0.46, 0]), cutie(0.05, 0.36, 0.5, geam, [-0.72, -0.46, 0]));
-  },
+  casa: () => casuta(),
   con() {
     const r = (y) => 0.8 * (1 - y / 1.9) + 0.012, m = vopsea(ALB);
     return grup([[0.5, 0.82], [1.1, 1.34]].map(([a, b]) => strunjit([[r(a), a], [r(b), b]], m, [0, 0, 0], 'y', 64)), rotunjit(1.95, 0.1, 1.95, 0.04, vopsea('#f2690d', 0.85), [0, 0.05, 0]));
