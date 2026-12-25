@@ -328,6 +328,8 @@ export const CERINTE = {
   'bloc-fatada': bl.FATADA, 'bloc-altaculoare': bl.FATADA, 'bloc-vecin': bl.VECIN, 'bloc-nuacasa': bl.VECIN,
   'bloc-treapta': bl.TREAPTA, 'bloc-altatreapta': bl.TREAPTA, 'bloc-scara': bl.INCOTRO, 'bloc-altascara': bl.INCOTRO, 'bloc-balustrada': bl.BALUSTRADA, 'bloc-stramb': bl.BALUSTRADA,
   'bloc-panou': bl.URCA_PANOU, 'bloc-soare': bl.SPRE_SOARE, 'bloc-umbra': bl.SPRE_SOARE, 'bloc-joaca': bl.URME, 'bloc-picioare': bl.URME, 'bloc-pom': bl.RAND, 'bloc-altpom': bl.RAND,
+  'bloc-acasa-lumina': bl.LUMINI, 'bloc-gol': bl.LUMINI, 'bloc-pe-drum': bl.PE_DRUM, 'bloc-alt-sens': bl.PE_DRUM, 'bloc-incape': bl.INCARCA, 'bloc-prea-greu': bl.INCARCA, 'bloc-nisip': bl.UMBRA_NISIP, 'bloc-banca': bl.UMBRA_BANCA, 'bloc-frige': bl.UMBRA_NISIP,
+  'bloc-loc': bl.LOC_LEAGAN, 'bloc-loveste': bl.LOC_LEAGAN, 'bloc-gard': bl.PUNE_GARD, 'bloc-minge': bl.PUNE_GARD, 'bloc-alee': bl.TRAGE_ALEEA, 'bloc-pana': bl.PANA_CURENT, 'bloc-mai-intai': bl.PANA_CURENT,
   'bloc-etajul': bl.LA_ETAJ, 'bloc-altetajul': bl.LA_ETAJ, 'bloc-vizita': bl.LA_ETAJ, 'bloc-numara': bl.LA_ETAJ,
   'bloc-creste': `${la(-120, 10, 0.8, bl.SCHELET, 'balon-pleaca')}${sageata(-52)}${la(70, 24, 0.62, `${la(0, 14, 1, bl.SCHELET)}${golul(0, -52, 100, 58)}`)}${b.susJos(160, true)}`,
 

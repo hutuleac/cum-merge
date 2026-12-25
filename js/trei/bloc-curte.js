@@ -4,7 +4,8 @@ import { bara, macara } from './macara.js';
 import { locuit } from './bloc-scari.js';
 import { banc } from './bloc-banc.js';
 import { ursul } from './casa-urs.js';
-import { JOACA, POMI, RANDURI, TRONSOANE } from '../bloc.js';
+import { strada, copac, parcul } from './bloc-parc.js';
+import { COPACI, JOACA, POMI, RANDURI, TRONSOANE } from '../bloc.js';
 import { amesteca } from '../logica.js';
 import * as sunet from '../sunet.js';
 
@@ -15,7 +16,7 @@ const cauciuc = new T.MeshStandardMaterial({ color: '#c96a4a', roughness: 0.95, 
 
 // ---- jocurile ---- Originea e pe pământ, la mijloc; `PICIOARE` spune unde calcă fiecare.
 const PICIOARE = { balansoar: [[0, 0]], tobogan: [[-0.95, 0.3], [-0.95, -0.3], [1.05, 0]], leagan: [[-0.98, 0.5], [-0.98, -0.5], [0.98, 0.5], [0.98, -0.5]] };
-const LOC = { balansoar: V(5.6, 0, 4.4), leagan: V(8.2, 0, 2.6), tobogan: V(10.9, 0, 4) }, CARLIG = { balansoar: 1.15, leagan: 2, tobogan: 2 };
+export const LOC = { balansoar: V(5.6, 0, 4.4), leagan: V(8.2, 0, 2.6), tobogan: V(10.9, 0, 4) }, CARLIG = { balansoar: 1.15, leagan: 2, tobogan: 2 };
 const TOP = 1.8, LANT = 1.32; // bara leagănului și cât de jos atârnă scaunul
 const FACE = {
   balansoar() {
@@ -38,7 +39,7 @@ const FACE = {
   },
 };
 // Covorul de cauciuc, același la toate, cu câte o gaură pentru fiecare picior.
-const covor = (fel) => { const g = topeste(grup(cutie(2.5, 0.05, 1.6, cauciuc, [0, 0.025, 0]), PICIOARE[fel].map(([x, z]) => [cilindru(0.24, 0.04, S.beton, [x, 0.065, z], 'y', 0.24, 20), cilindru(0.15, 0.02, S.negru, [x, 0.08, z], 'y', 0.15, 18)]))); g.position.copy(LOC[fel]); return g; };
+const covorul = (fel) => { const g = topeste(grup(cutie(2.5, 0.05, 1.6, cauciuc, [0, 0.025, 0]), PICIOARE[fel].map(([x, z]) => [cilindru(0.24, 0.04, S.beton, [x, 0.065, z], 'y', 0.24, 20), cilindru(0.15, 0.02, S.negru, [x, 0.08, z], 'y', 0.15, 18)]))); return g; }, covor = (fel) => { const g = covorul(fel); g.position.copy(LOC[fel]); return g; };
 
 // ---- pomii ----
 const bila = (r, m, loc) => corp(new T.SphereGeometry(r, r > 0.1 ? 18 : 9, r > 0.1 ? 13 : 7), m, loc); // de departe ajung bile mai simple
@@ -51,14 +52,15 @@ const locPom = (i) => V(5.8 + i * 1.35, 0, -1.7);
 let alesi = [...RANDURI[0]].map((c) => POMI['AB'.indexOf(c)]); // rândul copilului rămâne și la mutarea locatarilor
 const pune = (o, v) => { o.position.copy(v); return o; };
 const randul = () => topeste(grup(alesi.map((f, i) => pune(POM[f](), locPom(i)))));
-// Curtea gata făcută; `joaca` sunt jocurile ei, după nume.
-export function curtea() {
-  const joaca = Object.fromEntries(Object.keys(JOACA).map((f) => [f, pune(FACE[f](), LOC[f])]));
-  return Object.assign(grup(topeste(grup(Object.keys(JOACA).map(covor))), Object.values(joaca), randul()), { joaca });
+export const leaganul = () => { const o = FACE.leagan(); return Object.assign(grup(covorul('leagan'), o), { misca: o.misca }); };
+// Curtea gata făcută; `joaca` sunt jocurile ei, după nume. `fel`: 'joaca' = cum o lasă etapa 13, 'gol' = parcul de la începutul etapei 18, fără leagăn, 'parc' = cu tot ce pune ea.
+export function curtea(fel = 'joaca') {
+  const feluri = Object.keys(JOACA).filter((f) => fel !== 'gol' || f !== 'leagan'), joaca = Object.fromEntries(feluri.map((f) => [f, pune(FACE[f](), LOC[f])]));
+  return Object.assign(grup(topeste(grup(feluri.map(covor))), Object.values(joaca), randul(), fel === 'gol' ? [strada(), copac(COPACI[0])] : [], fel === 'parc' ? parcul() : []), { joaca });
 }
 
 // Un urs așezat: picioarele înainte, mâinile spre lanț sau spre mâner.
-const asezat = (u, brate) => { u.scale.setScalar(MIC); u.picioare.forEach((p) => { p.rotation.x = -1.35; }); u.brate.forEach((b, i) => { b.rotation.set(brate === 'sus' ? 0 : -1.25, 0, brate === 'sus' ? (i ? 1 : -1) * 2.5 : 0); }); return u; };
+export const asezat = (u, brate) => { u.scale.setScalar(MIC); u.picioare.forEach((p) => { p.rotation.x = -1.35; }); u.brate.forEach((b, i) => { b.rotation.set(brate === 'sus' ? 0 : -1.25, 0, brate === 'sus' ? (i ? 1 : -1) * 2.5 : 0); }); return u; };
 
 // Toată lumea la joacă: unul în leagăn, doi pe balansoar, unul pe tobogan. Cine nu e deja afară iese pe ușă. Întoarce ce se mișcă la fiecare cadru.
 export function laJoaca({ scena }, joaca, ursi = sir(4, vecin)) {

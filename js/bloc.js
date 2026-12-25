@@ -1,5 +1,5 @@
 // Blocul, fără DOM: măsuri în metri de jucărie, etapele, ordinea unui etaj, echilibrul macaralei. Un etaj are 1,5 m, ca blocul întreg să încapă pe ecran.
-export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'macaraua' }, { id: 'etajul' }, { id: 'etajele' }, { id: 'peretii' }, { id: 'liftul' }, { id: 'coloana' }, { id: 'fatada' }, { id: 'vecinii' }, { id: 'scarile' }, { id: 'soarele' }, { id: 'curtea' }, { id: 'locatarii' }];
+export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'macaraua' }, { id: 'etajul' }, { id: 'etajele' }, { id: 'peretii' }, { id: 'liftul' }, { id: 'coloana' }, { id: 'fatada' }, { id: 'vecinii' }, { id: 'scarile' }, { id: 'soarele' }, { id: 'curtea' }, { id: 'locatarii' }, { id: 'norii' }, { id: 'chemarile' }, { id: 'drumurile' }, { id: 'parcul' }, { id: 'pana' }, { id: 'ziua' }];
 
 export const ETAJE = 5; // deasupra parterului, care e nivelul 0
 export const BLOC = { l: 6.4, a: 4.4, h: 1.5, placa: 0.16, sol: 0.15 };
@@ -87,3 +87,45 @@ export function butoane({ de, la }, zar = Math.random) {
   doi.splice(Math.floor(zar() * 3), 1);
   return [la, ...doi].sort((a, b) => a - b);
 }
+
+// ---- norii ---- O oră din trei e acoperită, deci bateria strânge doar două celule. O celulă ține lumina la două etaje; `acasa` = perechile unde e cineva.
+export const PERECHI = [[0, 1], [2, 3], [4, 5]];
+export const NORI = [{ ore: SOARE, nor: 1, acasa: [0, 2] }, { ore: SOARE, nor: 2, acasa: [1, 2] }, { ore: SOARE, nor: 0, acasa: [0, 1] }];
+export const urmareLumina = (aprinse, acasa, celule) => (acasa.every((k) => aprinse.includes(k)) ? 'bun' : aprinse.length >= celule ? 'gol' : 'mai');
+
+// ---- cine cheamă liftul ---- `spre`: 1 = săgeată în sus, −1 = în jos. În drum e doar cine stă între `de` și `la` și merge în aceeași parte.
+export const peDrum = ({ de, la }, { n, spre }) => (n - de) * (n - la) < 0 && Math.sign(la - de) === spre;
+const sus = (n) => ({ n, spre: 1 }), jos = (n) => ({ n, spre: -1 });
+// Trei trepte: în sus, în jos, apoi unul care merge în aceeași parte, dar a rămas în urmă.
+export const CHEAMA = [
+  [{ de: 0, la: 5, cheama: [sus(1), jos(3)] }, { de: 0, la: 5, cheama: [jos(1), sus(3)] }],
+  [{ de: 5, la: 0, cheama: [sus(1), jos(3)] }, { de: 5, la: 0, cheama: [jos(1), sus(3)] }],
+  [{ de: 2, la: 5, cheama: [sus(1), sus(4)] }, { de: 3, la: 0, cheama: [jos(1), jos(4)] }],
+];
+
+// ---- cât încape în lift ---- Greutatea e în buline; liftul ține `INCAPE`.
+export const INCAPE = 4, GREU = { urs: 1, cutii: 1, fotoliu: 2, dulap: 2, pian: 3 };
+export const MUTARI = [['dulap', 'pian', 'urs', 'fotoliu'], ['pian', 'cutii', 'fotoliu', 'urs', 'cutii'], ['urs', 'dulap', 'pian', 'cutii', 'cutii']];
+export const greutatea = (lista) => lista.reduce((s, f) => s + GREU[f], 0);
+// Pasul următor, din orice stare: scoate, pune sau pleacă. Cele grele intră întâi, ca golul să se umple cu cele ușoare.
+export function pasLift(inauntru, afara) {
+  const loc = INCAPE - greutatea(inauntru), f = [...afara].sort((a, b) => GREU[b] - GREU[a]).find((o) => GREU[o] <= loc);
+  return loc < 0 ? { scoate: inauntru.at(-1) } : f ? { pune: f } : { pleaca: true };
+}
+
+// ---- parcul ---- Umbra cade unde o trimite lumina din scenă (`lumineaza`, js/trei/lume.js): la fiecare metru de înălțime, atât în stânga și în spate.
+export const UMBRA = { x: -0.58 / 1.17, z: -0.83 / 1.17 };
+export const umbraLa = ({ x, z }, h) => ({ x: x + UMBRA.x * h, z: z + UMBRA.z * h });
+export const COROANA = { h: 2.4, r: 0.95 }; // coroana copacului mare
+export const COPACI = [{ x: 6.3, z: 2.9 }, { x: 12.6, z: 2.4 }]; // unul singur e în parc; al doilea se plantează în ultima rundă
+export const eUmbra = (p, copaci) => copaci.some((c) => { const u = umbraLa(c, COROANA.h); return Math.hypot(u.x - p.x, u.z - p.z) < COROANA.r; });
+
+// ---- pana de curent ---- Ce se poate aprinde din baterie; `asteapta` = cineva are nevoie acum. Lumina de podoabă poate aștepta.
+export const PANA = { lift: { asteapta: true }, felinar: { asteapta: true }, beculete: { asteapta: false } };
+
+// ---- o zi în bloc ---- Alta la fiecare rejucare.
+export const ZILE = [
+  { ore: [-52, 52], lift: CHEAMA[0][1], acasa: [0, 2] },
+  { ore: [0, -52], lift: CHEAMA[1][0], acasa: [1, 2] },
+  { ore: [52, 0], lift: CHEAMA[2][0], acasa: [0, 1] },
+];
