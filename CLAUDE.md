@@ -54,7 +54,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 - După 12 secunde arată mâna (atunci se repetă și cerința, ca desen, mai puțin la `drum` și `liber`); în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
 - Butonul „?” arată cerința desenată și mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Balonul cu cerința e mic și stă sus (`arataCerinta`). Vine singur doar în primele două runde în care apare cerința, o dată pe rundă (`cuDesene`, numărate în `progres`, șterse cu ↺); apoi doar de la indiciu, difuzor sau „?”.
-- Progresul are același cod peste tot: verde = rundă jucată, galben = aici a rămas, gol = nejucată, pătrat = runda de acum, stea = joc terminat (`stadiu` în `js/progres.js`, `inel` în `js/acasa.js`, `#etapa` pe butonul din colț). E pentru părinte; nu e scor.
+- Progresul are același cod peste tot (pe ecranul cu runde, chenarul imaginii și numărul ei): verde = rundă jucată, galben = aici a rămas, gol = nejucată, pătrat = runda de acum, stea = joc terminat (`stadiu` în `js/progres.js`, `inel` în `js/acasa.js`, `#etapa` pe butonul din colț). E pentru părinte; nu e scor.
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
 - Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată; la ultima, duce la buline.

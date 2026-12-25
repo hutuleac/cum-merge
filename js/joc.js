@@ -4,7 +4,8 @@ import { deblocheaza, opresteBucle, bravo, ia, volum, puneVolumul } from './sune
 import * as voce from './voce.js';
 import { cuDesene } from './replici.js';
 import * as progres from './progres.js';
-import { arataRunde } from './runde.js';
+import { arataRunde, arataUrmeaza } from './runde.js';
+import { planseaza, eGata } from './poze.js';
 import { arataGarajul, antetul, ascultaAntetul } from './garaj.js';
 import { artificii } from './sarbatoare.js';
 import roti from './scene/roti.js';
@@ -50,6 +51,7 @@ const stadii = (s) => s.parti.map((p) => ({ total: p.runde, ...progres.stadiu(pr
 
 // Oprește indiciile și toate animațiile și replicile programate.
 function opreste() {
+  intreRunde = false;
   scena?.opreste();
   opresteBucle();
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
@@ -74,6 +76,7 @@ function porneste(aleasa, r, p = null) {
   svg.replaceChildren();
   scena = aleasa;
   parte = p;
+  if (totalul() > 1) planseaza(plansa());
   runda = r;
   progres.inceputa(cheie(), runda);
   strangeButoanele(true);
@@ -92,10 +95,22 @@ function porneste(aleasa, r, p = null) {
   scena.porneste(svg, { voce: replici, runda, gata, acasa, parte });
 }
 
+// Planșa cu imaginile rundelor: a jocului sau a mașinii din garaj.
+const plansa = () => scena.id + (parte ? `-${parte.id}` : '');
+let intreRunde = false; // cât se vede ce urmează, scena veche e deja oprită
+
 // O rundă terminată o pornește pe următoarea. După ultima, bulinele sar de bucurie și nimic nu pornește singur.
 function gata() {
   progres.terminata(cheie(), runda);
-  if (runda + 1 < totalul()) { porneste(scena, runda + 1, parte); return; }
+  if (runda + 1 < totalul()) {
+    // Întâi o imagine cu ce urmează; dacă planșa nu s-a încărcat, runda pornește direct.
+    if (!eGata(plansa())) { porneste(scena, runda + 1, parte); return; }
+    opreste();
+    $('trei').hidden = true;
+    intreRunde = true;
+    arataUrmeaza(svg, { plansa: plansa(), total: totalul(), runda: runda + 1, gata: () => porneste(scena, runda + 1, parte) });
+    return;
+  }
   if (parte) {
     // Mașina gata se întoarce în garaj, cu bifa ei; dacă a sărit runde, vede bulinele rămase.
     if (!progres.stadiu(cheie(), totalul()).gata) { alegeRunda(); return; }
@@ -137,7 +152,8 @@ function alegeMasina(id) {
 
 function alegeRunda(final = false) {
   laAles();
-  arataRunde(svg, { joc: scena.id, total: totalul(), facute: progres.citeste(cheie(), totalul()).facute, acum: final ? -1 : runda, final, alege: (r) => porneste(scena, r, parte), antet: parte ? antetul(scena.id, scena.parti, stadii(scena), parte.id) : undefined });
+  planseaza(plansa());
+  arataRunde(svg, { joc: scena.id, plansa: plansa(), total: totalul(), facute: progres.citeste(cheie(), totalul()).facute, acum: final ? -1 : runda, final, alege: (r) => porneste(scena, r, parte), antet: parte ? antetul(scena.id, scena.parti, stadii(scena), parte.id) : undefined });
   if (parte) ascultaAntetul(svg, alegeMasina);
 }
 
@@ -170,10 +186,10 @@ for (const id of ['repeta', 'volum', 'ajutor']) $(id).addEventListener('pointerd
 svg.addEventListener('pointerdown', () => deschideMeniul(false), true);
 $('acasa').addEventListener('pointerup', acasa);
 $('runde').addEventListener('pointerup', () => alegeRunda());
-$('pas').addEventListener('click', () => scena?.pas());
+$('pas').addEventListener('click', () => { if (!intreRunde) scena?.pas(); });
 // Ajutorul: întâi explică și arată gestul; la a doua atingere face pasul, ca nimeni să nu rămână blocat.
 $('ajutor').addEventListener('pointerup', () => {
-  if (!scena) return;
+  if (!scena || intreRunde) return;
   const acum = performance.now();
   if (ajutat && acum - ajutat < 1200) return; // două atingeri grăbite nu dau răspunsul
   if (ajutat) { ajutat = 0; scena.pas(); return; }

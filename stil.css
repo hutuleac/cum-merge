@@ -44,7 +44,8 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 #volum i { height: calc(208px * var(--v)); background: #2f8f5b; }
 #volum::after { content: ''; position: absolute; left: 14px; bottom: calc(4px + 208px * var(--v)); width: 44px; height: 44px; border-radius: 50%; background: #23404a; }
 
-.bulina-fond { fill: #fff; stroke: #23404a; stroke-width: 6; } .acum .bulina-fond { fill: #ffb81c; } .jucata .bulina-fond { fill: #2f9e58; stroke: #1f7a41; } .jucata .cifra { fill: #fff; }
+.bulina-rama { fill: none; stroke: #23404a; stroke-width: 5; } .acum .bulina-rama { stroke: #ffb81c; stroke-width: 9; } .jucata .bulina-rama { stroke: #2f9e58; stroke-width: 9; }
+.bulina-fond { fill: #fff; stroke: #23404a; stroke-width: 4; } .acum .bulina-fond { fill: #ffb81c; } .jucata .bulina-fond { fill: #2f9e58; stroke: #1f7a41; } .jucata .cifra { fill: #fff; }
 /* Numărul rundei, pe butonul din colț */
 #etapa { position: absolute; right: -6px; top: -6px; min-width: 32px; height: 32px; padding: 0 4px; border: 3px solid #fff; border-radius: 9px; background: #ffb81c; color: #23404a; font: 800 17px/26px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; text-align: center; }
 #etapa.facuta { background: #2f9e58; color: #fff; } .deschis #etapa { display: none; }

@@ -12,7 +12,7 @@ paths:
 | Fișier | Rol |
 |---|---|
 | `js/scene/*.js` | câte o scenă pe joc; `remorca` și `perechi` sunt în `js/aduna.js` |
-| `js/runde.js` | bulinele cu rundele unui joc: verzi = jucate, pătrat = aici a rămas |
+| `js/runde.js`, `js/poze.js`, `poze/` | rundele unui joc, ca imagini: chenar verde = jucată, număr în pătrat = aici a rămas; `arataUrmeaza`, imaginea dintre runde; câte o planșă pe joc (la `desfa`, pe mașină) |
 | `sw.js`, `tools/offline.mjs` | jocul fără internet: pornește din ce s-a salvat, iar o publicare nouă intră la a doua deschidere (la probă: închide și deschide de două ori); lista și versiunea le scrie unealta. Pe localhost doar cu `?offline` |
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
@@ -27,6 +27,8 @@ paths:
 O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima arată bulinele jucate, care sar; de acolo copilul alege. O scenă nu pornește singură altă rundă.
 
 O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json` (inclusiv `ajutor-<id>`), iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului; la `drum`, `HARTI` (`js/trasee.js`) acceptă `benzi` (râuri, munți și cel mult o cale ferată, pe coloană sau pe rând; `vapor: true` pune pe râu podul care se ridică), `culege`, `casute` (cine așteaptă un lucru din `culege`), `obstacole` (câte) și `pisica`.
+
+După o rundă nouă sau schimbată la vedere, se reface planșa jocului: `PORT0=8123 node handoffs/probe/jocuri/poze-runde.mjs <joc>` (la `desfa`, `desfa@sport`), apoi `tools/offline.mjs`. Testul `poze` pică dacă planșa nu are loc pentru toate rundele. Imaginea nu arată răspunsul.
 
 Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sunet.js`) și sursa în `SURSE.md`. Doar CC0 sau domeniu public. Funcția alege o variantă la întâmplare și are o rezervă din calcule, până se încarcă fișierele.
 

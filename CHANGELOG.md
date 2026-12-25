@@ -12,6 +12,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Uneori pe drum stă o vacă: mașina oprește singură, iar claxonul o pune pe fugă
 - Trei mașini la alegere, cu alt sunet și alt ritm: galbena, cea de teren și autopompa, care are și sirenă
 
+### Imagini la fiecare rundă
+- Pe ecranul cu runde, fiecare are o imagine din ea, cu numărul în colț; chenarul verde înseamnă jucată
+- Între două runde apare o clipă imaginea celei care urmează; o atingere trece mai departe
+
 ### Vocea
 
 - Vocea de acasă: o replică pe care tableta n-a reușit s-o încarce se cere din nou; înainte, jocul putea rămâne mut până intrai în altul

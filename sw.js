@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = 'e6bd32094ec6';
+const VERSIUNE = '7f9ed93e473c';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -54,6 +54,7 @@ const FISIERE = [
   'js/motor-calcule.js',
   'js/motor-deal.js',
   'js/perechi.js',
+  'js/poze.js',
   'js/progres.js',
   'js/rampa-probe.js',
   'js/rampe.js',
@@ -201,6 +202,26 @@ const FISIERE = [
   'modele/sport.glb',
   'modele/tractare.glb',
   'modele/vision.glb',
+  'poze/bloc.webp',
+  'poze/casa.webp',
+  'poze/cate.webp',
+  'poze/convoi.webp',
+  'poze/curse.webp',
+  'poze/defect.webp',
+  'poze/desfa-berlina.webp',
+  'poze/desfa-otel.webp',
+  'poze/desfa-sport.webp',
+  'poze/drum.webp',
+  'poze/forme.webp',
+  'poze/motor.webp',
+  'poze/perechi.webp',
+  'poze/rampa.webp',
+  'poze/remorca.webp',
+  'poze/ridica.webp',
+  'poze/roti.webp',
+  'poze/scade.webp',
+  'poze/semafor.webp',
+  'poze/statia.webp',
   'stil.css',
   'sunete/aer-1.m4a',
   'sunete/boing-1.m4a',
