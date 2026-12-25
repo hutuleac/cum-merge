@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '48ca3c498a1a';
+const VERSIUNE = '07687a8d46b5';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -22,6 +22,7 @@ const FISIERE = [
   'js/construiesc.js',
   'js/convoi.js',
   'js/curse.js',
+  'js/defecte.js',
   'js/desen-convoi.js',
   'js/desen-drum.js',
   'js/desen-rampa.js',
@@ -37,11 +38,13 @@ const FISIERE = [
   'js/joc.js',
   'js/liber.js',
   'js/logica.js',
+  'js/lupa.js',
   'js/mana.js',
   'js/motor-deal.js',
   'js/progres.js',
   'js/rampa-probe.js',
   'js/rampe.js',
+  'js/reparatii-noi.js',
   'js/reparatii.js',
   'js/replici.js',
   'js/roata.js',

@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Ce s-a stricat?: opt runde noi (9–16)
+- Patru defecte noi, fiecare cu reparația lui: ștergătorul când plouă, uleiul care curge, cureaua care scârțâie, toba care zdrăngăne și fumegă
+- Se vede doar semnul, iar copilul caută locul cu lupa trasă peste mașină. Ce e bun primește o bifă
+- Trei defecte la întâmplare, apoi revizia: se verifică toată mașina și se repară doar ce e stricat
+
 ### Proba pe rampă: opt runde noi (9–16)
 - Rampa și drumul se aleg deodată; apoi copilul trage singur rampa la ce înălțime vrea, până ajunge mașina la steag. Fiecare încercare lasă un semn
 - Mașina încărcată cu bagaje: unde se oprește față de cea goală?

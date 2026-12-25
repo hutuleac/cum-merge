@@ -10,6 +10,8 @@ import { convoiul } from './desen-convoi.js';
 import { autobuzMic, om, COVRIG, GHIOZDAN, geamAburit } from './desen-statie.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import { BAGAJE, BAGAJ_X, BAGAJ_Y, trambulinaMica } from './desen-rampa.js';
+import { STERGATOR, CHEIE, CUREA, TOBA, ARZATOR } from './reparatii-noi.js';
+import { LUPA_MICA } from './lupa.js';
 import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
 // Bidonul albastru e de apă, cel roșu de benzină.
@@ -129,6 +131,12 @@ export const CERINTE = {
   'defect-toarna': `${la(-60, -6, 0.75, `<g transform="rotate(50)">${BIDON}</g>`, 'balon-pleaca')}${la(6, 18, 1, b.PIC)}${la(80, 14, 0.8, b.MOTOR)}`,
   'defect-insurubeaza': `${la(0, 4, 0.72, BEC)}${la(0, -4, 1, b.invarte(56))}${deget(58, 6)}`,
   'defect-leaga': `${la(0, 10, 0.9, b.BATERIE)}${b.FIRE}`,
+  'defect-sterge': `${la(0, 0, 0.8, STERGATOR)}${la(0, 0, 1, b.stangaDreapta)}`,
+  'defect-strange': `${la(-36, 2, 1.05, CHEIE)}${deget(58, -20)}`,
+  'defect-intinde': `${la(-88, 0, 0.95, CUREA, 'balon-pleaca')}${sageata(24)}${la(104, 0, 1.4, '<circle class="fulie" r="26"/><circle class="butuc-fulie" r="8"/>')}`,
+  'defect-sudeaza': `${la(60, 0, 1.15, TOBA)}${la(-100, -30, 0.85, ARZATOR, 'balon-pleaca')}`,
+  'defect-cauta': `${la(40, 24, 0.34, b.CU_ROTI)}${la(-90, -4, 0.42, LUPA_MICA, 'balon-pleaca')}`,
+  'defect-revizie': `${la(40, 24, 0.34, b.CU_ROTI)}${la(-90, -4, 0.42, LUPA_MICA, 'balon-pleaca')}`,
 
   'motor-start': `${la(-110, 0, 1, b.START)}${deget(-106, 12)}${sageata(-10)}${la(110, 4, 1, b.MOTOR, 'balon-sare')}`,
   'motor-pedala': `${la(-120, 0, 1, b.PEDALA)}${deget(-112, 6)}${sageata(-24)}${la(100, 0, 1, b.TURATIE)}`,
