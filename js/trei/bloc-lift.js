@@ -132,7 +132,7 @@ export function vecinii(A) {
   facut.recuzita.visible = false;
   const etaje = amesteca(TINTE), usi = TINTE.map((n) => banc(A).loc(1.3, 1.4, 0.1, 2.55, nivel(n) + 0.68, 2.34, { fel: n }));
   const vecini = VECINI.map((haine, i) => {
-    const o = vino(scena, ursul(haine), 4.6 + i * 1.6, 0.02, 3.2, i, 0.72), n = etaje[i];
+    const o = vino(scena, ursul({ ...haine, mic: true }), 4.6 + i * 1.6, 0.02, 3.2, i, 0.72), n = etaje[i];
     o.casca.visible = false;
     return { o, n, semn: nr.pune(n, () => o.getWorldPosition(new T.Vector3()).add(o.parent === F.cabina ? V(-1, 0.5, 0.9) : V(0, 1.3, 0.55)), { marime: 0.8 }) };
   });
