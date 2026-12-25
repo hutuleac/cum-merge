@@ -124,14 +124,14 @@ export const furtun = (de, la) => teava([[de.x, de.y, de.z], [de.x + (la.x - de.
 // ---- terenul ----
 const zar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export const intins = (l, a, m, x, y, z) => { const o = corp(new T.PlaneGeometry(l, a), m, [x, y, z], [-Math.PI / 2, 0, 0]); o.castShadow = false; return o; };
-// Rama: iarbă cu un gol dreptunghiular, umplut de groapă. `liber(z)`: false unde nu au voie pietre, ca pe o stradă.
+// Rama: iarbă cu un gol dreptunghiular, umplut de groapă. `liber(z, x)`: false unde nu au voie pietre, ca pe o stradă.
 export function teren(liber = () => true) {
   const { l, a } = GROAPA, D = 240, r = zar(31), m = S.teren;
   const sol = [intins(D, (D - a) / 2, m, 0, 0, -(D + a) / 4), intins(D, (D - a) / 2, m, 0, 0, (D + a) / 4), intins((D - l) / 2, a, m, -(D + l) / 4, 0, 0), intins((D - l) / 2, a, m, (D + l) / 4, 0, 0)];
   const gard = sir(23, (i) => [cutie(0.12, 1.3, 0.12, F.alb, [-27 + i * 2.5, 0.65, -14]), i < 22 && [0.5, 1].map((y) => cutie(2.5, 0.16, 0.05, F.alb, [-25.75 + i * 2.5, y, -14]))]).flat(3).filter(Boolean);
   const copaci = sir(17, (i) => pom(-34 + i * 4.3 + r() * 2, -18 - r() * 6, 5 + r() * 3.4, i % 2 ? S.frunze : S.frunze2, r)).flat(2);
   const dealuri = [[-70, -105, 62, 13], [5, -120, 75, 17], [82, -108, 58, 12]].map(([x, z, R, h], i) => { const o = corp(new T.SphereGeometry(1, 36, 14, 0, 2 * Math.PI, 0, Math.PI / 2), i === 1 ? S.deal : S.deal2, [x, -1, z]); o.scale.set(R, h, R * 0.55); o.castShadow = false; return o; });
-  const pietre = sir(26, () => { const u = r() * 6.28, d = 6.4 + r() * 5, e = 0.08 + r() * 0.16, o = corp(new T.IcosahedronGeometry(1, 0), r() < 0.5 ? S.piatra : S.piatra2, [d * 1.25 * Math.cos(u), e * 0.3, d * Math.sin(u)], [r() * 3, r() * 3, 0]); o.scale.set(e * 1.3, e * 0.8, e); return o; }).filter((o) => liber(o.position.z));
+  const pietre = sir(26, () => { const u = r() * 6.28, d = 6.4 + r() * 5, e = 0.08 + r() * 0.16, o = corp(new T.IcosahedronGeometry(1, 0), r() < 0.5 ? S.piatra : S.piatra2, [d * 1.25 * Math.cos(u), e * 0.3, d * Math.sin(u)], [r() * 3, r() * 3, 0]); o.scale.set(e * 1.3, e * 0.8, e); return o; }).filter((o) => liber(o.position.z, o.position.x));
   return topeste(grup(sol, gard, copaci, dealuri, pietre));
 }
 // Ce rămâne pe lângă un șantier: nisip cu lopată, conuri, scânduri, saci. Stă în afara locului unde vin piesele.
@@ -148,7 +148,7 @@ export function recuzita() {
 export function smocuri(cate = 260, liber = () => true) {
   const g = T.mergeGeometries(sir(7, (i) => { const u = i * 0.9, q = new T.CylinderGeometry(0, 0.035, 0.42 + (i % 3) * 0.12, 3, 2).translate(0, 0.22, 0), p = q.attributes.position; for (let k = 0; k < p.count; k++) p.setX(k, p.getX(k) + p.getY(k) ** 2 * 0.7); q.translate(0.04, 0, 0); q.rotateY(u); return q; }));
   const o = new T.InstancedMesh(g, S.tufa, cate), r = zar(17), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
-  for (let i = 0; i < cate; i++) { const u = r() * 6.28, d = 1.06 + r() ** 1.6 * 1.1, k = 0.6 + r() * 0.8; q.setFromEuler(e.set(0, r() * 6, 0)); o.setMatrixAt(i, m.compose(v.set(13.2 * d * Math.sign(Math.cos(u)) * Math.abs(Math.cos(u)) ** 0.6, 0, 10.2 * d * Math.sign(Math.sin(u)) * Math.abs(Math.sin(u)) ** 0.6), q, liber(v.z) ? s.set(k, k, k) : s.set(0, 0, 0))); o.setColorAt(i, c.setHSL(0.26 + r() * 0.05, 0.5, 0.45 + r() * 0.3)); }
+  for (let i = 0; i < cate; i++) { const u = r() * 6.28, d = 1.06 + r() ** 1.6 * 1.1, k = 0.6 + r() * 0.8; q.setFromEuler(e.set(0, r() * 6, 0)); o.setMatrixAt(i, m.compose(v.set(13.2 * d * Math.sign(Math.cos(u)) * Math.abs(Math.cos(u)) ** 0.6, 0, 10.2 * d * Math.sign(Math.sin(u)) * Math.abs(Math.sin(u)) ** 0.6), q, liber(v.z, v.x) ? s.set(k, k, k) : s.set(0, 0, 0))); o.setColorAt(i, c.setHSL(0.26 + r() * 0.05, 0.5, 0.45 + r() * 0.3)); }
   o.receiveShadow = true;
   o.frustumCulled = false;
   return o;

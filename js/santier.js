@@ -1,5 +1,5 @@
 // Șantierul casei, fără DOM: măsuri în metri, groapa, brațul excavatorului, rândurile de cărămidă.
-export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }, { id: 'acoperisul' }, { id: 'ferestrele' }, { id: 'apa' }, { id: 'curentul' }, { id: 'haina' }, { id: 'mutarea' }];
+export const ETAPE = [{ id: 'groapa' }, { id: 'fundatia' }, { id: 'placa' }, { id: 'zidurile' }, { id: 'stalpii' }, { id: 'etajul' }, { id: 'acoperisul' }, { id: 'ferestrele' }, { id: 'apa' }, { id: 'curentul' }, { id: 'haina' }, { id: 'mutarea' }, { id: 'panourile' }, { id: 'consumul' }, { id: 'butoiul' }, { id: 'caldura' }, { id: 'plantele' }, { id: 'gardul' }, { id: 'masina' }, { id: 'ziua' }];
 
 // Casa, măsurată pe din afară. Podeaua e la `podea`; colțurile rămân goale, pentru stâlpii de beton de mai târziu.
 export const CASA = { l: 7.1, a: 5.1, zid: 0.3, podea: 0.28 };
