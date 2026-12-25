@@ -44,10 +44,10 @@ const EXCAVATOR = `<g transform="translate(-150 0)">
 
 // Încărcătura stă pe o platformă de la s (spate) la f (față).
 function marfa(v, s, f) {
-  const l = f - s, m = (s + f) / 2;
+  const l = f - s, m = (s + f) / 2, creasta = l < 240 ? 66 : 110;
   switch (v.marfa) {
     case 'cutie': return `${dr(s, -84, l, 168, 10, '', '#f7fafa')}<path class="coaste" d="${repeta(5, (i) => `M${s + ((i + 1) * l) / 6} -84V84`)}"/>`;
-    case 'nisip': return `${dr(s, -84, l, 168, 12, '', '#1f5f96')}<path fill="#e9c46a" d="M${s + 18} 0 Q${s + 14} -66 ${m - 60} -64 Q${m} -74 ${m + 70} -62 Q${f - 14} -60 ${f - 18} 0 Q${f - 16} 62 ${m + 50} 64 Q${m - 20} 72 ${m - 80} 62 Q${s + 16} 64 ${s + 18} 0Z"/><path fill="#f4d98f" d="M${m - 110} -4 Q${m} -52 ${m + 110} -4 Q${m} 26 ${m - 110} -4Z"/>`;
+    case 'nisip': return `${dr(s, -84, l, 168, 12, '', '#1f5f96')}<path fill="#e9c46a" d="M${s + 18} 0C${s + 16} -52 ${s + 60} -66 ${m} -69S${f - 16} -56 ${f - 18} 0S${f - 60} 67 ${m} 68S${s + 20} 54 ${s + 18} 0Z"/><path fill="#f4d98f" d="M${m - creasta} -4 Q${m} -52 ${m + creasta} -4 Q${m} 26 ${m - creasta} -4Z"/>`;
     case 'busteni': return `${dr(s, -84, l, 168, 10, '', '#4b585e')}${repeta(4, (i) => `${dr(s + 16 + (i % 2) * 14, -78 + i * 40, l - 46, 36, 18, '', i % 2 ? '#a06a3c' : '#8a5630')}<circle cx="${s + 34 + (i % 2) * 14}" cy="${-60 + i * 40}" r="12" fill="#e6bf8c"/>`)}`;
     case 'malaxor': return `${dr(s, -60, l, 120, 10, '', '#4b585e')}<path d="M${s + 26} -36 Q${m - 60} -88 ${m + 40} -84 Q${f - 10} -80 ${f - 12} 0 Q${f - 10} 80 ${m + 40} 84 Q${m - 60} 88 ${s + 26} 36Z" fill="#e9edef"/>
       <path d="M${m - 90} -74 L${m - 30} 82 H${m + 14} L${m - 46} -83Z M${m + 50} -84 L${m + 110} 72 L${m + 136} 50 L${m + 92} -82Z" fill="#ef7d22"/>${dr(s - 6, -24, 44, 48, 10, '', '#7b8a90')}`;
@@ -61,16 +61,19 @@ function marfa(v, s, f) {
   }
 }
 
+// Remorca, cu oiștea spre camion: de la d (față) spre spate.
+function remorcaSus(v, d) {
+  const r = d - v.lung;
+  return `<path class="sasiu" d="M${d - 10} -30 L${d + 80} -7 V7 L${d - 10} 30Z"/>
+    ${dr(r, -84, v.lung, 168, 8, 'punte')}<path class="scanduri" d="M${r + 8} -42H${d - 8}M${r + 8} 0H${d - 8}M${r + 8} 42H${d - 8}"/>
+    ${dr(r, -72, 9, 28, 4, 'stop')}${dr(r, 44, 9, 28, 4, 'stop')}${marfa(v, r, d)}`;
+}
+
 function caroserie(v) {
   const f = v.lung / 2, s = -f;
   if (v.id === 'masina') return caroserieMasina;
-  if (v.remorca) {
-    const d = -20, r = d - v.remorca.lung; // remorca, de la r (spate) la d (față)
-    return `<path class="sasiu" d="M${d - 10} -30 L${d + 80} -7 V7 L${d - 10} 30Z"/>
-      ${dr(r, -84, v.remorca.lung, 168, 8, 'punte')}<path class="scanduri" d="M${r + 8} -42H${d - 8}M${r + 8} 0H${d - 8}M${r + 8} 42H${d - 8}"/>
-      ${dr(r, -72, 9, 28, 4, 'stop')}${dr(r, 44, 9, 28, 4, 'stop')}${marfa(v.remorca, r, d)}
-      <g transform="translate(${v.camion.x} 0)">${caroserie(v.camion)}</g>`;
-  }
+  // Întâi coada: oiștea fiecărei remorci intră sub ce e în fața ei.
+  if (v.remorca || v.remorci) return `${v.remorci ? [...v.remorci].reverse().map((r) => remorcaSus(r, r.x)).join('') : remorcaSus(v.remorca, -20)}<g transform="translate(${v.camion.x} 0)">${caroserie(v.camion)}</g>`;
   if (v.id.startsWith('autobuz')) {
     return `${dr(f - 30, -98, 14, 18, 5, 'oglinda')}${dr(f - 30, 80, 14, 18, 5, 'oglinda')}${dr(s, -84, v.lung, 168, 26, '', v.culoare ?? '#23a094')}
       ${dr(s + 26, -62, v.lung - 90, 124, 18, 'lumina')}<path class="parbriz" d="M${f - 46} -68 Q${f - 10} -64 ${f - 12} 0 Q${f - 10} 64 ${f - 46} 68 Q${f - 34} 0 ${f - 46} -68Z"/>
@@ -85,7 +88,14 @@ function caroserie(v) {
     ${dr(s, -72, 9, 28, 4, 'stop')}${dr(s, 44, 9, 28, 4, 'stop')}${marfa(v, s, f - 180)}`;
 }
 
-const gol = (y) => `<rect class="gol" x="-46" y="${y - 23}" width="92" height="46" rx="12"/>`;
+// O roată pusă; cea din față virează.
+export const roataPusa = (l) => `<g transform="translate(${l.x} ${l.y})"><g class="${l.vireaza ? 'vireaza' : ''}">${roataSus()}</g></g>`;
+// Vehiculul cu roțile acestea deja puse și cu `locuri` goale.
+export const cuRoti = (v, roti, locuri = []) => desenVehicul(v, locuri).replace('<g class="roti">', `<g class="roti">${roti.map(roataPusa).join('')}`);
+// O singură bucată, cu osiile și roțile ei; botul în x = 0.
+export const remorcaCuRoti = (v) => `<g>${v.osii.map((o) => dr(o - v.lung / 2 - 7, -100, 14, 200, 6, 'osie')).join('')}</g><g class="roti">${v.osii.flatMap((o) => [105, -105].map((y) => roataPusa({ x: o - v.lung / 2, y }))).join('')}</g>${remorcaSus(v, 0)}`;
+
+export const gol = (y) => `<rect class="gol" x="-46" y="${y - 23}" width="92" height="46" rx="12"/>`;
 export const perecheSus = () => `<g transform="translate(0 -25)">${roataSus()}</g><g transform="translate(0 25)">${roataSus()}</g>`;
 
 export function desenVehicul(v, locuri) {

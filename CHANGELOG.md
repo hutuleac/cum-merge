@@ -4,6 +4,14 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Câte roți?, Câte rămân?, Remorca, Roți duble: câte opt runde noi (9–16)
+- Câte roți?: umpli singur căruciorul cu exact câte roți trebuie, găsești vehiculul după cifră, alegi două lăzi care ajung împreună, socotești roțile a două vehicule deodată
+- Câte rămân?: două rânduri de roți stricate, scoți și apoi pui, câte lipsesc sub prelată, câte roți avea la început
+- Remorca: două remorci deodată, remorca potrivită pentru un total, două trenuri comparate roată cu roată, remorca lipsă din tren
+- Roți duble: perechi din roți libere, numărat din doi în doi până la 16, câte osii sunt duble, 12 roți împărțite egal la două și la trei camioane
+- La rejucare vin alte vehicule sau alte numere
+- Grămada de nisip din camioane e rotunjită, fără colțuri
+
 ### Ce s-a stricat?: opt runde noi (9–16)
 - Patru defecte noi, fiecare cu reparația lui: ștergătorul când plouă, uleiul care curge, cureaua care scârțâie, toba care zdrăngăne și fumegă
 - Se vede doar semnul, iar copilul caută locul cu lupa trasă peste mașină. Ce e bun primește o bifă

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VEHICULE, RUNDE_CATE, REMORCI, DUBLE, RIDICABILE, locuri, puse, deCompletat, total, celMaiAproape, virare } from '../js/vehicule.js';
+import { VEHICULE, RUNDE_CATE, REMORCI, DUBLE, RIDICABILE, locuri, puse, deCompletat, total, celMaiAproape, virare, CATE_GRELE, SCADERI_GRELE, SINGURE, perechea, rezultatul, subPrelata } from '../js/vehicule.js';
+import { variante } from '../js/logica.js';
 
 const dupa = Object.fromEntries(VEHICULE.map((v) => [v.id, v]));
 
@@ -88,4 +89,73 @@ test('la viraj, fiecare roată se întoarce cât îi trebuie, în jurul aceluia�
   aprox(virare({ x: 0, y: 100 }, c), 0);      // osia din spate rămâne dreaptă
   assert.ok(virare({ x: 300, y: 100 }, c) > virare({ x: 300, y: -100 }, c)); // roata dinăuntru mai mult
   assert.ok(virare({ x: 165, y: 0 }, c) < virare({ x: 300, y: 0 }, c));      // a doua osie mai puțin
+});
+
+// ---- „Câte roți?”, rundele 9–16 ----
+const nrRoti = (v) => locuri(v).length;
+const grele = (fel) => CATE_GRELE.filter((r) => r.fel === fel);
+
+test('câte roți, 9–16: opt runde, câte două de fel, cu mai multe întrebări în fiecare', () => {
+  assert.deepEqual(CATE_GRELE.map((r) => r.fel), ['ia', 'ia', 'cine', 'cine', 'doua', 'doua', 'amandoua', 'amandoua']);
+  for (const r of CATE_GRELE) assert.ok(r.variante.length >= 3, r.fel);
+  for (const [n, lista] of Object.entries(SINGURE)) for (const v of lista) assert.ok(nrRoti(v) === +n && v.osii.some((o) => o.vireaza), v.id);
+});
+
+test('iei exact atâtea roți câte locuri are vehiculul: 6, apoi 8', () => {
+  assert.deepEqual(grele('ia').map((r) => [...new Set(r.variante.map((c) => nrRoti(c.v)))]), [[6], [8]]);
+});
+
+test('cifra dată: trei vehicule, exact unul are atâtea roți, iar fiecare cifră vine la rând', () => {
+  for (const [r, cifre] of grele('cine').map((r, i) => [r, [[4, 6, 8], [8, 10, 12]][i]])) {
+    for (const c of r.variante) assert.ok(c.vehicule.length === 3 && c.vehicule.filter((v) => nrRoti(v) === c.n).length === 1);
+    assert.deepEqual([...new Set(r.variante.map((c) => c.n))], cifre);
+  }
+});
+
+test('două lăzi: niciuna nu ajunge singură și o singură pereche e bună', () => {
+  assert.deepEqual(perechea([2, 3, 4], 6), [[0, 2]]);
+  assert.deepEqual(perechea([3, 3, 5], 6), [[0, 1]]);
+  assert.deepEqual(perechea([1, 2, 3], 6), []);
+  // Pentru 6: 1+5 sau 2+4, cu a treia din celelalte trei cifre, care nu face altă pereche: 1,5 + 2|3|4 și 2,4 + 1|3|5.
+  assert.deepEqual([...new Set(grele('doua')[0].variante.map((c) => c.lazi.join('')))].sort(), ['124', '125', '135', '145', '234', '245']);
+  grele('doua').forEach((r, i) => {
+    assert.equal(r.n, [6, 8][i]);
+    for (const c of r.variante) assert.ok(c.lazi.length === 3 && c.lazi.every((l) => l < r.n) && perechea(c.lazi, r.n).length === 1 && nrRoti(c.v) === r.n);
+  });
+});
+
+test('două vehicule deodată: 4 + 6, apoi 6 + 6, mereu diferite; încap pe rândul lor', () => {
+  assert.deepEqual(grele('amandoua').map((r) => [...new Set(r.variante.map((c) => c.vehicule.map(nrRoti).join('+')))]), [['4+6'], ['6+6']]);
+  assert.deepEqual(grele('amandoua').map((r) => r.n), [10, 12]);
+  for (const r of grele('amandoua')) for (const c of r.variante) assert.notEqual(c.vehicule[0], c.vehicule[1]);
+});
+
+// ---- „Câte rămân?”, rundele 9–16 ----
+test('scăderile grele: socotelile din plan sunt primele, iar răspunsul e altul la rejucare', () => {
+  assert.deepEqual(SCADERI_GRELE.map((r) => r.variante.map((c) => rezultatul(r.fel, c))), [[5, 6, 4], [5, 6, 7], [5, 4, 3], [7, 6, 5], [3, 2, 4], [4, 3, 5], [6, 4, 8], [8, 10, 6]]);
+  for (const r of SCADERI_GRELE) for (const c of r.variante) {
+    assert.ok(c.vehicule.length >= 2);
+    for (const v of c.vehicule) assert.equal(nrRoti(v), c.din, v.id);
+    assert.ok(c.scoate + (c.apoi ?? 0) <= 5 && (c.pune ?? 0) < c.scoate);
+  }
+});
+
+test('orice întrebare cu cifre are trei variante diferite, dintre care una bună', () => {
+  const raspunsuri = [...SCADERI_GRELE.flatMap((r) => r.variante.map((c) => [rezultatul(r.fel, c), 1])), [10, 4], [12, 4]];
+  for (const [n, min] of raspunsuri) for (const s of [0, 0.35, 0.7, 0.999]) {
+    const o = variante(n, () => s, min, Math.max(6, n + 2));
+    assert.ok(new Set(o).size === 3 && o.filter((x) => x === n).length === 1 && Math.min(...o) >= 1, `${n}: ${o}`);
+  }
+});
+
+test('prelata ascunde exact locurile goale; pe celelalte nici nu le atinge, și nici cifra din mijloc', () => {
+  for (const r of SCADERI_GRELE.filter((q) => q.fel === 'ascuns')) for (const c of r.variante) for (const v of c.vehicule) {
+    const p = subPrelata(v, c.scoate), marginea = (y) => p.sus + (p.jos - p.sus) * Math.min(1, Math.max(0, (y + 70) / 140)); // dreaptă în dreptul roților, oblică între ele
+    assert.equal(p.locuri.length, c.scoate, v.id);
+    for (const l of locuri(v)) {
+      const ascuns = p.locuri.some((q) => q.x === l.x && q.y === l.y);
+      for (const y of [l.y - 23, l.y + 23]) assert.ok(ascuns ? l.x + 46 < marginea(y) : l.x - 46 > marginea(y), `${v.id} ${c.scoate} ${l.x},${l.y}`);
+    }
+    for (const y of [-50, 0, 50]) assert.ok(marginea(y) < -Math.sqrt(2500 - y * y), `${v.id} ${c.scoate}: cifra`);
+  }
 });

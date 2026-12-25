@@ -28,11 +28,52 @@ export const RUNDE_CATE = [
 ].map(dupaId);
 
 // „Câte rămân?”: din câte roți, câte se scot, replica cu socoteala. `invers`: se vede restul și afli câte am scos.
-const scadere = (din, scoate, fac, invers = false) => ({ din, scoate, fac, invers, vehicule: RUNDE_CATE.flat().filter((v, i, l) => v.osii.length * 2 === din && l.indexOf(v) === i) });
+const cuRoti = (n) => RUNDE_CATE.flat().filter((v, i, l) => v.osii.length * 2 === n && l.indexOf(v) === i);
+const scadere = (din, scoate, fac, invers = false) => ({ din, scoate, fac, invers, vehicule: cuRoti(din) });
 export const SCADERI = [
   scadere(4, 1, 'ridica-fara-4'), scadere(4, 2, 'ridica-minus-4'), scadere(6, 1, 'ridica-fara-6'), scadere(6, 2, 'ridica-minus-6'),
   scadere(6, 4, 'scade-6-4'), scadere(8, 2, 'scade-8-2'), scadere(8, 4, 'scade-8-4'), scadere(6, 2, 'ridica-minus-6', true),
 ];
+
+// „Câte roți?”, rundele 9–16: fiecare are lista tuturor întrebărilor posibile, iar la rejucare vine alta (`altul`).
+// Vehiculele care pleacă singure (fără cap tractor), după numărul de roți; unele sunt aceleași camioane, cu altă marfă.
+const camion = (id, culoare, marfa) => ({ ...dupaId([id])[0], id: `${id}-${marfa}`, culoare, marfa });
+export const SINGURE = {
+  4: dupaId(['masina', 'camion-1-1', 'autobuz']),
+  6: [...dupaId(['camion-1-2', 'autobuz-3']), camion('camion-1-2', '#e2402f', 'tevi')],
+  8: dupaId(['camion-1-3', 'camion-2-2']),
+  10: [...dupaId(['camion-2-3']), camion('camion-2-3', '#2f9e58', 'nisip')],
+  12: [...dupaId(['camion-2-4']), camion('camion-2-4', '#2f7fc1', 'tevi')],
+};
+// Trei lăzi, fiecare prea mică singură, din care exact două fac împreună n.
+export const perechea = (lazi, n) => [[0, 1], [0, 2], [1, 2]].filter(([i, j]) => lazi[i] + lazi[j] === n);
+function lazile(n) {
+  const toate = [];
+  for (let a = 1; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) if (perechea([a, b, c], n).length === 1) toate.push([a, b, c]);
+  return toate;
+}
+const iei = (n) => ({ fel: 'ia', n, variante: cuRoti(n).map((v) => ({ v })) });
+const cine = (...din) => ({ fel: 'cine', variante: din.flatMap((n) => SINGURE[din[0]].flatMap((a) => SINGURE[din[1]].flatMap((b) => SINGURE[din[2]].map((c) => ({ n, vehicule: [a, b, c] }))))) });
+const doua = (n) => ({ fel: 'doua', n, variante: lazile(n).flatMap((lazi) => cuRoti(n).map((v) => ({ v, lazi }))) });
+const amandoua = (a, b) => ({ fel: 'amandoua', n: a + b, variante: SINGURE[a].flatMap((v) => SINGURE[b].filter((w) => w !== v).map((w) => ({ vehicule: [v, w] }))) });
+export const CATE_GRELE = [iei(6), iei(8), cine(4, 6, 8), cine(8, 10, 12), doua(6), doua(8), amandoua(4, 6), amandoua(6, 6)];
+
+// „Câte rămân?”, rundele 9–16. `apoi`: al doilea rând de roți stricate; `pune`: câte pui la loc înainte de întrebare;
+// `ascuns`: locurile goale rămân sub prelată; `inceput`: roțile scoase stau pe jos și afli câte erau la început.
+const grea = (fel, lista) => ({ fel, variante: lista.map(([din, scoate, alta = 0]) => ({ din, scoate, [fel === 'pune' ? 'pune' : 'apoi']: alta, vehicule: cuRoti(din) })) });
+export const SCADERI_GRELE = [
+  grea('apoi', [[8, 2, 1], [8, 1, 1], [8, 2, 2]]), grea('apoi', [[10, 3, 2], [10, 2, 2], [10, 2, 1]]),
+  grea('pune', [[6, 3, 2], [6, 3, 1], [6, 4, 1]]), grea('pune', [[8, 4, 3], [8, 4, 2], [8, 5, 2]]),
+  grea('ascuns', [[8, 3], [8, 2], [8, 4]]), grea('ascuns', [[10, 4], [10, 3], [10, 5]]),
+  grea('inceput', [[6, 2], [4, 1], [8, 2]]), grea('inceput', [[8, 3], [10, 3], [6, 3]]),
+];
+export const rezultatul = (fel, { din, scoate, apoi = 0, pune = 0 }) => ({ ascuns: scoate, inceput: din }[fel] ?? din - scoate - apoi + pune);
+// Sub prelata trasă peste spate: k locuri, cu unul mai mult jos decât sus când k e fără soț. Marginea ei trece printre osii și e oblică doar la mijloc.
+export function subPrelata(v, k) {
+  const x = v.osii.map((o) => o.x).sort((a, b) => a - b), jos = Math.ceil(k / 2), sus = k - jos;
+  const marginea = (i) => (i ? x[i - 1] + 64 : x[0] - 80);
+  return { locuri: locuri(v).filter((l) => x.indexOf(l.x) < (l.parte ? sus : jos)), sus: marginea(sus), jos: marginea(jos) };
+}
 
 // parte 0 = spre copil (jos), 1 = cealaltă. De la stânga la dreapta.
 export function locuri(v) {
@@ -45,7 +86,7 @@ export function locuri(v) {
 export const virare = (loc, c) => (Math.atan((loc.x - c.x) / (c.r - loc.y)) * 180) / Math.PI;
 // Osia în dreptul căreia se întoarce vehiculul: mijlocul celor fixe; la un camion cu remorcă, doar ale camionului.
 export function osiaFixa(v) {
-  const x = v.osii.filter((o) => !o.vireaza && (!v.remorca || o.gata)).map((o) => o.x);
+  const x = v.osii.filter((o) => !o.vireaza && (!(v.remorca ?? v.remorci) || o.gata)).map((o) => o.x);
   return x.reduce((a, b) => a + b, 0) / x.length;
 }
 
