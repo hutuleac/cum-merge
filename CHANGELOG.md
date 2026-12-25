@@ -4,6 +4,14 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Construim un bloc: șase runde noi (15–20)
+- Vine un nor: bateria strânge mai puțin, iar seara aprinzi lumina doar unde e cineva acasă
+- Liftul are deja pe cineva în el: îl iei în drum pe cel care merge în aceeași parte
+- Pian, dulap, fotoliu, cutii: ce încape într-un drum, cu greutatea în buline
+- Parcul: nisipul la umbră, leagănul cu loc în jur, gardul spre stradă și aleea trasă cu degetul
+- Pană de curent: ce pornește întâi din baterie
+- O zi întreagă în bloc, alta la fiecare rejucare
+
 ### Desfă motorul: garajul
 - Întâi alegi mașina, apoi joci la rând toate rundele ei: 15 la cele pe benzină, 16 la cea electrică
 - Fiecare mașină are inelul ei, care se umple, iar la sfârșit primește o bifă; steaua vine după toate trei

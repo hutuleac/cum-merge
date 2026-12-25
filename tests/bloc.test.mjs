@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOC, ETAJE, LIFT, PLACA, STALPI, PASI_ETAJ, TRONSOANE, GREUTATI, TINTE, CONTRA, GOLURI, LUNGIMI, MODELE, contraLa, pornire, nivel, inPut, urmareEtaj, ajunge, aplecare, SCARA, TREAPTA, LIPSA, SOARE, INTORS, JOACA, RANDURI, CHEMARI, butoane, curent, vedeSoarele, spre, banda, mersPeScara, placaCuGol } from '../js/bloc.js';
+import { BLOC, ETAJE, LIFT, PLACA, STALPI, PASI_ETAJ, TRONSOANE, GREUTATI, TINTE, CONTRA, GOLURI, LUNGIMI, MODELE, contraLa, pornire, nivel, inPut, urmareEtaj, ajunge, aplecare, SCARA, TREAPTA, LIPSA, SOARE, INTORS, JOACA, RANDURI, CHEMARI, butoane, curent, vedeSoarele, spre, banda, mersPeScara, placaCuGol, PERECHI, NORI, CHEAMA, INCAPE, GREU, MUTARI, COPACI, COROANA, UMBRA, PANA, ZILE, urmareLumina, peDrum, greutatea, pasLift, umbraLa, eUmbra } from '../js/bloc.js';
 
 test('placa lasă liber puțul liftului și acoperă tot restul', () => {
   const inPlaca = (x, z) => PLACA.some(([a, b, l, w]) => Math.abs(x - a) < l / 2 && Math.abs(z - b) < w / 2);
@@ -100,4 +100,59 @@ test('locatarii: fiecare urcă de unde a ajuns, iar butoanele au etajul bun, nu 
   }
   // Răspunsul nu stă mereu pe același buton.
   assert.ok(new Set([0, 0.4, 0.9].map((z) => butoane({ de: 0, la: 3 }, () => z).indexOf(3))).size > 1);
+});
+
+test('norii: ziua strânge două celule, exact cât le trebuie celor de acasă', () => {
+  assert.deepEqual(PERECHI.flat(), Array.from({ length: ETAJE + 1 }, (_, i) => i));
+  for (const { ore, nor, acasa } of NORI) { assert.ok(nor >= 0 && nor < ore.length); assert.equal(ore.length - 1, acasa.length); assert.ok(acasa.length < PERECHI.length); }
+  assert.equal(urmareLumina([0], [0, 2], 2), 'mai');
+  assert.equal(urmareLumina([0, 1], [0, 2], 2), 'gol');
+  assert.equal(urmareLumina([2, 0], [0, 2], 2), 'bun');
+});
+
+test('liftul: din cei doi care cheamă, exact unul e în drum', () => {
+  assert.ok(peDrum({ de: 0, la: 5 }, { n: 3, spre: 1 }));
+  assert.ok(!peDrum({ de: 0, la: 5 }, { n: 3, spre: -1 })); // vrea în jos
+  assert.ok(!peDrum({ de: 2, la: 5 }, { n: 1, spre: 1 })); // a rămas în urmă
+  for (const c of [...CHEAMA.flat(), ...ZILE.map((z) => z.lift)]) {
+    assert.equal(c.cheama.filter((x) => peDrum(c, x)).length, 1);
+    assert.ok(Math.abs(c.cheama[0].n - c.cheama[1].n) >= 2); // două etaje între ele, ca degetul să le nimerească
+    assert.ok(c.cheama.every((x) => x.n > 0 && x.n < ETAJE));
+  }
+  // Cel bun nu e mereu mai sus.
+  for (const t of CHEAMA) assert.equal(new Set(t.map((c) => c.cheama.findIndex((x) => peDrum(c, x)))).size, 2);
+});
+
+test('mutarea: tot ce e de dus cere exact două drumuri pline, iar „?” ajunge la capăt de oriunde', () => {
+  for (const m of MUTARI) {
+    assert.equal(greutatea(m), 2 * INCAPE);
+    assert.ok(m.every((f) => GREU[f] <= INCAPE));
+    // Din orice încărcătură de început, și din una prea grea.
+    for (let masca = 0; masca < 2 ** m.length; masca++) {
+      let inauntru = m.filter((_, i) => masca & (2 ** i)), afara = m.filter((_, i) => !(masca & (2 ** i))), pasi = 0;
+      while (inauntru.length + afara.length) {
+        assert.ok(++pasi < 40, m.join());
+        const { scoate, pune } = pasLift(inauntru, afara), muta = (din, f) => din.filter((_, i) => i !== din.indexOf(f));
+        if (scoate) { inauntru = muta(inauntru, scoate); afara = [...afara, scoate]; } else if (pune) { afara = muta(afara, pune); inauntru = [...inauntru, pune]; } else { assert.ok(inauntru.length && greutatea(inauntru) <= INCAPE); inauntru = []; }
+      }
+    }
+  }
+});
+
+test('umbra: cade în stânga și în spatele copacului, unde o trimite lumina', () => {
+  assert.ok(UMBRA.x < 0 && UMBRA.z < 0);
+  for (const c of COPACI) {
+    assert.ok(eUmbra(umbraLa(c, COROANA.h), [c]));
+    assert.ok(!eUmbra(c, [c])); // sub copac, la prânz trecut, e soare
+  }
+  assert.ok(!eUmbra(umbraLa(COPACI[1], COROANA.h), [COPACI[0]]));
+});
+
+test('pana de curent: doi așteaptă, iar podoaba nu', () => {
+  assert.equal(Object.values(PANA).filter((p) => p.asteapta).length, 2);
+  assert.equal(Object.keys(PANA).length, 3);
+});
+
+test('o zi în bloc: câte ore de soare, atâtea perechi de etaje de luminat', () => {
+  for (const { ore, acasa } of ZILE) { assert.equal(ore.length, acasa.length); assert.ok(ore.every((o) => SOARE.includes(o))); assert.notEqual(ore[0], ore[1]); }
 });

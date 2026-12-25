@@ -51,6 +51,42 @@ export function cifre(A) {
       gsap.from(o.el.firstElementChild, { scale: 0, svgOrigin: '0 0', duration: 0.4, ease: 'back.out(2)' });
       return { sterge() { o.el.remove(); lista.splice(lista.indexOf(o), 1); }, scrie(t) { o.el.querySelector('text').textContent = t; }, sare() { gsap.fromTo(o.el.firstElementChild, { scale: 1 }, { scale: 1.5, svgOrigin: '0 0', duration: 0.14, repeat: 1, yoyo: true }); } };
     },
+    sterge: () => strat.remove(),
     cadru() { for (const { el, unde } of lista) { const p = A.L.peEcran(typeof unde === 'function' ? unde() : unde); el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); } },
   };
+}
+// Un strat desenat peste scenă, sub mână: ce e în el poate urma un punct din lume.
+export function strat(A) {
+  A.svg.querySelector('#mana').insertAdjacentHTML('beforebegin', '<g pointer-events="none"></g>');
+  const el = A.svg.querySelector('#mana').previousElementSibling, lista = [];
+  return { el, lista, cadru() { for (const { el: e, unde } of lista) { const p = A.L.peEcran(unde()); e.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); } } };
+}
+// O etichetă rotundă cu un desen, în dreptul unui punct din lume.
+export function insigna(S1, desen, unde, k = 1) {
+  S1.el.insertAdjacentHTML('beforeend', `<g><g><circle r="${46 * k}" fill="#fff" stroke="#23404a" stroke-width="4"/><g transform="scale(${0.74 * k})">${desen}</g></g></g>`);
+  const el = S1.el.lastElementChild, o = { el, unde }, miez = el.firstElementChild;
+  S1.lista.push(o);
+  gsap.from(miez, { scale: 0, svgOrigin: '0 0', duration: 0.4, ease: 'back.out(1.8)' });
+  return {
+    el,
+    sare() { gsap.fromTo(miez, { scale: 1 }, { scale: 1.3, svgOrigin: '0 0', duration: 0.16, repeat: 3, yoyo: true }); },
+    clatina() { gsap.fromTo(miez, { x: -7 }, { x: 7, duration: 0.09, repeat: 7, yoyo: true, onComplete: () => gsap.set(miez, { x: 0 }) }); },
+    ascunde(da) { el.setAttribute('visibility', da ? 'hidden' : 'visible'); },
+    sterge() { gsap.killTweensOf(miez); el.remove(); S1.lista.splice(S1.lista.indexOf(o), 1); },
+  };
+}
+// Mai multe părți, una după alta, într-o singură rundă. Fiecare e o funcție care primește `gata` și întoarce ce răspunde la deget; cele terminate se mai desenează.
+export function insira(A, parti, laSfarsit) {
+  const facute = [];
+  let acum = null;
+  function urmatoarea() {
+    A.sta();
+    const f = parti[facute.length];
+    if (!f) { acum = null; laSfarsit(); return; }
+    acum = null;
+    facute.push(null);
+    acum = facute[facute.length - 1] = f(urmatoarea);
+  }
+  urmatoarea();
+  return { cadru: (s, t) => facute.forEach((p) => p?.cadru?.(s, t)), jos: (e) => acum?.jos(e), misca: (e) => acum?.misca(e), sus: (e) => acum?.sus(e), arata: () => acum?.arata(), pas: () => acum?.pas(), proba: () => ({ parte: facute.length, ...acum?.proba() }) };
 }

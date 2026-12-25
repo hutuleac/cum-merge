@@ -60,8 +60,6 @@ export function zidEtaj(n) {
   }));
   const g = topeste(grup([-1, 1].map((k) => rand(BLOC.a, (x, l, y, m) => cutie(0.14, h - 0.02, l, m, [k * (BLOC.l / 2 - 0.07), y, x]))), rand(BLOC.l - 0.28, (x, l, y, m) => cutie(l, h - 0.02, 0.14, m, [x, y, 0.07 - BLOC.a / 2]))));
   g.position.y = nivel(n);
-  if (n > 11) g.add(acoperisSolar());
-  if (n > 12) g.add(g.curte = curtea());
   return g;
 }
 export const palet = () => topeste(grup([-0.3, 0, 0.3].map((z) => cutie(1.3, 0.1, 0.12, S.scandura, [0, 0.05, z])), sir(3, (r) => sir(2, (i) => cutie(0.6, 0.23, 0.72, BCA[(i + r) % 2], [-0.31 + i * 0.62, 0.23 + r * 0.25, 0]))), [-1, 1].map((k) => cutie(0.04, 0.03, 0.78, S.negru, [k * 0.31, 0.87, 0]))));
@@ -165,7 +163,8 @@ export function blocPana(n) {
     g.add(...g.inauntru.slice(-2));
     g.inauntru.forEach((o) => { o.visible = false; });
   }
-  if (n > 11) g.add(acoperisSolar());
-  if (n > 12) g.add(g.curte = curtea());
+  if (n > 11) g.add(g.solar = acoperisSolar());
+  // Runda 18 pune la loc ce lipsește din parc; după ea, e gata.
+  if (n > 12) g.add(g.curte = curtea(n < 17 ? 'joaca' : n === 17 ? 'gol' : 'parc'));
   return g;
 }

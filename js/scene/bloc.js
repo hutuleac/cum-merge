@@ -11,7 +11,8 @@ export default scena3d({
     'bloc-teava', 'bloc-scurta', 'bloc-apa', 'bloc-lumina', 'bloc-lumini', 'bloc-fatada', 'bloc-altaculoare', 'bloc-frumos', 'bloc-vecin', 'bloc-nuacasa', 'bloc-acasa', 'bloc-mutat',
     'bloc-treapta', 'bloc-altatreapta', 'bloc-scara', 'bloc-altascara', 'bloc-balustrada', 'bloc-stramb', 'bloc-sus',
     'bloc-panou', 'bloc-soare', 'bloc-umbra', 'bloc-seara', 'bloc-joaca', 'bloc-picioare', 'bloc-pom', 'bloc-altpom', 'bloc-curte',
-    'bloc-etajul', 'bloc-altetajul', 'bloc-vizita', 'bloc-numara', 'bloc-prieteni'],
+    'bloc-etajul', 'bloc-altetajul', 'bloc-vizita', 'bloc-numara', 'bloc-prieteni',
+    'bloc-nor', 'bloc-acasa-lumina', 'bloc-gol', 'bloc-economie', 'bloc-pe-drum', 'bloc-alt-sens', 'bloc-dusi', 'bloc-incape', 'bloc-prea-greu', 'bloc-carat', 'bloc-nisip', 'bloc-frige', 'bloc-loc', 'bloc-loveste', 'bloc-gard', 'bloc-minge', 'bloc-alee', 'bloc-parc', 'bloc-pana', 'bloc-mai-intai', 'bloc-revenit', 'bloc-banca', 'bloc-zi'],
   incarca: () => import('../trei/bloc.js'),
   modele: () => import('../trei/santier.js').then((m) => m.incarcaUtilajele()),
 });
