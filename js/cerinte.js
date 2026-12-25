@@ -9,6 +9,7 @@ const FLACARA = '<path d="M-18 14Q-34 -12 -8 -24Q-10 -8 2 -14Q0 -36 14 -46Q36 -2
 import { convoiul } from './desen-convoi.js';
 import { autobuzMic, om, COVRIG, GHIOZDAN, geamAburit } from './desen-statie.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
+import { BAGAJE, BAGAJ_X, BAGAJ_Y, trambulinaMica } from './desen-rampa.js';
 import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
 // Bidonul albastru e de apă, cel roșu de benzină.
@@ -30,6 +31,9 @@ const numara = `${la(0, -16, 0.8, sasiu(NU, [true, true, false]))}${deget(53, 20
 const laRemorca = `${la(-150, 0, 0.9, roataSus(), 'balon-pleaca')}${sageata(-62)}${la(100, 0, 1, b.TIR)}`;
 const vrem = (n) => `${la(-142, 0, 0.8, b.TIR)}${la(-4, 0, 0.78, LADA, 'balon-pleaca')}${sageata(76)}${la(158, 0, 1, b.bulina(n))}`;
 const rampe = (culoare) => `${trei([26, 40, 54].map(b.pana), -176, 78, 0.95)}${sageata(66)}${la(158, 6, 1, b.garaj(culoare))}`;
+// Pârâul văzut din tăietură, cu săritura peste el.
+const PARAU_MIC = `<path fill="#b98d62" d="M-90 16H-40V48H40V16H90V54H-90Z"/><path fill="#3da5dc" d="M-40 24q10 -6 20 0t20 0t20 0t20 0V48H-40Z"/><path fill="none" stroke="#2f8f5b" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 14" d="M-62 4Q0 -84 58 0"/>`;
+const PARAU = la(142, 0, 0.85, PARAU_MIC);
 const defect = `${trei([POMPA, BEC, BIDON], -180, 76, 0.5)}${sageata(36)}${la(150, 24, 0.3, b.CU_ROTI)}${la(104, -12, 0.7, b.FUM)}`;
 const roataDintata = (final) => `${trei([12, 20, 30].map(b.dintata), -186, 66, 1)}${sageata(18)}${final}`;
 const masini = (lista, final = b.FINIS) => `${lista}${sageata(96)}${la(156, 0, 1, final)}`;
@@ -112,6 +116,13 @@ export const CERINTE = {
 
   'rampa-cere': rampe(), 'rampa-gheata': rampe('#9fd8f2'), 'rampa-nisip': rampe('#e3bd6a'),
   'rampa-drum': `${trei(['normal', 'gheata', 'nisip'].map(b.petic), -180, 82, 0.42)}${sageata(66)}${la(158, 6, 1, b.garaj())}`,
+  'rampa-amandoua': `${trei([[54, 'nisip'], [26, 'gheata'], [40, 'normal']].map(([h, d]) => `<g transform="translate(0 -14)">${b.pana(h)}</g><g transform="translate(0 32) scale(.44 .36)">${b.petic(d)}</g>`), -180, 82, 0.9)}${sageata(66)}${la(158, 6, 1, b.garaj())}`,
+  'rampa-ridica': `${la(-140, 0, 1.5, b.pana(40))}${b.susJos(-60, true)}${deget(-56, 0)}${sageata(30)}${la(120, 4, 1, b.FINIS)}`,
+  'rampa-incarca': `${la(-140, 30, 0.75, BAGAJE[0], 'balon-pleaca')}${sageata(-50)}${la(98, 26, 0.34, b.CU_ROTI)}`,
+  'rampa-plina': `${la(-130, 30, 0.34, `${b.CU_ROTI}${BAGAJE.map((d, i) => la(BAGAJ_X, BAGAJ_Y[i], 1, d)).join('')}`)}${sageata(8)}${[70, 130, 190].map((x) => `<path class="balon-gol" d="M${x - 22} 36V-6L${x} -26L${x + 22} -6V36Z"/>`).join('')}`,
+  'rampa-deal': `${trei([26, 40, 54].map(b.pana), -186, 74, 0.9)}${sageata(34)}<path fill="#8cc474" stroke="#23404a" stroke-width="4" stroke-linejoin="round" d="M66 44Q100 40 120 0T144 -40T168 0T222 44Z"/>`,
+  'rampa-sari': `${trei(['plata', 'buna', 'abrupta'].map((f) => trambulinaMica(f, 0.4)), -196, 66, 1, 28)}${sageata(34)}${PARAU}`,
+  'rampa-sari-steag': `${la(-160, 0, 1.4, b.pana(36))}${b.susJos(-84, true)}${la(20, 0, 0.8, PARAU_MIC)}${la(150, 0, 1, b.FINIS)}`,
 
   'defect-cere': defect, 'defect-inca': defect, 'defect-altceva': defect,
   'defect-umfla': `${la(-70, 0, 0.7, POMPA, 'balon-pleaca')}${sageata(10)}${la(100, 0, 0.75, desenRoata('rotunda'))}`,
