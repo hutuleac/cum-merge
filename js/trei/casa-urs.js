@@ -1,12 +1,14 @@
 // Ursul constructor: urcă scara, stă sub acoperiș, deschide ușa. Înalt de circa 1,3 m, cu fața spre +z.
-import { S, T, grup, bila, cilindru, cutie, topeste } from './santier.js';
+import { S, T, grup, bila as bilaFina, cilindru, cutie, topeste } from './santier.js';
+import { corp as piesa } from './unelte.js';
 import { detaliu } from './materiale.js';
 
 const M = (c, r = 0.9) => detaliu(new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 }), 'iarba', 1.6, 0.5);
 const blana = M('#8f5a30'), bot = M('#dcb384'), ochi = new T.MeshStandardMaterial({ color: '#17100d', roughness: 0.15 }), vesta = M('#ea6a1e'), dunga = M('#ffe45c', 0.4), ghete = M('#4c3526'), alb = M('#ffffff', 0.3), obraz = M('#c97a55');
 
-// `haine`: { blana, vesta }, culori pentru alt urs; fără ele, constructorul.
+// `haine`: { blana, vesta }, culori pentru alt urs; fără ele, constructorul. `mic: true` = văzut de departe, din bile mai simple: de trei ori mai puține triunghiuri.
 export function ursul(haine = {}) {
+  const bila = haine.mic ? (r, m, loc, k = [1, 1, 1]) => { const o = piesa(new T.SphereGeometry(r, 16, 11), m, loc); o.scale.set(...k); return o; } : bilaFina;
   const cap = topeste(grup(
     bila(0.29, blana, [0, 1.04, 0.02], [1.04, 0.96, 0.96]),
     [-1, 1].map((k) => [bila(0.1, blana, [k * 0.23, 1.24, -0.02], [1, 1, 0.6]), bila(0.06, bot, [k * 0.23, 1.24, 0.035], [1, 1, 0.4]), bila(0.036, ochi, [k * 0.11, 1.09, 0.272]), bila(0.011, alb, [k * 0.11 + 0.012, 1.105, 0.304]), bila(0.05, obraz, [k * 0.19, 1, 0.215], [1, 0.7, 0.4])]),
@@ -21,6 +23,8 @@ export function ursul(haine = {}) {
   const sus = grup(corp, cap, casca, ...brate), tot = grup(sus, ...picioare);
   const alte = new Map(Object.entries({ blana, vesta }).filter(([k]) => haine[k]).map(([k, m]) => { const o = m.clone(); o.color.set(haine[k]); return [m, o]; }));
   if (alte.size) tot.traverse((o) => { if (alte.has(o.material)) o.material = alte.get(o.material); });
+  // De departe, umbra o dau blana și vesta; ochii, botul și ghetele s-ar desena degeaba încă o dată.
+  if (haine.mic) tot.traverse((o) => { if (o.isMesh && ![blana, vesta, alte.get(blana), alte.get(vesta)].includes(o.material)) o.castShadow = false; });
   // Respiră, chiar și când stă.
   gsap.to(corp.scale, { x: 1.025, z: 1.04, duration: 1.3, repeat: -1, yoyo: true, ease: 'sine.inOut' });
   return Object.assign(tot, {

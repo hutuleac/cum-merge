@@ -289,6 +289,9 @@ export const CERINTE = {
   'bloc-lift': `${la(-20, 8, 0.72, bl.CABINA, 'balon-sare')}${b.susJos(70, true)}${deget(-20, 6)}`,
   'bloc-lumina': `${la(-90, 0, 1, bl.TABLOU)}${deget(-84, 14)}${sageata(10)}${la(120, 6, 0.8, BEC)}`,
   'bloc-fatada': bl.FATADA, 'bloc-altaculoare': bl.FATADA, 'bloc-vecin': bl.VECIN, 'bloc-nuacasa': bl.VECIN,
+  'bloc-treapta': bl.TREAPTA, 'bloc-altatreapta': bl.TREAPTA, 'bloc-scara': bl.INCOTRO, 'bloc-altascara': bl.INCOTRO, 'bloc-balustrada': bl.BALUSTRADA, 'bloc-stramb': bl.BALUSTRADA,
+  'bloc-panou': bl.URCA_PANOU, 'bloc-soare': bl.SPRE_SOARE, 'bloc-umbra': bl.SPRE_SOARE, 'bloc-joaca': bl.URME, 'bloc-picioare': bl.URME, 'bloc-pom': bl.RAND, 'bloc-altpom': bl.RAND,
+  'bloc-etajul': bl.LA_ETAJ, 'bloc-altetajul': bl.LA_ETAJ, 'bloc-vizita': bl.LA_ETAJ, 'bloc-numara': bl.LA_ETAJ,
   'bloc-creste': `${la(-120, 10, 0.8, bl.SCHELET, 'balon-pleaca')}${sageata(-52)}${la(70, 24, 0.62, `${la(0, 14, 1, bl.SCHELET)}${golul(0, -52, 100, 58)}`)}${b.susJos(160, true)}`,
 
   'drum-cere': drum('strada', GARAJ, CASA),

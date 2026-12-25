@@ -4,6 +4,12 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Construim un bloc: patru etape noi (11–14)
+- Scările: blocul se deschide, pui treptele și balustradele, iar ursul urcă până sus
+- Panourile solare, întoarse după soare; seara se aprind ferestrele
+- Locul de joacă, după numărul de picioare, și un rând de pomi de continuat
+- Locatarii, duși cu liftul la etajul din desen
+
 ### Curse: opt runde noi (9–16)
 - Noroiul, frâna pe zăpadă (alunecă mult mai departe), dealul cu remorci
 - Aceleași două mașini pe drum scurt și pe drum lung: nu câștigă aceeași
