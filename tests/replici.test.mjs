@@ -38,3 +38,14 @@ for (const joc of ['casa', 'bloc']) test(`etapele de la ${joc} rostesc exact rep
   const rostite = readdirSync(trei).filter((f) => f.startsWith(joc)).flatMap((f) => [...readFileSync(new URL(f, trei), 'utf8').matchAll(/'([a-z]+-[a-z-]+)'/g)].map(([, id]) => id)).filter((id) => id.startsWith(`${joc}-`));
   assert.deepEqual([...new Set(rostite)].sort(), [...declarate].sort());
 });
+
+test('un joc vorbește cu o singură voce, iar numerele vin în vocea lui', async () => {
+  const { BARBAT, fisier } = await import('../js/voci.js');
+  for (const s of [...scene, remorca, perechi]) for (const id of s.replici) {
+    if (id.startsWith('nr-')) continue;
+    assert.equal(BARBAT.includes(id.split('-')[0]), BARBAT.includes(s.id), `${id} în ${s.id}`);
+  }
+  assert.equal(fisier('nr-3', 'motor'), 'audio/nr-3-m.m4a');
+  assert.equal(fisier('nr-3', 'statia'), 'audio/nr-3.m4a');
+  assert.equal(fisier('motor-trage', 'motor'), 'audio/motor-trage.m4a');
+});

@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Vocea se întoarce, doar acasă
+- Două voci noi, mai naturale: una de bărbat la jocurile cu mașini, mecanică și bloc, una de femeie la celelalte și pe ecranul de acasă
+- Online, jocul rămâne fără voce
+
 ### Construim o casă: opt runde noi (13–20)
 - Panouri solare pe partea cu soare a acoperișului, ferite de umbra copacului
 - Seara, din baterie: trei lucruri mici merg deodată, dar cuptorul cere cât două

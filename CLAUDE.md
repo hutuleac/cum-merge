@@ -12,7 +12,7 @@ Orice schimbare pe care o vede sau o aude copilul primește un rând în `CHANGE
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
 - După orice fișier al jocului schimbat, adăugat sau șters: `node tools/offline.mjs`, apoi teste (altfel `sw.js` rămâne în urmă și testul pică)
-- **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi. Dacă vocea revine, e doar una generată, niciodată înregistrarea unei persoane.
+- **Vocea** se aude doar acasă (Mac, tabletă în Wi-Fi), pentru folosire personală; online nu există. Sunt două voci generate, după joc: `js/voci.js`. Doar voci generate, niciodată înregistrarea unei persoane. După o replică nouă sau schimbată în `audio/replici.json`: `~/Projects/Models-Local/voce/.venv/bin/python tools/voce.py` (reface doar ce s-a schimbat).
 - Joc pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
 - `?scena=<id>&runda=3` pornește direct o rundă (la `desfa` și `&masina=sport`, `berlina` sau `otel`); `?proba` arată butonul de pas › (pe localhost apar mereu)
 - Publicare: push pe `main`, fără să întrebi, după ce e verificat; apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
@@ -49,7 +49,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 - Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128; în bara joasă de la `drum` și `liber`, 158 × 112.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3, 5, 9 și 10, cu 4–6 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
-- Nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
+- Online nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
 - După 12 secunde arată mâna (atunci se repetă și cerința, ca desen, mai puțin la `drum` și `liber`); în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
 - Butonul „?” arată cerința desenată și mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Balonul cu cerința e mic și stă sus (`arataCerinta`). Vine singur doar în primele două runde în care apare cerința, o dată pe rundă (`cuDesene`, numărate în `progres`, șterse cu ↺); apoi doar de la indiciu, difuzor sau „?”.

@@ -46,12 +46,12 @@ După prima deschidere cu internet, jocul pornește și fără; o publicare nou�
 ```
 python3 -m http.server 8123   # apoi http://127.0.0.1:8123/
 node --test                   # teste
-python3 tools/voce.py         # vocea, oprită acum; doar pe Mac, cu vocea Ioana instalată
+~/Projects/Models-Local/voce/.venv/bin/python tools/voce.py   # vocile (Supertonic 3), generate local
 ```
 
 - `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `statia`, `convoi`, `forme`, `construiesc` sau `liber` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
-- Vocea e oprită (`PORNITA` în `js/voce.js`). Fișierele ei rămân locale până la clarificarea licenței. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
+- Vocea (două voci generate cu Supertonic 3, câte una pe joc, `js/voci.js`) se aude doar pe calculatorul de lucru și în rețeaua de acasă; fișierele ei nu sunt în repo. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 
 Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md), cu detaliile fiecărui joc în [.claude/rules](.claude/rules), iar istoricul schimbărilor în [CHANGELOG.md](CHANGELOG.md).
 
