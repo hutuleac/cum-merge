@@ -2,3 +2,4 @@ PLAN.md
 .DS_Store
 .playwright-mcp/
 audio/*.m4a
+audio/facute.json

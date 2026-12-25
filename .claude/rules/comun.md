@@ -17,6 +17,7 @@ paths:
 | `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
 | `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
 | `js/cerinte.js`, `js/cerinte-bucati.js` | cerința ca desen, în balonul de sus; id-uri ca replicile, apare singură la `voce.spune(id)`; bucățile din care se compun |
+| `js/voci.js`, `tools/voce.py` | ce voce are fiecare joc (un joc nou cu mașini sau mecanică intră în `BARBAT`); generarea replicilor, verificate cu Whisper |
 | `js/replici.js` | vocea dată jocurilor: cerința se aude și se vede, reacția doar se aude |
 | `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec și claxoane la sfârșitul rundei (`rundaGata`); artificiile vin rar, doar după ultima rundă a unui joc (`eBonus`) |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |

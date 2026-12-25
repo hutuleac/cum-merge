@@ -26,7 +26,7 @@ import statia from './scene/statia.js';
 import convoi from './scene/convoi.js';
 import forme from './scene/forme.js';
 import construiesc from './scene/construiesc.js';
-import { arataAcasa, REPLICI } from './acasa.js';
+import { arataAcasa } from './acasa.js';
 
 const SCENE = [roti, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, desfa, curse, casa, bloc, forme, construiesc, liber, semafor];
 const cereri = new URLSearchParams(location.search);
@@ -159,7 +159,7 @@ function acasa() {
 async function intra(aleasa, r, p) {
   // Jocul pornește chiar dacă sunetul nu răspunde.
   await Promise.race([deblocheaza().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
-  voce.pregateste([...REPLICI, ...SCENE.flatMap((s) => [`ajutor-${s.id}`, ...s.replici])]);
+  voce.pregateste(aleasa.id, [`ajutor-${aleasa.id}`, ...aleasa.replici]);
   if (aleasa.parti && !p) garajul(aleasa); else porneste(aleasa, r, p);
 }
 
