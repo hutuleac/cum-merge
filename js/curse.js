@@ -44,6 +44,7 @@ const infundare = (id) => TINE + BURTA * Math.max(0, ADANC - GARDA[id]) + (cauci
 const ADERENTA = { asfalt: 1.05, noroi: 0.32, iarna: 0.3, vara: 0.12, neted: 0.08, sosea: 0.14, mixt: 0.38, teren: 0.5 };
 const TOATE = ['sport', 'berlina', 'otel'], REMORCA = 4500; // kg; camioneta are voie până la circa 5.000
 
+const NOROI = { de: 10, pana: 62 }, DEAL = { de: 12, pana: 62, sus: 14 };
 // `alege`: ce hotărăște copilul (mașina, roata, steagul, drumul). `cere` și `deCe` sunt replici; `arata` e explicația de la final.
 export const RUNDE = [
   { id: 'start', alege: 'masina', lungime: 200, masini: TOATE, cere: 'curse-alege', deCe: 'curse-otel', arata: 'tractiune' },
@@ -51,29 +52,53 @@ export const RUNDE = [
   { id: 'frana', alege: 'steag', incet: 8, repede: 16, cere: 'curse-frana' },
   { id: 'zapada', alege: 'roata', lungime: 30, masini: TOATE, a_mea: 'berlina', iarna: true, cere: 'curse-zapada', deCe: 'curse-iarna', arata: 'roti' },
   { id: 'remorca', alege: 'masina', lungime: 120, masini: ['berlina', 'otel'], remorca: 'otel', cere: 'curse-remorca', deCe: 'curse-greu', arata: 'remorca' },
-  { id: 'deal', alege: 'masina', lungime: 70, masini: TOATE, relief: { de: 12, pana: 62, sus: 14 }, cere: 'curse-deal', deCe: 'curse-otel', arata: 'tractiune' },
+  { id: 'deal', alege: 'masina', lungime: 70, masini: TOATE, relief: DEAL, cere: 'curse-deal', deCe: 'curse-otel', arata: 'tractiune' },
   { id: 'avans', alege: 'steag', lungime: 60, masini: ['otel', 'berlina'], a_mea: 'berlina', cere: 'curse-avans' },
   { id: 'liber', alege: 'garaj', masini: [], cere: 'curse-garaj' },
+  { id: 'noroi', alege: 'masina', lungime: 88, masini: ['g80', 'politie', 'jeep'], noroi: NOROI, cere: 'curse-noroi' },
+  { id: 'nea', alege: 'frana', viteza: 10, cere: 'curse-nea' },
+  // Toate trag câte o remorcă încărcată, pe un deal cu asfalt.
+  { id: 'remorci', alege: 'masina', lungime: 70, masini: ['berlina', 'g80', 'monstru'], relief: { ...DEAL, sus: 10 }, asfalt: true, remorca: 'toate', deCe: 'curse-patru-roti', arata: 'tractiune', cere: 'curse-remorci' },
+  // Aceleași două mașini: poliția pleacă mai bine, dar cea albastră aleargă mai repede. Copilul alege la fiecare etapă.
+  { id: 'scurt-lung', etape: [
+    { alege: 'masina', lungime: 60, masini: ['sport', 'politie'], deCe: 'curse-patru-roti', arata: 'tractiune', cere: 'curse-scurt' },
+    { alege: 'masina', lungime: 240, masini: ['sport', 'politie'], deCe: 'curse-sport', arata: 'viteza', cere: 'curse-lung' },
+  ] },
+  // `pleaca`: cine primește avans, pe rând.
+  { id: 'avans-doi', alege: 'steag', lungime: 60, masini: ['otel', 'jeep', 'pompieri'], pleaca: ['jeep', 'pompieri'], cere: 'curse-avans-doi' },
+  { id: 'ajutor', alege: 'ajutor', probleme: ['foc', 'goana'] },
+  // Întâi mașina, apoi aceleași roți la toate: urcă doar cea cu tracțiune pe patru roți, și doar cu roți de iarnă.
+  { id: 'deal-nins', alege: 'masina', apoi: 'roata', lungime: 70, masini: ['g80', 'berlina', 'otel'], relief: { ...DEAL, sus: 13 }, iarna: true, deCe: 'curse-iarna', arata: 'roti', cere: 'curse-deal-nins' },
+  // Turneul: câștigătoarele semifinalelor se întâlnesc în finală, pe alt drum.
+  { id: 'turneu', cupa: true, etape: [
+    { alege: 'masina', lungime: 150, masini: ['berlina', 'g80'], cere: 'curse-turneu' },
+    { alege: 'masina', lungime: 88, masini: ['vision', 'bronco'], noroi: NOROI, cere: 'curse-turneu' },
+    { alege: 'masina', lungime: 70, masini: ['g80', 'bronco'], relief: DEAL, teren: true, cere: 'curse-finala' },
+  ] },
 ];
 // Drumurile din ultima rundă, pentru cele două mașini alese în garaj.
 export const DRUMURI = [
   { id: 'drept', alege: 'drum', lungime: 200 },
-  { id: 'noroi', alege: 'drum', lungime: 88, noroi: { de: 10, pana: 62 } },
-  { id: 'deal', alege: 'drum', lungime: 70, relief: RUNDE[5].relief, teren: true },
+  { id: 'noroi', alege: 'drum', lungime: 88, noroi: NOROI },
+  { id: 'deal', alege: 'drum', lungime: 70, relief: DEAL, teren: true },
 ];
 // Drumul cu focul: celelalte pot ajunge primele, dar numai pompierii au apă. Vine în locul dealului, unde ei s-ar împotmoli.
 export const FOC = { id: 'foc', alege: 'drum', lungime: 90, foc: true };
 export const drumuriPentru = (ids) => (ids.includes('pompieri') ? [...DRUMURI.slice(0, 2), FOC] : DRUMURI);
 export const castigatorul = (drum, sosiri) => (drum.foc ? 'pompieri' : sosiri.filter((s) => s.durata < Infinity).sort((a, b) => a.durata - b.durata)[0]?.id);
-// Ce are fiecare mașină într-o rundă. `alegere`: roata aleasă pe zăpadă sau avansul, în metri.
+// Unde se poate împotmoli toată lumea, ca după o alegere nepotrivită, trebuie tractarea.
+export const cuTractare = (r) => !!(r.noroi || (r.relief && (r.iarna || r.teren)));
+// Cine primește avans.
+export const cuAvans = (r) => r.pleaca ?? [r.a_mea];
+// Ce are fiecare mașină într-o rundă. `alegere`: roata aleasă pe zăpadă sau avansul, în metri (la mai multe mașini, câte unul pentru fiecare).
 export const pilotiPentru = (r, alegere) => r.masini.map((id) => ({
   id,
-  cauciuc: !r.iarna ? 'asfalt' : id === 'berlina' ? alegere ?? 'iarna' : 'vara',
-  ...(r.relief && { cauciuc: r.teren ? cauciucul(id) : 'noroi', relief: r.relief }),
+  cauciuc: !r.iarna ? 'asfalt' : r.apoi === 'roata' || id === r.a_mea ? alegere ?? 'iarna' : 'vara',
+  ...(r.relief && { relief: r.relief, ...(!r.asfalt && !r.iarna && { cauciuc: r.teren ? cauciucul(id) : 'noroi' }) }),
   ...(r.noroi && { noroi: { ...r.noroi, cauciuc: cauciucul(id), tine: infundare(id) } }),
-  ...(r.remorca === id && { remorca: REMORCA }),
+  ...((r.remorca === id || r.remorca === 'toate') && { remorca: REMORCA }),
   ...(r.dinMers && { v0: pilotul(id).maxim }),
-  ...(r.id === 'avans' && id === r.a_mea && { avans: alegere }),
+  ...(r.alege === 'steag' && cuAvans(r).includes(id) && { avans: r.pleaca ? alegere?.[id] : alegere }),
 }));
 
 // Drumul: plat, apoi un deal cu capete netede, apoi iar plat.
@@ -86,16 +111,29 @@ const panta = (relief, x) => (relief ? inaltime(relief, x + 0.5) - inaltime(reli
 
 // Frânarea BMW-ului: 36 m de la 100 km/h.
 const INCETINIRE = (100 / 3.6) ** 2 / (2 * 36);
-export const oprire = (v) => (v * v) / (2 * INCETINIRE);
-export const franare = (v, t) => { const s = Math.min(t, v / INCETINIRE); return { x: v * s - (INCETINIRE * s * s) / 2, v: v - INCETINIRE * s }; };
+// Pe zăpadă, chiar cu cauciucuri de iarnă, frânează de atâtea ori mai slab de câte ori prind mai puțin roțile.
+const incetinire = (loc) => (INCETINIRE * ADERENTA[loc]) / ADERENTA.asfalt;
+export const oprire = (v, loc = 'asfalt') => (v * v) / (2 * incetinire(loc));
+export const franare = (v, t, loc = 'asfalt') => { const a = incetinire(loc), s = Math.min(t, v / a); return { x: v * s - (a * s * s) / 2, v: v - a * s }; };
 
 // Cu cât pleacă mai din față cea înceată, ca să ajungă împreună.
-export function avansPotrivit(r) {
-  const [repede, incet] = r.masini.map((id) => PILOTI.find((p) => p.id === id));
+export function avansPotrivit(r, id = r.masini[1]) {
+  const [repede, incet] = [r.masini[0], id].map(pilotul);
   return r.lungime - simuleaza(incet, r.lungime).la(simuleaza(repede, r.lungime).durata).x;
 }
 // Trei locuri de ales; cel bun e primul, al doilea sau al treilea, după `k`.
 export const steaguri = (bun, k) => [[1, 1.4, 1.8], [0.6, 1, 1.4], [0.2, 0.6, 1]][k].map((f) => (f === 1 ? bun : bun * f));
+
+// Pentru două mașini: locurile lor bune și unul care nu e al nimănui, înainte, între ele sau după.
+export const steaguriDoua = (a, b, k) => [[a / 2, a, b], [a, (a + b) / 2, b], [a, b, b * 1.3]][k];
+
+// Mașina care gonește trece cu 80 km/h pe lângă cine o așteaptă: în câte secunde o ajunge din urmă, pornind de pe loc.
+export const GOANA = 80 / 3.6;
+export function prinde(id) {
+  const s = simuleaza(pilotul(id), 1000);
+  for (let t = 1; t < 24; t += 0.05) if (s.la(t).x >= GOANA * t) return t;
+  return Infinity;
+}
 
 // Drumul întreg, calculat înainte de start. `la(t)` spune unde e mașina, cât de repede merge și dacă îi patinează roțile.
 // Cine nu poate urca dealul alunecă înapoi și mai încearcă, iar cine se împotmolește stă pe loc: durata e infinită.

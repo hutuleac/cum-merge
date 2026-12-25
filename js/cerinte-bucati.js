@@ -60,6 +60,9 @@ export const stegulet = (c) => `${linie('M0 40V-40', '#23404a', 6)}${plin('M2 -4
 // Mașinile de la curse, după culoare.
 export const masina = (c, x = 0) => `<g transform="translate(${x} 0)">${plin('M-44 14V-2Q-42 -10 -26 -12L-12 -28H14L28 -11Q44 -9 45 2V14Z', c)}<path fill="#dff1f8" d="M-14 -13L-7 -23H11L19 -13Z"/><circle cx="-24" cy="15" r="11" fill="#2f3437"/><circle cx="24" cy="15" r="11" fill="#2f3437"/><circle cx="-24" cy="15" r="4" fill="#fff"/><circle cx="24" cy="15" r="4" fill="#fff"/></g>`;
 export const GALBENA = '#f5b800', ALBASTRA = '#2f63c1', GRI = '#8d989d';
+export const MOV = '#7a45c4';
+export const CUPA = `<path fill="none" stroke="#d99a1c" stroke-width="7" d="M-24 -34H-40Q-40 -8 -18 -6M24 -34H40Q40 -8 18 -6"/>${plin('M-26 -42H26Q26 0 6 8V22H18V34H-18V22H-6V8Q-26 0 -26 -42Z', '#ffc42e')}`;
+export const OM_DE_ZAPADA = `<circle cy="26" r="22" fill="#fff" stroke="#23404a" stroke-width="4"/><circle cy="-8" r="16" fill="#fff" stroke="#23404a" stroke-width="4"/><path fill="#f0761f" d="M-4 -10L-26 -5L-4 -2Z"/><circle cx="-6" cy="-14" r="2.5" fill="#23404a"/><path fill="#23404a" d="M-12 -40H12V-24H18V-19H-18V-24H-12Z"/>`;
 export const VITEZA = linie('M-12 -16H-40M-8 0H-48M-12 16H-36', '#8fb9c9', 6);
 export const cauciuc = (d) => `<rect x="-20" y="-32" width="40" height="64" rx="9" fill="#23282b"/>${linie(d, '#8d989d', 4)}`;
 export const SEMAFOR = `<path stroke="#5b6b75" stroke-width="7" d="M-96 -46H96"/>${[-56, 0, 56].map((x) => `<rect x="${x - 20}" y="-46" width="40" height="92" rx="9" fill="#1b2329"/>${['#ff3b2f', '#ffc42e', '#3fdc74'].map((c, i) => `<circle cx="${x}" cy="${(i - 1) * 27}" r="11" fill="${c}"/>`).join('')}`).join('')}`;

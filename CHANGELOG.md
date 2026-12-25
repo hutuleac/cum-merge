@@ -4,6 +4,12 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Curse: opt runde noi (9–16)
+- Noroiul, frâna pe zăpadă (alunecă mult mai departe), dealul cu remorci
+- Aceleași două mașini pe drum scurt și pe drum lung: nu câștigă aceeași
+- Avans pentru două mașini; poliția sau pompierii, după problemă; dealul înzăpezit cu roți de ales
+- Un turneu cu patru mașini, două semifinale, finală și cupă
+
 ### Cum merge motorul?: cinci runde noi (10–14)
 - Dai scânteia pe rând cilindrului plin, până pornește motorul
 - Motorul fierbe: îl răcești cu apă și cu ventilatorul

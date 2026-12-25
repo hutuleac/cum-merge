@@ -1,6 +1,10 @@
-// Rundele din „Curse”: una e cu frânare, restul sunt curse.
+// Rundele din „Curse”: două sunt cu frânare, una cu ajutoare, restul sunt curse.
 import { RUNDE } from '../curse.js';
 import * as cursa from './cursa.js';
 import * as frana from './frana.js';
+import * as nea from './nea.js';
+import * as ajutor from './ajutor.js';
 
-export const porneste = (svg, panza, ajutoare) => (RUNDE[ajutoare.runda].id === 'frana' ? frana : cursa).porneste(svg, panza, ajutoare);
+const ALTFEL = { frana, nea, ajutor };
+
+export const porneste = (svg, panza, ajutoare) => (ALTFEL[RUNDE[ajutoare.runda].id] ?? cursa).porneste(svg, panza, ajutoare);
