@@ -85,6 +85,20 @@ const PLATA = '<path fill="#f0a02c" stroke="#23404a" stroke-width="5" stroke-lin
 const FETE = '<path fill="#e2402f" stroke="#23404a" stroke-width="4" d="M-18 -18H18V18H-18Z"/>';
 const plat = (d) => `<path fill="#8a5bb0" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="${d}"/>`;
 
+// Pentru „Desfă motorul”: roata cu cinci piulițe, frâna, cricul, bateria și masa ei.
+const IN_STEA = Array.from({ length: 5 }, (_, i) => [Math.sin(i * 1.2566) * 17, -Math.cos(i * 1.2566) * 17]);
+const PIULITA = '<path d="M-6 0L-3 -5H3L6 0L3 5H-3Z" fill="#ffc42e" stroke="#23404a" stroke-width="2"/>';
+const roataCuPiulite = (p, moale) => `<path d="${moale ? 'M-34 22A40 40 0 1 1 34 22Q30 32 0 32Q-30 32 -34 22Z' : 'M-40 0A40 40 0 1 1 40 0A40 40 0 1 1 -40 0Z'}" fill="#2c3236" stroke="#23404a" stroke-width="4"/><circle r="27" fill="#c9d2d6"/><circle r="6" fill="#6d787d"/>${IN_STEA.map(([x, y]) => (p ? la(x, y, 1, p) : `<circle cx="${x}" cy="${y}" r="4" fill="#23404a"/>`)).join('')}`;
+const STEA_CHEIE = `<path d="M${[0, 2, 4, 1, 3].map((i) => IN_STEA[i].join(' ')).join('L')}Z" fill="none" stroke="#ffc42e" stroke-width="4" stroke-linejoin="round"/>`;
+const DISC_FRANA = '<circle r="38" fill="#b9c2c6" stroke="#23404a" stroke-width="4"/><circle r="13" fill="#6d787d" stroke="#23404a" stroke-width="3"/>';
+const ETRIER = '<rect x="-44" y="-22" width="28" height="44" rx="8" fill="#d8271c" stroke="#23404a" stroke-width="4"/>';
+const placutaMica = (g) => `<rect x="${-30 - g / 2 - 4}" y="-24" width="7" height="48" rx="2" fill="#23404a"/><rect x="${-27 - g / 2}" y="-20" width="${g}" height="40" fill="#a06a44"/>`;
+const CRIC_MIC = '<path d="M-34 22L30 -10" stroke="#d8271c" stroke-width="9" stroke-linecap="round"/><rect x="-44" y="18" width="88" height="12" rx="5" fill="#d8271c" stroke="#23404a" stroke-width="3"/><path d="M-38 18L-50 -34" stroke="#23404a" stroke-width="7" stroke-linecap="round"/><rect x="20" y="-20" width="22" height="9" rx="3" fill="#23404a"/>';
+const baterieMica = (n) => `<rect x="-50" y="-20" width="100" height="40" rx="8" fill="#6d787d" stroke="#23404a" stroke-width="4"/>${[0, 1, 2, 3].map((i) => `<rect x="${-41 + i * 21}" y="-11" width="18" height="22" rx="3" fill="${i < n ? (n > 1 ? '#3ddc5a' : '#ff3b2f') : '#2a3236'}"/>`).join('')}`;
+const MASA_MICA = '<path d="M-34 24L34 -14M34 24L-34 -14" stroke="#23404a" stroke-width="7"/><rect x="-46" y="-24" width="92" height="12" rx="4" fill="#ffc42e" stroke="#23404a" stroke-width="3"/><rect x="-46" y="20" width="92" height="12" rx="4" fill="#ffc42e" stroke="#23404a" stroke-width="3"/>';
+const LAMPA_UMBRA = '<path d="M-30 -14L6 -26V26L-30 14Z" fill="#ffc42e" stroke="#23404a" stroke-width="4"/><path d="M14 -24L60 -34V34L14 24Z" fill="#fff3c4"/>';
+const umbraDe = (forma) => `<rect x="-38" y="-42" width="76" height="84" rx="6" fill="#fff" stroke="#23404a" stroke-width="4"/><g style="filter:brightness(0) opacity(.6)">${forma}</g>`;
+
 export const CERINTE = {
   'forme-trage': `${la(-90, 14, 1.1, PLATA)}${deget(-84, 10)}${b.susJos(10, true)}${la(110, 0, 1, CUB)}`,
   'forme-pliaza': `${[[0, 0], [-36, 0], [36, 0], [0, -36], [0, 36]].map(([x, y]) => la(-90 + x, y, 1, FETE)).join('')}${deget(-46, 6)}${sageata(10)}${la(120, 0, 1, CUB.replace('#f0a02c', '#e2402f'))}`,
@@ -214,6 +228,30 @@ export const CERINTE = {
   'desfa-care-piston': `${[-100, 0, 100].map((x) => la(x, 6, 0.72, b.cilindru(true), x ? 'balon-sare' : '')).join('')}${deget(4, 0)}`,
   'desfa-care-bobina': `${trei([b.BOBINA, b.BOBINA, b.BOBINA], -110, 76, 0.85)}${la(108, -4, 1, b.SCANTEIE)}${deget(48, 0)}`,
   'desfa-unde-motor': `${la(-124, 6, 0.7, b.MOTOR, 'balon-pleaca')}${sageata(-46)}${la(86, 2, 1.7, b.masina('#cfd8dc'))}${[36, 86, 136].map((x) => golul(x, 0, 32, 32)).join('')}`,
+  'desfa-umbra': `${la(-140, 0, 0.8, `${LAMPA_UMBRA}`)}${la(-30, 0, 0.8, umbraDe(b.dintata(26)))}${trei([b.FILTRU, b.dintata(24), b.GARNITURA], 72, 56, 0.6)}`,
+  'desfa-piulite': `${la(-84, 0, 1, roataCuPiulite(PIULITA))}${sageata(-2)}${la(100, 0, 1.8, PIULITA, 'balon-pleaca')}`,
+  'desfa-cric': `${la(-86, 6, 1, CRIC_MIC)}${b.susJos(4, true)}${la(110, 4, 1.3, b.masina('#cfd8dc'), 'balon-sare')}`,
+  'desfa-roata-jos': `${la(-104, 2, 1.4, b.masina('#cfd8dc'))}${sageata(0)}${la(112, 0, 0.9, roataCuPiulite(''), 'balon-pleaca')}`,
+  'desfa-roata-noua': `${la(-128, 0, 0.9, roataCuPiulite(''))}${la(-52, 0, 0.55, roataCuPiulite(''))}${la(20, 0, 0.9, roataCuPiulite('', true))}${sageata(70)}${golul(150, 0, 70, 70)}`,
+  // Steaua arată drumul cheii: de la o piuliță la cea de peste ea.
+  'desfa-cruce': `${la(-86, 0, 1, roataCuPiulite(''))}${la(-86, 0, 1, STEA_CHEIE)}${sageata(0)}${la(104, 0, 1, roataCuPiulite(PIULITA))}`,
+  'desfa-etrier-suruburi': `${la(-84, 0, 0.95, `${DISC_FRANA}${ETRIER}${la(-26, -24, 0.7, b.SURUB)}${la(-26, 24, 0.7, b.SURUB)}`)}${sageata(0)}${la(104, 0, 1.5, b.SURUB, 'balon-pleaca')}`,
+  'desfa-etrier': `${la(-84, 0, 0.95, `${DISC_FRANA}${ETRIER}`)}${sageata(0)}${la(130, 0, 1.1, ETRIER, 'balon-pleaca')}`,
+  'desfa-placute': `${la(-84, 0, 0.95, `${DISC_FRANA}${placutaMica(3)}`)}${sageata(0)}${la(130, 0, 1.1, placutaMica(3), 'balon-pleaca')}`,
+  'desfa-placuta': `${[14, 3, 8].map((g, i) => la(-140 + i * 58, 0, 1.1, `<g transform="translate(26 0)">${placutaMica(g)}</g>`)).join('')}${sageata(38)}${la(130, 0, 0.95, DISC_FRANA)}`,
+  'desfa-etrier-pune': `${la(-80, 0, 1.1, ETRIER, 'balon-pleaca')}${sageata(-34)}${la(110, 0, 0.95, `${DISC_FRANA}${golul(-28, 0, 34, 50)}`)}`,
+  'desfa-etrier-strange': `${la(-110, 0, 1.5, b.SURUB, 'balon-pleaca')}${sageata(-34)}${la(104, 0, 0.95, `${DISC_FRANA}${ETRIER}${golul(-26, -24, 18, 18)}${golul(-26, 24, 18, 18)}`)}`,
+  'desfa-pedala': `${la(-110, 0, 0.85, b.PEDALA)}${deget(-100, 8)}${sageata(-22)}${la(104, 0, 0.95, `${DISC_FRANA}${ETRIER}`)}${la(104, 0, 1, b.invarte(46))}`,
+  'desfa-electrica': `${trei([b.ALBASTRA, b.GRI, b.GALBENA].map((c) => b.masina(c)), -146, 100, 0.9)}${la(140, 0, 1.3, b.SCANTEIE)}`,
+  'desfa-sus': `${la(-60, 6, 1.4, b.masina('#cfd8dc'), 'balon-sare')}${b.susJos(64, true)}${deget(120, 6)}`,
+  'desfa-masa': `${la(-84, 0, 1, MASA_MICA)}${sageata(-8)}${la(96, 0, 1.25, `${b.masina('#cfd8dc')}${golul(0, 16, 46, 12)}`)}`,
+  'desfa-baterie-suruburi': `${la(-84, 0, 1, baterieMica(1))}${[-126, -42].map((x) => la(x, 30, 0.8, b.SURUB)).join('')}${sageata(0)}${la(104, 0, 1.5, b.SURUB, 'balon-pleaca')}`,
+  'desfa-plina': `${[2, 4, 1].map((n, i) => la(-136 + i * 88, 0, 0.8, baterieMica(n))).join('')}${sageata(86)}${la(158, 0, 0.8, b.SCANTEIE)}`,
+  'desfa-baterie-strange': `${la(-110, 0, 1.5, b.SURUB, 'balon-pleaca')}${sageata(-34)}${la(100, 0, 1, `${baterieMica(4)}${golul(-42, 30, 20, 16)}${golul(42, 30, 20, 16)}`)}`,
+  'desfa-care-bujie': `${[-110, -30, 50].map((x) => la(x, 6, 0.72, b.cilindru(true))).join('')}${la(118, 0, 1.1, b.SCANTEIE)}${deget(-22, 10)}`,
+  'desfa-care-dinti': `${trei([b.dintata(24), b.dintata(24), b.dintata(24)], -80, 80, 1.1)}${deget(8, 10)}`,
+  'desfa-tot': `${la(-124, 4, 0.8, b.MOTOR)}${sageata(-40)}${trei([b.FILTRU, b.dintata(24), b.SURUB], 44, 62, 0.7)}`,
+  'desfa-intreg': `${trei([b.FILTRU, b.dintata(24), b.GARNITURA], -146, 62, 0.72)}${sageata(46)}${la(136, 4, 0.8, `${b.MOTOR}${golul(0, 3, 44, 44)}`)}`,
 
   'curse-alege': masini(treiMasini),
   'curse-maxim': masini(`${la(-130, 0, 0.9, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.ALBASTRA, 8)}`, 'balon-pleaca')}${la(8, 0, 0.9, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.GRI)}`, 'balon-pleaca')}`),

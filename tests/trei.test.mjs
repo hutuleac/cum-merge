@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MASINI, RUNDE, INTERIOR, LOCURI_MASINA, POTRIVITE, decalaje, peTava, stiva, vedem, spreNoi, INCLINARE } from '../js/trei/date.js';
+import { MASINI, RUNDE, INTERIOR, LOCURI_MASINA, POTRIVITE, INTREG, PIULITE, decalaje, peTava, stiva, vedem, spreNoi, INCLINARE, urmatoarele, umbre, seScot, sePun, deAles } from '../js/trei/date.js';
 import { inaltimePiston } from '../js/cilindru.js';
 import desfa from '../js/scene/desfa.js';
 
@@ -88,5 +88,60 @@ test('motorul are mereu un loc bun și unul nepotrivit în mașină', () => {
   for (const { id } of MASINI) assert.ok(POTRIVITE[id].length && POTRIVITE[id].length < LOCURI_MASINA.length && !POTRIVITE[id].includes(1), id);
 });
 test('replicile rostite în 3D la „Desfă motorul” sunt declarate', () => {
-  for (const f of ['joc', 'interior', 'montaj']) for (const [, id] of readFileSync(new URL(`../js/trei/${f}.js`, import.meta.url), 'utf8').matchAll(/'(desfa-[a-z-]+)'/g)) assert.ok(desfa.replici.includes(id), `${f}: ${id}`);
+  for (const f of ['joc', 'interior', 'montaj', 'umbra', 'desfa-roata', 'desfa-frana', 'baterie', 'intreg']) for (const [, id] of readFileSync(new URL(`../js/trei/${f}.js`, import.meta.url), 'utf8').matchAll(/'(desfa-[a-z-]+)'/g)) assert.ok(desfa.replici.includes(id), `${f}: ${id}`);
+});
+test('stiva se poate goli fără să strice datele: aceeași mașină, de două ori la rând', () => {
+  for (const m of MASINI) for (const n of [undefined, 5, 6]) { const inainte = [...stiva(m, n)]; stiva(m, n).splice(0); assert.deepEqual(stiva(m, n), inainte, `${m.id} ${n}`); }
+});
+test('stivele de cinci și șase piese: ordinea din realitate, de la fund spre afară', () => {
+  const [sport, berlina, otel] = MASINI;
+  // Fulia ventilatorului are două jumătăți, cu cureaua între ele; șaiba stă sub piuliță.
+  assert.deepEqual(stiva(sport, 6), ['ventilator', 'fulie-spate', 'curea', 'fulie-fata', 'saiba', 'piulita']);
+  // Ambreiajul: volanta pe arbore, rulmentul mic în mijlocul ei, discul prins între volantă și placă, apoi clopotul cutiei.
+  assert.deepEqual(stiva(berlina, 6), ['volanta', 'rulment-mic', 'disc-ambreiaj', 'placa-presiune', 'rulment', 'clopot']);
+  // Motorul electric, dinspre capăt: rotorul stă în stator, rulmentul ține axul, capacul ține rulmentul, planetara iese prin garnitură.
+  assert.deepEqual(stiva(otel, 6), ['stator', 'rotor', 'rulment', 'capac-motor', 'simering', 'osie']);
+  for (const m of MASINI) {
+    const [s5, s6] = [5, 6].map((n) => stiva(m, n));
+    assert.deepEqual([s5.length, s6.length, new Set(s6).size], [5, 6, 6], m.id);
+    assert.deepEqual(s6.filter((f) => s5.includes(f)), s5, m.id); // aceeași ordine, cu una mai puțin
+  }
+});
+test('piulițele în cruce: niciodată una vecină cu ultima, iar steaua se închide mereu', () => {
+  assert.equal(PIULITE, 5);
+  assert.deepEqual(urmatoarele([]), [0, 1, 2, 3, 4]);
+  assert.deepEqual(urmatoarele([0]), [2, 3]);
+  assert.deepEqual(urmatoarele([0, 2]), [4]);
+  const mergi = (l) => { if (l.length === 5) return; const u = urmatoarele(l); assert.ok(u.length, String(l)); u.forEach((i) => mergi([...l, i])); };
+  mergi([]);
+});
+test('la umbre: trei piese, cu cea bună printre ele, și niciuna deja pusă', () => {
+  for (const m of MASINI) for (let k = 0; k < 3; k++) for (let r = 0; r < 10; r++) {
+    const puse = m.locuri.slice(0, k).map((l) => l.fel), t = umbre(m, k);
+    assert.equal(new Set(t).size, 3, m.id);
+    assert.ok(t.includes(m.locuri[k].fel) && !t.some((f) => puse.includes(f)), `${m.id} ${k}`);
+  }
+});
+test('motorul întreg: orice ai scoate se poate continua până la bloc, apoi înapoi până e gata', () => {
+  for (const [id, peste] of Object.entries(INTREG)) {
+    const toate = Object.keys(peste);
+    assert.ok(toate.length >= 6, id);
+    for (let r = 0; r < 40; r++) {
+      const puse = new Set(toate);
+      while (puse.size) { const l = seScot(id, puse); assert.ok(l.length, id); puse.delete(l[Math.floor(Math.random() * l.length)]); }
+      while (puse.size < toate.length) {
+        const bune = sePun(id, puse), t = deAles(id, puse);
+        assert.equal(t.length, Math.min(3, toate.length - puse.size), id);
+        assert.ok(t.some((f) => bune.includes(f)), id);
+        const f = bune[Math.floor(Math.random() * bune.length)];
+        puse.add(f);
+        assert.ok(seScot(id, puse).includes(f), `${id} ${f}`); // ce s-a pus acum e deasupra, deci s-ar putea scoate la loc
+      }
+    }
+  }
+  // La fiecare: ce ține de ce, ca la motoarele adevărate.
+  assert.deepEqual(seScot('berlina', new Set(Object.keys(INTREG.berlina))).sort(), ['admisie', 'baie', 'capac-supape', 'evacuare']);
+  assert.deepEqual(sePun('berlina', new Set()), ['pistoane']);
+  assert.deepEqual(sePun('sport', new Set()), ['pistoane']); // la boxer, cilindrul se trage peste piston
+  assert.deepEqual(sePun('otel', new Set()), ['stator']);
 });

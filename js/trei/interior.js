@@ -1,8 +1,8 @@
 // Rundele 6 și 7 din „Desfă motorul”: motorul adevărat, făcut din sticlă, cu ce se mișcă înăuntru.
 // 6: învârți manivela, apoi dai scânteia (sau curentul) și pornește. 7: un piston stă pe loc sau o bobină nu se aprinde; o găsești și o schimbi.
 import { M, cilindru, rotunjit, inel, strunjit, grup, corp, sir, deJur, topeste } from './unelte.js';
-import { motor, deSticla, pistonul, biela, bobinaj } from './motoare.js';
-import { INTERIOR, decalaje } from './date.js';
+import { motor, deSticla, pistonul, biela, bobinaj, PIESE } from './motoare.js';
+import { INTERIOR, decalaje, spreNoi } from './date.js';
 import * as T from '../../lib/three.min.js';
 import { inaltimePiston, timp, rotit, unghiDeget } from '../cilindru.js';
 import { arataMana, arataRotire } from '../mana.js';
@@ -39,7 +39,7 @@ function cuPistoane({ cilindri, r, l, raza, gura, z, ...d }, stricat) {
     lumina.position.z = gura[1] + 0.2;
     g.add(piston, tija, gaz, bujie, scanteie, lumina);
     tot.add(g);
-    return { g, piston, tija, gaz, scanteie, lumina, d: dec[i], rau, semn: c.parte };
+    return { g, piston, tija, gaz, bujie, scanteie, lumina, d: dec[i], rau, semn: c.parte };
   });
   const loc = new T.Group(); // unde se prinde pistonul nou
   return {
@@ -59,7 +59,8 @@ function cuPistoane({ cilindri, r, l, raza, gura, z, ...d }, stricat) {
         p.gaz.visible = !p.rau;
         p.gaz.scale.y = h;
         p.gaz.position.z = sub + h / 2;
-        p.gaz.material.color.set(GAZ[timp(f)]);
+        // `mut`: cilindrul fără scânteie; benzina lui nu arde, deci gazul rămâne albastru.
+        p.gaz.material.color.set(GAZ[p.mut ? Math.min(1, timp(f)) : timp(f)]);
       }
     },
     fulgera(i) { const s = piese[i].scanteie; s.visible = true; gsap.delayedCall(0.13, () => { s.visible = false; }); },
@@ -67,14 +68,25 @@ function cuPistoane({ cilindri, r, l, raza, gura, z, ...d }, stricat) {
 }
 
 // Rotorul cu magneți, bobinele din jur și roțile dințate care duc mișcarea la roți.
-function cuBobine({ bobine }, stricat) {
+// `rupta`: roata dințată din mijloc și-a pierdut dinții, deci nu mai duce mișcarea mai departe.
+function cuBobine({ bobine }, stricat, mut = -1) {
   const tot = new T.Group(), MIJ = -0.28;
+  let rupta = mut >= 0;
   const dintata = (r, lat, x, y, z) => { const g = topeste(grup(cilindru(r - 0.02, lat, M.otelInchis, [0, 0, 0], 'x', r - 0.02, 40), deJur(Math.round(r * 90), r, (a, b, t) => rotunjit(lat, 0.04, 0.026, 0.006, M.prelucrat, [0, a, b], [t, 0, 0])), cilindru(0.05, 0.16, M.prelucrat, [0, 0, 0], 'x'))); g.position.set(x, y, z); return g; };
   const rotor = topeste(grup(cilindru(0.33, 0.9, M.otelInchis, [MIJ, 0, 0], 'x', 0.33, 48), cilindru(0.09, 1.7, M.prelucrat, [-0.1, 0, 0], 'x'),
     sir(4, (i) => { const a = (i * Math.PI) / 2; return rotunjit(0.94, 0.09, 0.3, 0.03, i % 2 ? M.albastru : M.rosu, [MIJ, 0.29 * Math.cos(a), 0.29 * Math.sin(a)], [a, 0, 0]); })));
   // 0,13 + 0,26 și 0,12 + 0,27 dau aceeași distanță între axe: 0,39.
   const mica = dintata(0.13, 0.1, 0.5, 0, 0), a = Math.atan2(0.38, 0.1), my = 0.39 * Math.cos(a), mz = 0.39 * Math.sin(a), mare = dintata(0.26, 0.1, 0.5, my, mz), mica2 = dintata(0.12, 0.1, 0.68, my, mz), osie = dintata(0.27, 0.1, 0.68, 0, 0);
   tot.add(rotor, mica, mare, mica2, osie);
+  // Cea ruptă: aceeași roată, cu câțiva dinți rămași și o bucată lipsă.
+  const stricata = topeste(grup(strunjit([[0.05, -0.05], [0.2, -0.05], [0.2, 0.05], [0.05, 0.05], [0.05, -0.05]], M.rugina, [0, 0, 0], 'x', 40), sir(7, (i) => { const t = 0.4 + i * 0.27; return rotunjit(0.1, 0.05 + (i % 3) * 0.02, 0.03, 0.006, M.rugina, [0, 0.21 * Math.cos(t), 0.21 * Math.sin(t)], [t, 0, 0]); }), cilindru(0.05, 0.16, M.prelucrat, [0, 0, 0], 'x')));
+  stricata.position.copy(mare.position);
+  stricata.visible = rupta;
+  mare.visible = !rupta;
+  tot.add(stricata);
+  const lumina2 = inelul(0.34);
+  lumina2.position.copy(mare.position).x += 0.1;
+  tot.add(lumina2);
   const piese = sir(bobine, (i) => {
     const t = (i * 2 * Math.PI) / bobine, g = new T.Group(), cupru = M.cupru.clone(), b = topeste(grup(bobinaj(0.95, cupru)));
     // +z al grupului privește spre afară, iar bobina stă de-a lungul motorului.
@@ -94,11 +106,13 @@ function cuBobine({ bobine }, stricat) {
     return { g, piston: b, lumina, cupru, rau: i === stricat, mijloc: 0.47, unghi: b.rotation.z };
   });
   return {
-    tot, piese, loc: new T.Group(),
+    tot, piese, loc: new T.Group(), roti: [osie, mare, mica], stricata, lumina2, mare,
+    get rupta() { return rupta; }, repara() { rupta = false; mare.visible = true; stricata.visible = false; },
     pas: 360 / bobine,
     tinta: (u) => ((Math.round(u / (360 / bobine)) + 1) % bobine),
     pune(u) {
       rotor.rotation.x = mica.rotation.x = u * RAD;
+      if (rupta) return;
       mare.rotation.x = mica2.rotation.x = -(u * RAD) / 2;
       osie.rotation.x = (u * RAD) / 4.5;
     },
@@ -108,21 +122,22 @@ function cuBobine({ bobine }, stricat) {
 }
 
 // A: ce primește de la joc (vezi `joc.js`).
-export function interior(A, { defect }) {
+// `doua` (runda 15): după primul defect vine al doilea, de alt fel: o bujie fără scânteie sau o roată dințată ruptă.
+export function interior(A, { defect, doua }) {
   const { svg, L, voce, indiciu } = A;
-  let I = null, d = null, electric = false, u = 0, stricat = -1, gresite = 0, date = 0, tinta = -1, ultim = 0, singur = 0, tuse = 0;
+  let I = null, d = null, electric = false, u = 0, stricat = -1, gresite = 0, date = 0, tinta = -1, ultim = 0, singur = 0, tuse = 0, mut = -1, alDoilea = false;
   const roti = []; // ce se învârte la motorul de sticlă
 
   function pune() {
     I.pune(u);
-    for (const o of roti) o.rotation[o.userData.invarte.axa] = u * RAD * (electric ? Math.sign(o.userData.invarte.viteza) / 4.5 : o.userData.invarte.viteza / 9);
+    for (const o of roti) if (!I.rupta || o.userData.invarte.axa !== 'x') o.rotation[o.userData.invarte.axa] = u * RAD * (electric ? Math.sign(o.userData.invarte.viteza) / 4.5 : o.userData.invarte.viteza / 9);
     const k = Math.floor(u / I.pas);
     if (k === ultim) return;
     ultim = k;
     if (electric) { if (tinta < 0) I.aprinde((((k + 1) % 6) + 6) % 6); return; }
     // Scânteile vin la timpul lor, când motorul merge singur.
     const i = singur ? I.tinta(k * I.pas) : -1;
-    if (i >= 0 && !I.piese[i].rau) I.fulgera(i);
+    if (i >= 0 && !I.piese[i].rau && !I.piese[i].mut) I.fulgera(i);
   }
 
   // ---- runda 6 ----
@@ -188,8 +203,63 @@ export function interior(A, { defect }) {
 
   // ---- runda 7 ----
   const cerere = () => (electric ? 'desfa-care-bobina' : 'desfa-care-piston');
+  // Al doilea defect: motorul merge mai încet, ca să se vadă cilindrul care nu se aprinde.
+  function maiCauta() {
+    alDoilea = true;
+    gresite = 0;
+    singur = 0.3;
+    if (!electric) { const p = I.piese[mut]; p.mut = true; p.bujie.traverse((q) => { if (q.isMesh) q.material = M.cauciuc; }); }
+    else gsap.to(A.rot, { y: spreNoi([1, 0, 0], A.rot.y) + 0.45, x: 0.25, duration: 1, ease: 'power2.inOut' });
+    gsap.delayedCall(electric ? 1.1 : 0.7, () => A.cere('gaseste', electric ? 'desfa-care-dinti' : 'desfa-care-bujie'));
+  }
+  const bun = (i) => (alDoilea ? (electric ? i === 1 : i === mut) : i === stricat);
+  const luminaBuna = () => (alDoilea ? (electric ? I.lumina2 : I.piese[mut].lumina) : I.piese[stricat].lumina);
+  // Piesa stricată iese, iar pe tavă vin trei. `din` = părintele locului, cu locul la poziția și mărimea piesei.
+  function schimba(scoase, din, asaza, fel, altele, fa) {
+    A.sta();
+    singur = 0;
+    luminaBuna().visible = false;
+    sunet.lumina();
+    raspunsBun();
+    gsap.delayedCall(0.5, () => { sunet.pistol(); gsap.to(scoase.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, delay: 0.5, onComplete: () => { scoase.visible = false; } }); gsap.to(scoase.position, { ...(electric ? { x: '+=1.1' } : { z: '+=1.1' }), duration: 0.6, ease: 'power2.in' }); });
+    gsap.delayedCall(1.3, () => {
+      const l = new T.Group(), lumina = inelul(electric ? 0.36 : 0.42);
+      asaza(l);
+      lumina.visible = true;
+      lumina.position.z = 0.1;
+      l.add(lumina);
+      din.add(l);
+      I.loc = Object.assign(l, { fel, lumina, gol: true, raza: 0.3, normala: [0, 0, 1] });
+      A.ofera(l, [fel, ...altele], 'desfa-piesa', fa);
+    });
+  }
+  function alDoileaGasit() {
+    if (electric) {
+      schimba(I.stricata, I.tot, (l) => { l.position.copy(I.mare.position); l.rotation.y = Math.PI / 2; }, 'dintata', ['siguranta', 'cablu'], (fel) => {
+        if (fel !== 'dintata') return Object.assign(grup(PIESE[fel]()), { fel });
+        const g = I.mare.clone();
+        g.visible = true;
+        g.position.set(0, 0, 0);
+        g.rotation.set(0, -Math.PI / 2, 0);
+        return Object.assign(grup(g), { fel, mare: 0.3 });
+      });
+      return;
+    }
+    const p = I.piese[mut], { gura } = INTERIOR[d.id];
+    schimba(p.bujie, p.g, (l) => { l.position.z = gura[1] - 0.02; l.scale.setScalar(0.5); }, 'bujie', ['filtru', d.id === 'sport' ? 'ventilator' : 'buson']);
+  }
   function gasit(i) {
     if (A.stare !== 'gaseste' || i < 0) return;
+    if (alDoilea) {
+      if (bun(i)) { alDoileaGasit(); return; }
+      gresite++;
+      sunet.hihi();
+      if (!electric) salta(i);
+      voce.spune('desfa-asta-merge', false);
+      luminaBuna().visible = true;
+      indiciu().asteapta();
+      return;
+    }
     const p = I.piese[i];
     if (!p.rau) {
       // Cea atinsă sare veselă și merge mai departe; abia acum locul stricat clipește.
@@ -225,15 +295,23 @@ export function interior(A, { defect }) {
   }
   // Piesa nouă e la locul ei: o înlocuim cu cea care se mișcă și motorul merge întreg.
   function pusa(noua) {
+    if (alDoilea) {
+      noua.visible = false;
+      if (electric) I.repara(); else { const p = I.piese[mut], [nou] = [topeste(grup(PIESE.bujie()))]; p.mut = false; nou.position.z = INTERIOR[d.id].gura[1] - 0.02; nou.scale.setScalar(0.5); p.g.add(nou); }
+      pune();
+      return false;
+    }
     const p = I.piese[stricat];
     p.rau = false;
     noua.visible = false;
     for (const o of [p.piston, p.tija]) if (o) { gsap.killTweensOf([o.position, o.scale]); o.visible = true; o.scale.setScalar(1); }
     if (electric) { p.piston.position.z = p.mijloc; p.cupru.color.copy(M.cupru.color); }
     pune();
+    if (doua) { I.loc.lumina.visible = false; maiCauta(); }
+    return doua;
   }
 
-  const zone = () => I.piese.map((p) => (A.stare === 'scanteie' ? p.lumina : p.piston));
+  const zone = () => (alDoilea && electric ? [I.roti[0], I.rupta ? I.stricata : I.roti[1], I.roti[2]] : I.piese).map((p) => (p.isObject3D ? p : A.stare === 'scanteie' ? p.lumina : p.piston));
   const atinsa = (e) => { const l = zone(), o = L.ceAtinge(e, l, 95); return o ? l.indexOf(o) : -1; };
   let unghi = null;
   const deget = (e) => { const m = svg.getScreenCTM(); return { x: (e.clientX - m.e) / m.a, y: (e.clientY - m.f) / m.d }; };
@@ -243,7 +321,8 @@ export function interior(A, { defect }) {
     motor(o) {
       d = o; electric = !!d.electric;
       if (defect) stricat = Math.floor(Math.random() * 6);
-      I = (electric ? cuBobine : cuPistoane)(INTERIOR[d.id], stricat);
+      if (doua) mut = (stricat + 1 + Math.floor(Math.random() * 5)) % 6;
+      I = (electric ? cuBobine : cuPistoane)(INTERIOR[d.id], stricat, mut);
       if (d.id === 'berlina') { I.tot.quaternion.set(0.5, 0.5, 0.5, 0.5); I.tot.position.y = -0.34; }
       const { tot, locuri } = motor(d, []);
       locuri.forEach((l) => l.lumina.removeFromParent());
@@ -263,12 +342,12 @@ export function interior(A, { defect }) {
     cadru(s, merge) {
       if (!I) return;
       if (merge) singur = Math.max(singur, 0.01);
-      const viteza = merge ? merge * 9 : A.stare === 'gaseste' ? (electric ? 2.2 : 2.6 + Math.sin((tuse += s) * 9) * 0.9) : 0;
+      const viteza = merge ? merge * 9 : A.stare === 'gaseste' ? (electric ? 2.2 : alDoilea ? 1.9 : 2.6 + Math.sin((tuse += s) * 9) * 0.9) : 0;
       if (viteza) { u += (viteza * s) / RAD; pune(); }
       if (A.stare === 'gaseste') sunet.bucla(electric ? 'electric' : 'motor', 0.25);
       const o = 0.6 + 0.4 * Math.sin(performance.now() / 160);
       // Cercurile privesc mereu spre copil, oricum ar sta motorul.
-      for (const l of [...I.piese.map((p) => p.lumina), I.loc.lumina]) if (l?.visible) { l.material.opacity = o; l.quaternion.copy(l.parent.getWorldQuaternion(new T.Quaternion()).invert()).multiply(L.ochi.quaternion); }
+      for (const l of [...I.piese.map((p) => p.lumina), I.loc.lumina, I.lumina2]) if (l?.visible) { l.material.opacity = o; l.quaternion.copy(l.parent.getWorldQuaternion(new T.Quaternion()).invert()).multiply(L.ochi.quaternion); }
     },
     jos(e) {
       if (A.stare === 'invarte') { const p = deget(e); if (Math.hypot(p.x - MANIVELA.x, p.y - MANIVELA.y) < 130) unghi = unghiDeget(p, MANIVELA); }
@@ -287,13 +366,13 @@ export function interior(A, { defect }) {
       if (A.stare === 'invarte') arataRotire(MANIVELA, 48);
       else if (A.stare === 'scanteie') arataMana(L.peEcran(I.piese[tinta].lumina));
       // La început arată doar că se poate atinge, nu care e stricată.
-      else if (A.stare === 'gaseste') arataMana(L.peEcran(I.piese[gresite ? stricat : Math.floor(Math.random() * 6)].piston));
+      else if (A.stare === 'gaseste') { const l = zone(); arataMana(L.peEcran(l[gresite ? l.findIndex((o, i) => bun(i)) : Math.floor(Math.random() * l.length)])); }
     },
     pas() {
       if (A.stare === 'invarte') jumatate();
       else if (A.stare === 'scanteie') daScanteie(tinta);
-      else if (A.stare === 'gaseste') gasit(stricat);
+      else if (A.stare === 'gaseste') gasit(zone().findIndex((o, i) => bun(i)));
     },
-    proba: () => ({ u, tinta, stricat, puncte: I?.piese.map((p) => L.peEcran(A.stare === 'scanteie' ? p.lumina : p.piston)) }),
+    proba: () => ({ u, tinta, stricat, alDoilea, bun: I && zone().findIndex((o, i) => bun(i)), puncte: I && zone().map((o) => L.peEcran(o)) }),
   };
 }
