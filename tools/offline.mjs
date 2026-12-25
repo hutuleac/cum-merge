@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SINGURE = ['index.html', 'stil.css', 'manifest.webmanifest'];
 const DOSARE = {
-  icons: /\.png$/, js: /\.js$/, lib: /\.js$/, modele: /\.glb$/,
+  icons: /\.png$/, js: /\.js$/, lib: /\.js$/, modele: /\.(glb|webp)$/,
   texturi: /\.(jpg|hdr)$/, sunete: /\.(m4a|wav)$/,
 };
 // din audio/ doar lista replicilor: înregistrările nu sunt în repo

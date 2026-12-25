@@ -1,8 +1,8 @@
-// „Desfă motorul”: alegi mașina, rotești motorul și găsești locul. Apoi, după rundă: pui piesele care lipsesc,
+// „Desfă motorul”: mașina e aleasă în garaj (`js/garaj.js`); rotești motorul și găsești locul. Apoi, după rundă: pui piesele care lipsesc,
 // desfaci capacul prins în șuruburi sau scoți piesele una câte una și le pui la loc în ordine inversă.
 // Rundele cu `etapa` își au pașii în `interior.js` și `montaj.js`; aici rămân mașina, tava, degetul și plecarea.
 import { creeazaLumea } from './lume.js';
-import { MASINI, RUNDE, SURUBURI, INCLINARE, peTava, stiva, vedem, spreNoi } from './date.js';
+import { MASINI, rundele, SURUBURI, INCLINARE, peTava, stiva, vedem, spreNoi } from './date.js';
 import { motor, bucataDinStiva, pentruCapac, surubMare, PIESE } from './motoare.js';
 import { masina, LOC_MOTOR } from './masini.js';
 import { M, cilindru, grup } from './unelte.js';
@@ -25,7 +25,7 @@ const TAP = 10, MASA_Z = -3, TAVA_Y = -0.53, MIC = 0.5, STRALUCIRE = '#ffb020';
 const PAS_TAVA = { 3: 0.84, 4: 0.55, 5: 0.44, 6: 0.375 }, K_TAVA = { 3: 1, 4: 0.88, 5: 0.76, 6: 0.66 }, TAVA_X = 0.04, /* tava lasă loc butonului din stânga jos */ MARIME = { ventilator: 0.68, filtru: 0.9, bujie: 0.95, piston: 0.75, bobina: 0.62, cablu: 0.8, buson: 1.1, siguranta: 1.05 }, MUTA = { cablu: [0.09, 0.08], filtru: [0.05, 0.06], bujie: [0.07, 0.07], piston: [-0.03, 0.05] };
 const ETAPE = { transparent: (A) => interior(A, {}), defect: (A) => interior(A, { defect: true }), doua: (A) => interior(A, { defect: true, doua: true }), montaj, umbra, roata, frana, baterie, intreg };
 
-export function porneste(svg, panza, { voce, gata, runda }) {
+export function porneste(svg, panza, { voce, gata, runda, masina: masinaAleasa }) {
   const L = creeazaLumea(svg, panza, { atelier: true }), { T, scena, masa, ochi, tinta } = L;
   const suport = new T.Group(), rotitor = new T.Group();
   suport.position.set(0, 1.45, 0);
@@ -34,9 +34,9 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   // Atelierul rămâne în umbră în spate: pe o fereastră luminoasă motorul de sticlă nu se vede.
   scena.backgroundRotation.y = 1.6;
   scena.backgroundIntensity = 0.4;
-  const cer = RUNDE[runda];
+  const cer = rundele(MASINI.find((q) => q.id === masinaAleasa))[runda];
   // `loc`: locul la care lucrăm; `rest`: ce mai e de pus din tavă; `ordine`: ce urmează, când contează ordinea.
-  let stare = 'asteapta', ales = null, m = null, loc = null, lista = [], rest = [], ordine = null, stivuite = [], suruburi = [], stranse = 0, tras = null, stins = null, merge = 0, vazut = 0;
+  let stare = 'asteapta', m = null, loc = null, lista = [], rest = [], ordine = null, stivuite = [], suruburi = [], stranse = 0, tras = null, stins = null, merge = 0, vazut = 0;
   const goale = () => m.locuri.filter((l) => l.gol);
   const rot = { y: 0, x: 0 }, viteza = { y: 0 };
 
@@ -49,16 +49,16 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     porneste: () => porneste3d(), gataMasina: () => gataMasina(),
   });
 
-  // ---- mașinile ----
-  const masini = amesteca(MASINI).map((d, i) => {
-    const g = grup(masina(d.id)), talpa = cilindru(1.12, 0.1, M.tava, [0, 0.05, 0], 'y', 1.08, 64), tot = grup(talpa, g);
+  // ---- mașina aleasă în garaj ----
+  const ales = (() => {
+    const d = MASINI.find((q) => q.id === masinaAleasa), g = grup(masina(d.id)), talpa = cilindru(1.12, 0.1, M.tava, [0, 0.05, 0], 'y', 1.08, 64), tot = grup(talpa, g);
     g.position.y = 0.1;
     g.scale.setScalar(0.5);
-    tot.position.set((i - 1) * 2.36, 0, 0.4);
+    tot.position.set(0, 0, 0.4);
     g.rotation.y = -0.6;
     scena.add(tot);
     return Object.assign(tot, { d, g });
-  });
+  })();
 
   // Ce e sub deget se luminează; pe calculator, și la trecerea cursorului.
   function lumineaza(o) {
@@ -73,7 +73,6 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   function cadru(timp, dt) {
     const s = Math.min(0.05, dt / 1000);
-    if (stare === 'alege') masini.forEach((o) => { o.g.rotation.y += s * 0.35; });
     if (m) {
       if (stare === 'cauta' && !tras) { rot.y += viteza.y * s; viteza.y *= Math.exp(-3.5 * s); }
       rotitor.rotation.y = rot.y;
@@ -96,18 +95,10 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   function cere(nou, id) { stare = nou; voce.spune(id); indiciu.asteapta(); }
 
-  // ---- 1. alegi mașina ----
-  const buneDeAles = () => masini.filter((o) => !cer.doar || o.d[cer.doar]);
-  function alege(o) {
-    if (stare !== 'alege') return;
-    if (!buneDeAles().includes(o)) { cuFum(o); return; }
-    stare = 'asteapta';
-    indiciu.opreste();
-    lumineaza(null);
-    ales = o;
-    sunet.prinde();
+  // ---- 1. mașina intră în atelier și îi vedem motorul ----
+  function incepe() {
+    const o = ales;
     if (o.d.electric) sunet.lumina(); else sunet.claxon();
-    masini.filter((q) => q !== o).forEach((q) => gsap.to(q.position, { x: q.position.x < o.position.x ? -9 : 9, duration: 0.7, ease: 'power2.in', onComplete: () => { q.visible = false; } }));
     if (etapa) m = etapa.motor(o.d); else pregateste(o.d);
     rotitor.add(m.tot);
     if (etapa) Object.assign(rot, m.rot); else rot.y = cer.lipsesc > 1 ? o.d.startMulte : cer.lipsesc ? o.d.start : spreNoi(m.locuri[locCapac(o.d)].normala, 0) + Math.PI - 0.4;
@@ -124,25 +115,6 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     gsap.to(m.tot.scale, { x: 1, y: 1, z: 1, duration: 0.7, delay: 0.7, ease: 'back.out(1.5)', onStart: sunet.sus, onComplete: etapa ? etapa.incepe : cauta });
     gsap.to(ochi.position, { z: 8.2, duration: 1, delay: 0.3, ease: 'power2.inOut' });
     gsap.to(tinta, { y: 1.35, duration: 1, delay: 0.3 });
-  }
-
-  // La baterie se caută mașina electrică. Celelalte pornesc, sar și scot fum: merg cu benzină.
-  function cuFum(o) {
-    lumineaza(null);
-    sunet.vruum();
-    voce.spune('desfa-benzina', false);
-    indiciu.asteapta();
-    if (gsap.isTweening(o.position)) return;
-    gsap.to(o.position, { y: 0.16, duration: 0.09, repeat: 7, yoyo: true });
-    for (let i = 0; i < 6; i++) {
-      const f = new T.Mesh(new T.SphereGeometry(0.13, 14, 10), new T.MeshStandardMaterial({ color: '#8d8a86', roughness: 1, transparent: true, opacity: 0.7 }));
-      o.g.add(f); // la toba de eșapament, oricum e întoarsă mașina
-      f.position.set(-2.1, 0.35, 0.3);
-      f.visible = false;
-      gsap.to(f.position, { x: -2.9 - i * 0.1, y: 0.7 + i * 0.16, duration: 1, delay: i * 0.1, onStart: () => { f.visible = true; } });
-      gsap.to(f.scale, { x: 2.4, y: 2.4, z: 2.4, duration: 1, delay: i * 0.1 });
-      gsap.to(f.material, { opacity: 0, duration: 1, delay: i * 0.1, onComplete: () => f.removeFromParent() });
-    }
   }
 
   // Locul cu capacul în șuruburi e adăugat după locurile pieselor; o stivă cu `loc` stă peste o piesă.
@@ -447,7 +419,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     indiciu.atins();
     if (start) { if (start.miscat) return; lasa({ type: 'pointercancel', pointerId: start.id }); } // un deget doar sprijinit lasă locul celui nou
     start = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, t: e.timeStamp, miscat: false };
-    if (stare === 'alege') lumineaza(L.ceAtinge(e, masini, 150)); else etapa?.jos(e);
+    etapa?.jos(e);
     if (stare === 'cauta') { gsap.killTweensOf(rot); viteza.y = 0; tras = 'motor'; }
     if (stare === 'desuruba' || stare === 'strange') { const s = L.ceAtinge(e, suruburi, 110); if (s) { tras = s; lumineaza(s); } }
     if (stare === 'scoate') { const p = L.ceAtinge(e, [stivuite.at(-1)], 230); if (p) { tras = p; lumineaza(p); } }
@@ -457,7 +429,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     }
   };
   svg.onpointermove = (e) => {
-    if (!start) { if (e.pointerType === 'mouse') lumineaza(stare === 'alege' ? L.ceAtinge(e, masini) : stare === 'potriveste' ? L.ceAtinge(e, lista) : stare === 'desuruba' || stare === 'strange' ? L.ceAtinge(e, suruburi) : null); return; }
+    if (!start) { if (e.pointerType === 'mouse') lumineaza(stare === 'potriveste' ? L.ceAtinge(e, lista) : stare === 'desuruba' || stare === 'strange' ? L.ceAtinge(e, suruburi) : null); return; }
     if (e.pointerId !== start.id) return;
     start.miscat ||= Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP;
     if (!start.miscat) return;
@@ -479,7 +451,6 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (!start || e.pointerId !== start.id) return;
     const { miscat } = start, p = tras, intrerupt = e.type === 'pointercancel';
     start = tras = null;
-    if (stare === 'alege') { const o = L.ceAtinge(e, masini, 150); lumineaza(null); if (o && !intrerupt) alege(o); return; }
     etapa?.sus(e, miscat, intrerupt);
     if (p === 'motor') { if (!miscat && !intrerupt && stare === 'cauta') sfertDeTura(); return; }
     if (!p) return;
@@ -496,8 +467,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   const indiciu = creeazaIndiciu({
     repeta: voce.repeta, ascunde: ascundeMana,
     arata() {
-      if (stare === 'alege') arataMana(L.peEcran(masini[Math.floor(Math.random() * 3)]));
-      else if (stare === 'cauta') arataMana({ x: 380, y: 380 }, { x: 760, y: 380 });
+      if (stare === 'cauta') arataMana({ x: 380, y: 380 }, { x: 760, y: 380 });
       else if (stare === 'potriveste') arataMana(L.peEcran(lista[Math.floor(Math.random() * lista.length)]), L.peEcran(loc));
       else if (stare === 'desuruba' || stare === 'strange') arataMana(L.peEcran(suruburi[0]));
       else if (stare === 'scoate') arataMana(L.peEcran(stivuite.at(-1)), { x: 566, y: 640 });
@@ -506,13 +476,12 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   });
 
   gsap.ticker.add(cadru);
-  masini.forEach((o, i) => gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.5, delay: i * 0.12, ease: 'back.out(1.5)' }));
-  cere('alege', cer.doar ? 'desfa-electrica' : 'desfa-alege');
+  gsap.from(ales.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.5, ease: 'back.out(1.5)' });
+  gsap.delayedCall(0.6, incepe);
 
   return {
     pas() {
-      if (stare === 'alege') alege(cer.doar ? buneDeAles()[0] : masini[1]);
-      else if (stare === 'cauta') { const [l] = goale(); gsap.to(rot, { x: 0, y: spreNoi(l.normala, rot.y), duration: 0.8, overwrite: true }); }
+      if (stare === 'cauta') { const [l] = goale(); gsap.to(rot, { x: 0, y: spreNoi(l.normala, rot.y), duration: 0.8, overwrite: true }); }
       else if (stare === 'potriveste') { if (!tras || tras === 'motor') incearca(lista.find(buna)); } // piesa din mână rămâne a copilului
       else if (stare === 'desuruba') desurubeaza(suruburi[0]);
       else if (stare === 'strange') strange(suruburi[0]);
@@ -528,6 +497,6 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     },
     desenate: L.desenate,
     // Pentru probe automate.
-    stare: () => ({ stare, rot: { ...rot }, masini: masini.map((o) => ({ id: o.d.id, ...L.peEcran(o) })), piese: stare === 'potriveste' ? lista.map((p) => ({ fel: p.fel, buna: buna(p), ...L.peEcran(p) })) : [], suruburi: suruburi.map((s) => L.peEcran(s)), deScos: stare === 'scoate' ? L.peEcran(stivuite.at(-1)) : null, loc: loc && L.peEcran(loc), ...(m && etapa?.proba()) }),
+    stare: () => ({ stare, rot: { ...rot }, piese: stare === 'potriveste' ? lista.map((p) => ({ fel: p.fel, buna: buna(p), ...L.peEcran(p) })) : [], suruburi: suruburi.map((s) => L.peEcran(s)), deScos: stare === 'scoate' ? L.peEcran(stivuite.at(-1)) : null, loc: loc && L.peEcran(loc), ...(m && etapa?.proba()) }),
   };
 }

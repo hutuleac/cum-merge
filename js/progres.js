@@ -18,6 +18,14 @@ export function stadiu(joc, total, unde = globalThis.localStorage) {
   return { facute, acum: inceput && !gata ? urmatoarea : null, gata };
 }
 
+// Un joc cu mai multe părți, fiecare cu rundele ei (mașinile din garaj): o parte e gata când i s-au jucat toate rundele.
+export const cheia = (joc, parte) => (parte ? `${joc}-${parte.id}` : joc);
+export function stadiuParti(joc, parti, unde = globalThis.localStorage) {
+  const s = parti.map((p) => stadiu(cheia(joc, p), p.runde, unde)), facute = s.flatMap((q, i) => (q.gata ? [i] : []));
+  const inceput = s.findIndex((q) => !q.gata && q.acum !== null);
+  return { facute, acum: inceput < 0 ? null : inceput, gata: facute.length === parti.length };
+}
+
 function scrie(joc, schimba, unde) {
   const t = tot(unde);
   t[joc] = schimba({ facute: [], acum: null, ...t[joc] });

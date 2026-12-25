@@ -5,6 +5,7 @@ import * as voce from './voce.js';
 import { cuDesene } from './replici.js';
 import * as progres from './progres.js';
 import { arataRunde } from './runde.js';
+import { arataGarajul, antetul, ascultaAntetul } from './garaj.js';
 import { artificii } from './sarbatoare.js';
 import roti from './scene/roti.js';
 import cate from './scene/cate.js';
@@ -29,7 +30,7 @@ import { arataAcasa, REPLICI } from './acasa.js';
 
 const SCENE = [roti, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, desfa, curse, casa, bloc, forme, construiesc, liber, semafor];
 const cereri = new URLSearchParams(location.search);
-// ?scena=cate&runda=3 pornește direct o rundă; ?proba arată butoanele de salt (pe laptop apar mereu).
+// ?scena=cate&runda=3 pornește direct o rundă (la jocul cu garaj, &masina=otel&runda=3; fără `masina`, garajul); ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const PROBA = cereri.has('proba') || LOCAL;
@@ -40,7 +41,11 @@ if ('serviceWorker' in navigator && (!LOCAL || cereri.has('offline'))) {
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
 const replici = cuDesene(voce, (id) => arataCerinta(svg, id), { cate: (id) => progres.vazut(scena.id, id), inca: (id) => progres.incaVazut(scena.id, id) });
-let scena = null, runda = 0, ajutat = 0, ceas = null, ascunde = null;
+// `parte`: mașina aleasă, la jocul cu garaj (`scena.parti`); fiecare are rundele și progresul ei.
+let scena = null, parte = null, runda = 0, ajutat = 0, ceas = null, ascunde = null;
+
+const cheie = () => progres.cheia(scena.id, parte), totalul = () => (parte ?? scena).runde;
+const stadii = (s) => s.parti.map((p) => ({ total: p.runde, ...progres.stadiu(progres.cheia(s.id, p), p.runde) }));
 
 // Oprește indiciile și toate animațiile și replicile programate.
 function opreste() {
@@ -62,13 +67,14 @@ function strangeButoanele(da) {
   deschideMeniul(false);
 }
 
-function porneste(aleasa, r) {
+function porneste(aleasa, r, p = null) {
   arataReset(false);
   opreste();
   svg.replaceChildren();
   scena = aleasa;
+  parte = p;
   runda = r;
-  progres.inceputa(scena.id, runda);
+  progres.inceputa(cheie(), runda);
   strangeButoanele(true);
   $('proba').hidden = !PROBA;
   document.body.classList.remove('la-acasa');
@@ -77,52 +83,84 @@ function porneste(aleasa, r) {
   // Numărul rundei stă pe buton, în aceleași culori ca bulinele.
   $('etapa').hidden = scena.runde === 1;
   $('etapa').textContent = runda + 1;
-  $('etapa').classList.toggle('facuta', progres.stadiu(scena.id, scena.runde).facute.includes(runda));
-  $('meniu').setAttribute('aria-label', scena.runde === 1 ? 'Butoane' : `Butoane, runda ${runda + 1} din ${scena.runde}`);
+  $('etapa').classList.toggle('facuta', progres.stadiu(cheie(), totalul()).facute.includes(runda));
+  $('meniu').setAttribute('aria-label', scena.runde === 1 ? 'Butoane' : `Butoane, runda ${runda + 1} din ${totalul()}`);
   ajutat = 0;
   replici.uita();
   arataDevreme(runda === 0);
-  scena.porneste(svg, { voce: replici, runda, gata, acasa });
+  scena.porneste(svg, { voce: replici, runda, gata, acasa, parte });
 }
 
 // O rundă terminată o pornește pe următoarea. După ultima, bulinele sar de bucurie și nimic nu pornește singur.
 function gata() {
-  progres.terminata(scena.id, runda);
-  if (runda + 1 < scena.runde) { porneste(scena, runda + 1); return; }
+  progres.terminata(cheie(), runda);
+  if (runda + 1 < totalul()) { porneste(scena, runda + 1, parte); return; }
+  if (parte) {
+    // Mașina gata se întoarce în garaj, cu bifa ei; dacă a sărit runde, vede bulinele rămase.
+    if (!progres.stadiu(cheie(), totalul()).gata) { alegeRunda(); return; }
+    garajul(scena, parte.id);
+    if (progres.stadiuParti(scena.id, scena.parti).gata) artificii(svg);
+    return;
+  }
   alegeRunda(true);
   artificii(svg);
 }
 
-function alegeRunda(final = false) {
+function laAles() {
   opreste();
   strangeButoanele(false);
   voce.taci();
+  document.body.classList.remove('la-acasa');
+  $('acasa').hidden = false;
   $('proba').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   arataReset(true);
-  arataRunde(svg, { joc: scena.id, total: scena.runde, facute: progres.citeste(scena.id, scena.runde).facute, acum: final ? -1 : runda, final, alege: (r) => porneste(scena, r) });
+}
+
+// Garajul: întâi mașina, apoi rundele ei.
+function garajul(s, abia) {
+  laAles();
+  scena = s;
+  parte = null;
+  replici.uita();
+  s.incalzeste();
+  arataGarajul(svg, { joc: s.id, parti: s.parti, stadii: stadii(s), abia, alege: alegeMasina });
+  if (!abia) replici.spune(`${s.id}-alege`);
+}
+// Mașina atinsă își arată bulinele, cu locul la care a rămas.
+function alegeMasina(id) {
+  parte = scena.parti.find((p) => p.id === id);
+  runda = progres.citeste(cheie(), parte.runde).urmatoarea;
+  scena.incalzeste(parte);
+  alegeRunda();
+}
+
+function alegeRunda(final = false) {
+  laAles();
+  arataRunde(svg, { joc: scena.id, total: totalul(), facute: progres.citeste(cheie(), totalul()).facute, acum: final ? -1 : runda, final, alege: (r) => porneste(scena, r, parte), antet: parte ? antetul(scena.id, scena.parti, stadii(scena), parte.id) : undefined });
+  if (parte) ascultaAntetul(svg, alegeMasina);
 }
 
 function acasa() {
   opreste();
   strangeButoanele(false);
   const venit = !!scena;
-  scena = null;
+  scena = parte = null;
   replici.uita();
   $('proba').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
   document.body.classList.add('la-acasa');
   arataReset(true);
   arataAcasa(svg, (id) => {
     const s = SCENE.find((q) => q.id === id);
-    intra(s, progres.citeste(id, s.runde).urmatoarea);
-  }, Object.fromEntries(SCENE.filter((s) => s.runde > 1).map((s) => [s.id, { total: s.runde, ...progres.stadiu(s.id, s.runde) }])));
+    if (s.parti) intra(s); else intra(s, progres.citeste(id, s.runde).urmatoarea);
+  }, Object.fromEntries(SCENE.filter((s) => s.runde > 1).map((s) => [s.id, s.parti ? { total: s.parti.length, ...progres.stadiuParti(s.id, s.parti) } : { total: s.runde, ...progres.stadiu(s.id, s.runde) }])));
   if (venit) voce.spune('acasa-cere');
 }
 
-async function intra(aleasa, r) {
+async function intra(aleasa, r, p) {
   // Jocul pornește chiar dacă sunetul nu răspunde.
   await Promise.race([deblocheaza().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
   voce.pregateste([...REPLICI, ...SCENE.flatMap((s) => [`ajutor-${s.id}`, ...s.replici])]);
-  porneste(aleasa, r);
+  if (aleasa.parti && !p) garajul(aleasa); else porneste(aleasa, r, p);
 }
 
 $('meniu').addEventListener('pointerup', () => deschideMeniul(!document.body.classList.contains('deschis')));
@@ -146,7 +184,7 @@ $('ajutor').addEventListener('pointerup', () => {
 svg.addEventListener('pointerdown', () => { ajutat = 0; ascundeCerinta(svg); }, true);
 $('sari').addEventListener('pointerup', () => {
   if (!scena) return;
-  if (runda + 1 < scena.runde) porneste(scena, runda + 1); else alegeRunda();
+  if (runda + 1 < totalul()) porneste(scena, runda + 1, parte); else alegeRunda();
 });
 // Alt copil, de la zero: trebuie ținut apăsat două secunde, ca un copil să nu șteargă din greșeală.
 // Pe ecranul de acasă șterge tot; pe ecranul cu buline, doar jocul acela.
@@ -165,10 +203,11 @@ function arataReset(da) {
 }
 $('reset').addEventListener('pointerdown', () => {
   lasaReset();
-  vorbesteReset(scena ? 'Ține apăsat: jocul acesta o ia de la zero' : 'Ține apăsat: toate jocurile o iau de la zero');
+  vorbesteReset(parte ? 'Ține apăsat: mașina aceasta o ia de la zero' : scena ? 'Ține apăsat: jocul acesta o ia de la zero' : 'Ține apăsat: toate jocurile o iau de la zero');
   $('reset').classList.add('tine');
   ceas = setTimeout(() => {
-    if (scena) { progres.stergeJoc(scena.id); runda = 0; alegeRunda(); } else { progres.sterge(); acasa(); }
+    if (scena?.parti && !parte) { for (const p of [null, ...scena.parti]) progres.stergeJoc(progres.cheia(scena.id, p)); garajul(scena); }
+    else if (scena) { progres.stergeJoc(cheie()); runda = 0; alegeRunda(); } else { progres.sterge(); acasa(); }
     lasaReset();
     bravo();
     vorbesteReset('Gata, de la zero!');
@@ -220,5 +259,5 @@ for (const tip of ['fullscreenchange', 'webkitfullscreenchange']) document.addEv
 // La sfârșit, după ce toate butoanele sunt gata.
 if (DIRECT) {
   $('start').hidden = false;
-  $('start').addEventListener('pointerup', () => { $('start').hidden = true; intra(DIRECT, Math.max(0, Math.min(DIRECT.runde, Number(cereri.get('runda')) || 1) - 1)); });
+  $('start').addEventListener('pointerup', () => { $('start').hidden = true; const p = DIRECT.parti?.find((q) => q.id === cereri.get('masina')); intra(DIRECT, Math.max(0, Math.min((p ?? DIRECT).runde, Number(cereri.get('runda')) || 1) - 1), p); });
 } else acasa();

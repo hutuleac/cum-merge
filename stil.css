@@ -127,6 +127,7 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 /* Ecranul de acasă */
 .felie { fill: none; stroke: #cfdadd; stroke-width: 8; } .felie.aici-acum { stroke: #ffb81c; } .felie.facuta { stroke: #2f9e58; }
 .stea { fill: #2f9e58; stroke: #fff; stroke-width: 5; stroke-linejoin: round; } .cat { font: 800 22px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; } .stea ~ .cat { font-size: 20px; fill: #fff; }
+.loc-garaj { stroke: transparent; stroke-width: 7; } .aleasa .loc-garaj { stroke: #ffb81c; } .bifa circle { fill: #2f9e58; stroke: #fff; stroke-width: 5; } .bifa path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .card-umbra { fill: #23404a; fill-opacity: .16; } .card-nume { font: 700 16.5px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; fill: #23404a; text-anchor: middle; pointer-events: none; }
 .cheie { stroke: #7b8a90; stroke-width: 15; stroke-linecap: round; } .cheie-cap { fill: none; stroke: #7b8a90; stroke-width: 11; }
 
