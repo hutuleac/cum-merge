@@ -182,6 +182,13 @@ export const CERINTE = {
   'motor-arde': `${la(0, 6, 0.85, b.cilindru(true))}${la(-62, -20, 1, b.SCANTEIE)}${deget(10, -24)}`,
   'motor-scoate': `${la(-30, 4, 0.9, b.cilindru(false))}${b.susJos(50, true)}${la(96, 10, 1, b.FUM)}${deget(-24, 30)}`,
   'motor-lipseste': `${la(-186, 0, 0.72, b.FILTRU, 'balon-pleaca')}${la(-106, 0, 0.5, BENZINA, 'balon-pleaca')}${la(-34, 0, 0.8, b.FISA, 'balon-pleaca')}${sageata(36)}${la(142, 8, 1, b.MOTOR)}`,
+  'motor-scanteie': `${la(-104, 6, 0.85, b.cilindru(true) + b.AMESTEC)}${la(-166, -18, 1, b.SCANTEIE, 'balon-pleaca')}${sageata(-20)}${la(74, 6, 0.85, b.cilindru(false))}${b.susJos(136, false)}`,
+  'motor-fierbe': `${la(-168, 0, 0.95, b.termometru('#e2402f', -34))}${la(-70, 0, 1, b.ROATA_ROBINET)}${la(-70, 0, 1, b.invarte(52))}${deget(-56, 22)}${sageata(34)}${la(136, 0, 0.95, b.termometru('#2b8fd0', 6))}`,
+  'motor-ventilator': `${la(-120, 0, 0.9, b.VENTILATOR)}${la(-120, 0, 1, b.invarte(52))}${deget(-104, 14)}${sageata(-24)}${la(66, 0, 0.8, b.RADIATOR)}${la(162, 0, 0.95, b.termometru('#2b8fd0', 6))}`,
+  'motor-uscat': `${la(-184, 0, 0.62, b.CANISTRA, 'balon-pleaca')}${la(-112, 0, 0.6, b.STROPITOARE, 'balon-pleaca')}${la(-34, 0, 0.5, BENZINA, 'balon-pleaca')}${sageata(34)}${la(138, 8, 1, b.MOTOR)}${la(92, 38, 0.6, b.SCANTEIE)}${la(182, 38, 0.6, b.SCANTEIE)}`,
+  'motor-urcus': `${b.TREI_TREPTE}${sageata(28)}${la(142, 0, 0.85, b.deal(6))}${la(126, 0, 0.42, desenRoata('rotunda'), 'balon-pleaca')}`,
+  'motor-iepure': `${b.TREI_TREPTE}${sageata(28)}${la(96, 8, 0.42, desenRoata('rotunda'))}${la(168, 4, 0.75, b.IEPURE, 'balon-pleaca')}`,
+  'motor-bolnav': `${la(-150, 8, 1, b.MOTOR)}${la(-168, -36, 0.8, b.FUM)}${la(-108, 30, 0.7, b.SCANTEIE)}${sageata(-56)}${[14, 86, 158].map((x) => golul(x, 0, 52, 60)).join('')}${deget(92, 14)}`,
   'motor-deal': roataDintata(`${la(136, 0, 0.85, b.deal(6))}${la(96, 8, 0.12, `<g transform="rotate(-20)">${b.CU_ROTI}</g>`, 'balon-pleaca')}${la(182, -14, 0.5, b.FINIS)}`),
   'motor-intrece': roataDintata(`${la(120, 24, 0.19, b.CU_ROTI, 'balon-pleaca')}${la(82, -28, 0.42, VACA)}${la(186, 0, 0.8, b.FINIS)}`),
 

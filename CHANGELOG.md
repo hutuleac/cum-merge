@@ -4,6 +4,13 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Cum merge motorul?: cinci runde noi (10–14)
+- Dai scânteia pe rând cilindrului plin, până pornește motorul
+- Motorul fierbe: îl răcești cu apă și cu ventilatorul
+- Fără ulei, piesele scapără: pui ulei și îl vezi urcând prin motor
+- Cutia de viteze: alegi treapta pentru deal, apoi pe cea cu care întreci iepurele
+- Trei defecte, unul după altul, la un motor care merge prost
+
 ### Osia care se ridică: opt runde noi (9–16)
 - Trei osii ridicate deodată; o marfă grea care coboară o osie la loc
 - Un pod de lemn care ține doar dacă sunt destule roți pe drum: altfel scândura se lasă și camionul dă înapoi

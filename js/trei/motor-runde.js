@@ -11,6 +11,8 @@ import { amesteca } from '../logica.js';
 import { arataMana } from '../mana.js';
 import { raspunsBun } from '../sarbatoare.js';
 import * as sunet from '../sunet.js';
+import { scanteile, racirea, uleiul, treiDefecte } from './motor-ingrijire.js';
+import { cutia } from './motor-cutie.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), departe = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Cât aer și câte gaze curg, după turație.
@@ -323,4 +325,10 @@ export const RUNDE = {
   5: { piese: [], pasi: turbina },
   6: { piese: [], pasi: incetinitorul },
   7: { piese: ['filtru', 'murdar', 'fisa', 'cazuta', 'rezervor'], pasi: nuPorneste },
+  // A noua (8) e dealul desenat: js/motor-deal.js.
+  9: { piese: [], pasi: scanteile },
+  10: { piese: ['racire'], bord: 'termometru', pasi: racirea },
+  11: { piese: ['ulei', 'capacUlei'], pasi: uleiul },
+  12: { piese: [], bord: 'cutie', lat: 12.6, pasi: cutia },
+  13: { piese: ['racire', 'capacApa', 'ulei', 'capacUlei', 'filtru', 'murdar', 'fisa', 'cazuta'], pasi: treiDefecte },
 };
