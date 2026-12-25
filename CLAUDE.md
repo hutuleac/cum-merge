@@ -14,7 +14,7 @@ Orice schimbare pe care o vede sau o aude copilul primește un rând în `CHANGE
 - După orice fișier al jocului schimbat, adăugat sau șters: `node tools/offline.mjs`, apoi teste (altfel `sw.js` rămâne în urmă și testul pică)
 - **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi.
 - Joc pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
-- `?scena=<id>&runda=3` pornește direct o rundă; `?proba` arată butonul de pas › (pe localhost apar mereu)
+- `?scena=<id>&runda=3` pornește direct o rundă (la `desfa` și `&masina=sport`, `berlina` sau `otel`); `?proba` arată butonul de pas › (pe localhost apar mereu)
 - Publicare: push pe `main`, apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
 
 ## Nu intră niciodată în repo
@@ -32,6 +32,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/aduna.js` | scenele `remorca` și `perechi` |
 | `js/atelier.js` | atelierul văzut de sus: sosirea vehiculului (la rejucare vine altul), întrebarea despre total, plecarea |
 | `js/vehicule.js`, `js/logica.js`, `js/trasee.js`, `js/cilindru.js`, `js/roata.js`, `js/rampe.js` | date, liste de runde și calcule, fără DOM, testate |
+| `js/garaj.js` | garajul de la „Desfă motorul”: cele trei mașini cu inelul sau bifa lor, mari la intrare și mici deasupra bulinelor. O scenă cu `parti` (`{ id, runde }`) trece prin el; progresul fiecărei părți stă la `cheia(joc, parte)`, iar jocul e gata când sunt toate (`stadiuParti`, `js/progres.js`). Pozele din `modele/poze/` sunt făcute din modele |
 | `js/scene/desfa.js`, `js/trei/` | jocul 3D: `joc.js` (pașii), `interior.js` (rundele 6–7, motorul de sticlă), `montaj.js` (runda 8, macaraua), `stive.js` (piesele rundelor 9–10), `umbra.js` (11), `desfa-roata.js` (12), `desfa-frana.js` (13), `baterie.js` (14), `interior.js` și pentru 15 (`doua`), `intreg.js` (16), `lume.js` (cameră, lumină, atingere), `motoare.js`, `masini.js` (încarcă modelele), `date.js` (calcule, testate) |
 | `js/curse.js` | cursele: cifrele mașinilor, mersul lor calculat, turația; fără DOM, testat |
 | `js/scene/curse.js`, `js/trei/curse.js` | jocul „Curse”; alege între `cursa.js` (cursele) și `frana.js` (runda cu frâna) |
@@ -189,7 +190,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - O piesă care apare sau cade folosește `vino` și `cade` (`miscari.js`), nu un tween propriu.
 - `scena3d({ modele })` spune ce modele încarcă jocul; fără el, cele trei mașini.
 - Pânza stă în spatele SVG-ului; mâna și butoanele rămân în SVG. Fără 3D pe dispozitiv, jocul se întoarce acasă.
-- „Desfă motorul”: rundele sunt date în `RUNDE` (`js/trei/date.js`): `lipsesc`, `capac`, `stiva`. Fiecare motor are trei `locuri`, privind în părți diferite; un loc nou cere o formă în `FORME` și o mufă în `MUFE` (`motoare.js`).
+- „Desfă motorul”: jocul 3D primește mașina din garaj și încarcă doar modelul ei; `rundele(d)` dă rundele unei mașini (`doar` = numai la cea electrică). O rundă nouă se probează la toate trei. Rundele sunt date în `RUNDE` (`js/trei/date.js`): `lipsesc`, `capac`, `stiva`. Fiecare motor are trei `locuri`, privind în părți diferite; un loc nou cere o formă în `FORME` și o mufă în `MUFE` (`motoare.js`).
 - La „Desfă motorul”, runda 16, ce ține de ce e în `INTREG` (`date.js`), iar bucățile se aleg după locul mijlocului lor (`DIN`, `intreg.js`). O piesă nouă pe motor cere verificat că nu rămâne în aer pe bloc. `pusa(p)` întoarce true când etapa mai are pași; altfel motorul pornește.
 - Rundele cu `etapa` au pașii în fișierele lor (`interior.js`, `montaj.js` și cele de la 11 în sus); `joc.js` le dă mașina, tava, degetul și finalul. Măsurile interiorului și ordinea de aprindere sunt în `INTERIOR` (`date.js`).
 - `deSticla()` (`motoare.js`) desenează un singur strat: întâi adâncimea, apoi culoarea. Înlocuiește materialul pe copie, fiindcă mașinile clonate împart materialele cu jocul „Curse”.

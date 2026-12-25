@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citeste, inceputa, terminata, sterge, stergeJoc, tine, tinut, vazut, incaVazut, stadiu } from '../js/progres.js';
+import { citeste, inceputa, terminata, sterge, stergeJoc, tine, tinut, vazut, incaVazut, stadiu, stadiuParti, cheia } from '../js/progres.js';
 import { inel } from '../js/acasa.js';
 
 const cutie = () => {
@@ -95,4 +95,17 @@ test('stadiul unui joc: neînceput, întrerupt, cu o rundă sărită, terminat',
   terminata('cate', 1, c); inceputa('cate', 1, c); // rejucat după ce le-a terminat: rămâne terminat
   assert.deepEqual(stadiu('cate', 3, c).acum, null);
   assert.match(inel(3, stadiu('cate', 3, c)), /stea.*>3<\/text>/);
+});
+
+test('garajul: fiecare mașină își ține minte rundele, iar jocul e gata abia după toate', () => {
+  const c = cutie(), parti = [{ id: 'sport', runde: 2 }, { id: 'berlina', runde: 2 }, { id: 'otel', runde: 3 }];
+  const joaca = (i, n) => { for (let r = 0; r < n; r++) { inceputa(cheia('desfa', parti[i]), r, c); terminata(cheia('desfa', parti[i]), r, c); } };
+  for (let r = 0; r < 16; r++) terminata('desfa', r, c); // progresul vechi, fără mașină, nu se mai numără
+  assert.deepEqual(stadiuParti('desfa', parti, c), { facute: [], acum: null, gata: false });
+  joaca(0, 2); joaca(1, 1);
+  assert.deepEqual(stadiuParti('desfa', parti, c), { facute: [0], acum: 1, gata: false });
+  assert.deepEqual(citeste('desfa-otel', 3, c), { facute: [], urmatoarea: 0 });
+  assert.equal(citeste('desfa-berlina', 2, c).urmatoarea, 1);
+  joaca(1, 2); joaca(2, 3);
+  assert.deepEqual(stadiuParti('desfa', parti, c), { facute: [0, 1, 2], acum: null, gata: true });
 });

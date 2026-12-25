@@ -31,6 +31,9 @@ export const SURUBURI = 4;
 export const RUNDE = [{ lipsesc: 1 }, { lipsesc: 2 }, { lipsesc: 3 }, { capac: true }, { stiva: true }, { etapa: 'transparent' }, { etapa: 'defect' }, { etapa: 'montaj' },
   { stiva: 5 }, { stiva: 6 }, { etapa: 'umbra' }, { etapa: 'roata' }, { etapa: 'frana' }, { etapa: 'baterie', doar: 'electric' }, { etapa: 'doua' }, { etapa: 'intreg' }];
 
+// Rundele unei mașini: bateria de sub podea e doar la cea electrică.
+export const rundele = (d) => RUNDE.filter((r) => !r.doar || d[r.doar]);
+
 // Ce e pe tavă când lipsesc piesele `goale`: ele și două care nu se potrivesc.
 export const peTava = (d, runda) => (runda.lipsesc === 1 ? [d.locuri[0].fel, ...d.altele] : runda.lipsesc ? [...d.locuri.slice(0, runda.lipsesc).map((l) => l.fel), ...d.straine] : [d.capac.fel, ...d.straine]);
 // De la fund spre afară: așa se pun; se scot invers. Mereu o copie: jocul o golește.

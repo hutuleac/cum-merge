@@ -35,3 +35,5 @@ Sub [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), de la [Kenney
 | Fișier | Model |
 |---|---|
 | mobila.glb | 15 piese din Furniture Kit |
+
+Pozele din `poze/` (garajul de la „Desfă motorul”) sunt făcute din `sport.glb`, `berlina.glb` și `otel.glb`, cu aceiași autori și aceeași licență.

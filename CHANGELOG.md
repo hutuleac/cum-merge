@@ -4,6 +4,12 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Desfă motorul: garajul
+- Întâi alegi mașina, apoi joci la rând toate rundele ei: 15 la cele pe benzină, 16 la cea electrică
+- Fiecare mașină are inelul ei, care se umple, iar la sfârșit primește o bifă; steaua vine după toate trei
+- Mașina se poate schimba oricând, iar fiecare ține minte unde a rămas
+- La jocul acesta progresul o ia de la zero; pornește mai repede, fiindcă se încarcă doar mașina aleasă
+
 ### Desfă motorul: opt runde noi (9–16)
 - Stive de cinci și șase piese, scoase și puse la loc în ordine; piesa ghicită după umbră
 - Roata schimbată, cu piulițele strânse în stea; plăcuțele de frână; bateria mașinii electrice

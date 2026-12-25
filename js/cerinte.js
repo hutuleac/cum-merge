@@ -242,7 +242,6 @@ export const CERINTE = {
   'desfa-etrier-pune': `${la(-80, 0, 1.1, ETRIER, 'balon-pleaca')}${sageata(-34)}${la(110, 0, 0.95, `${DISC_FRANA}${golul(-28, 0, 34, 50)}`)}`,
   'desfa-etrier-strange': `${la(-110, 0, 1.5, b.SURUB, 'balon-pleaca')}${sageata(-34)}${la(104, 0, 0.95, `${DISC_FRANA}${ETRIER}${golul(-26, -24, 18, 18)}${golul(-26, 24, 18, 18)}`)}`,
   'desfa-pedala': `${la(-110, 0, 0.85, b.PEDALA)}${deget(-100, 8)}${sageata(-22)}${la(104, 0, 0.95, `${DISC_FRANA}${ETRIER}`)}${la(104, 0, 1, b.invarte(46))}`,
-  'desfa-electrica': `${trei([b.ALBASTRA, b.GRI, b.GALBENA].map((c) => b.masina(c)), -146, 100, 0.9)}${la(140, 0, 1.3, b.SCANTEIE)}`,
   'desfa-sus': `${la(-60, 6, 1.4, b.masina('#cfd8dc'), 'balon-sare')}${b.susJos(64, true)}${deget(120, 6)}`,
   'desfa-masa': `${la(-84, 0, 1, MASA_MICA)}${sageata(-8)}${la(96, 0, 1.25, `${b.masina('#cfd8dc')}${golul(0, 16, 46, 12)}`)}`,
   'desfa-baterie-suruburi': `${la(-84, 0, 1, baterieMica(1))}${[-126, -42].map((x) => la(x, 30, 0.8, b.SURUB)).join('')}${sageata(0)}${la(104, 0, 1.5, b.SURUB, 'balon-pleaca')}`,

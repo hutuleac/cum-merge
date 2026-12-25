@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MASINI, RUNDE, INTERIOR, LOCURI_MASINA, POTRIVITE, INTREG, PIULITE, decalaje, peTava, stiva, vedem, spreNoi, INCLINARE, urmatoarele, umbre, seScot, sePun, deAles } from '../js/trei/date.js';
+import { MASINI, RUNDE, rundele, INTERIOR, LOCURI_MASINA, POTRIVITE, INTREG, PIULITE, decalaje, peTava, stiva, vedem, spreNoi, INCLINARE, urmatoarele, umbre, seScot, sePun, deAles } from '../js/trei/date.js';
 import { inaltimePiston } from '../js/cilindru.js';
 import desfa from '../js/scene/desfa.js';
 
@@ -144,4 +144,10 @@ test('motorul întreg: orice ai scoate se poate continua până la bloc, apoi î
   assert.deepEqual(sePun('berlina', new Set()), ['pistoane']);
   assert.deepEqual(sePun('sport', new Set()), ['pistoane']); // la boxer, cilindrul se trage peste piston
   assert.deepEqual(sePun('otel', new Set()), ['stator']);
+});
+test('rundele fiecărei mașini: bateria e doar la cea electrică, iar motorul întreg e mereu la sfârșit', () => {
+  assert.deepEqual(MASINI.map((d) => rundele(d).length), [15, 15, 16]);
+  assert.deepEqual(MASINI.map((d) => rundele(d).some((r) => r.etapa === 'baterie')), [false, false, true]);
+  for (const d of MASINI) assert.equal(rundele(d).at(-1).etapa, 'intreg');
+  assert.deepEqual(desfa.parti, MASINI.map((d) => ({ id: d.id, runde: rundele(d).length })));
 });
