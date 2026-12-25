@@ -15,6 +15,7 @@ import { LUPA_MICA } from './lupa.js';
 import { GREA } from './desen-ridica.js';
 import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
+import * as ca from './cerinte-casa.js';
 // Bidonul albastru e de apă, cel roșu de benzină.
 const BENZINA = BIDON.replace('class="bidon"', 'fill="#c4261c"').replace('class="picatura"', 'fill="#ffc42e"');
 
@@ -309,6 +310,9 @@ export const CERINTE = {
   'casa-frig': haina(0), 'casa-iese': haina(0), 'casa-aluneca': haina(0), 'casa-vata': haina(1), 'casa-tencuiala': haina(2),
   'casa-culoare': `${trei(['#f0bf4c', '#7fb98f', '#e58a6c'].map(b.galeata), -170, 84, 1)}${deget(-82, 10)}${sageata(58)}${la(144, 0, 0.9, b.casuta('#f4f0e6'))}`,
   'casa-vopseste': `${b.stangaDreapta}${la(0, 0, 1, b.ROLA, 'balon-pleaca')}${deget(4, 24)}`,
+  'casa-panou': ca.PUNE_PANOU, 'casa-umbrit': ca.PUNE_PANOU, 'casa-trei': ca.TREI_LUCRURI, 'casa-prea-mult': ca.TREI_LUCRURI, 'casa-cuptor': ca.CU_CUPTOR,
+  'casa-butoi': ca.UNDE_BUTOI, 'casa-pe-langa': ca.UNDE_BUTOI, 'casa-umple': ca.UMPLE, 'casa-uda': ca.UDA, 'casa-goala': ca.UDA, 'casa-caldura': ca.PRIN_CAMERE, 'casa-rece': ca.PRIN_CAMERE,
+  'casa-planta': ca.UNDE_PLANTA, 'casa-ofilita': ca.UNDE_PLANTA, 'casa-gard': ca.CE_URMEAZA, 'casa-nu-sta': ca.CE_URMEAZA, 'casa-masina': ca.INCARCA_MASINA, 'casa-fara-curent': ca.INCARCA_MASINA,
   'casa-mobila': MOBILA, 'casa-altacamera': MOBILA,
   'casa-seara': `${la(-90, 0, 1.1, `<g opacity=".45">${b.LAMPA}</g>`)}${deget(-86, 0)}${sageata(0)}${la(96, 0, 1.2, b.LAMPA)}`,
   'casa-desfa': `${la(-100, 0, 0.95, b.casuta('#f0bf4c'))}${deget(-96, 14)}${sageata(-10)}${la(110, 14, 0.75, '<path fill="#f0bf4c" stroke="#23404a" stroke-width="5" d="M-46 6H46V52H-46Z"/><path fill="#ecd27a" stroke="#23404a" stroke-width="5" d="M-46 -20H46V-4H-46Z"/><path fill="#b0482b" stroke="#23404a" stroke-width="5" d="M-58 -34L0 -72L58 -34Z"/>')}`,

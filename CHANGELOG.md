@@ -4,6 +4,17 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Construim o casă: opt runde noi (13–20)
+- Panouri solare pe partea cu soare a acoperișului, ferite de umbra copacului
+- Seara, din baterie: trei lucruri mici merg deodată, dar cuptorul cere cât două
+- Butoiul sub burlan strânge ploaia, apoi uzi florile; stropitoarea se golește și se umple iar
+- Căldura: țeava trece prin toate camerele și se întoarce la pompă
+- Plante la soare sau la umbră, după semnul fiecăreia
+- Gardul: stâlp, panou, stâlp, iar poarta în dreptul aleii
+- Mașina electrică se încarcă din panouri sau din baterie, după vreme
+- O zi întreagă în casă, alta la fiecare rejucare
+- La mutare, lângă casă crește și un copac înalt
+
 ### Construim un bloc: șase runde noi (15–20)
 - Vine un nor: bateria strânge mai puțin, iar seara aprinzi lumina doar unde e cineva acasă
 - Liftul are deja pe cineva în el: îl iei în drum pe cel care merge în aceeași parte

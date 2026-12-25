@@ -6,7 +6,7 @@ import { ascundeMana } from '../mana.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 // `pasi`: câte o funcție pe etapă; `gataPana(n)`: tot ce e construit înainte de ea; `adanc`: de câte ori e groapa mai adâncă decât la casă.
-// `plus(A)` adaugă ce are doar clădirea aceea; `liber(runda)` întoarce, la rundele cu stradă, unde pot sta iarba înaltă și pietrele: (z) => bool.
+// `plus(A)` adaugă ce are doar clădirea aceea; `liber(runda)` întoarce, la rundele cu stradă, unde pot sta iarba înaltă și pietrele: (z, x) => bool.
 export function santierul({ pasi, gataPana, adanc = 1, plus, zid = () => false, liber }) {
   return function porneste(svg, panza, { voce, gata, runda }) {
     const L = creeazaLumea(svg, panza, { departe: 260, umbre: 11, afara: true, podeaGoala: false }), { scena, ochi, tinta } = L;

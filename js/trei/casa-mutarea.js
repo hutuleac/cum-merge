@@ -1,6 +1,7 @@
 // Etapa 12: mutarea. Mobila în camerele ei, becurile seara, casa desfăcută pe straturi, apoi grădina.
-import { T, S, grup, cutie, cilindru, corp, bila, sir, topeste, prinde, mutaPiese, vino, zboara, mobila, basculanta, camp } from './santier.js';
+import { T, S, grup, cutie, sir, prinde, mutaPiese, vino, zboara, mobila, basculanta, camp } from './santier.js';
 import { restulMobilei } from './casa-interior.js';
+import { LOCUL, bucatileGradinii, alee } from './casa-gradina.js';
 import { culoareaCasei } from './casa-haina.js';
 import { masina, eIncarcata } from './masini.js';
 import { ursul } from './casa-urs.js';
@@ -10,7 +11,6 @@ import { arataMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
-const LOCUL = { bedSingle: [1.95, ETAJ + 0.02, 0.6, -Math.PI / 2], loungeSofa: [1.2, CASA.podea + 0.03, 0.35, 0], kitchenFridge: [-2.85, CASA.podea + 0.02, -0.7, Math.PI / 2] };
 
 export function mutarea(A) {
   const { L, scena, bucati, facut } = A, urs = ursul(), camion = basculanta(17, 6.9), lampi = facut.lampi.lampi;
@@ -115,25 +115,17 @@ export function mutarea(A) {
     gsap.to(camp.iarba, { value: 1, duration: 2.6, delay: 0.4, ease: 'power1.inOut' });
     gsap.to(facut.recuzita.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.5 });
     const rasare = (o, cand) => { scena.add(o); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.6, delay: cand, ease: 'back.out(1.8)' }); };
-    sir(7, (i) => { const o = cutie(0.95 - (i % 2) * 0.12, 0.07, 0.5, S.piatra2, [0, 0, 0], [0, (i % 3) * 0.12 - 0.1, 0]), g = grup(o); g.position.set(-1.75 + Math.sin(i * 0.7) * 0.16, 0.03, 3.25 + i * 0.68); rasare(g, 0.9 + i * 0.12); });
-    const CULORI = ['#e8463a', '#ffce3a', '#b86ad0', '#ff8fb0', '#ffffff'].map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0 }));
-    const mic = (r, m, loc) => corp(new T.IcosahedronGeometry(r, 1), m, loc);
-    const floare = (x, z, m, k) => { const g = topeste(grup(cilindru(0.018, 0.36, S.tufa, [0, 0.18, 0], 'y', 0.014, 5), sir(6, (i) => mic(0.055, m, [0.075 * Math.cos(i * 1.05), 0.38, 0.075 * Math.sin(i * 1.05)])), mic(0.045, S.galben, [0, 0.4, 0]))); g.position.set(x, 0, z); g.scale.setScalar(k); return g; };
-    // Straturi de flori sub geamuri, tufe la colțuri, doi copaci și o bancă.
-    sir(4, (k) => rasare(topeste(grup(sir(4, (j) => { const i = k * 4 + j; return floare(0.1 + (i % 8) * 0.36, 3 + Math.floor(i / 8) * 0.36, CULORI[(i * 3) % 5], 1.2 + (i % 3) * 0.2); }))), 1.6 + k * 0.2));
-    [[3.9, 3, 0.55], [-3.4, 3.1, 0.5], [4.3, 0.6, 0.6], [4.3, -1.4, 0.5]].forEach(([x, z, r], i) => { const o = grup(topeste(grup(bila(r, S.frunze2, [0, r * 0.7, 0], [1, 0.85, 1]), bila(r * 0.7, S.frunze2, [r * 0.7, r * 0.5, 0.1])))); o.position.set(x, 0, z); rasare(o, 1.4 + i * 0.15); });
-    [[-6.6, 0.4, 4.4], [7.2, -2.2, 5]].forEach(([x, z, h], i) => { const o = topeste(grup(cilindru(0.05 * h, h * 0.55, S.trunchi, [0, h * 0.25, 0], 'y', 0.03 * h, 8), [[0, 0.68, 0, 0.25], [0.17, 0.55, 0.08, 0.19], [-0.18, 0.56, 0, 0.19], [0, 0.52, 0.17, 0.18]].map(([a, b, c, r]) => corp(new T.IcosahedronGeometry(r * h, 2), S.frunze, [a * h, b * h, c * h])), sir(9, (k) => mic(0.11, CULORI[0], [Math.sin(k * 2.4) * 0.26 * h, h * (0.48 + (k % 4) * 0.08), 0.12 * h + Math.abs(Math.cos(k * 2.4)) * 0.16 * h])))); const g = grup(o); g.position.set(x, 0, z); rasare(g, 1.8 + i * 0.3); });
+    bucatileGradinii().forEach(({ o, cand }) => rasare(o, cand));
+    rasare(alee(), 0.9);
     sir(5, (i) => gsap.delayedCall(1 + i * 0.35, sunet.lemn));
-    if (eIncarcata('clasic')) acasa(rasare);
+    if (eIncarcata('clasic')) acasa();
     gsap.delayedCall(2.2, () => { sunet.ciripit(); urs.position.set(-1.75, CASA.podea, 1.6); gsap.to(facut.usa.foaie.rotation, { y: 1.75, duration: 0.7 }); const d = urs.mergi([[-1.75, CASA.podea, 2.6], [-1.75, 0, 3.2], [-1.6, 0, 5]], 1.7); gsap.delayedCall(d, () => { gsap.to(urs.rotation, { y: 0.2, duration: 0.2 }); urs.saluta(); }); });
     gsap.delayedCall(3.6, () => { A.bine(V(0, 3.4, 3)); A.bravo('casa-gradina', 6); });
   }
 
   // Mașina familiei vine pe alee și se oprește lângă casă.
-  function acasa(rasare) {
-    const auto = masina('clasic'), roti = [], u = { x: 21 }, alee = grup(cutie(9, 0.05, 2.5, S.piatra2, [0, 0, 0]));
-    alee.position.set(7.6, 0.025, 6);
-    rasare(alee, 0.9);
+  function acasa() {
+    const auto = masina('clasic'), roti = [], u = { x: 21 };
     auto.traverse((o) => { if (o.userData.roata) roti.push(o); });
     auto.rotation.y = Math.PI;
     auto.position.set(u.x, 0.05, 6);

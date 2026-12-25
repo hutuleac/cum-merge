@@ -1,7 +1,7 @@
 import { la, sageata, golul, trei, susJos, deget } from './cerinte-bucati.js';
 
 // Bucățile desenate din care se compun cerințele jocului „Construim un bloc”, fiecare în jurul lui (0, 0).
-const LINIE = 'stroke="#23404a" stroke-width="4" stroke-linejoin="round"';
+export const LINIE = 'stroke="#23404a" stroke-width="4" stroke-linejoin="round"';
 export const PLASA = `<path fill="none" stroke="#a3552b" stroke-width="6" stroke-linecap="round" d="${[-48, -24, 0, 24, 48].map((x) => `M${x} -34V34`).join('')}${[-26, 0, 26].map((y) => `M-58 ${y}H58`).join('')}"/>`;
 export const TRONSON = '<path fill="none" stroke="#e0a011" stroke-width="6" stroke-linejoin="round" d="M-16 -40H16V40H-16ZM-16 -40L16 0L-16 40"/>';
 export const GREUTATE = `<rect x="-24" y="-20" width="48" height="44" rx="5" fill="#a9b0b0" ${LINIE}/><path fill="none" ${LINIE} d="M-9 -20Q0 -38 9 -20"/>`;
@@ -35,8 +35,8 @@ export const INCOTRO = `${la(-150, 0, 0.9, RAMPA, 'balon-pic')}${la(-56, 0, 0.9,
 const gard = (d) => `<path fill="none" stroke="#2f74b8" stroke-width="6" stroke-linecap="round" d="${d}"/>`;
 export const BALUSTRADA = `${la(-150, 0, 1, gard('M-34 20L34 -34M-34 20V44M-11 2V26M11 -16V8M34 -34V-10'), 'balon-pleaca')}${sageata(-72)}${la(76, 4, 0.95, `${trepte(1, 5)}<path class="balon-gol" d="M-60 -16L60 -100V-62L-60 22Z" transform="translate(0 8) scale(1 .72)"/>`)}`;
 
-const PANOU = '<path stroke="#23404a" stroke-width="5" d="M0 4V36M-14 38H14"/><g transform="rotate(-14)"><rect x="-44" y="-22" width="88" height="34" rx="4" fill="#1d4a9c" stroke="#f0ece0" stroke-width="5"/><path stroke="#f0ece0" stroke-width="3" d="M-15 -20V10M15 -20V10M-42 -5H42"/></g>';
-const SOARE = `<circle r="21" fill="#ffd63d" stroke="#e59a00" stroke-width="4"/><path stroke="#e59a00" stroke-width="6" stroke-linecap="round" d="${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4, p = (r) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; return `M${p(30)}L${p(38)}`; }).join('')}"/>`;
+export const PANOU = '<path stroke="#23404a" stroke-width="5" d="M0 4V36M-14 38H14"/><g transform="rotate(-14)"><rect x="-44" y="-22" width="88" height="34" rx="4" fill="#1d4a9c" stroke="#f0ece0" stroke-width="5"/><path stroke="#f0ece0" stroke-width="3" d="M-15 -20V10M15 -20V10M-42 -5H42"/></g>';
+export const SOARE = `<circle r="21" fill="#ffd63d" stroke="#e59a00" stroke-width="4"/><path stroke="#e59a00" stroke-width="6" stroke-linecap="round" d="${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4, p = (r) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; return `M${p(30)}L${p(38)}`; }).join('')}"/>`;
 const CLADIRE = `<rect x="-40" y="-14" width="80" height="62" fill="#f5dc9a" ${LINIE}/><path fill="#86b7d4" ${LINIE} d="M-26 -2H-8V16H-26ZM8 -2H26V16H8ZM-26 26H-8V44H-26ZM8 26H26V44H8Z"/>`;
 export const URCA_PANOU = `${la(-134, 4, 1, PANOU, 'balon-pleaca')}${sageata(-42)}${la(76, 0, 0.95, `${CLADIRE}${golul(0, -34, 76, 34)}`)}${susJos(162, true)}`;
 export const SPRE_SOARE = `${la(-110, 6, 1, PANOU, 'balon-sare')}${la(-20, 0, 1, '<path fill="none" stroke="#23404a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-24 14Q0 -26 24 14M-26 -2L-24 15L-8 10M26 -2L24 15L8 10"/>')}${la(90, 0, 1, SOARE)}${deget(-104, 22)}`;
@@ -50,13 +50,13 @@ export const LA_ETAJ = `${la(-124, 2, 1, URS, 'balon-sare')}${la(-52, 0, 0.9, `<
 
 // ---- rundele 15–20 ----
 const saptica = (s) => `<path fill="#ffc42e" ${LINIE} d="${s > 0 ? 'M0 -26L22 0H9V24H-9V0H-22Z' : 'M0 26L22 0H9V-24H-9V0H-22Z'}"/>`;
-const CELULE = (n) => `<rect x="-24" y="-38" width="48" height="78" rx="7" fill="#25292c" ${LINIE}/><rect x="-9" y="-47" width="18" height="9" fill="#a9b3b7" ${LINIE}/>${[20, -4, -28].map((y, i) => `<rect x="-16" y="${y - 2}" width="32" height="18" rx="3" fill="${i < n ? '#45e06a' : '#5a6a64'}"/>`).join('')}`;
+export const CELULE = (n) => `<rect x="-24" y="-38" width="48" height="78" rx="7" fill="#25292c" ${LINIE}/><rect x="-9" y="-47" width="18" height="9" fill="#a9b3b7" ${LINIE}/>${[20, -4, -28].map((y, i) => `<rect x="-16" y="${y - 2}" width="32" height="18" rx="3" fill="${i < n ? '#45e06a' : '#5a6a64'}"/>`).join('')}`;
 export const LUMINI = `${la(-140, 0, 1, CELULE(2), 'balon-sare')}${sageata(-66)}${la(40, 0, 1, CLADIRE)}${la(132, 0, 0.9, URS, 'balon-pic')}${deget(56, 22)}`;
 export const LIFT_MIC = `<rect x="-30" y="-46" width="60" height="92" rx="6" fill="#ffe9a8" ${LINIE}/><path stroke="#23404a" stroke-width="5" d="M0 -66V-46"/><g transform="translate(0 6) scale(.68)">${URS}</g>`;
 export const PE_DRUM = `${la(-128, 4, 0.9, LIFT_MIC, 'balon-sare')}${la(-72, 0, 0.9, saptica(1))}${[1, -1].map((s, i) => `${la(40 + i * 104, 0, 0.72, URS, 'balon-pic')}${la(84 + i * 104, 0, 0.7, saptica(s))}`).join('')}${golul(62, 0, 98, 76)}${golul(166, 0, 98, 76)}`;
 const puncte = (n) => Array.from({ length: n }, (_, i) => `<circle cx="${(i - (n - 1) / 2) * 20}" cy="36" r="8" fill="#ffc42e" ${LINIE}/>`).join('');
 export const INCARCA = `${la(-140, 0, 1, `<path fill="#c98f4e" ${LINIE} d="M-26 -18H26V20H-26Z"/>${puncte(1)}`, 'balon-pleaca')}${la(-66, 0, 1, `<path fill="#25292c" ${LINIE} d="M-32 -26H32V20H-32Z"/><path stroke="#f0ece0" stroke-width="7" d="M-26 0H26"/>${puncte(3)}`, 'balon-pleaca')}${sageata(8)}${la(108, 0, 1, `<rect x="-52" y="-48" width="104" height="72" rx="6" fill="#ffe9a8" ${LINIE}/>${[0, 1, 2, 3].map((i) => `<circle cx="${(i - 1.5) * 24}" cy="42" r="9" fill="#fff" ${LINIE}/>`).join('')}`)}`;
-const POM_UMBRA = `<ellipse cx="-30" cy="42" rx="44" ry="11" fill="#5f7f4a"/>${MAR.replaceAll(/<path fill="#d23c32"[^>]*>/g, '')}`;
+export const POM_UMBRA = `<ellipse cx="-30" cy="42" rx="44" ry="11" fill="#5f7f4a"/>${MAR.replaceAll(/<path fill="#d23c32"[^>]*>/g, '')}`;
 const umbros = (d) => `${la(-140, 0, 1, d, 'balon-pleaca')}${sageata(-66)}${la(44, 0, 1.05, POM_UMBRA)}${la(136, -4, 1, SOARE)}`;
 export const NISIPAR = `<path fill="#d3ad6d" ${LINIE} d="M-40 -6H40L48 28H-48Z"/><path fill="#2f74b8" ${LINIE} d="M-48 28H48V42H-48Z"/><path fill="#e0c084" d="M-6 -2L10 -26L26 -2Z"/>`;
 const BANCA = `<path fill="#c98f4e" ${LINIE} d="M-44 -24H44V-10H-44ZM-46 4H46V16H-46Z"/><path stroke="#23404a" stroke-width="7" d="M-34 18V42M34 18V42"/>`;

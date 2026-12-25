@@ -2,6 +2,7 @@
 import { S, T, grup, cutie, cilindru, corp, sir, topeste, intins, prinde, suprafata, bila } from './santier.js';
 import { detaliu } from './materiale.js';
 import { casaIntreaga } from './casa-interior.js';
+import { mobilata, curteaCasei, energia } from './casa-gradina.js';
 import { CASA, GROAPA, CARAMIDA, RANDURI, ZIDURI, ZIDURI_ETAJ, ACOPERIS, COAMA, STREASINA, COLTURI, CENTURA, SUS_ZID, PLANSEU, ETAJ, SCARA, LOC_SCARA, GOL_SCARA, rand, grinzi, marime } from '../santier.js';
 
 const FUND = -GROAPA.adanc, LAT = 0.5, L = CASA.l + 0.2, A = CASA.a + 0.2; // fundația iese puțin de sub zid
@@ -229,6 +230,7 @@ export function gataPana(n) {
     const [a, b] = [[ZIDURI, CASA.podea], [ZIDURI_ETAJ, ETAJ]].map(([lista, y]) => lista.map((z) => alZidului(z, y, g.sticla)));
     pune(jos, ...a.slice(1).flat()); pune(sus, ...b.slice(1).flat());
     g.usa = a[0].find((o) => o.fel === 'usa');
+    if (n > 11) { g.mobila = mobilata(); const c = curteaCasei(n); g.butoi = c.butoi; g.plante = c.plante; g.add(g.mobila, c); if (n > 12) g.add(g.energie = energia()); }
     casaIntreaga(g, n, { jos, sus, geamuriSus: b[0], fata: [g.ziduri[0], g.etaj[0], ...a[0], ...b[0]] });
   }
   return g;

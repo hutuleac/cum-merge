@@ -53,9 +53,9 @@ export function parcul() {
 }
 
 // ---- unde se pune o piesă ---- `locuri`: [{ id, la, bun }]; la un loc nepotrivit, `urmare(p, id)` arată ce se întâmplă și întoarce cât durează.
-function asaza(A, { piesa, locuri, marime = [2, 0.06, 1.5], id, urmare, bine, gata }) {
-  const B = banc(A, { tavan: 3, sus: 0.4, perete: -4, aproape: 150, rezerva: 130 }), tinte = locuri.map((l) => B.loc(marime[0], marime[1], marime[2], l.la.x, 0.1, l.la.z, { fel: l.id, l }));
-  const p = Object.assign(B.vino(grup(piesa, prinde(2, 1.2, 1, [0, 0.5, 0])), 2.2, 0.03, 6.1, 5, 0.8), { fel: 'piesa' });
+export function asaza(A, { piesa, locuri, marime = [2, 0.06, 1.5], id, urmare, bine, gata, de = [2.2, 6.1], perete = -4 }) {
+  const B = banc(A, { tavan: 3, sus: 0.4, perete, aproape: 150, rezerva: 130 }), tinte = locuri.map((l) => B.loc(marime[0], marime[1], marime[2], l.la.x, 0.1, l.la.z, { fel: l.id, l }));
+  const p = Object.assign(B.vino(grup(piesa, prinde(2, 1.2, 1, [0, 0.5, 0])), de[0], 0.03, de[1], 5, 0.8), { fel: 'piesa' });
   B.seteaza([p], tinte, (_, t) => {
     const loc = t ?? tinte[0];
     A.sta();
