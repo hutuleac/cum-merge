@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Proba pe rampă: opt runde noi (9–16)
+- Rampa și drumul se aleg deodată; apoi copilul trage singur rampa la ce înălțime vrea, până ajunge mașina la steag. Fiecare încercare lasă un semn
+- Mașina încărcată cu bagaje: unde se oprește față de cea goală?
+- Un deal de trecut, un pârâu de sărit de pe trambulină, apoi săritură și oprire la steag. Dacă ajunge în apă, o scoate macaraua
+
 ### Atelierul meu: joc nou, liber
 - Copilul alege singur dintre opt forme plate, le trage, le învârte sau le pliază, apoi pune corpurile unul peste altul cum vrea: turnuri, porți, căruțe, case
 - Lucrurile stau ca în realitate: o cutie ține pe două turnuri, dar nu pe un vârf de con sau pe o minge, de unde alunecă alături. Colacul intră pe con, mingea stă în colac. Scos cel de jos, turnul coboară
