@@ -16,6 +16,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Pe ecranul cu runde, fiecare are o imagine din ea, cu numărul în colț; chenarul verde înseamnă jucată
 - Între două runde apare o clipă imaginea celei care urmează; o atingere trece mai departe
 
+### Din plat în 3D: alegi ce devine
+- La rundele cu un singur corp, copilul alege din trei lucruri, toate bune: cubul devine ladă, zar sau robot
+- 22 de lucruri noi, printre ele tobă, tort, autobuz, pepene, vulcan, Saturn, soare și gogoașă
+
 ### Vocea
 
 - Vocea de acasă: o replică pe care tableta n-a reușit s-o încarce se cere din nou; înainte, jocul putea rămâne mut până intrai în altul

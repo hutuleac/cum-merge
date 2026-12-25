@@ -101,10 +101,17 @@ const MASA_MICA = '<path d="M-34 24L34 -14M34 24L-34 -14" stroke="#23404a" strok
 const LAMPA_UMBRA = '<path d="M-30 -14L6 -26V26L-30 14Z" fill="#ffc42e" stroke="#23404a" stroke-width="4"/><path d="M14 -24L60 -34V34L14 24Z" fill="#fff3c4"/>';
 const umbraDe = (forma) => `<rect x="-38" y="-42" width="76" height="84" rx="6" fill="#fff" stroke="#23404a" stroke-width="4"/><g style="filter:brightness(0) opacity(.6)">${forma}</g>`;
 
+// La alegere, trei cuburi: fiecare a devenit altceva.
+const CUBUL = (fond, ce) => `<rect x="-30" y="-30" width="60" height="60" rx="8" fill="${fond}" stroke="#23404a" stroke-width="5"/>${ce}`;
+const ALES_ROBOT = CUBUL('#8fb0bd', '<path stroke="#23404a" stroke-width="5" stroke-linecap="round" d="M0 -30V-42M-14 16H14"/><circle cx="-12" cy="-6" r="7" fill="#45d6ff"/><circle cx="12" cy="-6" r="7" fill="#45d6ff"/>');
+const ALES_CADOU = CUBUL('#e2402f', '<path stroke="#ffc42e" stroke-width="10" d="M0 -28V28M-28 0H28"/>');
+const ALES_ZAR = CUBUL('#fff', '<g fill="#23404a"><circle cx="-14" cy="-14" r="6"/><circle r="6"/><circle cx="14" cy="14" r="6"/></g>');
+
 export const CERINTE = {
   'forme-trage': `${la(-90, 14, 1.1, PLATA)}${deget(-84, 10)}${b.susJos(10, true)}${la(110, 0, 1, CUB)}`,
   'forme-pliaza': `${[[0, 0], [-36, 0], [36, 0], [0, -36], [0, 36]].map(([x, y]) => la(-90 + x, y, 1, FETE)).join('')}${deget(-46, 6)}${sageata(10)}${la(120, 0, 1, CUB.replace('#f0a02c', '#e2402f'))}`,
   'forme-invarte': `<path stroke="#5d666a" stroke-width="7" stroke-linecap="round" d="M0 -54V54"/><path fill="#2f7fe0" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M0 -36H34V36H0Z"/>${b.invarte(58)}${deget(50, 10)}`,
+  'forme-alege': `${la(-140, 0, 1, CUB)}${sageata(-54)}${trei([ALES_ROBOT, ALES_CADOU, ALES_ZAR], 20, 74, 0.8)}${deget(100, 16)}`,
   'forme-ghiceste': `${trei([plat('M-34 -34H34V34H-34Z'), plat('M0 -38L38 30H-38Z'), plat('M36 0A36 36 0 1 1 -36 0A36 36 0 1 1 36 0Z')], -186, 74, 0.8)}${sageata(34)}${la(140, -2, 1, CUB)}`,
   'convoi-cere': `${mic(T1, 0)}${mic(T2, 1)}${mic(T1, 2)}${mic(T2, 3)}${lipsa(4)}`,
   'convoi-mijloc': `${mic(T1, 0)}${mic(T2, 1)}${lipsa(2)}${mic(T2, 3)}${mic(T1, 4)}`,

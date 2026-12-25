@@ -2,6 +2,7 @@
 import { creeazaLumea } from './lume.js';
 import { M, rotunjit } from './unelte.js';
 import { faCorp, bucati, planseta, PODOABE } from './forme-corpuri.js';
+import { ALEGERI, CULCATE, IN_PICIOARE } from './forme-alegeri.js';
 import { RUNDE, TRASE, COMBINATII, inainteaza } from '../forme.js';
 import { punctSvg } from '../atinge.js';
 import { amesteca } from '../logica.js';
@@ -27,15 +28,16 @@ export function porneste(svg, panza, { voce, gata, runda }) {
 
   // Corpul e gata: sare, se întoarce puțin și primește podoabele. Întoarce animația.
   function devine(c, obiect) {
-    const p = PODOABE[obiect](), tl = gsap.timeline(), y = c.o.position.y;
+    const alt = ALEGERI[obiect], p = (PODOABE[obiect] ?? alt.face)(), tl = gsap.timeline(), y = c.o.position.y;
     tl.call(sunet.prinde).to(c.o.position, { y: y + 0.35, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' })
-      .to(c.o.rotation, { y: obiect === 'cort' ? -0.55 : 0.55, duration: 0.6, ease: 'sine.inOut' }, '<');
-    if (obiect === 'cort') tl.add(culca(c, 0.6));
+      .to(c.o.rotation, { y: CULCATE.includes(obiect) ? -0.55 : 0.55, duration: 0.6, ease: 'sine.inOut' }, '<');
+    if (CULCATE.includes(obiect)) tl.add(culca(c, 0.6));
     // Colacul se ridică în picioare, ca o roată.
-    if (obiect === 'cauciuc') tl.to(c.interior.rotation, { x: Math.PI / 2, duration: 0.6, ease: 'power2.inOut' }).to(c.interior.position, { y: 1.05, z: -0.3, duration: 0.6, ease: 'power2.inOut' }, '<').call(sunet.poc);
+    const [sus, gros] = IN_PICIOARE[obiect] ?? [];
+    if (sus) tl.to(c.interior.rotation, { x: Math.PI / 2, duration: 0.6, ease: 'power2.inOut' }).to(c.interior.position, { y: sus, z: -gros, duration: 0.6, ease: 'power2.inOut' }, '<').call(sunet.poc);
     p.visible = false;
     (obiect === 'dintate' ? c.o : c.interior).add(p);
-    tl.call(() => { p.visible = true; sunet.pistol(); }, null, '+=0.15');
+    tl.call(() => { if (alt) coloreaza(c.interior, p, alt.culoare); p.visible = true; sunet.pistol(); }, null, '+=0.15');
     if (obiect === 'casa') casa(c, p.userData, tl);
     else tl.fromTo(p.scale, { x: 0.3, y: 0.3, z: 0.3 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(1.6)' });
     // Două roți dințate: una o împinge pe cealaltă, în sens invers.
@@ -44,6 +46,57 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       tl.to(c.o.position, { x: -0.8, duration: 0.5 }, '<').call(() => { spre = 0.75; sunet.clic(); gsap.to([c.interior.rotation, a.rotation], { y: '+=6.2832', ...tura }); gsap.to(pereche.rotation, { y: '-=6.2832', ...tura }); });
     }
     return tl;
+  }
+  // Corpul își schimbă culoarea; podoabele și muchiile, nu.
+  function coloreaza(interior, podoabe, culoare) {
+    interior.traverse((o) => { if (!o.isMesh) return; for (let q = o; q; q = q.parent) if (q === podoabe) return; for (const m of [o.material].flat()) { m.vertexColors = false; m.color.set(culoare); } });
+  }
+  // Copilul alege ce devine corpul: trei modele mici în față, fiecare gata făcut. Toate sunt bune.
+  function alegerea(c) {
+    let ales = false, atinsa = null;
+    const Z = -2.4, lista = amesteca(cer.alege).map((obiect, i) => {
+      const r = corpul(cer.fel, cer.forma, (i - 1) * 2.1, 1.0, 0.52), alt = ALEGERI[obiect], p = (PODOABE[obiect] ?? alt.face)();
+      r.pune(1);
+      if (alt) coloreaza(r.interior, p, alt.culoare);
+      (obiect === 'dintate' ? r.o : r.interior).add(p);
+      if (CULCATE.includes(obiect)) { r.interior.rotation.x = Math.PI / 2; r.interior.position.set(0, -TRASE.triunghi.puncte[0][1], -TRASE.triunghi.inalt / 2); }
+      if (IN_PICIOARE[obiect]) { r.interior.rotation.x = Math.PI / 2; r.interior.position.set(0, IN_PICIOARE[obiect][0], -IN_PICIOARE[obiect][1]); }
+      if (obiect === 'casa') r.interior.position.y = p.userData.inalt;
+      if (obiect === 'casa') r.o.scale.setScalar(0.42);
+      if (obiect === 'dintate') r.o.position.x -= 0.35;
+      r.o.rotation.y = CULCATE.includes(obiect) ? -0.4 : 0.4;
+      r.o.traverse((o) => { o.castShadow = false; });
+      const k = r.o.scale.x;
+      gsap.from(r.o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, delay: 0.25 + i * 0.12, ease: 'back.out(1.5)' });
+      return { ...r, obiect, k };
+    });
+    gsap.to(c.o.position, { z: Z, duration: 0.5, ease: 'sine.inOut' });
+    sunet.poc();
+    gsap.delayedCall(0.7, () => cere('forme-alege'));
+    const gaseste = (e) => { const o = L.ceAtinge(e, lista.map((r) => r.o), 130); return lista.find((r) => r.o === o); };
+    function alege(r) {
+      if (ales) return;
+      ales = true;
+      sta();
+      stare = 'gata';
+      sunet.ia();
+      const tl = gsap.timeline();
+      for (const q of lista) if (q !== r) tl.to(q.o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3 }, 0);
+      tl.to(r.o.position, { x: 0, y: 0.5, z: Z + 0.6, duration: 0.5, ease: 'power2.in' }, 0.1).to(r.o.scale, { x: 0.05, y: 0.05, z: 0.05, duration: 0.2 }, 0.45)
+        .to(c.o.position, { z: 0, duration: 0.5, ease: 'sine.inOut' }, 0.5)
+        .call(() => { for (const q of lista) { q.o.removeFromParent(); q.o.traverse((x) => x.geometry?.dispose()); } }).add(() => incheie(c, r.obiect));
+    }
+    return {
+      jos(_, e) { atinsa = gaseste(e); },
+      misca() {},
+      // Atins sau tras, modelul e ales.
+      atinge() { if (atinsa) alege(atinsa); },
+      lasa(intrerupt) { if (atinsa && !intrerupt) alege(atinsa); },
+      pas() { alege(lista.find((r) => r.obiect === cer.obiect)); },
+      // Mâna trece pe la toate, ca să nu pară că doar unul e bun.
+      arata() { arataMana(L.peEcran(lista[0].o), L.peEcran(lista[2].o)); },
+      proba: () => ({ alegeri: lista.map((r) => { const p = L.peEcran(r.o); return [r.obiect, p.x, p.y - 30]; }) }),
+    };
   }
   // Zidurile cresc sub acoperiș, țiglele se așază rând cu rând, apoi apare curtea.
   function casa(c, { ziduri, randuri, curte, inalt }, tl) {
@@ -74,7 +127,10 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sta();
     stare = 'gata';
     priveste(1);
-    devine(c, cer.obiect).call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); if (!['casa', 'dintate'].includes(cer.obiect)) sare(c); }, null, '+=0.1').call(gata, null, '+=3.6');
+    joc = alegerea(c);
+  }
+  function incheie(c, obiect) {
+    devine(c, obiect).call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); if (!['casa', 'dintate'].includes(obiect)) sare(c); }, null, '+=0.1').call(gata, null, '+=3.6');
   }
 
   // Trasul în sus și învârtitul: un singur număr, de la plat la gata.
@@ -243,7 +299,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => joc.arata() });
   const aseaza = () => { ochi.position.set(0, 0.75 + departe * Math.sin(vedere), departe * Math.cos(vedere)); tinta.set(0, 0.75, 0); };
   aseaza();
-  const joc = cer.fel === 'pliaza' ? pliat() : cer.fel === 'ghiceste' ? ghicit() : cer.fel === 'combina' ? combinat() : continuu();
+  let joc = cer.fel === 'pliaza' ? pliat() : cer.fel === 'ghiceste' ? ghicit() : cer.fel === 'combina' ? combinat() : continuu();
 
   function cadru(_, dt) {
     vedere += (spre - vedere) * Math.min(1, (dt / 1000) * 5);

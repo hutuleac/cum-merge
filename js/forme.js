@@ -57,25 +57,25 @@ export const COMBINATII = {
   castel: [{ fel: 'trage', forma: 'zid', la: [0, 0, 0] }, { fel: 'trage', forma: 'turn', la: [-1.15, 0, 0] }, { fel: 'invarte', forma: 'coif', la: [-1.15, 1.7, 0] }],
 };
 
-// `obiect`: ce devine corpul la sfârșit.
+// `obiect`: ce devine corpul la sfârșit. `alege`: din ce alege copilul; oricare e bun.
 export const RUNDE = [
-  { fel: 'trage', forma: 'patrat', obiect: 'lada' },
-  { fel: 'trage', forma: 'cerc', obiect: 'butoi' },
-  { fel: 'trage', forma: 'dreptunghi', obiect: 'container' },
-  { fel: 'trage', forma: 'triunghi', obiect: 'cort' },
-  { fel: 'pliaza', forma: 'cruce', obiect: 'cadou' },
-  { fel: 'pliaza', forma: 'stea', obiect: 'casa' },
-  { fel: 'invarte', forma: 'triunghi', obiect: 'con' },
-  { fel: 'invarte', forma: 'semicerc', obiect: 'minge' },
+  { fel: 'trage', forma: 'patrat', obiect: 'lada', alege: ['lada', 'zar', 'robot'] },
+  { fel: 'trage', forma: 'cerc', obiect: 'butoi', alege: ['butoi', 'toba', 'tort'] },
+  { fel: 'trage', forma: 'dreptunghi', obiect: 'container', alege: ['container', 'autobuz', 'geamantan'] },
+  { fel: 'trage', forma: 'triunghi', obiect: 'cort', alege: ['cort', 'cascaval', 'pepene'] },
+  { fel: 'pliaza', forma: 'cruce', obiect: 'cadou', alege: ['cadou', 'spalat', 'pasari'] },
+  { fel: 'pliaza', forma: 'stea', obiect: 'casa', alege: ['casa', 'piramida', 'brad'] },
+  { fel: 'invarte', forma: 'triunghi', obiect: 'con', alege: ['con', 'coif', 'vulcan'] },
+  { fel: 'invarte', forma: 'semicerc', obiect: 'minge', alege: ['minge', 'pamant', 'saturn'] },
   // Aceeași mișcare la toate variantele unei întrebări; o singură formă dă obiectul.
   { fel: 'ghiceste', intrebari: [
     { fel: 'trage', obiect: 'butoi', variante: ['cerc', 'triunghi', 'romb'], buna: 'cerc' },
     { fel: 'trage', obiect: 'container', variante: ['dreptunghi', 'cerc', 'triunghi'], buna: 'dreptunghi' },
     { fel: 'invarte', obiect: 'con', variante: ['triunghi', 'semicerc', 'dreptunghi'], buna: 'triunghi' },
   ] },
-  { fel: 'trage', forma: 'hexagon', obiect: 'creion' },
-  { fel: 'trage', forma: 'dintata', obiect: 'dintate' },
-  { fel: 'invarte', forma: 'inel', obiect: 'cauciuc' },
+  { fel: 'trage', forma: 'hexagon', obiect: 'creion', alege: ['creion', 'turn', 'lanterna'] },
+  { fel: 'trage', forma: 'dintata', obiect: 'dintate', alege: ['dintate', 'soare', 'biscuit'] },
+  { fel: 'invarte', forma: 'inel', obiect: 'cauciuc', alege: ['cauciuc', 'gogoasa', 'colac'] },
   { fel: 'combina', obiect: 'inghetata' },
   { fel: 'combina', obiect: 'racheta' },
   { fel: 'combina', obiect: 'castel' },

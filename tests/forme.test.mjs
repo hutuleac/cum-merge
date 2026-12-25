@@ -81,3 +81,16 @@ test('jocul rostește exact replicile declarate', () => {
   assert.deepEqual([...new Set([...cod.matchAll(/'(forme-[a-z]+)'/g)].map(([, id]) => id))].sort(), [...forme.replici].sort());
   assert.equal(forme.runde, 17);
 });
+
+test('fiecare corp făcut singur poate deveni trei lucruri, fiecare cu desenul lui', async () => {
+  const { readFileSync: citeste } = await import('node:fs');
+  const alegeri = citeste(new URL('../js/trei/forme-alegeri.js', import.meta.url), 'utf8'), corpuri = citeste(new URL('../js/trei/forme-corpuri.js', import.meta.url), 'utf8');
+  const singure = RUNDE.filter((r) => r.forma);
+  assert.equal(singure.length, 11);
+  for (const r of singure) {
+    assert.equal(new Set(r.alege).size, 3, r.obiect);
+    assert.equal(r.alege[0], r.obiect);
+    assert.match(corpuri, new RegExp(`\\n  ${r.obiect}(\\(|:)`));
+    for (const o of r.alege.slice(1)) assert.match(alegeri, new RegExp(`\\n  ${o}: \\{ culoare`), o);
+  }
+});
