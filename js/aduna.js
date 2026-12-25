@@ -1,17 +1,23 @@
 // Scene de adunare: vehiculul are deja câteva roți, iar tu le pui pe celelalte și alegi totalul.
 // remorca: din unu în unu; perechi: roți duble, din doi în doi, apoi amestecate cu cele simple.
+// Rundele 9–16 sunt în `aduna-remorci.js` și `aduna-perechi.js`, cu ce au în comun în `aduna-comun.js`; `umple` rămâne aici.
 // La `invers` se știe totalul, iar tu alegi lada cu câte roți lipsesc.
 import { REMORCI, DUBLE, puse, deCompletat, total, celMaiAproape } from './vehicule.js';
-import { desenVehicul, roataSus, perecheSus } from './desen-sus.js';
+import { cuRoti, roataSus, perecheSus } from './desen-sus.js';
 import { asazaVehiculul, salta, CX, CY, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, LAZI, lada, alegeTotalul, altul, intraVehiculul, pleaca } from './atelier.js';
 import { piese, apar } from './atinge.js';
 import { creeazaIndiciu } from './indiciu.js';
 import { MANA } from './desen.js';
 import { variante } from './logica.js';
+import { TRENURI, pePerechi } from './trenuri.js';
+import { leaga, compara, REPLICI_REMORCI } from './aduna-remorci.js';
+import { PERECHI } from './perechi.js';
+import { grupeaza, doi, duble, imparte, REPLICI_PERECHI } from './aduna-perechi.js';
+import { suna, disc } from './aduna-comun.js';
 import * as sunet from './sunet.js';
 import { raspunsBun, rundaGata } from './sarbatoare.js';
 
-const roataPusa = (l) => `<g transform="translate(${l.x} ${l.y})"><g class="${l.vireaza ? 'vireaza' : ''}">${roataSus()}</g></g>`;
+const NOI = { leaga, compara, grupeaza, doi, duble, imparte };
 
 function scenaDeAdunat(id, runde, replici) {
   let indiciu = null;
@@ -21,13 +27,15 @@ function scenaDeAdunat(id, runde, replici) {
     replici: [`${id}-cere`, ...[6, 8, 10, 12].map((t) => `${id}-suma-${t}`), ...replici, ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE],
 
     porneste(svg, { voce, gata, runda }) {
+      const date = runde[runda], noua = NOI[date.fel];
+      if (noua) { ({ indiciu, pas: this.pas } = noua(svg, { voce, gata, date })); return; }
       svg.innerHTML = `${PODEA}${BANC}<g id="vehicul"></g><g id="degete"></g><g id="lazile"></g>${MANA}`;
       const $ = (s) => svg.querySelector(s);
       const dupa = (s, f) => gsap.delayedCall(s, f);
       const spune = (r) => voce.spune(r, false);
       const poz = { x: CX, y: CY, rot: 0, s: 1 };
       const aseaza = () => asazaVehiculul(svg, poz);
-      const { vehicule, invers } = runde[runda];
+      const { vehicule, invers } = date;
       let stare = '', v, goale = [], rezerva = [], lazi = [], raspundeTotalul;
 
       gsap.set('#mana', { autoAlpha: 0 });
@@ -53,15 +61,11 @@ function scenaDeAdunat(id, runde, replici) {
         indiciu.asteapta();
       }
 
-      function desen(w) {
-        return desenVehicul(w, deCompletat(w)).replace('<g class="roti">', `<g class="roti">${puse(w).map(roataPusa).join('')}`);
-      }
-
       function incepe() {
         stare = 'asteapta';
         v = altul(vehicule);
-        $('#vehicul').innerHTML = `${desen(v)}<g id="total"><circle class="eticheta" r="50"/><text class="cifra" dy=".35em"></text></g>`;
-        gsap.set('#total', { x: v.remorca ? 205 : 0, autoAlpha: 0 }); // pe camion, nu peste cuplaj
+        $('#vehicul').innerHTML = `${cuRoti(v, puse(v), deCompletat(v))}<g id="total"><circle class="eticheta" r="50"/><text class="cifra" dy=".35em"></text></g>`;
+        gsap.set('#total', { x: v.remorci ? v.camion.x - 73 : v.remorca ? 205 : 0, autoAlpha: 0 }); // pe camion, nu peste cuplaj
         intraVehiculul(poz, aseaza);
 
         const locuri = $('#vehicul .locuri').children;
@@ -79,7 +83,7 @@ function scenaDeAdunat(id, runde, replici) {
           goale.forEach((l) => l.el.setAttribute('class', 'activ'));
           if (invers) { cateLipsesc(); return; }
           scoateRotile();
-          cere('pune', gataPuse.length === 6 ? 'remorca-cere-6' : `${id}-cere`);
+          cere('pune', date.fel ? 'remorca-doua' : gataPuse.length === 6 ? 'remorca-cere-6' : `${id}-cere`);
         });
       }
 
@@ -91,9 +95,10 @@ function scenaDeAdunat(id, runde, replici) {
       }
 
       function scoateRotile() {
-        const n = goale.length;
-        $('#lazile').innerHTML = goale.map((l) => `<g class="piesa"><rect class="atins" x="-70" y="-70" width="140" height="140"/>${l.cate === 2 ? perecheSus() : roataSus()}</g>`).join('');
-        rezerva = [...$('#lazile').children].map((el, i) => ({ el, cate: goale[i].cate, acasa: { x: CX + (i - (n - 1) / 2) * Math.min(155, 1060 / n), y: LADA_Y } }));
+        // Opt roți umplu bancul: încep după colțul cu butonul.
+        const n = goale.length, multe = n > 7, lat = multe ? 128 : 140;
+        $('#lazile').innerHTML = goale.map((l) => `<g class="piesa"><rect class="atins" x="${-lat / 2}" y="-70" width="${lat}" height="140"/>${l.cate === 2 ? perecheSus() : roataSus()}</g>`).join('');
+        rezerva = [...$('#lazile').children].map((el, i) => ({ el, cate: goale[i].cate, acasa: { x: (multe ? 612 : CX) + (i - (n - 1) / 2) * (multe ? 128 : Math.min(155, 1060 / n)), y: LADA_Y } }));
         apar(rezerva);
         piese(svg, rezerva, {
           activ: (p) => stare === 'pune' && !p.pusa,
@@ -180,8 +185,22 @@ function scenaDeAdunat(id, runde, replici) {
       function intreabaTotalul() {
         stare = 'total';
         raspundeTotalul = alegeTotalul(svg, [...puse(v).map((l) => ({ ...l, cate: 1 })), ...goale], {
-          voce, indiciu, corect: (t) => { rundaGata(svg, gata); salta(poz, aseaza); stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
+          voce, indiciu, corect: date.fel ? numaraImpreuna : (t) => { rundaGata(svg, gata); salta(poz, aseaza); stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
         });
+      }
+
+      // Răspunsul e bun, dar îl numărăm oricum, bucată cu bucată: camionul, apoi remorcile.
+      function numaraImpreuna(t) {
+        stare = 'asteapta';
+        raspunsBun();
+        $('#vehicul').insertAdjacentHTML('beforeend', '<g id="cifre"></g>');
+        pePerechi(v.osii).forEach((l, i) => dupa(0.7 + i * 0.42, () => {
+          $('#cifre').insertAdjacentHTML('beforeend', `<g transform="translate(${l.x} ${l.y})">${disc(i + 1)}</g>`);
+          suna(i + 1);
+          spune(`nr-${i + 1}`);
+        }));
+        dupa(1.3 + t * 0.42, () => { rundaGata(svg, gata); salta(poz, aseaza); spune(`remorca-doua-${t}`); });
+        dupa(3.9 + t * 0.42, () => { $('#cifre').remove(); iesire(); });
       }
 
       function iesire() {
@@ -203,5 +222,5 @@ function scenaDeAdunat(id, runde, replici) {
   };
 }
 
-export const remorca = scenaDeAdunat('remorca', REMORCI, ['remorca-cere-6', 'remorca-vrem-6', 'remorca-vrem-8', 'remorca-vrem-10', 'remorca-vrem-12', 'cate-lipsa-una', 'cate-lipsa', 'cate-plus-una', 'cate-plus']);
-export const perechi = scenaDeAdunat('perechi', DUBLE, []);
+export const remorca = scenaDeAdunat('remorca', [...REMORCI, ...TRENURI], [...REPLICI_REMORCI, 'remorca-cere-6', 'remorca-vrem-6', 'remorca-vrem-8', 'remorca-vrem-10', 'remorca-vrem-12', 'cate-lipsa-una', 'cate-lipsa', 'cate-plus-una', 'cate-plus']);
+export const perechi = scenaDeAdunat('perechi', [...DUBLE, ...PERECHI], REPLICI_PERECHI);

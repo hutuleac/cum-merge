@@ -31,10 +31,9 @@ export function altul(lista, rnd = Math.random) {
 }
 
 // Unde stă vehiculul. Roțile rulează cât înaintează el, nu și când se mișcă doar privirea noastră (`privirea`).
-export function asazaVehiculul(svg, poz) {
+export function asazaVehiculul(svg, poz, el = svg.querySelector('#vehicul')) {
   if (!poz.privirea) poz.rulat = (poz.rulat ?? 0) + (poz.x - (poz.fost ?? poz.x)) / poz.s;
   poz.fost = poz.x;
-  const el = svg.querySelector('#vehicul');
   el.setAttribute('transform', `translate(${poz.x} ${poz.y}) rotate(${poz.rot}) scale(${poz.s})`);
   el.style.strokeDashoffset = -(poz.rulat % 1500);
 }

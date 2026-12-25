@@ -21,6 +21,13 @@ export const CU_ROTI = `${FARA_MIRAT}${[-150, 150].map((x) => la(x, 0, 1, desenR
 
 // Remorca văzută de sus: camionul are roți, remorca le așteaptă.
 export const TIR = `<rect class="balon-sasiu" x="-105" y="-20" width="70" height="40" rx="8"/>${linie('M-35 0H-18')}<rect class="balon-sasiu" x="-18" y="-20" width="84" height="40" rx="8"/><rect x="70" y="-20" width="36" height="40" rx="9" fill="#e2402f"/>${[-36, 36].map((y) => `${golul(-70, y, 46, 24)}<rect class="balon-plin" x="-12" y="${y - 12}" width="44" height="24" rx="8"/><rect class="balon-plin" x="60" y="${y - 12}" width="44" height="24" rx="8"/>`).join('')}`;
+// Camion cu două remorci, văzut de sus: câte osii are fiecare remorcă; 0 = fără roți, null = remorca lipsește.
+const osie = (x, w = 26) => [-30, 30].map((y) => `<rect class="balon-plin" x="${x - w / 2}" y="${y - 9}" width="${w}" height="18" rx="6"/>`).join('');
+export const vagon = (x, n, l = 62) => (n === null ? golul(x, 0, l, 44) : `<rect class="balon-sasiu" x="${x - l / 2}" y="-20" width="${l}" height="40" rx="7"/>${n ? Array.from({ length: n }, (_, i) => osie(x + (i - (n - 1) / 2) * 30)).join('') : [-30, 30].map((y) => golul(x, y, 32, 18)).join('')}`);
+// Un camion singur, cu atâtea osii.
+export const camionul = (n) => `<rect class="balon-sasiu" x="-52" y="-20" width="74" height="40" rx="7"/><rect x="24" y="-20" width="30" height="40" rx="8" fill="#e2402f"/>${osie(38)}${Array.from({ length: n - 1 }, (_, i) => osie(-36 + i * 30)).join('')}`;
+export const osiaMica = `<rect x="-4" y="-34" width="8" height="68" fill="#7b8a90"/>${osie(0, 34)}`;
+export const trenul = (a, b) => `${linie('M-60 0H30')}${vagon(-94, a)}${vagon(-22, b)}<rect class="balon-sasiu" x="20" y="-20" width="48" height="40" rx="7"/><rect x="70" y="-20" width="30" height="40" rx="8" fill="#e2402f"/>${osie(38)}${osie(84)}`;
 
 // Camion din lateral; `sus`: osia din mijloc e ridicată.
 const roata = (x, y) => la(x, y, 0.26, desenRoata('rotunda'));

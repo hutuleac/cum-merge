@@ -1,8 +1,10 @@
 // „Câte roți?”: numeri locurile goale, alegi lada cu cifra; la vehiculele mari pui și pe cealaltă parte.
+// Rundele 9–16 sunt în js/cate-grele.js.
 import { variante } from '../logica.js';
-import { RUNDE_CATE, locuri, celMaiAproape } from '../vehicule.js';
+import { RUNDE_CATE, CATE_GRELE, locuri, celMaiAproape } from '../vehicule.js';
 import { desenVehicul, roataSus } from '../desen-sus.js';
 import { asazaVehiculul, salta, CX, CY, LAZI, LADA_Y, PODEA, BANC, NUMERE, REPLICI_PLECARE, REPLICI_TOTAL, lada, alegeTotalul, altul, intraVehiculul, pleaca } from '../atelier.js';
+import { grele } from '../cate-grele.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA } from '../desen.js';
@@ -13,15 +15,18 @@ let indiciu = null;
 
 export default {
   id: 'cate',
-  runde: RUNDE_CATE.length,
+  runde: RUNDE_CATE.length + CATE_GRELE.length,
   replici: [
     'cate-numara', 'cate-parte', 'cate-unde-3', 'cate-unde-4', 'cate-unde-5', 'cate-unde-6',
     'cate-lipsa-una', 'cate-lipsa', 'cate-plus-una', 'cate-plus', 'cate-din-nou', 'cate-toate', 'cate-cealalta',
     'cate-suma-3', 'cate-suma-4', 'cate-suma-5', 'cate-suma-6',
+    'cate-ia-6', 'cate-ia-8', 'cate-cine-4', 'cate-cine-6', 'cate-cine-8', 'cate-cine-10', 'cate-cine-12', 'cate-doua-6', 'cate-doua-8', 'cate-inca', 'cate-fiecare', 'cate-amandoua', 'cate-gata',
     ...REPLICI_PLECARE, ...REPLICI_TOTAL, ...NUMERE,
   ],
 
   porneste(svg, { voce, gata, runda }) {
+    const cer = CATE_GRELE[runda - RUNDE_CATE.length];
+    if (cer) { indiciu = grele(svg, { voce, gata, cer, scena: this }); return; }
     svg.innerHTML = `${PODEA}${BANC}<g id="lazile"></g><g id="vehicul"></g><g id="degete"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
     const dupa = (s, f) => gsap.delayedCall(s, f);

@@ -24,6 +24,8 @@ const ROTI = trei(['patrata', 'rotunda', 'triunghi'].map(desenRoata), -198, 56, 
 // `sus` și `jos`: locurile de pe cele două părți ale vehiculului; true = roata e pusă.
 const DA = [true, true, true], NU = [false, false, false];
 const sasiu = (sus, jos) => `<rect class="balon-sasiu" x="-105" y="-26" width="210" height="52" rx="14"/>${[sus, jos].map((r, i) => r.map((pus, k) => loc((k - 1) * 66, i ? 40 : -40, pus)).join('')).join('')}`;
+// Un vehicul oarecare, cu k osii și toate roțile.
+const cuOsii = (k) => `<rect class="balon-sasiu" x="${-k * 32}" y="-26" width="${k * 64}" height="52" rx="14"/>${[-40, 40].map((y) => Array.from({ length: k }, (_, i) => loc((i - (k - 1) / 2) * 60, y, true)).join('')).join('')}`;
 const numarate = (n) => Array.from({ length: n }, (_, i) => loc(-108 + ((i % 3) - 1) * 62, n > 3 ? (i < 3 ? -20 : 20) : 0, true)).join('');
 
 const roti = `${ROTI}${sageata(-8)}${la(132, 20, 0.36, b.FARA_ROTI)}`;
@@ -32,6 +34,10 @@ const unde = (n) => `${numarate(n)}${sageata(28)}${la(142, 0, 1.1, LADA)}`;
 const numara = `${la(0, -16, 0.8, sasiu(NU, [true, true, false]))}${deget(53, 20)}`;
 const laRemorca = `${la(-150, 0, 0.9, roataSus(), 'balon-pleaca')}${sageata(-62)}${la(100, 0, 1, b.TIR)}`;
 const vrem = (n) => `${la(-142, 0, 0.8, b.TIR)}${la(-4, 0, 0.78, LADA, 'balon-pleaca')}${sageata(76)}${la(158, 0, 1, b.bulina(n))}`;
+const tinta = (n) => `${la(-172, 0, 0.8, b.vagon(0, 1), 'balon-pleaca')}${sageata(-112)}${la(2, 0, 0.8, b.trenul(null, 1))}${sageata(112)}${la(182, 0, 0.85, b.bulina(n))}`;
+const osiiDuble = (n) => `${la(-140, 0, 0.5, `<rect class="osie" x="-8" y="-90" width="16" height="180"/>${la(0, -62, 1, perecheSus())}${la(0, 62, 1, perecheSus())}`)}${la(-18, 0, 0.78, LADA, 'balon-pleaca')}${sageata(76)}${la(162, 0, 1, b.bulina(n))}`;
+// Două rânduri de roți, față în față; cea fără pereche e încercuită.
+const inPlus = `${[[-24, 4], [24, 3]].map(([y, n]) => Array.from({ length: n }, (_, i) => `<rect class="balon-plin" x="${-56 + i * 38}" y="${y - 11}" width="32" height="22" rx="7"/>`).join('')).join('')}<circle cx="74" cy="-24" r="27" fill="none" stroke="#e2402f" stroke-width="6"/>`;
 const rampe = (culoare) => `${trei([26, 40, 54].map(b.pana), -176, 78, 0.95)}${sageata(66)}${la(158, 6, 1, b.garaj(culoare))}`;
 // Pârâul văzut din tăietură, cu săritura peste el.
 const PARAU_MIC = `<path fill="#b98d62" d="M-90 16H-40V48H40V16H90V54H-90Z"/><path fill="#3da5dc" d="M-40 24q10 -6 20 0t20 0t20 0t20 0V48H-40Z"/><path fill="none" stroke="#2f8f5b" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 14" d="M-62 4Q0 -84 58 0"/>`;
@@ -101,13 +107,34 @@ export const CERINTE = {
   'cate-numara': numara, 'cate-parte': numara,
   'cate-unde-3': unde(3), 'cate-unde-4': unde(4), 'cate-unde-5': unde(5), 'cate-unde-6': unde(6),
   'cate-cealalta': `${la(-150, -30, 0.9, roataSus(), 'balon-pleaca')}${sageata(-66, -30)}${la(90, 0, 0.95, sasiu(NU, DA))}`,
+  // Roțile din grămadă merg în cărucior, câte spune cifra.
+  ...Object.fromEntries([6, 8].map((n) => [`cate-ia-${n}`, `${la(-172, 4, 0.75, `<g transform="translate(-22 22) rotate(18)">${roataSus()}</g><g transform="translate(24 24) rotate(-30)">${roataSus()}</g><g transform="translate(2 -18) rotate(8)">${roataSus()}</g>`, 'balon-pleaca')}${sageata(-88)}${la(6, 0, 1, '<rect class="punte" x="-60" y="-34" width="120" height="68" rx="9"/>')}${la(6, 0, 1, b.bulina(n))}${la(108, 0, 1, '<path class="sasiu" d="M-42 -4H-16V4H-42Z"/><rect x="-20" y="-24" width="56" height="48" rx="11" fill="#f5b81f" stroke="#c98a10" stroke-width="4"/>')}`])),
+  ...Object.fromEntries([4, 6, 8, 10, 12].map((n) => [`cate-cine-${n}`, `${[2, 3, 4].map((k, i) => la([-200, -122, -18][i], 0, 0.4, cuOsii(k), 'balon-pleaca')).join('')}${sageata(66)}${la(146, 0, 1.1, b.bulina(n))}`])),
+  ...Object.fromEntries([6, 8].map((n) => [`cate-doua-${n}`, `${la(-176, 0, 0.9, LADA, 'balon-pleaca')}${la(-78, 0, 0.9, LADA, 'balon-pleaca')}${sageata(4)}${la(106, 0, 1.1, b.bulina(n))}`])),
+  'cate-inca': `${la(-120, 0, 1, LADA, 'balon-pleaca')}${sageata(-34)}${la(108, 0, 0.9, sasiu([true, true, false], [true, true, false]))}`,
+  'cate-fiecare': `${la(-86, -8, 0.68, sasiu(NU, NU))}${la(86, -8, 0.68, sasiu(NU, NU))}${deget(-86, 26)}`,
+  'cate-amandoua': `${la(-174, 0, 0.5, sasiu(NU, NU))}${la(-46, 0, 0.5, sasiu(NU, NU))}${sageata(52)}${la(146, 0, 1.1, LADA)}`,
   'total-cate': `${la(-110, 0, 0.85, sasiu(DA, DA))}${sageata(28)}${la(142, 0, 1.1, LADA)}`,
   'remorca-cere': laRemorca, 'remorca-cere-6': laRemorca,
+  'remorca-doua': `${la(-168, 0, 0.9, roataSus(), 'balon-pleaca')}${sageata(-88)}${la(80, 0, 1.15, b.trenul(0, 0))}`,
+  'remorca-tinta-8': tinta(8), 'remorca-tinta-10': tinta(10), 'remorca-tinta-12': tinta(12),
+  'remorca-care': `${la(-24, -32, 0.72, b.trenul(1, 1))}${la(-24, 32, 0.72, b.trenul(1, 1))}${deget(66, -34)}${deget(66, 30)}`,
+  'remorca-cu-cate': `${la(-150, 0, 1, inPlus)}${sageata(28)}${la(142, 0, 1.1, LADA)}`,
   'remorca-vrem-6': vrem(6), 'remorca-vrem-8': vrem(8), 'remorca-vrem-10': vrem(10), 'remorca-vrem-12': vrem(12),
+  'perechi-grup': `${la(-150, -26, 0.8, roataSus(), 'balon-pleaca')}${la(-150, 28, 0.8, roataSus(), 'balon-pleaca')}${sageata(-46)}${la(90, 0, 1, perecheSus())}`,
+  'perechi-cate': `${la(-160, 0, 0.8, perecheSus())}${la(-66, 0, 0.8, perecheSus())}${sageata(24)}${la(142, 0, 1.1, LADA)}`,
+  'perechi-numara': `${[2, 4, 6].map((n, i) => `${la(-140 + i * 116, 0, 1, perecheSus())}${n < 6 ? la(-140 + i * 116, 0, 0.8, b.bulina(n)) : ''}`).join('')}${deget(100, 12)}`,
+  'perechi-urmeaza': `${la(-178, 0, 0.9, b.bulina(2))}${la(-92, 0, 0.9, b.bulina(4))}${la(-6, 0, 0.9, b.bulina(6))}${sageata(66)}${la(158, 0, 1.05, LADA)}`,
+  'perechi-duble-8': osiiDuble(8), 'perechi-duble-10': osiiDuble(10), 'perechi-duble-12': osiiDuble(12), 'perechi-duble-14': osiiDuble(14),
+  'perechi-imparte': `${la(-180, 0, 1.2, b.osiaMica, 'balon-pleaca')}${sageata(-108)}${la(-14, 0, 0.95, b.camionul(3))}<path stroke="#23404a" stroke-width="9" stroke-linecap="round" d="M62 -10H92M62 10H92"/>${la(168, 0, 0.95, b.camionul(3))}`,
+  'perechi-muta': `${la(-160, 0, 0.95, b.camionul(3))}${la(-46, 0, 1.1, b.osiaMica, 'balon-pleaca')}${sageata(30)}${la(140, 0, 0.95, b.camionul(1))}`,
   'perechi-cere': `${la(-140, 0, 0.9, perecheSus(), 'balon-pleaca')}${sageata(-48)}${la(112, 0, 0.62, `<rect class="balon-sasiu" x="-140" y="-34" width="280" height="68" rx="14"/>${[-78, -46, 46, 78].map((y) => golul(-70, y, 80, 28)).join('')}`)}`,
 
   ...Object.fromEntries(['scade-scoate-una', 'scade-scoate'].map((id) => [id, `${la(-120, 0, 1, roataMoaleSus(), 'balon-pleaca')}${sageata(-14)}${la(110, 0, 1.2, '<rect class="lada" x="-62" y="-38" width="124" height="76" rx="10"/><rect x="-50" y="-26" width="100" height="52" rx="6" fill="#8a5f2c"/>')}`])),
   'scade-cate': `${la(-110, 0, 0.85, sasiu(DA, [true, false, true]))}${sageata(28)}${la(142, 0, 1.1, LADA)}`,
+  'scade-acum': `${la(-110, 0, 0.85, sasiu(DA, [true, false, true]))}${sageata(28)}${la(142, 0, 1.1, LADA)}`,
+  'scade-ascunse': `${la(-104, 0, 0.85, `${sasiu(DA, DA)}<path fill="#2f7fc1" stroke="#1f5f96" stroke-width="5" stroke-linejoin="round" d="M-122 -62H-34V-24C-34 0 32 0 32 24V62H-122Z"/>`)}${sageata(34)}${la(146, 0, 1.1, LADA)}`,
+  'scade-inceput': `${la(-126, -14, 0.72, sasiu(DA, [true, false, true]))}${la(-150, 48, 0.42, roataSus())}${la(-104, 48, 0.42, roataSus())}${sageata(12)}${la(130, 0, 1.1, LADA)}`,
   // Erau șase, au rămas patru: în ladă vin cele lipsă.
   'scade-scos': `${la(-182, 0, 0.9, b.bulina(6))}${sageata(-112)}${la(0, 0, 0.7, sasiu([true, false, true], [true, true, false]))}${sageata(98)}${la(178, 0, 1, LADA)}`,
   ...Object.fromEntries(['scade-pune-una', 'scade-pune'].map((id) => [id, `${la(-150, 0, 0.9, roataSus(), 'balon-pleaca')}${sageata(-66)}${la(90, 0, 0.95, sasiu(DA, [true, false, true]))}`])),
