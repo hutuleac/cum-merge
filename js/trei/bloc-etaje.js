@@ -84,7 +84,6 @@ export function primulEtaj(A) {
   return obisnuit(A, B, {
     cadru: (s, timp) => B.cadru(s, timp),
     pas(stare) { B.muta.apasa(stare === 'cofraj' ? B.libere()[0] : B.libere().find((p) => p.fel === PASI_ETAJ[n])); },
-    arata(stare) { if (stare === 'cofraj') B.arata(); else B.arata(); },
   });
 }
 

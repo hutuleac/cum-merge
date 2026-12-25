@@ -492,7 +492,7 @@ export function porneste(svg, panza, { voce, gata, runda, masina: masinaAleasa }
       gsap.ticker.remove(cadru);
       indiciu.opreste();
       lumineaza(null);
-      svg.onpointermove = svg.onpointerup = svg.onpointercancel = null;
+      svg.onpointerdown = svg.onpointermove = svg.onpointerup = svg.onpointercancel = null;
       L.inchide();
     },
     desenate: L.desenate,
