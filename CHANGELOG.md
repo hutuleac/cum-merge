@@ -7,6 +7,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 ### Vocea se întoarce, doar acasă
 - Două voci noi, mai naturale: una de bărbat la jocurile cu mașini, mecanică și bloc, una de femeie la celelalte și pe ecranul de acasă
 - Online, jocul rămâne fără voce
+- Motorul, la deal: întrebarea e acum „Ce roată dințată ajută să urce mai ușor?”
 
 ### Construim o casă: opt runde noi (13–20)
 - Panouri solare pe partea cu soare a acoperișului, ferite de umbra copacului
