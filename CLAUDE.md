@@ -15,7 +15,7 @@ Orice schimbare pe care o vede sau o aude copilul primește un rând în `CHANGE
 - **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi.
 - Joc pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
 - `?scena=<id>&runda=3` pornește direct o rundă (la `desfa` și `&masina=sport`, `berlina` sau `otel`); `?proba` arată butonul de pas › (pe localhost apar mereu)
-- Publicare: push pe `main`, apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
+- Publicare: push pe `main`, fără să întrebi, după ce e verificat; apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
 
 ## Nu intră niciodată în repo
 
