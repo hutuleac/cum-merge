@@ -5,7 +5,7 @@ import { copac } from './bloc-parc.js';
 import { restulMobilei } from './casa-interior.js';
 import { pePanta } from './casa-straturi.js';
 import { CASA, ETAJ, ACOPERIS } from '../santier.js';
-import { COPAC, LOC_PANOU, GARD_CASA, LAT_GARD, POMPA, POMISORI, STRATURI_FLORI, locGard } from '../casa-locuita.js';
+import { COPAC, LOC_PANOU, GARD_CASA, LAT_GARD, POMPA, CALORIFERE, POMISORI, STRATURI_FLORI, locGard } from '../casa-locuita.js';
 
 export const LOCUL = { bedSingle: [1.95, ETAJ + 0.02, 0.6, -Math.PI / 2], loungeSofa: [1.2, CASA.podea + 0.03, 0.35, 0], kitchenFridge: [-2.85, CASA.podea + 0.02, -0.7, Math.PI / 2] };
 const FLORI = ['#e8463a', '#ffce3a', '#b86ad0', '#ff8fb0', '#ffffff'].map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0 }));
@@ -78,11 +78,13 @@ export function pompaCaldura() {
   g.position.set(POMPA.x, 0, Z_CALDURA);
   return Object.assign(g, { elice });
 }
-export function calorifer() {
+function calorifer() {
   const m = new T.MeshStandardMaterial({ color: '#eceae2', roughness: 0.4 }), semn = cutie(1.2, 0.75, 0.05, S.loc, [0, 0.42, 0.12]);
   semn.castShadow = false; semn.visible = false;
   return Object.assign(grup(topeste(grup(sir(6, (i) => corp(new T.RoundedBoxGeometry(0.13, 0.6, 0.12, 2, 0.04), m, [-0.4 + i * 0.16, 0.42, 0])), [0.2, 0.64].map((y) => cutie(0.95, 0.05, 0.06, m, [0, y, 0])))), semn), { m, semn });
 }
+
+export const caloriferele = () => CALORIFERE.map((c) => { const o = Object.assign(calorifer(), { camera: c.id, c }); o.position.set(c.x, c.y - 0.42, Z_CALDURA); return o; });
 
 // ---- gardul ----
 export const PIESA_GARD = {

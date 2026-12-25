@@ -165,6 +165,6 @@ export function casaIntreaga(g, n, { jos, sus, geamuriSus, fata }) {
     g.straturi(false);
     pune(jos, parchet(false)); pune(sus, parchet(true));
     // Casa locuită stă mai mult închisă: ce e înăuntru se desenează doar cât e deschisă. Becurile rămân, ca numărul de lumini să nu se schimbe.
-    if (n > 11) { const ascunse = [g.mobila, g.tevi, g.baie, g.fire, g.tablou, g.bec]; g.inauntru = (da) => ascunse.forEach((o) => { o.visible = da; }); g.inauntru(false); g.straturi(false); }
+    if (n > 11) { const ascunse = [g.mobila, g.tevi, g.baie, g.fire, g.tablou, g.bec, ...(g.calorifere ?? [])]; g.inauntru = (da) => ascunse.forEach((o) => { o.visible = da; }); g.inauntru(false); g.straturi(false); }
   }
 }

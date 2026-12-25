@@ -23,11 +23,14 @@ export function oZiAcasa(A) {
     (gata) => udatul(A, () => facut.butoi, facut.plante.filter((p) => p.fel !== 'ciuperci'))(gata),
     (gata) => { A.priveste(...VEDE_ALEEA, 1.4); return dupa(1.2, () => incarcarea(A, [INCARCARI[zi.incarcare]])(gata)); },
     (gata) => {
-      L.cerul.vreme('noapte', 2);
+      // După-amiaza iese soarele și umple bateria la loc: seara are din ce să meargă.
+      const u = { k: 0 }, { panouri } = facut.energie;
+      L.cerul.vreme('zi', 0.8);
       A.priveste([3.4, 5.4, 21], [0.4, 3, 0], 1.6);
-      gsap.delayedCall(1.4, () => A.fata(1, 1.3));
-      gsap.delayedCall(2.4, () => A.priveste(...VEDE_PARTERUL, 1.3));
-      return dupa(3.8, () => consumul(A, { tel: zi.tel, casnice, bat })(gata));
+      gsap.to(u, { k: 1, duration: 2.2, delay: 0.7, ease: 'none', onStart: () => panouri.forEach((p) => p.lumineaza(1)), onUpdate: () => bat.plin(u.k), onComplete() { panouri.forEach((p) => p.lumineaza(0)); L.cerul.vreme('noapte', 1.8); } });
+      gsap.delayedCall(4, () => A.fata(1, 1.3));
+      gsap.delayedCall(5, () => A.priveste(...VEDE_PARTERUL, 1.3));
+      return dupa(6.4, () => consumul(A, { tel: zi.tel, casnice, bat })(gata));
     },
   ], () => { urs.sare(); gsap.delayedCall(0.5, () => A.bravo('casa-zi', 5)); });
 }

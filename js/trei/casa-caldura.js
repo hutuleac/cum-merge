@@ -1,9 +1,9 @@
 // Etapa 16 a casei: căldura. Țeava pleacă de la pompa de afară, trece prin fiecare cameră și se întoarce la pompă: un cerc închis.
-import { S, T, grup, cutie, cilindru, sir, topeste } from './santier.js';
+import { T, grup, cilindru, sir } from './santier.js';
 import { aparatele } from './casa-energie.js';
 import { locuita } from './casa-stare.js';
 import { vecin } from './bloc-curte.js';
-import { pompaCaldura, calorifer, Z_CALDURA } from './casa-gradina.js';
+import { pompaCaldura, Z_CALDURA } from './casa-gradina.js';
 import { CASA, ETAJ } from '../santier.js';
 import { POMPA, CALORIFERE, urmareTeava, cotitura } from '../casa-locuita.js';
 import { arataMana } from '../mana.js';
@@ -13,7 +13,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 const RECE = new T.Color('#3f86d8'), CALD = new T.Color('#f0502a');
 
 export function caldura(A) {
-  const { L, scena } = A, pompa = pompaCaldura(), calorifere = CALORIFERE.map((c) => Object.assign(calorifer(), { camera: c.id, c })), prin = [], bucati = [];
+  const { L, scena, facut } = A, pompa = pompaCaldura(), calorifere = facut.calorifere, prin = [], bucati = [];
   locuita(A);
   aparatele(A);
   L.cerul.vreme('frig');
@@ -21,7 +21,6 @@ export function caldura(A) {
   A.priveste([2.5, 4, 18.2], [2.5, 3, 0]);
   A.fata(1);
   scena.add(pompa);
-  calorifere.forEach((o) => { o.position.set(o.c.x, o.c.y - 0.42, Z_CALDURA); scena.add(o); });
   // Câte un urs în fiecare cameră: tremură până vine căldura.
   const ursi = CALORIFERE.map((c, i) => { const u = vecin(i); u.position.set(c.x + (c.x > 0 ? -1.15 : 1.05), (c.y > 2 ? ETAJ : CASA.podea) + 0.03, 1.5); u.scale.setScalar(0.85); scena.add(u); return Object.assign(u, { camera: c.id, x0: u.position.x }); });
   const punct = (id) => (id === 'pompa' ? POMPA : CALORIFERE.find((c) => c.id === id)), tinta = (id) => V(punct(id).x, punct(id).y, Z_CALDURA + 0.15);
@@ -51,7 +50,8 @@ export function caldura(A) {
       gsap.delayedCall(0.25, () => A.cere('teava', 'casa-caldura', false));
       return;
     }
-    sunet.pompa?.();
+    tras = false; // degetul rămas pe pompă nu mai închide o dată cercul
+    sunet.pompa();
     pleaca();
     prin.forEach((c, i) => gsap.delayedCall(0.6 + i * 0.5, () => incalzeste(c)));
     if (ce === 'bun') {

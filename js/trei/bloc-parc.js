@@ -78,7 +78,7 @@ export function asaza(A, { piesa, locuri, marime = [2, 0.06, 1.5], id, urmare, b
   return {
     cadru: B.cadru, jos: (e) => B.muta.jos(e), misca: (e) => B.muta.misca(e), sus: (e) => B.muta.sus(e),
     // Mâna ia piesa și trece pe deasupra locurilor, fără să se oprească la cel bun.
-    arata: () => arataMana(L2(A, p), L2(A, tinte[1])),
+    arata: () => arataMana(L2(A, p), L2(A, tinte[1] ?? tinte[0])),
     pas() { B.pune(p, tinte.find((t) => t.l.bun)); },
     proba: () => ({ ...B.proba(), bun: locuri.find((l) => l.bun).id }),
   };

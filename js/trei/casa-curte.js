@@ -1,12 +1,11 @@
 // Etapele 15, 17 și 18 ale casei: apa de ploaie strânsă în butoi, plantele la soare sau la umbră, gardul cu poartă.
-import { S, T, grup, corp, cutie, cilindru, bila, sir, topeste, prinde } from './santier.js';
+import { S, T, grup, corp, cilindru, sir, topeste, prinde } from './santier.js';
 import { banc, insira, strat, insigna } from './bloc-banc.js';
 import { asaza, copac } from './bloc-parc.js';
 import { amanat } from './bloc-energie.js';
 import { butoi, cotBurlan, LOC_BUTOI, bucataGard, PIESA_GARD, Z_GARD, planta } from './casa-gradina.js';
 import { locuita } from './casa-stare.js';
 import { ursul } from './casa-urs.js';
-import { CASA } from '../santier.js';
 import { eUmbra } from '../bloc.js';
 import { POMISORI, STRATURI_FLORI, PLANTE, GARD_CASA, POARTA_X, locGard } from '../casa-locuita.js';
 import { amesteca } from '../logica.js';
