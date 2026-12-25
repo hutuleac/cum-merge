@@ -1,4 +1,5 @@
-import { incarca, canta } from './sunet.js';
+import { incarca, canta, deblocheaza } from './sunet.js';
+import { incarcate } from './incarcate.js';
 import { eAcasa } from './logica.js';
 import { fisier } from './voci.js';
 
@@ -8,21 +9,18 @@ import { fisier } from './voci.js';
 const PORNITA = true;
 export const ARE_VOCE = PORNITA && eAcasa(location.hostname) && !navigator.webdriver;
 
-const fisiere = new Map();
+// O cerere rămasă în aer (calculator adormit, Wi-Fi slab) se oprește după 10 secunde, ca replica să se poată cere iar.
+const fisiere = incarcate((f) => incarca(f, AbortSignal.timeout(10000)));
 let joc = null;
 let acum = null, ultima = null, cerere = 0;
 
-function ia(id) {
-  const f = fisier(id, joc);
-  if (!fisiere.has(f)) fisiere.set(f, incarca(f).catch(() => null));
-  return fisiere.get(f);
-}
+const ia = (id) => fisiere.ia(fisier(id, joc));
 
 // Doar replicile jocului ales: toate odată ar ocupa sute de MB pe tabletă.
 export function pregateste(jocNou, iduri) {
   if (!ARE_VOCE || jocNou === joc) return;
   joc = jocNou;
-  fisiere.clear();
+  fisiere.goleste();
   iduri.forEach(ia);
 }
 
@@ -32,6 +30,7 @@ export async function spune(id, cerinta = true) {
   if (!ARE_VOCE) return;
   const a_mea = ++cerere;
   const buffer = await ia(id);
+  await deblocheaza().catch(() => {}); // sunetul poate porni abia la următoarea atingere
   if (a_mea !== cerere) return;
   try { acum?.stop(); } catch { /* deja oprită */ }
   acum = buffer && canta(buffer);

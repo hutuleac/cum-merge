@@ -2,6 +2,10 @@
 
 Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentru detalii: `git show <cod>`.
 
+## 26 decembrie 2026
+
+- Vocea de acasă: o replică pe care tableta n-a reușit s-o încarce se cere din nou; înainte, jocul putea rămâne mut până intrai în altul
+
 ## 25 decembrie 2026
 
 ### Vocea se întoarce, doar acasă

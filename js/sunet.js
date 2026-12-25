@@ -226,8 +226,8 @@ export function opresteBucle() {
   pornite.clear();
 }
 
-export async function incarca(url) {
-  const r = await fetch(url);
+export async function incarca(url, signal) {
+  const r = await fetch(url, { signal });
   return r.ok ? ctx.decodeAudioData(await r.arrayBuffer()) : null;
 }
 
