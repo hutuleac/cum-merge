@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '76de8d98af7e';
+const VERSIUNE = '67ae7d2db939';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -83,6 +83,7 @@ const FISIERE = [
   'js/tragere.js',
   'js/trasee.js',
   'js/trei/ajutor.js',
+  'js/trei/baterie.js',
   'js/trei/bloc-banc.js',
   'js/trei/bloc-coloana.js',
   'js/trei/bloc-curte.js',
@@ -117,6 +118,8 @@ const FISIERE = [
   'js/trei/cursa.js',
   'js/trei/curse.js',
   'js/trei/date.js',
+  'js/trei/desfa-frana.js',
+  'js/trei/desfa-roata.js',
   'js/trei/etape.js',
   'js/trei/foc.js',
   'js/trei/forme-corpuri.js',
@@ -124,6 +127,7 @@ const FISIERE = [
   'js/trei/frana.js',
   'js/trei/garaj.js',
   'js/trei/interior.js',
+  'js/trei/intreg.js',
   'js/trei/joc.js',
   'js/trei/lume.js',
   'js/trei/macara.js',
@@ -145,7 +149,9 @@ const FISIERE = [
   'js/trei/particule.js',
   'js/trei/pista.js',
   'js/trei/santier.js',
+  'js/trei/stive.js',
   'js/trei/turneu.js',
+  'js/trei/umbra.js',
   'js/trei/unelte.js',
   'js/trenuri.js',
   'js/turatie.js',

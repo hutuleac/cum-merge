@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Desfă motorul: opt runde noi (9–16)
+- Stive de cinci și șase piese, scoase și puse la loc în ordine; piesa ghicită după umbră
+- Roata schimbată, cu piulițele strânse în stea; plăcuțele de frână; bateria mașinii electrice
+- Două defecte în același motor; motorul întreg, desfăcut și pus la loc
+
 ### Construim un bloc: patru etape noi (11–14)
 - Scările: blocul se deschide, pui treptele și balustradele, iar ursul urcă până sus
 - Panourile solare, întoarse după soare; seara se aprind ferestrele

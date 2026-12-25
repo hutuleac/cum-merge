@@ -2,7 +2,7 @@
 import { M, cutie, rotunjit, cilindru, inel, bila, teava, strunjit, surub, grup, corp, profil, sir, deJur, suprafata, plasa, topeste } from './unelte.js';
 import * as T from '../../lib/three.min.js';
 
-const seInvarte = (g, viteza, axa = 'z') => { g.userData.invarte = { viteza, axa }; return g; };
+export const seInvarte = (g, viteza, axa = 'z') => { g.userData.invarte = { viteza, axa }; return g; };
 const la = (g, ...loc) => { g.position.set(...loc); return g; };
 const spreAfara = (g) => { g.scale.z = -1; return g; };
 const tabla = Object.assign(M.aluminiu.clone(), { side: 2 });
@@ -113,6 +113,9 @@ const MUFE = {
   bujie: () => grup(strunjit([[0.24, -0.1], [0.24, 0], [0.13, 0.01], [0.13, -0.03], [0.062, -0.03]], M.prelucrat, [0, 0, 0], 'z', 48), cilindru(0.062, 0.01, M.lucios, [0, 0, -0.028], 'z')),
   buson: () => grup(strunjit([[0.19, -0.1], [0.19, -0.03], [0.14, -0.02], ...sir(4, (i) => [[0.13, -0.01 + i * 0.02], [0.145, i * 0.02]]).flat(), [0.12, 0.075], [0.115, 0.075], [0.115, -0.05]], M.prelucrat, [0, 0, 0], 'z', 40), cilindru(0.115, 0.01, M.lucios, [0, 0, -0.03], 'z')),
   siguranta: () => grup(rotunjit(0.5, 0.38, 0.08, 0.03, M.negru, [0, 0, -0.03]), rotunjit(0.4, 0.28, 0.012, 0.005, M.otelInchis, [0, 0, 0.012]), [-1, 1].map((k) => rotunjit(0.1, 0.055, 0.012, 0.005, M.lucios, [k * 0.1, 0, 0.018]))),
+  // Capătul arborelui, unde se prinde volanta, și capătul gol al motorului electric, unde intră statorul.
+  arbore: () => grup(strunjit([[0.62, -0.03], [0.62, 0], [0.5, 0], [0.5, -0.01], [0.24, -0.01], [0.22, 0.02], [0.16, 0.02], [0.16, 0.05], [0.07, 0.05], [0.07, 0], [0, 0]], M.aluminiu, [0, 0, 0], 'z', 56), strunjit([[0.17, 0.02], [0.17, 0.058], [0.075, 0.058], [0.075, 0.01], [0, 0.01]], M.prelucrat, [0, 0, 0], 'z'), deJur(6, 0.122, (x, y) => cilindru(0.018, 0.01, M.lucios, [x, y, 0.058], 'z', 0.018, 12)), deJur(8, 0.56, (x, y) => cilindru(0.022, 0.01, M.lucios, [x, y, 0.001], 'z', 0.022, 12))),
+  'carcasa-motor': () => grup(cilindru(0.1, 0.03, M.prelucrat, [0, 0, -0.71], 'z'), cilindru(0.085, 0.01, M.lucios, [0, 0, -0.694], 'z'), deJur(12, 0.62, (x, y) => cilindru(0.02, 0.01, M.lucios, [x, y, 0.017], 'z', 0.02, 12))),
   cablu: () => grup(rotunjit(0.5, 0.34, 0.05, 0.02, M.prelucrat, [0, 0, -0.02]), rotunjit(0.38, 0.22, 0.04, 0.02, M.portocaliu, [0, 0, 0.005]), rotunjit(0.34, 0.18, 0.02, 0.01, M.lucios, [0, 0, 0.02]), [-1, 1].flatMap((a) => [cilindru(0.045, 0.05, M.auriu, [a * 0.09, 0, 0.03], 'z'), ...[-1, 1].map((b) => surub(0.017, M.otelInchis, [a * 0.22, b * 0.14, 0], [0, 0, 1]))])),
 };
 
@@ -125,7 +128,7 @@ const rama = (l, h, gros, m, z, rupta) => {
     ? [-1, 1].map((k) => rotunjit(x * 0.8, gros, gros, gros * 0.4, m, [k * x * 0.6, -y - 0.03, z + 0.02], [0, 0, k * 0.14]))
     : rotunjit(2 * x, gros, gros, gros * 0.4, m, [0, -y, z])];
 };
-const DESCOPERIT = {
+export const DESCOPERIT = {
   // culbutorii și arcurile de supapă
   sport: ({ lat, inalt }) => grup(rotunjit(lat - 0.16, inalt - 0.14, 0.06, 0.02, M.otelInchis, [0, 0, -0.09]),
     sir(6, (i) => { const x = -0.8 + i * 0.32; return [-1, 1].map((k) => [strunjit([[0.045, 0], [0.06, 0.01], [0.045, 0.025], [0.06, 0.04], [0.045, 0.055], [0.06, 0.07], [0.045, 0.085]], M.prelucrat, [x, k * 0.13, -0.06], 'z', 16), rotunjit(0.06, 0.15, 0.04, 0.015, M.aluminiu, [x, k * 0.07, 0.04])]); }),
@@ -223,7 +226,7 @@ function inLinie(fara) {
     // Baia de ulei, cu nervuri, șuruburi și dop.
     rotunjit(2.68, 0.04, 0.72, 0.015, M.otelInchis, [0, -0.515, 0]), sir(8, (i) => [-1, 1].map((s) => surub(0.02, M.prelucrat, [-1.24 + i * 0.354, -0.535, s * 0.335], [0, -1, 0]))), rotunjit(2.4, 0.3, 0.58, 0.09, M.otelInchis, [0.05, -0.67, 0]), sir(8, (i) => rotunjit(0.03, 0.26, 0.61, 0.012, M.otelInchis, [-0.95 + i * 0.29, -0.67, 0])), surub(0.05, M.auriu, [0.9, -0.74, 0.29], [0, 0, 1]),
     // Clopotul cutiei de viteze.
-    strunjit([[0.36, 1.34], [0.47, 1.36], [0.47, 1.4], [0.42, 1.42], [0.5, 1.7], [0.55, 1.72], [0.55, 1.78], [0.47, 1.78], [0.4, 1.6], [0, 1.6]], M.aluminiu, [0, -0.12, 0], 'x', 48), deJur(10, 0.45, (a, b, t) => rotunjit(0.3, 0.05, 0.022, 0.008, M.aluminiu, [1.56, -0.12 + a, b], [t, 0, 0.18 * 0])), deJur(10, 0.51, (a, b) => surub(0.024, M.prelucrat, [1.78, -0.12 + a, b], [1, 0, 0])), strunjit([[0.4, 1.62], [0.38, 1.68], [0.2, 1.73], [0.1, 1.73], [0, 1.73]], M.prelucrat, [0, -0.12, 0], 'x'),
+    fara.has('clopot') ? [] : [strunjit([[0.36, 1.34], [0.47, 1.36], [0.47, 1.4], [0.42, 1.42], [0.5, 1.7], [0.55, 1.72], [0.55, 1.78], [0.47, 1.78], [0.4, 1.6], [0, 1.6]], M.aluminiu, [0, -0.12, 0], 'x', 48), deJur(10, 0.45, (a, b, t) => rotunjit(0.3, 0.05, 0.022, 0.008, M.aluminiu, [1.56, -0.12 + a, b], [t, 0, 0.18 * 0])), deJur(10, 0.51, (a, b) => surub(0.024, M.prelucrat, [1.78, -0.12 + a, b], [1, 0, 0])), strunjit([[0.4, 1.62], [0.38, 1.68], [0.2, 1.73], [0.1, 1.73], [0, 1.73]], M.prelucrat, [0, -0.12, 0], 'x')],
     // Capacul de distribuție și curelele din față.
     rotunjit(0.08, 1.12, 0.74, 0.03, M.aluminiu, [-1.37, 0.02, 0]), sir(5, (i) => [-1, 1].map((s) => surub(0.022, M.prelucrat, [-1.41, -0.44 + i * 0.23, s * 0.335], [-1, 0, 0]))),
     strunjit([[0, -1.4], [0.12, -1.4], [0.17, -1.37], [0.18, -1.33], [0.18, -1.12], [0.16, -1.08], [0, -1.07]], M.aluminiu, [0, -0.02, 0.58], 'x'), sir(2, (k) => deJur(12, 0.182, (a, b, t) => rotunjit(0.05, 0.012, 0.04, 0.004, M.cupru, [-1.31 + k * 0.17, -0.02 + a, 0.58 + b], [t, 0, 0]))));
@@ -247,11 +250,13 @@ function electric(fara) {
     return tot;
   };
   const fir = (q) => [[q, 0.8, 0.5], [q, 0.8, 0.66], [q, 0.76, 0.8], [q, 0.58, 0.88], [q, 0.3, 0.8], [q, 0.16, 0.6]];
-  return [strunjit([[0, -0.95], [0.3, -0.95], [0.34, -0.93], [0.36, -0.89], [0.56, -0.87], [0.64, -0.84], [0.69, -0.82], [0.69, -0.76], [0.6, -0.74], [0.6, 0.26], [0.69, 0.28], [0.69, 0.36], [0.6, 0.38], [0, 0.38]], M.aluminiu, [0, 0, 0], 'x', 64), deJur(30, 0.605, (a, b, t) => rotunjit(0.96, 0.05, 0.022, 0.008, M.aluminiu, [-0.24, a, b], [t, 0, 0])), sir(2, (i) => strunjit([[0.6, 0], [0.645, 0.01], [0.645, 0.06], [0.6, 0.07]], M.aluminiu, [-0.52 + i * 0.5, 0, 0], 'x', 64)),
-    deJur(12, 0.665, (a, b) => surub(0.024, M.prelucrat, [-0.82, a, b], [-1, 0, 0])), deJur(8, 0.46, (a, b, t) => rotunjit(0.05, 0.2, 0.03, 0.01, M.aluminiu, [-0.885, a, b], [t, 0, 0])),
+  // Fără capătul din stânga se vede locul statorului: o cavitate cu fundul la x = −0,12.
+  const capat = fara.has('capat');
+  return [strunjit([...(capat ? [[0, -0.12], [0.55, -0.12], [0.55, -0.82]] : [[0, -0.95], [0.3, -0.95], [0.34, -0.93], [0.36, -0.89], [0.56, -0.87], [0.64, -0.84]]), [0.69, -0.82], [0.69, -0.76], [0.6, -0.74], [0.6, 0.26], [0.69, 0.28], [0.69, 0.36], [0.6, 0.38], [0, 0.38]], M.aluminiu, [0, 0, 0], 'x', 64), deJur(30, 0.605, (a, b, t) => rotunjit(0.96, 0.05, 0.022, 0.008, M.aluminiu, [-0.24, a, b], [t, 0, 0])), sir(2, (i) => strunjit([[0.6, 0], [0.645, 0.01], [0.645, 0.06], [0.6, 0.07]], M.aluminiu, [-0.52 + i * 0.5, 0, 0], 'x', 64)),
+    capat ? [] : [deJur(12, 0.665, (a, b) => surub(0.024, M.prelucrat, [-0.82, a, b], [-1, 0, 0])), deJur(8, 0.46, (a, b, t) => rotunjit(0.05, 0.2, 0.03, 0.01, M.aluminiu, [-0.885, a, b], [t, 0, 0]))],
     // Reductorul: carcasă turnată, cu bosaje, nervuri și șuruburi pe margine.
     rotunjit(0.44, 1.06, 1.16, 0.2, M.aluminiu, [0.6, 0, 0.08]), rotunjit(0.05, 1.14, 1.24, 0.02, M.aluminiu, [0.6, 0, 0.08]), strunjit([[0.42, 0], [0.4, 0.05], [0.24, 0.08], [0.22, 0.12], [0, 0.12]], M.aluminiu, [0.8, 0, 0], 'x', 48), strunjit([[0.25, 0], [0.23, 0.05], [0.1, 0.07], [0, 0.07]], M.aluminiu, [0.8, 0.1, 0.38], 'x'), deJur(9, 0.31, (a, b, t) => rotunjit(0.08, 0.2, 0.025, 0.01, M.aluminiu, [0.83, a, b], [t, 0, 0])),
-    sir(5, (i) => [surub(0.026, M.prelucrat, [0.63, -0.4 + i * 0.2, 0.685], [1, 0, 0]), surub(0.026, M.prelucrat, [0.63, -0.4 + i * 0.2, -0.525], [1, 0, 0]), surub(0.026, M.prelucrat, [0.63, 0.555, -0.3 + i * 0.19], [1, 0, 0])]), surub(0.045, M.auriu, [0.6, -0.3, 0.66], [0, 0, 1]), osie(-1), osie(1),
+    sir(5, (i) => [surub(0.026, M.prelucrat, [0.63, -0.4 + i * 0.2, 0.685], [1, 0, 0]), surub(0.026, M.prelucrat, [0.63, -0.4 + i * 0.2, -0.525], [1, 0, 0]), surub(0.026, M.prelucrat, [0.63, 0.555, -0.3 + i * 0.19], [1, 0, 0])]), surub(0.045, M.auriu, [0.6, -0.3, 0.66], [0, 0, 1]), capat ? [] : osie(-1), osie(1),
     // Cutia cu electronică: capac prins în șuruburi, nervuri de răcire, semnul de curent.
     rotunjit(1.5, 0.36, 1.05, 0.05, M.aluminiu, [-0.1, 0.84, 0]), rotunjit(1.56, 0.04, 1.11, 0.015, M.otelInchis, [-0.1, 1.02, 0]), ...(deschis ? [] : [rotunjit(1.5, 0.06, 1.05, 0.025, M.aluminiu, [-0.1, 1.06, 0]), sir(12, (i) => rotunjit(0.022, 0.06, 0.72, 0.008, M.aluminiu, [-0.72 + i * 0.085, 1.11, 0])), sir(6, (i) => [-1, 1].map((s) => surub(0.022, M.prelucrat, [-0.8 + i * 0.28, 1.09, s * 0.47]))), sir(8, (i) => rotunjit(0.025, 0.28, 0.03, 0.01, M.aluminiu, [-0.78 + i * 0.195 + (i > 1 && i < 5 ? 5 : 0) * 0, 0.84, 0.53])),
     rotunjit(0.24, 0.01, 0.3, 0.004, M.galben, [0.46, 1.095, 0]), profil((s) => { s.moveTo(0.02, 0.11); s.lineTo(-0.06, -0.015); s.lineTo(-0.008, -0.015); s.lineTo(-0.025, -0.11); s.lineTo(0.06, 0.025); s.lineTo(0.008, 0.025); s.closePath(); }, 0.008, M.lucios, 0).rotateX(-Math.PI / 2).translateZ(1.104).translateX(0.46)]),
@@ -263,7 +268,7 @@ function electric(fara) {
     sir(4, (i) => { const q = [-0.72, 0.6][i % 2], z = i < 2 ? 0.42 : -0.42; return [rotunjit(0.14, 0.42, 0.12, 0.03, M.fier, [q, -0.58, z]), cilindru(0.11, 0.17, M.prelucrat, [q, -0.8, z], 'x'), cilindru(0.085, 0.18, M.cauciuc, [q, -0.8, z], 'x'), cilindru(0.035, 0.2, M.prelucrat, [q, -0.8, z], 'x')]; })];
 }
 
-const FEL = { sport: boxer, berlina: inLinie, otel: electric };
+export const FEL = { sport: boxer, berlina: inLinie, otel: electric };
 
 // Capacul galben: lung și lat cât capacul adevărat, cu flanșă pentru șuruburi și mâner. Stă cu flanșa la z = 0.
 const capacul = ({ lat, inalt, adanc }) => grup(rotunjit(lat, inalt, 0.05, 0.02, M.galben, [0, 0, 0.025]), rotunjit(lat - 0.34, inalt - 0.2, adanc, 0.06, M.galben, [0, 0, adanc / 2]),
@@ -302,9 +307,10 @@ export function deSticla(o, culoare) {
   return () => bucati.forEach(([q, material, renderOrder, castShadow]) => { q.remove(q.children.at(-1)); Object.assign(q, { material, renderOrder, castShadow, receiveShadow: true }); });
 }
 // Motorul, cu piesele lui la locuri, mai puțin cele din `goale`. Fiecare loc are +z spre afară; acolo se prinde piesa.
-export function motor({ id, locuri }, goale, razaInel = {}, { capac, curea, mufa } = {}) {
-  const tot = topeste(grup(FEL[id](new Set([capac && 'capac', curea && 'curea'].filter(Boolean)))));
+export function motor({ id, locuri }, goale, razaInel = {}, { capac, curea, mufa, fara, unde } = {}) {
+  const tot = topeste(grup(FEL[id](new Set([capac && 'capac', curea && 'curea', fara].filter(Boolean)))));
   const toate = locuri.map((l, i) => (mufa && i === 0 ? { ...l, mufa: MUFE[mufa] } : l));
+  if (unde) toate.push(unde);
   if (capac) toate.push({ ...capac, mufa: () => DESCOPERIT[id](capac), dreptunghi: true });
   const puse = toate.map(({ fel, loc: [x, y, z], normala, raza, gat = 0, mufa: mufaLui = MUFE[fel], vede = normala, dreptunghi, lat, inalt }, i) => {
     const loc = topeste(grup(mufaLui(), gat ? cilindru(raza * 0.55, gat, M.aluminiu, [0, 0, -gat / 2 - 0.05], 'z') : []));
