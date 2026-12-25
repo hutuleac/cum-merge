@@ -3,3 +3,4 @@ PLAN.md
 .playwright-mcp/
 audio/*.m4a
 audio/facute.json
+__pycache__/
