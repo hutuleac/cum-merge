@@ -37,13 +37,13 @@ function bratul() {
   ));
 }
 
-// `tronsoane`: câte are; `cuBrat: false` = doar turnul; `greutati`: contragreutățile puse.
-export function macara(tronsoane, { cuBrat = true, greutati = 3 } = {}) {
+// `x`, `z`: unde stă; `tronsoane`: câte are; `cuBrat: false` = doar turnul; `greutati`: contragreutățile puse.
+export function macara(tronsoane, { cuBrat = true, greutati = 3, x: X = MACARA.x, z: Z = MACARA.z } = {}) {
   const cap = new T.Group(), turn = new T.Group(), tot = grup(turn), puse = [];
   const cablu = cilindru(0.03, 1, S.negru, [0, -0.5, 0], 'y', 0.03, 6), fir = grup(cablu), carucior = topeste(grup(cutie(0.6, 0.14, 0.5, S.rosu), cilindru(0.09, 0.56, S.negru, [0, -0.08, 0], 'z', 0.09, 10)));
   const carlig = topeste(grup(cutie(0.26, 0.3, 0.18, S.rosu, [0, 0.2, 0]), teava([[0, 0.05, 0], [0.1, -0.04, 0], [0.06, -0.17, 0], [-0.05, -0.17, 0], [-0.09, -0.09, 0]], 0.035, S.negru, 14, 8)));
   topeste(turn.add(cutie(2, 0.24, 2, S.beton, [0, 0.12, 0])));
-  tot.position.set(MACARA.x, 0, MACARA.z);
+  tot.position.set(X, 0, Z);
   cap.add(carucior, fir, carlig);
   cap.visible = cuBrat;
   if (cuBrat) cap.add(bratul());
@@ -51,7 +51,7 @@ export function macara(tronsoane, { cuBrat = true, greutati = 3 } = {}) {
   let n = 0;
   const bucati = [];
   const M = {
-    tot, turn, cap, tronsoane: () => n, varf: () => new T.Vector3(MACARA.x, inaltMacara(n), MACARA.z),
+    tot, turn, cap, tronsoane: () => n, varf: () => new T.Vector3(X, inaltMacara(n), Z),
     // Un tronson nou intră sub braț; `o` e piesa adusă de copil, deja la locul ei.
     pune(o = tronson()) { o.removeFromParent(); o.position.set(0, 0.24 + n * H, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); turn.add(o); bucati.push(o); n++; cap.position.y = inaltMacara(n); },
     // La sfârșit coboară cum a crescut: tronson cu tronson, apoi pleacă. Întoarce cât durează.
@@ -88,7 +88,7 @@ export function macara(tronsoane, { cuBrat = true, greutati = 3 } = {}) {
   let duce = null;
   const h = M.carlig = new T.Vector3(), tinta = new T.Vector3(), vechi = new T.Vector3(), leagan = arc(7, 0.35);
   function aseaza() {
-    const dx = h.x - MACARA.x, dz = h.z - MACARA.z, r = Math.max(1, Math.min(MACARA.brat - 0.3, Math.hypot(dx, dz))), lung = Math.max(0.3, cap.position.y - h.y - 0.1);
+    const dx = h.x - X, dz = h.z - Z, r = Math.max(1, Math.min(MACARA.brat - 0.3, Math.hypot(dx, dz))), lung = Math.max(0.3, cap.position.y - h.y - 0.1);
     cap.rotation.y = Math.atan2(-dz, dx);
     carucior.position.set(r, 0, 0);
     fir.position.set(r, 0, 0);

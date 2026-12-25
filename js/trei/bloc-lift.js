@@ -12,7 +12,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z), JOS = nivel(0), SUS = nivel(ETAJE
 const VEDE = [[2.2, 7.4, 29], [0.9, 5.7, 0]];
 
 // Liftul dus cu degetul: urmează degetul, apoi se oprește la cea mai apropiată dintre `opriri`. O atingere îl cheamă la fel.
-function manaLift(A, F, nr, opriri, laEtaj) {
+export function manaLift(A, F, nr, opriri, laEtaj) {
   let tinta = null, ultim = etajul(F.y);
   const semn = nr.pune(ultim, () => V(3.75, F.y + 0.6, 2.1), { fond: '#ffc42e' });
   const unde = (e) => Math.max(JOS, Math.min(SUS, A.L.peSol(e, -40, 2.2).y - 0.6));

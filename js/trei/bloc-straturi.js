@@ -4,7 +4,10 @@ import { macara } from './macara.js';
 import { GROAPA } from '../santier.js';
 import { detaliu } from './materiale.js';
 import { faraUmbra } from './casa-interior.js';
-import { BLOC, ADANC, ETAJE, PLACA, STALPI, LIFT, TRONSOANE, ACOPERIS, MODELE, nivel, contraLa } from '../bloc.js';
+import { BLOC, ADANC, ETAJE, PLACA, STALPI, LIFT, TRONSOANE, ACOPERIS, MODELE, nivel, contraLa, placaCuGol } from '../bloc.js';
+import { scarile, balustradele } from './bloc-scari.js';
+import { acoperisSolar } from './bloc-soare.js';
+import { curtea } from './bloc-curte.js';
 
 export const FUND = -GROAPA.adanc * ADANC, GROS = 0.55, RL = 7.6, RA = 5.6;
 // Betonul crește de la fund: `nivel(k)`, k de la 0 la 1.
@@ -31,8 +34,8 @@ export function umplutura() {
 const HS = BLOC.h - BLOC.placa;
 export const stalpii = (m = S.beton) => [STALPI.map(([x, z]) => cutie(0.26, HS, 0.26, m, [x, HS / 2, z])),
   cutie(LIFT.x1 - LIFT.x0, HS, 0.12, m, [(LIFT.x0 + LIFT.x1) / 2, HS / 2, LIFT.z0]), cutie(0.12, HS, LIFT.z1 - LIFT.z0, m, [LIFT.x0, HS / 2, (LIFT.z0 + LIFT.z1) / 2])];
-export const placa = (m = S.beton) => PLACA.map(([x, z, l, a]) => cutie(l, BLOC.placa, a, m, [x, HS + BLOC.placa / 2, z]));
-export const schelet = (n, m = S.beton) => { const g = topeste(grup(stalpii(m), placa(m))); g.position.y = nivel(n); return g; };
+export const placa = (m = S.beton, bucati = PLACA) => bucati.map(([x, z, l, a]) => cutie(l, BLOC.placa, a, m, [x, HS + BLOC.placa / 2, z]));
+export const schelet = (n, m = S.beton, bucati = PLACA) => { const g = topeste(grup(stalpii(m), placa(m, bucati))); g.position.y = nivel(n); return g; };
 // Fierul stâlpilor unui etaj și, peste el, plasa plăcii.
 export const fierEtaj = () => Object.assign(topeste(grup(
   STALPI.map(([x, z]) => [[-1, 1].flatMap((i) => [-1, 1].map((j) => cutie(0.035, HS + 0.2, 0.035, S.fier, [x + i * 0.08, HS / 2, z + j * 0.08]))), sir(5, (i) => cutie(0.2, 0.025, 0.2, S.fier, [x, 0.15 + i * 0.28, z]))]),
@@ -57,6 +60,8 @@ export function zidEtaj(n) {
   }));
   const g = topeste(grup([-1, 1].map((k) => rand(BLOC.a, (x, l, y, m) => cutie(0.14, h - 0.02, l, m, [k * (BLOC.l / 2 - 0.07), y, x]))), rand(BLOC.l - 0.28, (x, l, y, m) => cutie(l, h - 0.02, 0.14, m, [x, y, 0.07 - BLOC.a / 2]))));
   g.position.y = nivel(n);
+  if (n > 11) g.add(acoperisSolar());
+  if (n > 12) g.add(g.curte = curtea());
   return g;
 }
 export const palet = () => topeste(grup([-0.3, 0, 0.3].map((z) => cutie(1.3, 0.1, 0.12, S.scandura, [0, 0.05, z])), sir(3, (r) => sir(2, (i) => cutie(0.6, 0.23, 0.72, BCA[(i + r) % 2], [-0.31 + i * 0.62, 0.23 + r * 0.25, 0]))), [-1, 1].map((k) => cutie(0.04, 0.03, 0.78, S.negru, [k * 0.31, 0.87, 0]))));
@@ -147,11 +152,20 @@ export function blocPana(n) {
   if (n > 1) g.add(radier(), subsol(), umplutura());
   if (n > 2 && n < 9) { g.macara = macara(n > 4 ? TRONSOANE.mare : TRONSOANE.mica); g.add(g.macara.tot); }
   const cate = n > 4 ? ETAJE + 1 : n > 3 ? 1 : 0;
-  for (let i = 0; i < cate; i++) g.etaje.push(schelet(i));
+  for (let i = 0; i < cate; i++) g.etaje.push(n > 9 ? schelet(i, S.beton, placaCuGol(i)) : schelet(i)); // golul scării se vede abia când se deschide fața
   if (cate > 1) { const unul = topeste(grup(g.etaje)); g.etaje = [unul]; g.add(unul); } else if (cate) g.add(...g.etaje);
   if (n > 5) g.add(topeste(grup(sir(ETAJE + 1, zidEtaj))), acoperisul());
   if (n > 6) { g.lift = lift(); g.lift.pune(nivel(ETAJE)); g.add(g.lift); }
-  if (n > 7) { const c = coloana(); c.urca(TEAVA.sus - 0.05); g.lampi = sir(ETAJE + 1, lampa); g.add(c, ...g.lampi); }
-  if (n > 8) { g.panouri = alese.culori.map((c, i) => fatada(i, c)); g.add(...g.panouri, geamLift(), verdeata()); }
+  if (n > 7) { const c = coloana(); c.urca(TEAVA.sus - 0.05); g.lampi = sir(ETAJE + 1, lampa); g.add(g.teava = c, ...g.lampi); }
+  if (n > 8) { g.panouri = alese.culori.map((c, i) => fatada(i, c)); g.add(...(n > 10 ? [topeste(grup(g.panouri))] : g.panouri), geamLift(), g.verde = verdeata()); }
+  if (n > 9) g.inauntru = [...g.lampi, g.teava];
+  if (n > 10) {
+    // Cu fața închisă, ce e înăuntru nu se vede, deci nu se desenează.
+    g.inauntru.push(scarile(), balustradele());
+    g.add(...g.inauntru.slice(-2));
+    g.inauntru.forEach((o) => { o.visible = false; });
+  }
+  if (n > 11) g.add(acoperisSolar());
+  if (n > 12) g.add(g.curte = curtea());
   return g;
 }
