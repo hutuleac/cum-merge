@@ -12,6 +12,7 @@ import { BEC, BIDON, POMPA } from './reparatii.js';
 import { BAGAJE, BAGAJ_X, BAGAJ_Y, trambulinaMica } from './desen-rampa.js';
 import { STERGATOR, CHEIE, CUREA, TOBA, ARZATOR } from './reparatii-noi.js';
 import { LUPA_MICA } from './lupa.js';
+import { GREA } from './desen-ridica.js';
 import * as b from './cerinte-bucati.js';
 import * as bl from './cerinte-bloc.js';
 // Bidonul albastru e de apă, cel roșu de benzină.
@@ -142,6 +143,9 @@ export const CERINTE = {
   'ridica-cere': `${la(-60, 0, 1, b.camion(false))}${la(-70, -16, 0.9, b.CUTIE)}${sageata(70)}${la(146, 0, 1.1, b.CUTIE, 'balon-pleaca')}`,
   'ridica-incarca': `${la(-150, 0, 1.1, b.CUTIE, 'balon-pleaca')}${sageata(-70)}${la(80, 0, 1, b.camion(true))}`,
   'ridica-unde': `${la(-90, -6, 1, b.camion(true))}${[-152, -26].map((x) => `<circle class="disc" cx="${x}" cy="51" r="8"/>`).join('')}${sageata(48)}${la(146, 0, 1, LADA)}`,
+  'ridica-iar': `${la(-150, 0, 0.62, GREA.bolovan, 'balon-pleaca')}${sageata(-70)}${la(80, 0, 1, b.camion(true))}`,
+  'ridica-ascunse': `${la(-140, 0, 1, b.POARTA)}${la(-30, 14, 0.36, desenRoata('rotunda'), 'balon-sare')}${b.susJos(12, true)}${sageata(74)}${la(168, 0, 1, LADA)}`,
+  'ridica-pod': `${la(-120, -2, 1, b.camion(true))}${la(-142, -26, 0.6, b.susJos(0, false))}${sageata(16)}${la(136, 0, 1, b.PODET)}`,
 
   'rampa-cere': rampe(), 'rampa-gheata': rampe('#9fd8f2'), 'rampa-nisip': rampe('#e3bd6a'),
   'rampa-drum': `${trei(['normal', 'gheata', 'nisip'].map(b.petic), -180, 82, 0.42)}${sageata(66)}${la(158, 6, 1, b.garaj())}`,

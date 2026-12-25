@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 25 decembrie 2026
 
+### Osia care se ridică: opt runde noi (9–16)
+- Trei osii ridicate deodată; o marfă grea care coboară o osie la loc
+- Un pod de lemn care ține doar dacă sunt destule roți pe drum: altfel scândura se lasă și camionul dă înapoi
+- O poartă sub care se văd doar roțile de jos: câte s-au ridicat?
+
 ### Câte roți?, Câte rămân?, Remorca, Roți duble: câte opt runde noi (9–16)
 - Câte roți?: umpli singur căruciorul cu exact câte roți trebuie, găsești vehiculul după cifră, alegi două lăzi care ajung împreună, socotești roțile a două vehicule deodată
 - Câte rămân?: două rânduri de roți stricate, scoți și apoi pui, câte lipsesc sub prelată, câte roți avea la început

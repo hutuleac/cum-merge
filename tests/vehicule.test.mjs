@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VEHICULE, RUNDE_CATE, REMORCI, DUBLE, RIDICABILE, locuri, puse, deCompletat, total, celMaiAproape, virare, CATE_GRELE, SCADERI_GRELE, SINGURE, perechea, rezultatul, subPrelata } from '../js/vehicule.js';
+import { VEHICULE, RUNDE_CATE, REMORCI, DUBLE, RIDICABILE, TINE_SCANDURA, peOsie, cateOsii, indoire, locuri, puse, deCompletat, total, celMaiAproape, virare, CATE_GRELE, SCADERI_GRELE, SINGURE, perechea, rezultatul, subPrelata } from '../js/vehicule.js';
 import { variante } from '../js/logica.js';
 
 const dupa = Object.fromEntries(VEHICULE.map((v) => [v.id, v]));
@@ -57,12 +57,55 @@ test('roțile duble se pun câte două, iar mai târziu amestecate cu cele simpl
 });
 
 test('osia ridicată: câte roți se văd, câte rămân pe drum', () => {
-  assert.deepEqual(RIDICABILE.map((v) => [v.roti.length, v.roti.filter((r) => !r.ridicabila).length]), [[3, 2], [4, 3], [5, 4], [6, 5], [4, 2], [5, 3], [6, 4], [5, 4]]);
+  assert.deepEqual(RIDICABILE.slice(0, 8).map((v) => [v.roti.length, v.roti.filter((r) => !r.ridicabila).length]), [[3, 2], [4, 3], [5, 4], [6, 5], [4, 2], [5, 3], [6, 4], [5, 4]]);
+});
+
+const NOI = RIDICABILE.slice(8), suse = (v) => v.roti.filter((r) => r.ridicabila).length;
+test('rundele 9–16: câte roți sunt și câte se ridică', () => {
+  assert.deepEqual(NOI.map((r) => r.vehicule.map((v) => [v.roti.length, suse(v)].join('-'))), [
+    ['5-3', '5-3', '5-3'], ['6-3', '6-3', '6-3'],
+    ['5-2', '5-2', '5-2'], ['6-2', '6-2', '6-2'],
+    ['5-3', '5-3', '5-3'], ['6-3', '6-3', '6-3'],
+    ['5-2', '5-3', '5-1'], ['6-3', '6-2', '6-4'],
+  ]);
+});
+
+test('osia din față și una motoare, din spate, rămân mereu jos, ca marfa să stea între ele', () => {
+  for (const v of NOI.flatMap((r) => r.vehicule)) {
+    const jos = v.roti.filter((r) => !r.ridicabila).map((r) => r.x);
+    assert.equal(Math.max(...jos), 330);
+    assert.ok(Math.min(...jos) < -105, jos.join()); // mijlocul platformei
+  }
+});
+
+test('marfa grea coboară una dintre cele două osii ridicate', () => {
+  for (const r of NOI.slice(2, 4)) for (const v of r.vehicule) assert.ok(v.roti[v.revine].ridicabila && v.grea);
+});
+
+test('podul: greutatea se împarte la osiile de pe drum, iar scândura ține 10 tone', () => {
+  assert.equal(TINE_SCANDURA, 10);
+  assert.equal(peOsie(48, 4), 12);
+  assert.deepEqual([28, 38, 48, 58, 40].map(cateOsii), [3, 4, 5, 6, 4]);
+  // Lipsesc 2, 1, 3, apoi 2, 3, 1: răspunsul nu e mereu același.
+  assert.deepEqual(NOI.slice(4, 6).map((r) => r.vehicule.map((v) => cateOsii(v.tone) - (v.roti.length - suse(v)))), [[2, 1, 3], [2, 3, 1]]);
+  for (const v of NOI.slice(4, 6).flatMap((r) => r.vehicule)) {
+    const n = cateOsii(v.tone);
+    assert.ok(indoire(peOsie(v.tone, n)) <= 4);          // ține
+    assert.ok(indoire(peOsie(v.tone, n - 1)) >= 10, v.tone); // cu una mai puțin, se vede cum se lasă
+  }
+});
+
+test('scândura podului se lasă sub roată, dar nu și pe stâlpi sau pe mal', async () => {
+  const { lasat } = await import('../js/ridica-pod.js'); // stâlpi la 600, 684, 768…
+  assert.equal(lasat(642, [642], 10), 10);                 // la mijloc, sub roată
+  for (const x of [600, 684, 700, 1020, 300]) assert.ok(Math.abs(lasat(x, [642], 10)) < 1e-9, String(x));
+  assert.ok(lasat(621, [642], 10) > 0 && lasat(621, [642], 10) < 10);
+  assert.equal(lasat(642, [300], 10), 0);                  // roata e încă pe drum
 });
 
 test('roțile nu se ating între ele și încap pe vehicul', () => {
   const vehicule = [...REMORCI, ...DUBLE].flatMap((r) => r.vehicule);
-  for (const v of [...RIDICABILE.map((w) => w.roti), ...vehicule.map((w) => w.osii)]) {
+  for (const v of [...RIDICABILE.flatMap((r) => r.vehicule ?? [r]).map((w) => w.roti), ...vehicule.map((w) => w.osii)]) {
     const x = v.map((r) => r.x).sort((a, b) => a - b);
     for (let i = 1; i < x.length; i++) assert.ok(x[i] - x[i - 1] >= 128, x.join());
   }
