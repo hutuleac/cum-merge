@@ -12,7 +12,7 @@ Orice schimbare pe care o vede sau o aude copilul primește un rând în `CHANGE
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
 - După orice fișier al jocului schimbat, adăugat sau șters: `node tools/offline.mjs`, apoi teste (altfel `sw.js` rămâne în urmă și testul pică)
-- **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi.
+- **Vocea e oprită peste tot** din 24 decembrie 2026 (suna robotic): `PORNITA` în `js/voce.js`. Replicile din `audio/replici.json` rămân: id-urile lor conduc desenele. Nu rula `tools/voce.py` pentru cele noi. Dacă vocea revine, e doar una generată, niciodată înregistrarea unei persoane.
 - Joc pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
 - `?scena=<id>&runda=3` pornește direct o rundă (la `desfa` și `&masina=sport`, `berlina` sau `otel`); `?proba` arată butonul de pas › (pe localhost apar mereu)
 - Publicare: push pe `main`, fără să întrebi, după ce e verificat; apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
