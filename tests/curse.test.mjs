@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PILOTI, NOI, GARAJ, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, avansPotrivit, steaguri, inaltime, coada, FOC, drumuriPentru, castigatorul } from '../js/curse.js';
+import { PILOTI, NOI, GARAJ, pilotul, dinGaraj, RUNDE, DRUMURI, simuleaza, turatie, pilotiPentru, oprire, franare, avansPotrivit, steaguri, inaltime, coada, FOC, drumuriPentru, castigatorul, steaguriDoua, cuAvans, prinde, GOANA } from '../js/curse.js';
 
 const om = 1609.344 / 3600, piloti = Object.fromEntries(PILOTI.map((p) => [p.id, p]));
 // Cifrele publicate; sursele sunt în PLAN.md și în capul lui js/curse.js.
@@ -200,4 +200,84 @@ test('drumul cu focul apare doar cu pompierii, în locul dealului; numai ei câ�
   }
   assert.equal(castigatorul(DRUMURI[0], [{ id: 'gt3', durata: 9 }, { id: 'jeep', durata: 8 }]), 'jeep');
   assert.equal(castigatorul(DRUMURI[1], [{ id: 'gt3', durata: Infinity }]), undefined);
+});
+
+// ---- rundele 9–16 ----
+const runda = (id) => RUNDE.find((q) => q.id === id), etapele = RUNDE.flatMap((r) => r.etape ?? []);
+
+test('rundele vechi au rămas la locul lor, iar garajul e a opta', () => {
+  assert.deepEqual(RUNDE.map((r) => r.id), ['start', 'maxim', 'frana', 'zapada', 'remorca', 'deal', 'avans', 'liber', 'noroi', 'nea', 'remorci', 'scurt-lung', 'avans-doi', 'ajutor', 'deal-nins', 'turneu']);
+});
+
+test('noroiul: trece doar mașina înaltă; celelalte două rămân în locuri diferite', () => {
+  const t = rezultat(runda('noroi'));
+  assert.equal(t[0].id, 'jeep');
+  assert.ok(t.slice(1).every((q) => q.s.durata === Infinity));
+  assert.ok(Math.abs(t[1].s.la(20).x - t[2].s.la(20).x) > 5);
+});
+
+test('pe zăpadă, aceeași viteză cere de trei ori și jumătate mai mult loc de oprit', () => {
+  // Roțile prind 0,3 față de 1,05: 1,05 / 0,3 = 3,5.
+  assert.ok(Math.abs(oprire(10, 'iarna') / oprire(10) - 3.5) < 1e-9);
+  const { x, v } = franare(10, 60, 'iarna');
+  assert.ok(Math.abs(x - oprire(10, 'iarna')) < 1e-9 && Math.abs(v) < 1e-9);
+});
+
+test('dealul cu remorci: cea cu toate roțile ajunge prima, cea galbenă alunecă înapoi', () => {
+  const t = rezultat(runda('remorci'));
+  assert.deepEqual(t.map((q) => q.id), ['monstru', 'g80', 'berlina']);
+  assert.ok(t.every((q) => q.remorca === 4500 && q.cauciuc === 'asfalt'));
+  assert.equal(t[2].s.durata, Infinity);
+});
+
+test('etapele: sosiri care se deosebesc cu ochiul și curse scurte', () => {
+  assert.equal(etapele.length, 5);
+  for (const r of etapele) {
+    const [prima, doua] = rezultat(r);
+    assert.ok(prima.s.durata < 10, `${r.cere} ${prima.s.durata}`);
+    assert.ok(r.lungime - doua.s.la(prima.s.durata).x > 5, r.cere);
+  }
+});
+
+test('drumul scurt și cel lung: aceleași mașini, câștigă pe rând', () => {
+  const [scurt, lung] = runda('scurt-lung').etape;
+  assert.deepEqual([...scurt.masini].sort(), [...lung.masini].sort());
+  assert.equal(rezultat(scurt)[0].id, 'politie');
+  assert.equal(rezultat(lung)[0].id, 'sport');
+});
+
+test('avansul pentru două mașini: fiecare cu steagul ei ajung toate odată', () => {
+  const r = runda('avans-doi'), [a, b] = cuAvans(r).map((id) => avansPotrivit(r, id));
+  assert.ok(a < b);
+  const durate = rezultat(r, { jeep: a, pompieri: b }).map((q) => q.s.durata);
+  assert.ok(Math.max(...durate) - Math.min(...durate) < 0.02);
+  for (const k of [0, 1, 2]) {
+    const s = steaguriDoua(a, b, k);
+    assert.ok(s.includes(a) && s.includes(b) && s[2] < r.lungime - 5);
+    assert.ok(s[0] > 5 && s[1] - s[0] > 5 && s[2] - s[1] > 5, `${s}`);
+    // Orice altă pereche de steaguri se vede că nu e bună.
+    for (const x of s) for (const y of s) if (x !== a || y !== b) {
+      const d = rezultat(r, { jeep: x, pompieri: y }).map((q) => q.s.durata);
+      assert.ok(Math.max(...d) - Math.min(...d) > 0.25, `${x} ${y}`);
+    }
+  }
+});
+
+test('goana: poliția o prinde repede, pompierii deloc', () => {
+  assert.ok(prinde('politie') > 6 && prinde('politie') < 10, `${prinde('politie')}`);
+  assert.equal(prinde('pompieri'), Infinity);
+  assert.ok(Math.abs(GOANA * 3.6 - 80) < 1e-9);
+});
+
+test('dealul înzăpezit: urcă doar camioneta și doar cu roți de iarnă', () => {
+  const r = runda('deal-nins');
+  for (const roata of ['iarna', 'vara', 'neted']) for (const q of rezultat(r, roata)) assert.equal(q.s.durata < 14, q.id === 'otel' && roata === 'iarna', `${q.id} ${roata} ${q.s.durata}`);
+});
+
+test('turneul: în finală sunt chiar câștigătoarele, pe un drum unde ordinea se schimbă', () => {
+  const [a, b, finala] = runda('turneu').etape;
+  assert.deepEqual(finala.masini, [a, b].map((r) => rezultat(r)[0].id));
+  assert.equal(new Set([...a.masini, ...b.masini]).size, 4);
+  assert.equal(rezultat(finala)[0].id, 'bronco');
+  assert.equal(cursaDin('drept', finala.masini)[0].id, 'g80'); // pe asfalt ar fi câștigat cealaltă
 });

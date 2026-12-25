@@ -46,6 +46,8 @@ const PARAU = la(142, 0, 0.85, PARAU_MIC);
 const defect = `${trei([POMPA, BEC, BIDON], -180, 76, 0.5)}${sageata(36)}${la(150, 24, 0.3, b.CU_ROTI)}${la(104, -12, 0.7, b.FUM)}`;
 const roataDintata = (final) => `${trei([12, 20, 30].map(b.dintata), -186, 66, 1)}${sageata(18)}${final}`;
 const masini = (lista, final = b.FINIS) => `${lista}${sageata(96)}${la(156, 0, 1, final)}`;
+const douaMasini = (sus, jos, x = -100) => `${la(x, -24, 0.9, b.masina(sus), 'balon-pleaca')}${la(x, 26, 0.9, b.masina(jos), 'balon-pleaca')}`;
+const CINE_AJUTA = `${la(50, 2, 0.6, masinaSemafor('politie', 0), 'balon-pleaca')}${la(166, 2, 0.45, masinaSemafor('pompieri', 0), 'balon-pleaca')}`;
 const treiMasini = trei([b.ALBASTRA, b.GALBENA, b.GRI].map((c) => b.masina(c)), -178, 98, 0.9, 6);
 const piuliteLipsa = trei([b.cauciuc('M0 -20V20'), '<circle r="30" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><circle r="10" fill="#23404a"/>', b.dintata(26)], -176, 72, 0.9);
 const STEAGURI = ['#d8352a', '#f0b429', '#2f7fe0'].map(b.stegulet);
@@ -223,6 +225,19 @@ export const CERINTE = {
   'curse-frana': `${la(-130, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.GALBENA, 8)}`, 'balon-pleaca')}${sageata(-42)}${STEAGURI.map((d, i) => la(34 + i * 62, 0, 1, d)).join('')}${deget(98, 10)}`,
   'curse-zapada': `${trei([b.cauciuc('M-14 -18L0 -26L14 -18M-14 0L0 -8L14 0M-14 18L0 10L14 18'), b.cauciuc('M-8 -26V26M8 -26V26'), b.cauciuc('')], -176, 66, 1)}${sageata(26)}${la(134, 4, 1.2, b.masina(b.GALBENA))}<path stroke="#9fd8f2" stroke-width="10" stroke-linecap="round" d="M70 42H200"/>`,
   'curse-avans': `${STEAGURI.map((d, i) => la(-196 + i * 58, 0, 0.9, d)).join('')}${deget(-124, 10)}${sageata(-8)}${la(74, -20, 0.75, b.masina(b.GRI))}${la(74, 26, 0.75, b.masina(b.GALBENA))}${la(150, 0, 1, b.FINIS)}`,
+  'curse-noroi': `${trei([b.MOV, '#1b2a4a', '#6f8f45'].map((c) => b.masina(c)), -178, 98, 0.9, 6)}${sageata(96)}${la(156, 4, 0.75, `${b.petic('normal')}<ellipse cx="0" cy="8" rx="66" ry="34" fill="#5b3d28"/>`)}`,
+  'curse-nea-uscat': `${la(-110, 0, 1.1, b.masina(b.GALBENA), 'balon-pleaca')}${sageata(0)}${la(110, 0, 1.1, golul(0, 0, 100, 50))}`,
+  'curse-nea': `${la(-160, 0, 0.9, `${b.masina(b.GALBENA)}<path stroke="#9fd8f2" stroke-width="10" stroke-linecap="round" d="M-60 32H60"/>`)}${STEAGURI.map((d, i) => la(-56 + i * 62, 0, 1, d)).join('')}${deget(8, 10)}${sageata(116)}${la(184, 0, 0.9, b.OM_DE_ZAPADA)}`,
+  'curse-remorci': `${[b.GALBENA, b.MOV, '#c9302a'].map((c, i) => la(-160 + i * 104, 0, 0.62, `<path fill="#c98f4e" stroke="#23404a" stroke-width="4" d="M-108 -14H-58V12H-108Z"/><circle cx="-82" cy="16" r="10" fill="#2f3437"/><path stroke="#23404a" stroke-width="5" d="M-58 8H-44"/>${b.masina(c)}`, 'balon-pleaca')).join('')}${la(150, 0, 0.8, b.deal(6))}${la(190, -24, 0.5, b.FINIS)}`,
+  'curse-scurt': `${douaMasini(b.ALBASTRA, '#1b2a4a')}<path stroke="#4d5459" stroke-width="16" stroke-linecap="round" d="M-24 0H60"/>${la(94, 0, 1, b.FINIS)}`,
+  'curse-lung': `${douaMasini(b.ALBASTRA, '#1b2a4a', -210)}<path stroke="#4d5459" stroke-width="16" stroke-linecap="round" d="M-84 0H170"/>${la(196, 0, 0.8, b.FINIS)}`,
+  'curse-avans-doi': `${STEAGURI.map((d, i) => la(-196 + i * 58, 0, 0.9, d)).join('')}${deget(-124, 10)}${sageata(-8)}${[b.GRI, '#6f8f45', '#ff7a00'].map((c, i) => la(74, -32 + i * 32, 0.6, b.masina(c))).join('')}${la(150, 0, 1, b.FINIS)}`,
+  'curse-cine-stinge': `${la(-140, 12, 0.75, CASA)}${la(-140, -18, 0.6, FLACARA, 'balon-sare')}${sageata(-56)}${CINE_AJUTA}`,
+  'curse-cine-prinde': `${la(-140, 0, 1, `${la(-46, 0, 1, b.VITEZA)}${b.masina(b.MOV, 8)}`, 'balon-pleaca')}${sageata(-56)}${CINE_AJUTA}`,
+  'curse-deal-nins': `${trei([b.MOV, b.GALBENA, b.GRI].map((c) => b.masina(c)), -178, 98, 0.9, 6)}${la(150, 0, 0.8, `${b.deal(6)}<path fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" d="M-84 40Q-40 38 0 4T74 -10"/>${[-50, 0, 44].map((x) => `<circle cx="${x}" cy="-34" r="6" fill="#9fd8f2"/>`).join('')}`)}`,
+  'curse-ce-roti': `${trei([b.cauciuc('M-14 -18L0 -26L14 -18M-14 0L0 -8L14 0M-14 18L0 10L14 18'), b.cauciuc('M-8 -26V26M8 -26V26'), b.cauciuc('')], -186, 66, 1)}${sageata(16)}${la(130, 0, 0.8, `${b.deal(6)}<path fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" d="M-84 40Q-40 38 0 4T74 -10"/>`)}${la(96, 8, 0.6, b.masina(b.GRI))}`,
+  'curse-turneu': `${douaMasini(b.GALBENA, b.MOV)}${sageata(0)}${golul(80, 0, 90, 56)}${la(180, 0, 0.9, b.CUPA)}`,
+  'curse-finala': `${douaMasini(b.MOV, '#2f9fb5')}${sageata(0)}${la(84, 0, 0.7, b.deal(6))}${la(180, 0, 0.9, b.CUPA)}`,
   'curse-garaj': `${treiMasini}${deget(-70, 10)}${sageata(66)}${[116, 186].map((x) => golul(x, 0, 58, 34)).join('')}`,
   'curse-drum-foc': `${trei([b.petic('normal'), `${b.petic('normal')}<ellipse cx="0" cy="8" rx="66" ry="34" fill="#5b3d28"/>`, `${la(0, 8, 0.9, CASA)}${la(0, -30, 1, FLACARA)}`], -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,
   'curse-drum': `${trei([b.petic('normal'), `${b.petic('normal')}<ellipse cx="0" cy="8" rx="66" ry="34" fill="#5b3d28"/>`, la(0, 0, 1.2, b.deal(-10))], -180, 82, 0.42)}${sageata(56)}${la(142, 0, 1.1, b.masina(b.ALBASTRA))}`,

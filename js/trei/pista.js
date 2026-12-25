@@ -54,7 +54,7 @@ function baltaDeNoroi({ de, pana }, lat) {
 }
 
 // `poarta: false` lasă drumul fără sosire, pentru runda de frânare.
-export function pista({ lungime, relief, iarna, dinMers, noroi, poarta: cuPoarta = true }) {
+export function pista({ lungime, relief, iarna, asfalt, dinMers, noroi, poarta: cuPoarta = true }) {
   const de = dinMers ? -170 : -80, pana = lungime + DUPA, tot = pana - de, mijloc = (de + pana) / 2, r = zar(17), lat = LAT / 2, h = (x) => inaltime(relief, x);
   // Bucățile de pe drum urcă și se înclină odată cu dealul; copacii doar urcă.
   const peDrum = (...lista) => lista.flat(4).map((o) => { const x = o.position.x; o.position.y += h(x); if (relief) o.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.atan(h(x + 0.5) - h(x - 0.5)))); return o; });
@@ -65,7 +65,7 @@ export function pista({ lungime, relief, iarna, dinMers, noroi, poarta: cuPoarta
     o.castShadow = false;
     return o;
   };
-  const jos = grup(banda(-700, lungime + 700, 900, -0.03, iarna ? F.zapada : F.iarba), banda(de, pana, LAT, 0, iarna ? F.drumAlb : relief ? F.noroi : F.asfalt));
+  const jos = grup(banda(-700, lungime + 700, 900, -0.03, iarna ? F.zapada : F.iarba), banda(de, pana, LAT, 0, iarna ? F.drumAlb : relief && !asfalt ? F.noroi : F.asfalt));
   const linii = grup(peDrum(
     relief ? [] : [-1, 1].map((k) => plan(tot, 0.16, F.alb, mijloc, 0.012, k * (lat - 0.35))),
     relief ? [] : [-1.85, 1.85].map((z) => sir(Math.floor(tot / 7), (i) => plan(3, 0.14, F.alb, de + i * 7 + 2, 0.012, z))),
@@ -127,11 +127,12 @@ export function creeazaFum(scena, n = 36) {
 }
 
 // Fulgi care cad în jurul locului privit, dar nu lângă cameră: acolo unul singur ar acoperi ecranul.
-export function ninsoare(scena) {
+// `lat`: pe câți metri de drum ninge; la un cadru mai larg, fulgii sunt și mai mari.
+export function ninsoare(scena, lat = 19) {
   const r = zar(5), alb = new T.MeshBasicMaterial({ color: '#ffffff' });
-  const strat = sir(2, () => { const g = topeste(grup(sir(110, () => { const o = corp(new T.SphereGeometry(0.05 + r() * 0.04, 5, 4), alb, [(r() - 0.5) * 19, r() * 14, (r() - 0.5) * 24]); o.castShadow = o.receiveShadow = false; return o; }))); scena.add(g); return g; });
+  const strat = sir(2, () => { const g = topeste(grup(sir(110, () => { const o = corp(new T.SphereGeometry((0.05 + r() * 0.04) * Math.sqrt(lat / 19), 5, 4), alb, [(r() - 0.5) * lat, r() * 14, (r() - 0.5) * 24]); o.castShadow = o.receiveShadow = false; return o; }))); scena.add(g); return g; });
   let y = 0;
-  return { cadru(s, centru) { y = (y + s * 2.2) % 14; strat.forEach((g, i) => g.position.set(centru.x, 14 * i - y, centru.z)); }, vizibil(da) { strat.forEach((g) => { g.visible = da; }); } };
+  return { cadru(s, centru, sus = 0) { y = (y + s * 2.2) % 14; strat.forEach((g, i) => g.position.set(centru.x, sus + 14 * i - y, centru.z)); }, vizibil(da) { strat.forEach((g) => { g.visible = da; }); } };
 }
 
 // Stegulețul de pe mașina aleasă.
@@ -156,9 +157,11 @@ export function steaguriMari(xs, scara) {
 
 // O platformă încărcată cu bușteni; cuiul de cuplare e la x = 0, restul spre −x.
 export function remorca() {
-  const osii = [-3.6, -4.7], roti = osii.flatMap((x) => [-1.15, 1.15].map((z) => { const g = grup(cilindru(0.42, 0.26, M.cauciuc, [0, 0, 0], 'z', 0.42, 24), cilindru(0.2, 0.28, F.alb, [0, 0, 0], 'z', 0.2, 6)); g.position.set(x, 0.42, z); return g; }));
+  const osii = [-3.6, -4.7], roti = osii.map((x) => { const g = topeste(grup([-1.15, 1.15].map((z) => [cilindru(0.42, 0.26, M.cauciuc, [0, 0, z], 'z', 0.42, 24), cilindru(0.2, 0.28, F.alb, [0, 0, z], 'z', 0.2, 6)]))); g.position.set(x, 0.42, 0); return g; }); // câte o osie, cu amândouă roțile
   const bustean = (y, z) => [cilindru(0.42, 5, F.lemn, [-3.9, y, z], 'x', 0.42, 14), cilindru(0.36, 5.04, F.lemnTaiat, [-3.9, y, z], 'x', 0.36, 14)];
   const cadru = topeste(grup(cutie(1.5, 0.14, 0.16, F.negru, [-0.7, 0.62, 0]), cutie(5.4, 0.2, 2.1, F.rosu, [-3.9, 0.8, 0]), [-1.9, -5.9].flatMap((x) => [-1, 1].map((k) => cutie(0.12, 1.9, 0.12, F.negru, [x, 1.75, k * 1.0])))));
   const marfa = topeste(grup(bustean(1.32, -0.45), bustean(1.32, 0.45), bustean(2.05, -0.45), bustean(2.05, 0.45), bustean(2.75, 0)));
+  // Roțile, platforma și capetele buștenilor stau oricum în umbra buștenilor.
+  [cadru, marfa, ...roti].forEach((g) => g.traverse((o) => { if (o.material !== F.lemn && o.material !== F.negru) o.castShadow = false; }));
   return Object.assign(grup(cadru, marfa, roti), { roti, marfa });
 }

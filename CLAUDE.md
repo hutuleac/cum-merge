@@ -47,6 +47,7 @@ Repo-ul e public. În afara lui rămân: `PLAN.md`, fișierele `audio/*.m4a` (li
 | `js/aduna-comun.js` | ce au ele în comun: cerința, mâna, lăzile, numărătoarea cu discuri, șirul de buline |
 | `js/defecte.js`, `js/reparatii-noi.js`, `js/lupa.js` | „Ce s-a stricat?”, rundele 9–16: defectele, ce se poate strica împreună (`merg`, `posibile`) și locurile de căutat (`LOCURI`), fără DOM, testate; semnele, piesele și gesturile celor patru defecte noi (desenele de sub mașină se adaugă doar aici, nu în `MASINA`); lupa, care arată mărit chiar mașina din scenă (`<use>`) |
 | `js/rampe.js`, `js/rampa-probe.js`, `js/desen-rampa.js` | „Proba pe rampă”: rundele și fizica (fără DOM, testate: `mers` cu frecare pe orice drum, `zbor`, `saritura`); rundele 11–16 (`fel`: `ridica`, `plina`, `deal`, `sari`, `sari-steag`); desenele |
+| `js/trei/nea.js`, `js/trei/ajutor.js`, `js/trei/turneu.js` | „Curse”: frâna pe zăpadă (runda 10); poliția sau pompierii (14); tabela turneului și cupa (16) |
 | `js/trei/foc.js` | casa care arde și jetul de apă de la drumul cu focul („Curse”, runda 8) |
 | `js/trei/garaj.js` | garajul din runda 8 de la „Curse”: paginile cu cel mult trei mașini, săgețile, tava cu cele două alese |
 | `js/santier.js` | șantierul: măsurile casei, groapa, brațul excavatorului, rândurile de cărămidă, ordinea straturilor; fără DOM, testat |
@@ -166,6 +167,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - Modele: merge licența corectă sau originea neclară, nu ce e interzis clar (luat din jocuri, reetichetat). Citește și descrierea modelului, nu doar eticheta.
 - Butoanele din meniu ascultă `pointerup`, nu `click`: probele trimit evenimentul acela.
 - O cursă nouă e o linie în `RUNDE` sau `DRUMURI` (`js/curse.js`). Testele cer: sosiri care se deosebesc cu ochiul și câștigătoare diferite.
+- La „Curse”, o rundă cu mai multe curse are `etape` (`js/curse.js`): copilul alege la fiecare, iar cântecul vine doar după ultima. `remorca: 'toate'` pune remorcă la toate, `apoi: 'roata'` cere și roțile după mașină. La frâna pe zăpadă, după ciocnire camera se așază după locul în care a ajuns mașina; cu o deplasare fixă, mașina iese din cadru.
 - La curse, camera se mișcă odată cu prima mașină și doar își netezește poziția față de ea; netezită față de pistă, rămâne în urmă și taie mașina.
 - `gataPana(n)` (`casa-straturi.js`) desenează tot ce e gata înainte de etapa `n`; sfârșitul unei etape trebuie să arate ca începutul următoarei.
 - La `casa`, cărămizile au culoarea în vârfuri: se lipesc cu `mergeGeometries`, nu cu `topeste()`, care o șterge. Zidurile gata făcute stau în `facut.ziduri`, ca o etapă să le poată mișca.
