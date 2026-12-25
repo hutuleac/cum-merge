@@ -41,8 +41,7 @@ export function panourile(A) {
   const piese = [0, 1, 2].map((i) => Object.assign(B.vino(grup(panouCasa(), prinde(1.6, 0.8, 1.2)), -5 + i * 2, 0.1, 6.6, i, 1.05), { fel: 'panou' }));
   let locuri = [];
   function urmatorul() {
-    const n = puse.length, x = LOC_PANOU[n], spate = grup(cutie(1.6, 0.06, 1.2, S.loc));
-    spate.children[0].castShadow = false;
+    const n = puse.length, x = LOC_PANOU[n];
     // Trei locuri: unul la soare, unul în umbra copacului, unul pe partea cealaltă.
     const pe = (fel, unde, inclina) => { const o = B.loc(1.6, 0.06, 1.2, unde.x, unde.y, unde.z, { fel }); o.rotation.x = inclina; return o; }, sp = locPanou(-LOC_PANOU[(n + 1) % 3]);
     locuri = amesteca([pe('soare', locPanou(x), PANTA), pe('copac', locPanou(LOC_PANOU[3]), PANTA), pe('spate', V(-sp.x, sp.y, -sp.z), -PANTA)]);
@@ -164,7 +163,7 @@ function stalpul(fel) {
 }
 export const incarcarea = (A, cazuri) => (gata) => {
   const { L, scena, facut } = A, bat = facut.energie.baterie, panouri = facut.energie.panouri, stalpi = ['panouri', 'baterie'].map(stalpul), S1 = strat(A), B = banc(A, { tavan: 3, sus: 0.5, perete: 7.4, aproape: 180, rezerva: 120 }), culori = [S.albastru, S.rosu, S.galben];
-  let k = -1, masina = null, bara = null, inPriza = null;
+  let k = -1, masina = null;
   scena.add(...stalpi);
   stalpi.forEach((s) => { gsap.from(s.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.5, ease: 'back.out(1.6)' }); s.semn = insigna(S1, s.fel === 'panouri' ? PANOU_MIC : `<g>${baterieMica(0)}</g>`, () => V(s.position.x, 2.3, 7.6), 1.05); });
   const stecher = grup(cilindru(0.1, 0.26, S.negru, [0, 0, 0.06], 'z', 0.12, 14), cilindru(0.03, 0.14, S.tabla, [0, 0, -0.12], 'z', 0.03, 8), prinde(1.1, 0.9, 0.7)), cablu = Array.from({ length: 12 }, () => { const o = cilindru(0.045, 1, S.portocaliu, [0, 0, 0], 'y', 0.045, 8); o.castShadow = false; scena.add(o); return o; });
@@ -185,20 +184,19 @@ export const incarcarea = (A, cazuri) => (gata) => {
     loc.forEach((o) => { o.visible = false; });
     B.du(p, varf(s), () => {
       sunet.prinde();
-      inPriza = s;
       if (!areCurent(caz(), la.fel)) {
         // Panourile noaptea sau bateria goală: nu vine nimic.
         scrie(0, true);
         sunet.jos();
         gsap.fromTo(masina.position, { y: 0 }, { y: 0.05, duration: 0.09, repeat: 5, yoyo: true });
         gsap.delayedCall(0.9, sunet.hihi);
-        gsap.delayedCall(1.5, () => { scrie(0); inPriza = null; B.muta.inapoi(p); gsap.delayedCall(0.7, () => { loc.forEach((o) => { o.visible = true; }); A.cere('cablu', 'casa-fara-curent', false); }); });
+        gsap.delayedCall(1.5, () => { scrie(0); B.muta.inapoi(p); gsap.delayedCall(0.7, () => { loc.forEach((o) => { o.visible = true; }); A.cere('cablu', 'casa-fara-curent', false); }); });
         return;
       }
       s.aprinde(1);
       if (la.fel === 'panouri') panouri.forEach((q) => q.lumineaza(1));
       [1, 2, 3].forEach((n) => gsap.delayedCall(n * 0.5, () => { scrie(n); sunet.ton(360 + n * 90); if (la.fel === 'baterie') arePlin(3 - n); }));
-      gsap.delayedCall(1.9, () => { A.bine(V(masina.position.x - 1, 1.6, 6.8)); inPriza = null; s.aprinde(0); panouri.forEach((q) => q.lumineaza(0)); B.du(p, ACASA, null, 0.4); });
+      gsap.delayedCall(1.9, () => { A.bine(V(masina.position.x - 1, 1.6, 6.8)); s.aprinde(0); panouri.forEach((q) => q.lumineaza(0)); B.du(p, ACASA, null, 0.4); });
       gsap.delayedCall(2.9, () => { sunet.claxon(); gsap.to(masina.position, { x: 26, duration: 1.8, ease: 'power2.in', onComplete: () => { A.sterge(masina); masina = null; urmatoarea(); } }); });
     }, 0.4);
   });
