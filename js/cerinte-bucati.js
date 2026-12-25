@@ -33,6 +33,9 @@ export const trenul = (a, b) => `${linie('M-60 0H30')}${vagon(-94, a)}${vagon(-2
 const roata = (x, y) => la(x, y, 0.26, desenRoata('rotunda'));
 export const CUTIE = '<rect x="-24" y="-18" width="48" height="36" rx="5" fill="#2f7fc1" stroke="#23404a" stroke-width="4"/><path d="M-10 -10V10M0 -10V10M10 -10V10" stroke="#23404a" stroke-width="3"/>';
 export const camion = (sus) => `<path fill="#c98f4e" d="M-84 4H44V16H-84Z"/>${plin('M44 16V-34H68Q82 -34 86 -8V16Z', '#e2402f')}${roata(-62, 30)}${roata(-22, sus ? 20 : 30)}${roata(64, 30)}${linie('M-96 49H98', '#4d5459', 6)}`;
+// Poarta care lasă să se vadă doar talpa roților, și podețul de scânduri peste apă.
+export const POARTA = `${roata(-34, 30)}${roata(34, 30)}<rect x="-66" y="-40" width="132" height="76" fill="#c3ced2" stroke="#23404a" stroke-width="4"/>${linie('M-60 -4H60M-60 16H60', '#9fadb3', 4)}<rect x="-72" y="-48" width="144" height="24" rx="6" fill="#ef7d22" stroke="#23404a" stroke-width="4"/>${linie('M-80 49H80', '#4d5459', 6)}`;
+export const PODET = `<rect x="-52" y="26" width="104" height="22" rx="6" fill="#3da5dc"/>${linie('M-42 6V40M0 6V40M42 6V40', '#8a5f2c', 9)}${linie('M-72 0H72', '#d8a868', 14)}${linie('M-72 9H72', '#8a5f2c', 5)}`;
 
 export const garaj = (drum = '#5c666b') => `${plin('M-46 -8L0 -44L46 -8Z', '#b3402b')}${plin('M-38 -8H38V40H-38Z', '#e2402f')}<path fill="#7a2a20" d="M-27 4H27V40H-27Z"/>${linie('M-66 44H66', drum, 9)}`;
 export const pana = (h) => `<path class="rampa-lemn" d="M-36 26V${26 - h}H-16L34 26Z"/>`;

@@ -142,8 +142,28 @@ export const total = (v) => puse(v).length + deCompletat(v).reduce((t, l) => t +
 // Văzute din lateral: când camionul e gol, una sau două osii se ridică de pe drum.
 // `incarca`: pornește gol și îl încarci, iar osia coboară la loc.
 const lateral = (culoare, x, sus, incarca = false) => ({ culoare, incarca, roti: x.map((a, i) => ({ x: a, ridicabila: sus.includes(i) })) });
+const altfel = (culoare, x, sus, marfa, restul) => ({ ...lateral(culoare, x, sus), marfa, ...restul });
 const L3 = [-320, -185, 330], L4 = [-320, -188, -56, 330], L5 = [-320, -188, -56, 196, 330], L6 = [-320, -190, -61, 68, 197, 330];
 export const RIDICABILE = [
   lateral(ROSU, L3, [1]), lateral(ALBASTRU, L4, [2]), lateral(VERDE, L5, [2]), lateral(PORTOCALIU, L6, [2]),
   lateral(MOV, L4, [1, 2]), lateral(ROSU, L5, [1, 2]), lateral(ALBASTRU, L6, [1, 2]), lateral(VERDE, L5, [2], true),
+  // De aici, la rejucare vin alte osii, altă culoare și altă marfă. Osia din față și cel puțin una motoare, din spate, rămân jos.
+  { vehicule: [altfel(MOV, L5, [1, 2, 3], 'butoaie'), altfel(PORTOCALIU, L5, [0, 2, 3], 'busteni'), altfel(ALBASTRU, L5, [1, 2, 3], 'containere')] },
+  { vehicule: [altfel(VERDE, L6, [2, 3, 4], 'busteni'), altfel(ROSU, L6, [0, 3, 4], 'containere'), altfel(MOV, L6, [2, 3, 4], 'butoaie')] },
+  // `revine`: după ce s-au ridicat două, vine o marfă grea și osia aceasta coboară la loc.
+  { vehicule: [altfel(ALBASTRU, L5, [1, 2], 'busteni', { revine: 2, grea: 'bolovan' }), altfel(VERDE, L5, [2, 3], 'butoaie', { revine: 2, grea: 'rezervor' }), altfel(PORTOCALIU, L5, [0, 2], 'containere', { revine: 0, grea: 'bolovan' })] },
+  { vehicule: [altfel(ROSU, L6, [2, 3], 'butoaie', { revine: 2, grea: 'rezervor' }), altfel(MOV, L6, [3, 4], 'containere', { revine: 3, grea: 'bolovan' }), altfel(VERDE, L6, [0, 3], 'busteni', { revine: 0, grea: 'rezervor' })] },
+  // Podul: `tone` se împart la osiile de pe drum. Trei sunt sus; copilul alege câte coboară.
+  { fel: 'pod', vehicule: [altfel(ROSU, L5, [1, 2, 3], 'containere', { tone: 38 }), altfel(ALBASTRU, L5, [0, 2, 3], 'busteni', { tone: 28 }), altfel(MOV, L5, [1, 2, 3], 'butoaie', { tone: 48 })] },
+  { fel: 'pod', vehicule: [altfel(VERDE, L6, [2, 3, 4], 'butoaie', { tone: 48 }), altfel(PORTOCALIU, L6, [0, 3, 4], 'containere', { tone: 58 }), altfel(ALBASTRU, L6, [2, 3, 4], 'busteni', { tone: 38 })] },
+  // Poarta: osiile se ridică pe ascuns; pe sub ea se văd doar roțile de pe drum.
+  { fel: 'poarta', vehicule: [altfel(VERDE, L5, [1, 2], 'containere'), altfel(MOV, L5, [1, 2, 3], 'busteni'), altfel(ROSU, L5, [2], 'butoaie')] },
+  { fel: 'poarta', vehicule: [altfel(PORTOCALIU, L6, [0, 3, 4], 'butoaie'), altfel(ALBASTRU, L6, [2, 3], 'containere'), altfel(VERDE, L6, [1, 2, 3, 4], 'busteni')] },
 ];
+
+// Podul de lemn: fiecare scândură ține o singură osie odată, deci contează cât apasă o osie, nu tot camionul.
+export const TINE_SCANDURA = 10; // tone pe osie
+export const peOsie = (tone, jos) => tone / jos;
+export const cateOsii = (tone) => Math.ceil(tone / TINE_SCANDURA);
+// Cât se lasă scândura sub roată, în pixeli: puțin cât ține, apoi din ce în ce mai mult.
+export const indoire = (apasa) => 4 * Math.min(1, apasa / TINE_SCANDURA) + 45 * Math.max(0, apasa / TINE_SCANDURA - 1);
