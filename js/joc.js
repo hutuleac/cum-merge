@@ -26,9 +26,10 @@ import statia from './scene/statia.js';
 import convoi from './scene/convoi.js';
 import forme from './scene/forme.js';
 import construiesc from './scene/construiesc.js';
+import masina from './scene/masina.js';
 import { arataAcasa } from './acasa.js';
 
-const SCENE = [roti, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, desfa, curse, casa, bloc, forme, construiesc, liber, semafor];
+const SCENE = [roti, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, masina, desfa, curse, casa, bloc, forme, construiesc, liber, semafor];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă (la jocul cu garaj, &masina=otel&runda=3; fără `masina`, garajul); ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));

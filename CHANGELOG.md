@@ -4,6 +4,16 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Mașina mea: joc nou, liber
+- O mașină întreagă, cu motorul ei tăiat alături: cilindrii, fumul și sunetul merg odată cu pedala
+- Schimbătorul P, R, N, D: la liber doar turează, în mers pleacă, înapoi aprinde lumina albă și piuie
+- Farurile aduc noaptea, ștergătoarele aduc ploaia și curăță parbrizul, semnalizarea clipește și ticăie
+- Benzina scade; la gol, motorul tușește și se oprește, apoi vine pompa
+- Uneori pe drum stă o vacă: mașina oprește singură, iar claxonul o pune pe fugă
+- Trei mașini la alegere, cu alt sunet și alt ritm: galbena, cea de teren și autopompa, care are și sirenă
+
+### Vocea
+
 - Vocea de acasă: o replică pe care tableta n-a reușit s-o încarce se cere din nou; înainte, jocul putea rămâne mut până intrai în altul
 
 ## 25 decembrie 2026

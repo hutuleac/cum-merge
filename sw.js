@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '56759c25d8d0';
+const VERSIUNE = 'e6bd32094ec6';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -31,6 +31,7 @@ const FISIERE = [
   'js/defecte.js',
   'js/desen-convoi.js',
   'js/desen-drum.js',
+  'js/desen-masina.js',
   'js/desen-rampa.js',
   'js/desen-ridica.js',
   'js/desen-semafor.js',
@@ -49,6 +50,7 @@ const FISIERE = [
   'js/logica.js',
   'js/lupa.js',
   'js/mana.js',
+  'js/masina.js',
   'js/motor-calcule.js',
   'js/motor-deal.js',
   'js/perechi.js',
@@ -75,6 +77,7 @@ const FISIERE = [
   'js/scene/drum.js',
   'js/scene/forme.js',
   'js/scene/liber.js',
+  'js/scene/masina.js',
   'js/scene/motor.js',
   'js/scene/rampa.js',
   'js/scene/ridica.js',
@@ -145,6 +148,8 @@ const FISIERE = [
   'js/trei/joc.js',
   'js/trei/lume.js',
   'js/trei/macara.js',
+  'js/trei/masina-piese.js',
+  'js/trei/masina.js',
   'js/trei/masini.js',
   'js/trei/materiale.js',
   'js/trei/miscari.js',

@@ -593,5 +593,10 @@
   "ajutor-construiesc": "Alege o formă și construiește ce vrei!",
   "ajutor-forme": "Trage, pliază sau învârte forma!",
   "ajutor-statia": "Coboară, urcă, apoi numără oamenii!",
-  "ajutor-scade": "Scoate roțile stricate, apoi numără ce rămâne!"
+  "ajutor-scade": "Scoate roțile stricate, apoi numără ce rămâne!",
+  "masina-cere": "Pornește mașina și joacă-te cu ea!",
+  "masina-mergi": "Mută maneta la mers, apoi apasă pedala!",
+  "masina-benzina": "Nu mai e benzină! Umple rezervorul!",
+  "masina-vaca": "Vaca stă pe drum! Claxonează!",
+  "ajutor-masina": "Atinge orice buton și vezi ce face."
 }

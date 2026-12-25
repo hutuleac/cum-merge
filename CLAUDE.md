@@ -32,6 +32,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 | `drum`, `liber` | `drum-liber.md` |
 | `semafor`, `statia`, `convoi` | `semafor-statie-sir.md` |
 | `motor` | `motor.md` + `trei.md` |
+| `masina` | `masina.md` + `trei.md` |
 | `desfa` | `desfa.md` + `trei.md` |
 | `curse` | `curse.md` + `trei.md` |
 | `casa`, `bloc` | `casa-bloc.md` + `trei.md` |

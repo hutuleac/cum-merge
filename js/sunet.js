@@ -199,7 +199,8 @@ function inregistrata(buffer) {
   return s;
 }
 
-export function bucla(fel, viteza) {
+// `ton`: același motor, mai gros (camion) sau mai subțire.
+export function bucla(fel, viteza, ton = 1) {
   if (ctx?.state !== 'running') return;
   const b = BUCLE[fel], t = ctx.currentTime;
   if (!pornite.has(fel)) {
@@ -214,8 +215,8 @@ export function bucla(fel, viteza) {
     pornite.set(fel, { surse, vol, areMostra: !!b.mostra });
   }
   const { surse, vol, areMostra } = pornite.get(fel);
-  if (areMostra) { if (b.surse) surse[0].playbackRate.setTargetAtTime(0.75 + 1.25 * viteza, t, 0.05); }
-  else b.surse?.forEach(([, jos, sus], i) => surse[i].frequency.setTargetAtTime(jos + (sus - jos) * viteza, t, 0.05));
+  if (areMostra) { if (b.surse) surse[0].playbackRate.setTargetAtTime((0.75 + 1.25 * viteza) * ton, t, 0.05); }
+  else b.surse?.forEach(([, jos, sus], i) => surse[i].frequency.setTargetAtTime((jos + (sus - jos) * viteza) * ton, t, 0.05));
   vol.gain.cancelScheduledValues(t);
   vol.gain.setTargetAtTime(b.volum * Math.min(1, 0.35 + viteza), t, 0.04);
   vol.gain.setTargetAtTime(0, t + 0.12, 0.08);

@@ -28,6 +28,7 @@ export function scena3d({ id, runde, replici, incarca, modele = masinile, parti,
         joc = j.porneste(svg, panza(), { voce, gata, runda, masina: parte?.id });
         this.stare = joc.stare;
         this.desenate = joc.desenate;
+        this.proba = joc.proba;
         svg.querySelector('.perete').setAttribute('fill-opacity', 0);
         gsap.killTweensOf('#asteapta');
         svg.querySelector('#asteapta').remove();
