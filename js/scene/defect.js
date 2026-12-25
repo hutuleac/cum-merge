@@ -7,6 +7,9 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { atingeri, sapcaZboara } from '../viu.js';
 import { REPARATII, BEC, BIDON, POMPA } from '../reparatii.js';
+import { REPARATII_NOI, STERGATOR, CHEIE, CUREA, TOBA, LUPA_GEAM, BALTA, semneNoi } from '../reparatii-noi.js';
+import { TOATE, RUNDE, NOI_DE_LA, LOCURI, loculLui, pieseLa, stricate } from '../defecte.js';
+import { LUPITA, creeazaCautarea } from '../lupa.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
@@ -19,11 +22,14 @@ const PIESE = {
   roata: { desen: POMPA, loc: { x: MIJLOC + AX, y: DRUM - RAZA } },
   bec: { desen: BEC, loc: { x: MIJLOC + 226, y: DRUM - RAZA - 40 } },
   apa: { desen: BIDON, loc: { x: LUPA.x + 62, y: LUPA.y } },
+  stergator: { desen: STERGATOR, loc: { x: 600, y: 304 } },
+  ulei: { desen: CHEIE, loc: { x: 438, y: 470 } },
+  curea: { desen: CUREA, loc: { x: LUPA.x - 74, y: LUPA.y + 50 } },
+  toba: { desen: TOBA, loc: { x: 270, y: 458 } },
   baterie: { desen: '<path class="borna" d="M-46 -44H-22V-30H-46ZM22 -44H46V-30H22Z"/><rect class="baterie" x="-68" y="-32" width="136" height="88" rx="12"/><path class="semn" d="M-48 12H-20M20 12H48M34 -2V26"/>', loc: { x: LUPA.x - 58, y: LUPA.y - 20 } },
 };
-const DEFECTE = ['roata', 'apa', 'bec', 'baterie'];
-// Întâi câte unul, apoi două deodată, la final toate patru. Se repară în orice ordine.
-const RUNDE = [['roata'], ['apa'], ['bec'], ['baterie'], ['roata', 'bec'], ['apa', 'baterie'], ['roata', 'apa'], DEFECTE];
+const REPARA = { ...REPARATII, ...REPARATII_NOI };
+const CAPOTA = { x: 310, y: 346 };
 
 const SUB_CAPOTA = `<g id="lupa"><path class="lupa-raza" d="M${MIJLOC - 190} ${DRUM - RAZA - 84} L${LUPA.x + 104} ${LUPA.y + 62} L${LUPA.x + 20} ${LUPA.y + 122}Z"/>
   <g transform="translate(${LUPA.x} ${LUPA.y})"><circle class="lupa-fond" r="126"/>
@@ -46,13 +52,17 @@ let indiciu = null;
 export default {
   id: 'defect',
   runde: RUNDE.length,
-  replici: ['defect-cere', 'defect-inca', 'defect-bec-nou', 'defect-altceva', 'defect-gata', ...DEFECTE.flatMap((d) => [`defect-${d}`, REPARATII[d].cere])],
+  replici: ['defect-cere', 'defect-inca', 'defect-bec-nou', 'defect-altceva', 'defect-gata', 'defect-cauta', 'defect-revizie', 'defect-bun', ...TOATE.flatMap((d) => [`defect-${d}`, REPARA[d].cere])],
 
   porneste(svg, { voce, gata, runda }) {
-    const ramase = new Set(RUNDE[runda]);
+    // `noi`: rundele cu opt defecte. `cauta`: locul se găsește cu lupa. `revizie`: se verifică toate locurile, iar defectele se văd abia acolo.
+    const cum = RUNDE[runda], noi = runda >= NOI_DE_LA, revizie = !!cum.revizie, cauta = revizie || !!cum.cauta;
+    const ramase = new Set(stricate(cum));
+    // La revizie, un defect se arată abia când ajunge lupa la el.
+    const gasite = new Set(), stiut = (d) => ramase.has(d) && (!revizie || gasite.has(d));
     let defect = null; // cel la care lucrăm acum
     svg.innerHTML = `${FUNDAL}<rect id="noapte" x="-2000" y="-1500" width="5200" height="2044"/>
-      <path id="raza" class="raza" d="M236 -46 L820 -110 V62 H400Z"/>${MASINA}${SUB_CAPOTA}<g id="abur">${[0, 1, 2, 3].map(() => '<circle class="abur" r="20"/>').join('')}</g>
+      <path id="raza" class="raza" d="M236 -46 L820 -110 V62 H400Z"/>${noi ? BALTA : ''}${MASINA}${SUB_CAPOTA}${noi ? LUPA_GEAM(LUPA_FAR) : ''}<g id="abur">${[0, 1, 2, 3].map(() => '<circle class="abur" r="20"/>').join('')}</g>${cauta ? LUPITA : ''}
       <g id="tavile">${TAVI.map((x) => `<rect class="tava" x="${x - 104}" y="${TAVA_Y - 76}" width="208" height="164" rx="26"/>`).join('')}</g>
       <g id="piesele"></g><g id="lucru"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s);
@@ -64,6 +74,17 @@ export default {
     $('#osii').style.display = 'none';
     for (const id of ['#roata-spate', '#roata-fata']) $(id).innerHTML = desenRoata('rotunda');
     gsap.set(['#mana', '#lupa', '#raza', '#noapte', '#abur circle'], { autoAlpha: 0 });
+
+    const semne = noi ? semneNoi(svg, { ploua: ramase.has('stergator') }) : {};
+    if (cauta) gsap.set('#tavile', { autoAlpha: 0 });
+    // Lupele mari: sub capotă și parbrizul. La rundele vechi, cea de sub capotă e mereu deschisă.
+    const deschise = new Set();
+    const LUPE = { motor: '#lupa', geam: '#lupa-geam' };
+    function lupa(loc, da) {
+      if (!LUPE[loc] || deschise.has(loc) === da) return;
+      deschise[da ? 'add' : 'delete'](loc);
+      gsap.to(LUPE[loc], { autoAlpha: da ? 1 : 0, duration: 0.35 });
+    }
 
     const mirat = (da) => { $('#mirat').style.display = da ? '' : 'none'; $('#vesel').style.display = da ? 'none' : ''; };
     mirat(false);
@@ -97,6 +118,7 @@ export default {
     }
 
     const strica = {
+      ...Object.fromEntries(Object.entries(semne).map(([d, s]) => [d, s.arata])),
       roata() { sunet.fas(); $('#roata-fata').innerHTML = ROATA_MOALE; gsap.to(poz, { pana: 1, duration: 0.7, ease: 'bounce.out', onUpdate: aseaza }); },
       apa() { sunet.fas(); gsap.to('#nivel', { scaleY: 0.06, transformOrigin: '50% 100%', duration: 0.8 }); gsap.to('#lupa .motor', { fill: '#ef5a3c', duration: 0.8 }); abureste(); },
       bec() { gsap.timeline().to('#raza', { autoAlpha: 0, duration: 0.08, repeat: 4, yoyo: true }).set('#raza', { autoAlpha: 0 }).call(sunet.buf); $('#masina .far').classList.add('stins'); },
@@ -105,13 +127,13 @@ export default {
     indiciu = creeazaIndiciu({
       repeta: voce.repeta,
       ascunde: ascundeMana,
-      arata: () => (reparatie ? reparatie.arata() : arataMana(lista[Math.floor(Math.random() * 3)].acasa, { x: MIJLOC + 60, y: DRUM - 110 })),
+      arata: () => (reparatie ? reparatie.arata() : cauta && ['cauta', 'verifica'].includes(stare) ? cautarea.arataGestul() : arataMana(lista[Math.floor(Math.random() * 3)].acasa, { x: MIJLOC + 60, y: DRUM - 110 })),
     });
     svg.onpointerdown = () => indiciu.atins();
 
     // Trei piese: una care chiar lipsește și încă două, dacă se poate dintre cele nestricate.
-    function oferaPiese() {
-      const [buna] = amesteca([...ramase]), alte = amesteca(Object.keys(PIESE).filter((p) => p !== buna)).sort((a, b) => ramase.has(a) - ramase.has(b));
+    function oferaPiese(gasit) {
+      const [buna] = gasit ? [gasit] : amesteca([...ramase]), alte = amesteca(pieseLa(runda).filter((p) => p !== buna)).sort((a, b) => ramase.has(a) - ramase.has(b));
       const oferta = amesteca([buna, ...alte.slice(0, 2)]);
       $('#piesele').innerHTML = oferta.map((p) => `<g class="piesa" data-piesa="${p}"><rect class="atins" x="-104" y="-76" width="208" height="164"/>${PIESE[p].desen}</g>`).join('');
       lista = [...$('#piesele').children].map((el, i) => ({ el, piesa: oferta[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
@@ -126,6 +148,16 @@ export default {
       indiciu.asteapta();
     }
 
+    // Cu lupa închisă, piesa merge la mașină, nu în aer.
+    const locul = (d) => (noi && loculLui(d).id === 'motor' && !deschise.has('motor') ? CAPOTA : d === 'stergator' && deschise.has('geam') ? LUPA_FAR : PIESE[d].loc);
+
+    // Mașina încearcă să plece. Fără baterie nu pornește; altfel pornește, dar se vede și se aude că tot nu e bine.
+    function incearca() {
+      if (!noi || stiut('baterie')) sunet.nuPorneste(); else sunet.vruum();
+      tremura();
+      for (const d of ramase) if (stiut(d)) semne[d]?.repeta();
+    }
+
     // Piesa merge la locul ei; apoi încercăm mașina.
     function monteaza(p) {
       stare = 'proba';
@@ -133,16 +165,15 @@ export default {
       const bine = ramase.has(p.piesa);
       if (bine) defect = p.piesa;
       gsap.timeline()
-        .to(p.el, { ...PIESE[p.piesa].loc, scale: 0.6, duration: 0.45, ease: 'power2.out' })
+        .to(p.el, { ...locul(p.piesa), scale: 0.6, duration: 0.45, ease: 'power2.out' })
         .call(sunet.prinde)
         .to(p.el, { autoAlpha: 0, duration: 0.25 }, '+=0.35')
         .call(() => { if (bine) cuMana(); else totNu(p); });
     }
 
     function totNu(p) {
-      sunet.nuPorneste();
       sapcaZboara(svg);
-      tremura();
+      incearca();
       if (ramase.has('roata')) gsap.fromTo(poz, { pana: 0.7 }, { pana: 1, duration: 0.5, ease: 'bounce.out', onUpdate: aseaza });
       voce.spune('defect-altceva');
       gsap.set(p.el, { ...p.acasa, scale: 1 });
@@ -153,11 +184,13 @@ export default {
     // Piesa e cea bună; acum copilul o pune la treabă.
     function cuMana() {
       gsap.to([...lista.map((q) => q.el), '#tavile'], { autoAlpha: 0, duration: 0.25 });
+      semne[defect]?.pune();
+      if (noi && defect === 'bec') lupa('geam', false); // becul se înșurubează în același loc
       // Întâi se răcește: nu deschizi un radiator din care iese abur.
       if (defect === 'apa') gsap.to('#abur', { autoAlpha: 0, duration: 0.6, onComplete: () => gsap.killTweensOf('#abur circle') });
       gsap.delayedCall(defect === 'apa' ? 0.9 : 0.3, () => {
-        reparatie = REPARATII[defect].fa({
-          svg, lucru: $('#lucru'), poz, aseaza, lupa: defect === 'bec' ? LUPA_FAR : LUPA,
+        reparatie = REPARA[defect].fa({
+          svg, lucru: $('#lucru'), poz, aseaza, lupa: defect === 'bec' ? LUPA_FAR : LUPA, lupaGeam: LUPA_FAR,
           roata: { x: MIJLOC + AX, y: DRUM - RAZA }, capota: { x: MIJLOC - 190, y: DRUM - RAZA - 88 },
           activ: () => stare === 'repara', indemn: () => indiciu.atins(), gata: reparata,
         });
@@ -165,7 +198,7 @@ export default {
         gsap.set('#lucru', { autoAlpha: 1 });
         gsap.fromTo('#lucru', { opacity: 0 }, { opacity: 1, duration: 0.3 });
         stare = 'repara';
-        voce.spune(REPARATII[defect].cere);
+        voce.spune(REPARA[defect].cere);
         indiciu.asteapta();
       });
     }
@@ -176,52 +209,117 @@ export default {
       indiciu.opreste();
       if (defect === 'roata') { poz.pana = 0; $('#roata-fata').innerHTML = desenRoata('rotunda'); }
       ramase.delete(defect);
-      const lumina = !ramase.has('bec') && !ramase.has('baterie');
+      semne[defect]?.scoate();
+      const lumina = !stiut('bec') && !stiut('baterie');
       $('#masina .far').classList.toggle('stins', !lumina);
       if (defect === 'bec' && lumina) gsap.to('#raza', { autoAlpha: 1, duration: 0.2 });
       if (defect === 'baterie') { sunet.porneste(); tremura(); if (noapte && lumina) gsap.to('#raza', { autoAlpha: 1, duration: 0.2 }); }
       gsap.to('#lucru', { autoAlpha: 0, duration: 0.4, delay: 1.2, onComplete: () => $('#lucru').replaceChildren() });
       voce.spune(defect === 'bec' && !lumina ? 'defect-bec-nou' : `defect-${defect}`, false);
-      gsap.delayedCall(0.9, () => (ramase.has('baterie') ? sunet.claxonSlab() : sunet.claxon()));
+      gsap.delayedCall(0.9, () => (stiut('baterie') ? sunet.claxonSlab() : sunet.claxon()));
       reparatie = null;
-      if (ramase.size) {
+      if (cauta) {
+        cautarea.bifeaza(loculLui(defect).id);
+        if (!terminat()) {
+          raspunsBun();
+          if (revizie) { mirat(false); if (defect === 'bec') gsap.to('#raza', { autoAlpha: 0, duration: 0.3, delay: 2 }); }
+          gsap.delayedCall(2.2, () => { LOCURI.forEach((l) => lupa(l.id, false)); if (ramase.size && !revizie) incearca(); });
+          gsap.delayedCall(ramase.size && !revizie ? 3.2 : 2.6, cereCautarea);
+          return;
+        }
+      } else if (ramase.size) {
         raspunsBun();
         gsap.fromTo('#sapca', { y: 0 }, { y: -34, duration: 0.2, yoyo: true, repeat: 3, ease: 'power2.out', delay: 0.4 });
         // Mai e ceva: mașina încearcă să plece și nu poate.
-        gsap.delayedCall(3, () => { sunet.nuPorneste(); tremura(); });
+        if (noi && defect === 'bec' && ramase.has('stergator')) gsap.delayedCall(2, () => lupa('geam', true));
+        gsap.delayedCall(3, incearca);
         gsap.delayedCall(3.8, () => { oferaPiese(); cere('defect-inca'); });
         return;
       }
+      pleaca();
+    }
+
+    function pleaca() {
+      stare = 'gata';
       mirat(false);
       rundaGata(svg, gata);
       sapcaZboara(svg, 0.4);
-      gsap.to('#lupa', { autoAlpha: 0, duration: 0.3, delay: 2.4 });
+      gsap.to(noi ? ['#lupa', '#lupa-geam', '#bife'] : '#lupa', { autoAlpha: 0, duration: 0.3, delay: 2.4 });
       gsap.delayedCall(3, () => {
         if (runda >= 3) voce.spune('defect-gata', false);
         mergi(2300, { duration: 2.6, ease: 'power2.in', onComplete: gata });
       });
     }
 
+    // Lupa mică se plimbă peste mașină. La diagnostic oprește la fiecare defect găsit; la revizie trece pe la toate locurile.
+    const terminat = () => !ramase.size && (!revizie || cautarea.ramase().length === 0);
+    const cautarea = cauta && creeazaCautarea(svg, { activ: () => stare === 'cauta', atins: () => indiciu.atins(), gasit: verifica });
+    function cereCautarea() {
+      stare = 'cauta';
+      cautarea.arata();
+      voce.spune(revizie ? 'defect-revizie' : 'defect-cauta');
+      indiciu.asteapta();
+    }
+    function verifica(loc) {
+      stare = 'verifica';
+      indiciu.opreste();
+      const rau = loc.parti.find((d) => ramase.has(d));
+      if (rau) gasite.add(rau);
+      lupa(loc.id, true);
+      if (LUPE[loc.id]) gsap.delayedCall(0.3, cautarea.ascunde); // se deschide cea mare, iar cea mică i-ar sta în față
+      if (rau) {
+        gsap.delayedCall(0.4, () => { mirat(true); if (revizie) strica[rau](); else { sunet.sus(); semne[rau]?.repeta(); } });
+        gsap.delayedCall(1.7, () => { cautarea.ascunde(); oferaPiese(rau); cere('defect-cere'); });
+        return;
+      }
+      // E bun: piesa se laudă, primește o bifă și ursul râde.
+      gsap.delayedCall(0.4, () => {
+        BUN[loc.id]();
+        cautarea.bifeaza(loc.id);
+        voce.spune('defect-bun', false);
+        gsap.fromTo('#sapca', { y: 0 }, { y: -34, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' });
+      });
+      gsap.delayedCall(1.9, () => {
+        lupa(loc.id, false);
+        if (terminat()) { cautarea.ascunde(); pleaca(); } else { stare = 'cauta'; cautarea.acasa(); indiciu.asteapta(); }
+      });
+    }
+    const BUN = {
+      motor() { sunet.porneste(); tremura(); },
+      toba() { sunet.vruum(); gsap.fromTo('#toba', { y: 0 }, { y: -5, duration: 0.09, repeat: 7, yoyo: true }); },
+      ulei() { sunet.prinde(); sunet.hihi(); gsap.fromTo('#dop', { y: 0 }, { y: 5, duration: 0.15, repeat: 3, yoyo: true }); },
+      geam() { sunet.frane(); sunet.hihi(); semne.stergator.merge(); },
+      roata() { sunet.boing(); gsap.fromTo(poz, { pana: 0.25 }, { pana: 0, duration: 0.7, ease: 'elastic.out(1.4, 0.3)', onUpdate: aseaza }); },
+      far() { sunet.lumina(); gsap.fromTo('#raza', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, repeat: 3, yoyo: true }); },
+    };
+
     // Pentru probe: face singur pasul la care e jocul.
-    this.pas = () => { if (stare === 'repara') reparatie.pas(); else if (stare === 'alege') monteaza(lista.find((p) => ramase.has(p.piesa))); };
+    this.pas = () => { if (stare === 'cauta') cautarea.pas(ramase); else if (stare === 'repara') reparatie.pas(); else if (stare === 'alege') monteaza(lista.find((p) => ramase.has(p.piesa))); };
 
     // Atingerea unei părți o și încearcă: farul ars nu clipește, claxonul fără baterie abia se aude.
-    const farStins = () => ramase.has('bec') || ramase.has('baterie');
+    const farStins = () => stiut('bec') || stiut('baterie');
     atingeri(svg, {
       activ: () => ['alege', 'repara'].includes(stare),
-      altfel: (parte) => (parte === 'far' && farStins() ? sunet.clic : parte === 'claxon' && ramase.has('baterie') ? sunet.claxonSlab : null),
+      altfel: (parte) => (parte === 'far' && farStins() ? sunet.clic : parte === 'claxon' && stiut('baterie') ? sunet.claxonSlab : null),
     });
 
-    const noapte = ramase.has('bec');
+    const noapte = ramase.has('bec') && !revizie;
     aseaza();
     if (noapte) gsap.set(['#noapte', '#raza'], { autoAlpha: 1 });
+    if (noi && noapte) $('#fum').classList.add('noaptea');
     mergi(MIJLOC, {
       duration: 1.8, ease: 'power2.out',
       onComplete() {
+        if (cauta) {
+          if (!revizie) { [...ramase].forEach((d, i) => gsap.delayedCall(i * 0.9, strica[d])); mirat(true); }
+          gsap.delayedCall(revizie ? 0.6 : 2.4, cereCautarea);
+          return;
+        }
         [...ramase].forEach((d, i) => gsap.delayedCall(i * 0.9, strica[d]));
         const dupa = (ramase.size - 1) * 0.9;
         mirat(true);
-        gsap.to('#lupa', { autoAlpha: 1, duration: 0.4, delay: 0.8 });
+        if (noi) gsap.delayedCall(0.8, () => [...ramase].forEach((d) => lupa(loculLui(d).id, true)));
+        else gsap.to('#lupa', { autoAlpha: 1, duration: 0.4, delay: 0.8 });
         gsap.delayedCall(dupa + 1.4, () => { oferaPiese(); cere('defect-cere'); });
       },
     });

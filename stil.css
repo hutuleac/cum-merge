@@ -198,3 +198,25 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 /* Stația de autobuz: în scaun se vede doar bustul; mâna ridicată cere ceva. */
 .omul { cursor: pointer; } .omul.asezat .om-jos, .ridicat, .om-trist { display: none; }
 .omul.saluta .ridicat { display: inline; } .omul.trist .om-trist { display: inline; } .omul.trist .om-vesel { display: none; }
+
+/* „Ce s-a stricat?”, defectele de la runda a noua */
+.ploua .cer, .ploua .geam-cer { fill: #a3b7c1; } .ploua .deal, .ploua .geam-deal { fill: #7ea68a; } .ploaie path { stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.geam-cer { fill: #a9dcf3; } .geam-deal { fill: #8ccf9b; } .geam-dunga { stroke: #f2f4f4; stroke-width: 5; } .geam-bord { fill: #2f63c0; }
+.apa-felie { fill: #5f9dc0; fill-opacity: .72; shape-rendering: crispEdges; } .strop-apa { fill: #3a94cf; stroke: #e8f7ff; stroke-width: 2.5; }
+.lama-brat { fill: none; stroke: #4b585e; stroke-width: 9; stroke-linecap: round; } .lama-metal { stroke: #9aa8ae; stroke-width: 7; stroke-linecap: round; } .lama-cauciuc { fill: none; stroke: #1f2a2f; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.surub-mare { fill: #b9c4c8; stroke: #4b585e; stroke-width: 4; }
+.ulei { fill: #2a1a0b; stroke: #c98a2b; stroke-width: 3; } .ulei-luciu { fill: none; stroke: #e6b257; stroke-width: 4; stroke-linecap: round; } .baie-ulei { fill: #55636a; stroke: #2c383e; stroke-width: 4; } .baie-ulei.mare { fill: #7d8b91; stroke: #aab6bb; stroke-width: 5; }
+.dop { fill: #d9a33a; stroke: #7a5410; stroke-width: 4; stroke-linejoin: round; } .dop-filet { fill: #b9c4c8; } .dop-semn { stroke: #7a5410; stroke-width: 6; stroke-linecap: round; }
+.cheie-coada { stroke: #a9b6bb; stroke-width: 20; stroke-linecap: round; } .cheie-coada.mare { stroke-width: 26; } .cheie-maner { stroke: #e2402f; stroke-width: 34; stroke-linecap: round; } .cap-cheie { fill: #c3ced2; stroke: #5b686e; stroke-width: 4; stroke-linejoin: round; }
+.carpa { fill: #f7efe0; stroke: #c9b48c; stroke-width: 4; } .carpa-cute { fill: none; stroke: #c9b48c; stroke-width: 4; stroke-linecap: round; }
+.curea { fill: none; stroke: #1b2226; stroke-width: 17; stroke-linejoin: round; stroke-linecap: round; } .curea.subtire { stroke-width: 7; stroke: #ffb81c; } .curea-dinti { fill: none; stroke: #6b7a81; stroke-width: 8; stroke-dasharray: 4 12; }
+.masa ~ .curea { stroke: #0c1114; } .masa ~ .curea-dinti { stroke: #ffb81c; }
+.fulie { fill: #b9c4c8; stroke: #7d8b91; stroke-width: 4; } .fulie.goala { stroke: #ffd84d; } .spite { stroke: #7d8b91; stroke-width: 7; stroke-linecap: round; } .butuc-fulie { fill: #4b585e; }
+.toba { fill: #b9c4c8; stroke: #66757c; stroke-width: 4; } .toba-luciu { stroke: #eef3f4; stroke-width: 7; stroke-linecap: round; } .toba-luciu.mare { stroke-width: 11; } .toba-dunga { stroke: #8e9ca2; stroke-width: 5; } .spartura { fill: #14191c; }
+.teava-toba { fill: none; stroke: #8e9ca2; stroke-width: 11; } .teava-toba.mare { stroke-width: 34; } .teava-gura { stroke: #23303a; stroke-width: 7; stroke-linecap: round; }
+.fum-toba { fill: #4b5458; stroke: #8e9ca2; stroke-width: 3; } #fum.noaptea circle { fill: #a9b6bb; } .scartaie { fill: none; stroke: #f0a41c; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.crapatura { fill: none; stroke: #14191c; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; } .cordon { stroke: #7d8b91; stroke-width: 2; } .scanteie-sudura { fill: #ffd84d; }
+.arzator-teava { stroke: #d9a33a; stroke-width: 11; stroke-linecap: round; } .arzator-corp { stroke: #e2402f; stroke-width: 28; stroke-linecap: round; } .flacara-sudura { fill: #6ec6ff; } .flacara-miez { fill: #fff; } #arzator, #cautarea { cursor: pointer; }
+.lupita-rama { fill: none; stroke: #23404a; stroke-width: 11; } .lupita-maner { stroke: #e2402f; stroke-width: 26; stroke-linecap: round; } .lupita-luciu { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; stroke-opacity: .8; }
+.bifa circle { fill: #2f9e58; stroke: #fff; stroke-width: 4; } .bifa path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+#bife, #stropi, #lupita use { pointer-events: none; }
