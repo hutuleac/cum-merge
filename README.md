@@ -22,10 +22,14 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Cum merge motorul?** | În 3D: pornește un motor turbo secționat, apasă pedala, apoi frânează roata pe care o învârte. Pune filtrul și furtunul, toarnă benzină, învârte turbina, mișcă pistonul prin cei patru timpi și află de ce nu pornește. Apoi alege roata dințată pentru deal, dă scânteile pe rând, are grijă de răcire și de ulei și schimbă treptele | Cauză și efect, mecanisme |
 | **Desfă motorul** (3D) | Alege una din cele trei mașini din garaj și îi joacă toate rundele, până primește bifa: rotește motorul și pune piesele care lipsesc; apoi desface capacul cu șuruburi, scoate piesele și le pune la loc; vezi prin motor cum se mișcă pistoanele, găsește piesa stricată și coboară motorul în mașină cu macaraua. Mai departe, ghicește piesa după umbră, schimbă o roată, plăcuțele de frână și bateria, apoi desface tot motorul | Privit din toate părțile, potrivirea formelor, ordinea pașilor, tipuri de motoare |
 | **Curse** (3D) | Ghicește cine ajunge prima, unde oprește mașina sau ce roți prind la zăpadă, dă startul la semafor și vede de ce; la final, își alege mașinile din garaj și drumul: asfalt, noroi sau deal. Cu pompierii în cursă, în locul dealului e o casă care arde, și numai ei o pot stinge. Mai departe: noroi, frână pe zăpadă și un turneu cu patru mașini | Predicție, distanță, viteză și frânare, greutate, aderență |
-| **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, ridică zidurile, etajul și acoperișul, pune geamurile, apoi apa, curentul, haina casei și mobila | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid |
+| **Construim o casă** (3D) | Sapă groapa, pune fierul și toarnă fundația, întinde straturile de sub podea, ridică zidurile, etajul și acoperișul, pune geamurile, apoi apa, curentul, haina casei și mobila. Apoi casa e locuită: panouri solare, ce duce bateria seara, apă de ploaie pentru flori, căldură în toate camerele, plante, gard și o mașină electrică | Ordinea lucrurilor, lungimi și mărimi, de ce ține un zid, energie și apă folosite cu măsură |
 | **Construim un bloc** (3D) | Sapă groapa adâncă, toarnă placa mare, înalță macaraua și îi pune contragreutăți, face un etaj în ordine, le ridică pe toate cinci, pune pereții, liftul, apa, lumina și fațada, apoi mută vecinii; pune scările, întoarce panourile după soare, face locul de joacă și duce locatarii cu liftul; apoi are grijă de baterie, de lift la mutări, de parc și de o pană de curent | Echilibru, ordinea pașilor, numărat, cifre, modele care se repetă, energie strânsă și consumată, organizarea spațiului |
+| **Stația de autobuz** | Unii coboară, alții urcă: câți au rămas în autobuz? Mai târziu, cu geamuri aburite și două stații | Adunare și scădere împreună |
+| **Continuă șirul** | Pune vehiculul care lipsește din convoi | Modele care se repetă |
+| **Din plat în 3D** (3D) | Trage, pliază și învârte forme plate până devin corpuri, apoi le combină într-o înghețată sau o rachetă | Forme plane și corpuri |
+| **Atelierul meu** (3D) | Construiește ce vrea din corpuri: turnuri, case, ce-i trece prin cap | Joc liber, echilibru |
 
-Jocurile se aleg din ecranul de acasă, după desen. Cele mai multe au 16 runde, tot mai grele; „Ce roți punem?” și continuă șirul au 12, motorul 14, casa și blocul 20, „Din plat în 3D” 17, iar drumul 20; „Desfă motorul” are câte 15–16 pentru fiecare dintre cele trei mașini. „Traseul meu” nu are runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
+Jocurile se aleg din ecranul de acasă, după desen. Cele mai multe au 16 runde, tot mai grele; „Ce roți punem?” și continuă șirul au 12, motorul 14, casa și blocul 20, „Din plat în 3D” 17, iar drumul 20; „Desfă motorul” are câte 15–16 pentru fiecare dintre cele trei mașini. „Traseul meu” și „Atelierul meu” nu au runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
 Difuzorul mare arată din nou cerința și arată un slider de volum, care merge până la mut și ține minte alegerea.
 
@@ -45,11 +49,11 @@ node --test                   # teste
 python3 tools/voce.py         # vocea, oprită acum; doar pe Mac, cu vocea Ioana instalată
 ```
 
-- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `statia`, `convoi` sau `liber` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `statia`, `convoi`, `forme`, `construiesc` sau `liber` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Vocea e oprită (`PORNITA` în `js/voce.js`). Fișierele ei rămân locale până la clarificarea licenței. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 
-Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md), iar istoricul schimbărilor în [CHANGELOG.md](CHANGELOG.md).
+Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md), cu detaliile fiecărui joc în [.claude/rules](.claude/rules), iar istoricul schimbărilor în [CHANGELOG.md](CHANGELOG.md).
 
 ## Date și licențe
 
@@ -57,7 +61,7 @@ Fără reclame, fără cont. Progresul se ține doar pe dispozitiv.
 
 Sunetele sunt CC0 sau din domeniul public; sursele sunt în [sunete/SURSE.md](sunete/SURSE.md).
 
-Mașinile din jocul 3D sunt modele CC BY 4.0 făcute de Karol Miklas / Lionsharp Studios, Martin Trafas și PolyDucky, modificate, iar utilajele de pe șantier sunt CC0, de la Grab3D; detalii în [modele/SURSE.md](modele/SURSE.md).
+Mașinile 3D sunt modele CC BY 4.0, modificate, iar utilajele și mobila sunt CC0. Autorii și sursele sunt în [modele/SURSE.md](modele/SURSE.md).
 
 Jocul 3D folosește [three.js](https://threejs.org), licență MIT.
 

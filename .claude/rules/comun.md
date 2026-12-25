@@ -1,0 +1,45 @@
+---
+paths:
+  - "js/*.js"
+  - "js/scene/*.js"
+  - "audio/replici.json"
+  - "index.html"
+  - "stil.css"
+---
+
+# Reguli comune de cod: scene, gesturi, sunet, cerințe
+
+| Fișier | Rol |
+|---|---|
+| `js/scene/*.js` | câte o scenă pe joc; `remorca` și `perechi` sunt în `js/aduna.js` |
+| `js/runde.js` | bulinele cu rundele unui joc: verzi = jucate, pătrat = aici a rămas |
+| `sw.js`, `tools/offline.mjs` | jocul fără internet: pornește din ce s-a salvat, iar o publicare nouă intră la a doua deschidere (la probă: închide și deschide de două ori); lista și versiunea le scrie unealta. Pe localhost doar cu `?offline` |
+| `js/desen.js`, `js/desen-sus.js`, `js/desen-drum.js` | desene din lateral, de sus, respectiv bucățile de drum și trenul |
+| `js/atinge.js`, `js/tragere.js` | tragere sau atingere, cu un singur deget; `gest()` pentru pompat, turnat, învârtit |
+| `js/cerinte.js`, `js/cerinte-bucati.js` | cerința ca desen, în balonul de sus; id-uri ca replicile, apare singură la `voce.spune(id)`; bucățile din care se compun |
+| `js/replici.js` | vocea dată jocurilor: cerința se aude și se vede, reacția doar se aude |
+| `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec și claxoane la sfârșitul rundei (`rundaGata`); artificiile vin rar, doar după ultima rundă a unui joc (`eBonus`) |
+| `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
+| `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
+| `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
+
+O scenă exportă `{ id, runde, replici, porneste(svg, { voce, gata, runda }), opreste() }`, unde `runde` e numărul lor, iar `runda` începe de la 0. `porneste` setează `this.pas`, folosit de „?” și de butonul de probă ›. `gata()` încheie runda: `joc.js` o notează și pornește următoarea, iar după ultima arată bulinele jucate, care sar; de acolo copilul alege. O scenă nu pornește singură altă rundă.
+
+O scenă nouă se adaugă în `SCENE`, un desen în `js/acasa.js`, replicile în `audio/replici.json` (inclusiv `ajutor-<id>`), iar prefixul lor în `tests/replici.test.mjs`. O rundă nouă e, de obicei, doar o linie în lista de date a jocului; la `drum`, `HARTI` (`js/trasee.js`) acceptă `benzi` (râuri, munți și cel mult o cale ferată, pe coloană sau pe rând; `vapor: true` pune pe râu podul care se ridică), `culege`, `casute` (cine așteaptă un lucru din `culege`), `obstacole` (câte) și `pisica`.
+
+Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sunet.js`) și sursa în `SURSE.md`. Doar CC0 sau domeniu public. Funcția alege o variantă la întâmplare și are o rezervă din calcule, până se încarcă fișierele.
+
+- **`piese()` trimite piesa la `p.acasa`** când ridici degetul: una pusă care rămâne la vedere (în cărucior, în ladă, la barieră) primește un `acasa` nou.
+- **Clasele scurte din `stil.css`** (`.felie`, `.fum`, `.strop`, `.teava`, `.scanteie`) colorează orice joc: caută numele înainte să dai unei clase noi un nume scurt.
+- **Butoanele stau mereu în stânga jos**, pe orice ecran. Cât se joacă, sunt strânse într-unul singur (`strangeButoanele`, `js/joc.js`), care se deschide în sus: un pătrat de 90 × 90 px, în colț, rămâne liber în orice joc. Acasă și la buline stau pe un rând, sub carduri și buline (nimic mai jos de y = 660 în stânga). La `drum` și `liber`, piesele din bară încep de la x = 184. Pe `body` nu pune nume de clase folosite în desene: `.bara` colora toate SVG-urile.
+- **Nu aduce piese pe banc din afara ecranului.** Chrome uneori nu le mai desenează. Folosește `apar()`.
+- **Nu muta în DOM o piesă în timpul gestului.** Browserul întrerupe tragerea.
+- **Oprește doar animațiile de poziție** (`killTweensOf(el, 'x,y,scale')`), altfel piesa rămâne semitransparentă.
+- **Safari pornește sunetul la ridicarea degetului**, nu la apăsare. Nu condiționa jocul de `resume()`.
+- **„?” se poate apăsa cu o piesă în mână.** Când `pas` preia piesa, gestul trebuie oprit (`tras = false`, `singur`), altfel ridicarea degetului o pune a doua oară sau o ia înapoi și runda se blochează. În 3D, `etape.js` îl anulează singur (`pointercancel` cu `pas: true`).
+- **Un deget sprijinit pe ecran nu oprește jocul:** nu filtra cu `isPrimary`. Dacă primul deget stă nemișcat, cel nou preia; dacă trage o piesă, rămâne la ea.
+- **Ce apare cu `apar()` se ascunde întâi** (`autoAlpha: 0`), altfel piesele stau la vedere în colțul din stânga sus până le vine rândul.
+- **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; `joc.js` le oprește la ieșire. GSAP nu le oprește.
+- O atingere de joacă (`viu.js`) răspunde doar cu sunet și mișcare: o replică ar întrerupe cerința.
+- `voce.spune(id)` ține minte cerința pentru repetare; pentru reacții folosește `voce.spune(id, false)`.
+- Butoanele din meniu ascultă `pointerup`, nu `click`: probele trimit evenimentul acela.

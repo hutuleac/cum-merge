@@ -1,0 +1,23 @@
+---
+paths:
+  - "js/{trasee,liber,desen-drum}.js"
+  - "js/scene/{drum,liber}.js"
+---
+
+# Construiește drumul, Traseul meu
+
+| Fișier | Rol |
+|---|---|
+| `js/liber.js`, `js/scene/liber.js` | „Traseul meu”: rețeaua desenată cu degetul (brațele fiecărei căsuțe), mersul mașinilor și al trenului prin ea (fără DOM, testat); scena |
+
+- **Trenul trece la fiecare barieră întâlnită** (`treceri`, `js/trasee.js`), și pe un drum înfundat: o hartă poate traversa calea ferată de două ori.
+- **La `drum`, harta întreagă stă mereu pe ecran**, fără cameră și fără zoom: cel mult 16 × 9 căsuțe, ca o căsuță să aibă cel puțin 68 px (test). Degetul și mâna trec prin `peMasa` și `peEcran`, iar zonele de atins se împart la `k`.
+- **Drumul poate trece peste el însuși**, cu un pod, doar peste o bucată dreaptă. Podul are și o copie în `#deasupra`, vizibilă până trece ultimul vagon pe sub el.
+- **La `drum`, obstacolele se aleg la întâmplare la fiecare plecare** (`loculObstacolelor`); lucrurile de cules nu sunt obligatorii, doar pisica. Dacă a rămas ceva pe hartă, „încă o dată” redeschide drumul de unde se mai poate ajunge la el.
+- **Un râu cu vapor și un munte nu se întâlnesc cu nicio altă bandă** (test). Vaporul e doar pe hărțile cu mașină: coada trenului ar putea fi încă pe un pod. Lângă un tunel nu stă nimic la care se oprește: vehiculul ar rămâne ascuns.
+- **Căsuțele primesc lucrul doar dacă drumul trece întâi pe la el** (`caleCuLivrare`, `js/trasee.js`); nu sunt obligatorii. Când drumul ajunge la căsuță, ea se dă la o parte (`asazaCasutele`). Ce se micșorează în SVG cu GSAP cere `svgOrigin: '0 0'`, altfel fuge din loc.
+- **„Traseul meu” (`liber`) nu are runde:** `runde: 1`, iar `joc.js` ascunde bulinele și ». Harta se ține cu `progres.tine`, deci dispare odată cu ↺. Degetul se prinde de `#camp`, nu de căsuțe: ele se redesenează sub el. După orice schimbare a rețelei, `reia()`.
+- **Mașinile din `liber`** merg pe dreapta (`BANDA`), deci trebuie să fie mai înguste de 40. Una nouă: un rând în `MASINI` (`js/liber.js`) și unul în `MASINUTE` (`js/desen-drum.js`), în aceeași ordine. Într-o intersecție intră doar cine are și unde ieși; un blocaj în cerc îl desface `dezleaga()`. Testele le pun pe toate pe șase hărți.
+- **Trenul din `liber`** apare doar dacă încape pe linie fără să acopere trecerea (`vagoanePe`); altfel bariera nu s-ar mai ridica. Vagoanele cerute (`marfa`, salvate) pot fi mai multe decât cele legate (`vagoane`): restul se leagă singure, la coadă, când linia are loc. Un inel mic scurtează trenul, ca să nu-și calce coada (`inelul`).
+- **Gările din `liber`** (`h.gari`) stau doar lângă o șină dreaptă, fără trecere; `curata` le scoate când nu mai e așa. Trenul oprește cu vagonul potrivit în dreptul lor, iar `schimba` mută oamenii sau marfa. Un vagon nou: numele în `VAGOANE` (`js/liber.js`) și desenul, plin și gol, în `FELURI` (`js/desen-drum.js`).
+- **`cale()` caută cu graf, nu încercând toate drumurile** (`js/trasee.js`): pe 20 × 10 căsuțe ar îngheța jocul. Întoarce null când drumul s-a închis singur. Drumul căutat nu trece peste el însuși, doar peste ce e deja pus. Testele cer hărți tot mai mari, drumuri tot mai lungi și cel puțin două variante.
