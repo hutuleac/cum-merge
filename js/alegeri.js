@@ -3,7 +3,7 @@
 const CHEIE = 'cum-merge-alegeri';
 
 // [culoarea, lucirea, linia ușii]
-const VOPSELE = [['#e2402f', '#ff9d8f', '#8f2318'], ['#ffc42e', '#fff0b8', '#a87808'], ['#3fa860', '#a4e0b5', '#1f6d3c'], ['#2f63c1', '#7fa8ea', '#1d4488'], ['#8a5bb0', '#cfaee6', '#573077'], ['#f08cc0', '#ffd3e8', '#a84a7c']];
+export const VOPSELE = [['#e2402f', '#ff9d8f', '#8f2318'], ['#ffc42e', '#fff0b8', '#a87808'], ['#3fa860', '#a4e0b5', '#1f6d3c'], ['#2f63c1', '#7fa8ea', '#1d4488'], ['#8a5bb0', '#cfaee6', '#573077'], ['#f08cc0', '#ffd3e8', '#a84a7c']];
 const culori = (id, variabile) => VOPSELE.map((c) => ({ id: c[0], culoare: c[0], variabile: Object.fromEntries(variabile.map((v, i) => [`--${id}${v}`, c[i]])) }));
 export const FELURI = {
   masina: culori('masina', ['', '-lucire', '-usa']),

@@ -15,17 +15,18 @@ const DREAPTA = { fond: [642, 324, 484, 400], locuri: Array.from({ length: 6 }, 
 let acumE = null, deschisa = null; // jocul, runda și vocea de acum, puse de joc.js
 export const rundaDeAcum = (joc, runda, voce) => { acumE = { joc, runda, voce }; };
 export function pasAlegere() { if (!deschisa) return false; deschisa.pas(); return true; }
-export function inchideAlegerea() { deschisa?.opreste(); deschisa = null; }
+// Întoarce true dacă era ceva deschis.
+export function inchideAlegerea() { const era = !!deschisa; deschisa?.opreste(); deschisa = null; return era; }
 
-// `tinta`: unde zboară varianta aleasă; `fel`: cerut de scenă, altfel după rundă; `vehicul`: la cele văzute de sus, ce vehicul e; `pus(id)`: ce mai face scena. Dacă runda n-are de ales, `apoi` pornește direct.
-export function deAles(svg, { fel: cerut, tinta = { x: 566, y: 380 }, vehicul, pus }, apoi) {
+// `tinta`: unde zboară varianta aleasă; `fel`: cerut de scenă, altfel după rundă; `cheie` și `variante`: când alegerea e doar a unui lucru anume, nu a tuturor jocurilor; `vehicul`: la cele văzute de sus, ce vehicul e; `pus(id)`: ce mai face scena. Dacă runda n-are de ales, `apoi` pornește direct.
+export function deAles(svg, { fel: cerut, cheie, variante, sus, tinta = { x: 566, y: 380 }, vehicul, pus }, apoi) {
   const { voce } = acumE;
   let fel = cerut ?? ceSeAlege(acumE.joc, acumE.runda);
   if (fel === 'sus') fel = felulDeSus(vehicul ?? '');
   if (!fel) { apoi(); return; }
   svg.querySelector('[data-sarbatoare]')?.remove(); // altfel atingerea ar sări peste alegere
-  const { fond: [x, y, w, h], locuri, laTinta } = fel === 'lift' ? DREAPTA : ['joaca', 'gard'].includes(fel) ? SUS : JOS, acum = alese()[fel];
-  svg.querySelector('#mana').insertAdjacentHTML('beforebegin', `<g id="de-ales"><rect class="fond-ales" x="${x}" y="${y}" width="${w}" height="${h}" rx="30"/>${FELURI[fel].map((v) => `<g class="piesa" data-ales="${v.id}"><rect class="atins" x="-76" y="-80" width="152" height="164"/>${v.id === acum ? '<circle class="ales-acum" r="78"/>' : ''}${varianta(fel, v)}</g>`).join('')}</g>`);
+  const { fond: [x, y, w, h], locuri, laTinta } = fel === 'lift' ? DREAPTA : sus || ['joaca', 'gard'].includes(fel) ? SUS : JOS, acum = alese()[cheie ?? fel] ?? (cheie && 'original');
+  svg.querySelector('#mana').insertAdjacentHTML('beforebegin', `<g id="de-ales"><rect class="fond-ales" x="${x}" y="${y}" width="${w}" height="${h}" rx="30"/>${(variante ?? FELURI[fel]).map((v) => `<g class="piesa" data-ales="${v.id}"><rect class="atins" x="-76" y="-80" width="152" height="164"/>${v.id === acum ? '<circle class="ales-acum" r="78"/>' : ''}${varianta(fel, v)}</g>`).join('')}</g>`);
   const g = svg.querySelector('#de-ales'), lista = [...g.querySelectorAll('.piesa')].map((el, i) => ({ el, id: el.dataset.ales, acasa: locuri[i] }));
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => arataUna(lista.map((p) => p.acasa), tinta) }), atins = () => indiciu.atins();
   let activ = true;
@@ -36,17 +37,17 @@ export function deAles(svg, { fel: cerut, tinta = { x: 566, y: 380 }, vehicul, p
   function pune(p) {
     opreste();
     deschisa = null;
-    tine(fel, p.id);
+    tine(cheie ?? fel, p.id);
     gsap.to(lista.filter((q) => q !== p).map((q) => q.el), { autoAlpha: 0, duration: 0.25 });
     gsap.to(g.firstElementChild, { autoAlpha: 0, duration: 0.3 });
     gsap.to(p.el, { x: tinta.x, y: tinta.y, scale: 1.15, duration: 0.45, ease: 'power2.inOut', overwrite: true });
-    gsap.delayedCall(0.45, () => { if (p.id.startsWith('#')) sunet.pleosc(); else sunet.prinde(); imbraca(fel, p.id); pus?.(p.id); gsap.to(p.el, { autoAlpha: 0, scale: 1.7, duration: 0.3 }); });
-    gsap.delayedCall(1.3, () => { g.remove(); apoi(); });
+    gsap.delayedCall(0.45, () => { if (cheie || p.id.startsWith('#')) sunet.pleosc(); else sunet.prinde(); if (!cheie) imbraca(fel, p.id); pus?.(p.id); gsap.to(p.el, { autoAlpha: 0, scale: 1.7, duration: 0.3 }); });
+    gsap.delayedCall(1.3, () => { g.remove(); laLoc(); apoi(); });
   }
   piese(svg, lista, { activ: () => activ, ridica: sunet.ia, laTinta, pus: pune });
   gsap.from(g.firstElementChild, { autoAlpha: 0, duration: 0.25 });
   apar(lista);
-  deschisa = { opreste, pas: () => pune(lista.find((p) => p.id !== acum)) };
-  voce.spune(`ales-${fel}`);
+  deschisa = { opreste() { opreste(); g.remove(); laLoc(); }, pas: () => pune(lista.find((p) => p.id !== acum)) };
+  const laLoc = voce.trecator(`ales-${fel}`);
   indiciu.asteapta();
 }

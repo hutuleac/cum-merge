@@ -20,6 +20,8 @@ export function cuDesene(voce, arata, vazute, scrie = () => {}) {
     },
     repeta(desen = true) { voce.repeta(); if (desen) deseneaza(); },
     deseneaza,
+    // O cerință trecătoare (pasul de ales) lasă la loc, în tăcere, ce se cerea înainte.
+    trecator(id) { const inainte = ceruta; this.spune(id); return () => { if (ceruta === id) { ceruta = inainte; scrie(inainte); } }; },
     uita() { ceruta = null; acum = new Set(); },
   };
 }

@@ -8,6 +8,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - În 11 jocuri, din trei în trei runde, înainte de plecare vine un pas de ales, cu șase variante, toate bune: culoarea mașinii, a camionului, a autobuzului, a trenului, a liftului sau a garajului, pălăria ursului, un abțibild pe ușă, ce flutură în spatele șirului
 - Ce a ales rămâne: mașina vopsită la „Ce roți punem?” e la fel la „Ce rampă?” și la „Ce s-a stricat?”. Se șterge doar cu ↺ de pe ecranul de acasă
 - „Construim o casă”: se aleg și acoperișul, ușa, florile și gardul, iar pentru pereți sunt șase culori, nu trei. „Construim un bloc”: culoarea leagănului, a toboganului și a balansoarului
+- „Mașina mea”: un buton cu o cutie de vopsea, în stânga. Fiecare mașină își ține culoarea ei; una dintre cele șase e cea cu care a venit. Autopompa rămâne roșie
 
 ### Indicații discrete
 - În toate jocurile, cerința apare scrisă sus, pe un rând mic, pentru părintele care ghidează
