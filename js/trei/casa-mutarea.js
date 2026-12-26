@@ -107,7 +107,8 @@ export function mutarea(A) {
     facut.haina.forEach((h, i) => h.fete.concat(h.children).filter((f, k, l) => l.indexOf(f) === k).forEach((f) => pleaca(f, f.spre[0] * (1.1 + i * 0.9), 0, f.spre[1] * (1.1 + i * 0.9), 1.1 + (2 - i) * 0.35)));
     [0.3, 0.8, 1.2, 1.6, 2].forEach((t) => gsap.delayedCall(t, sunet.sus));
     gsap.delayedCall(7.2, () => facut.straturi(false));
-    gsap.delayedCall(6.9, () => { sunet.buf(); bucati.praf(V(0, 0.2, 2.8), { cat: 40, raza: 4, marime: 1.6, tare: 0.35 }); A.priveste([4.6, 6, 23.5], [0, 2.9, 0], 2); gradina(); });
+    gsap.delayedCall(6.9, () => { sunet.buf(); bucati.praf(V(0, 0.2, 2.8), { cat: 40, raza: 4, marime: 1.6, tare: 0.35 }); A.priveste([4.6, 6, 23.5], [0, 2.9, 0], 2); });
+    gsap.delayedCall(9, () => A.alege('flori', V(0.5, 0.3, 3.2), gradina));
   }
 
   // ---- d. grădina crește ----

@@ -7,6 +7,8 @@ import { arataUna, ascundeMana } from './mana.js';
 import * as sunet from './sunet.js';
 
 const JOS = { fond: [118, 560, 1004, 178], locuri: Array.from({ length: 6 }, (_, i) => ({ x: 206 + i * 166, y: 652 })), laTinta: ({ y }) => y < 540 };
+// Când se schimbă ceva de jos, de pe pământ, tava stă sus, sub balon.
+const SUS = { fond: [118, 100, 1004, 178], locuri: JOS.locuri.map(({ x }) => ({ x, y: 192 })), laTinta: ({ y }) => y > 300 };
 // La lift, blocul ocupă toată stânga: variantele stau pe două rânduri, în locul butoanelor.
 const DREAPTA = { fond: [642, 324, 484, 400], locuri: Array.from({ length: 6 }, (_, i) => ({ x: 724 + (i % 3) * 160, y: 426 + Math.floor(i / 3) * 190 })), laTinta: ({ x }) => x < 620 };
 
@@ -15,19 +17,20 @@ export const rundaDeAcum = (joc, runda, voce) => { acumE = { joc, runda, voce };
 export function pasAlegere() { if (!deschisa) return false; deschisa.pas(); return true; }
 export function inchideAlegerea() { deschisa?.opreste(); deschisa = null; }
 
-// `tinta`: unde zboară varianta aleasă; `vehicul`: la cele văzute de sus, ce vehicul e; `pus(id)`: ce mai face scena. Dacă runda n-are de ales, `apoi` pornește direct.
-export function deAles(svg, { tinta = { x: 566, y: 380 }, vehicul, pus }, apoi) {
+// `tinta`: unde zboară varianta aleasă; `fel`: cerut de scenă, altfel după rundă; `vehicul`: la cele văzute de sus, ce vehicul e; `pus(id)`: ce mai face scena. Dacă runda n-are de ales, `apoi` pornește direct.
+export function deAles(svg, { fel: cerut, tinta = { x: 566, y: 380 }, vehicul, pus }, apoi) {
   const { voce } = acumE;
-  let fel = ceSeAlege(acumE.joc, acumE.runda);
+  let fel = cerut ?? ceSeAlege(acumE.joc, acumE.runda);
   if (fel === 'sus') fel = felulDeSus(vehicul ?? '');
   if (!fel) { apoi(); return; }
   svg.querySelector('[data-sarbatoare]')?.remove(); // altfel atingerea ar sări peste alegere
-  const { fond: [x, y, w, h], locuri, laTinta } = fel === 'lift' ? DREAPTA : JOS, acum = alese()[fel];
+  const { fond: [x, y, w, h], locuri, laTinta } = fel === 'lift' ? DREAPTA : ['joaca', 'gard'].includes(fel) ? SUS : JOS, acum = alese()[fel];
   svg.querySelector('#mana').insertAdjacentHTML('beforebegin', `<g id="de-ales"><rect class="fond-ales" x="${x}" y="${y}" width="${w}" height="${h}" rx="30"/>${FELURI[fel].map((v) => `<g class="piesa" data-ales="${v.id}"><rect class="atins" x="-76" y="-80" width="152" height="164"/>${v.id === acum ? '<circle class="ales-acum" r="78"/>' : ''}${varianta(fel, v)}</g>`).join('')}</g>`);
   const g = svg.querySelector('#de-ales'), lista = [...g.querySelectorAll('.piesa')].map((el, i) => ({ el, id: el.dataset.ales, acasa: locuri[i] }));
   const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => arataUna(lista.map((p) => p.acasa), tinta) }), atins = () => indiciu.atins();
   let activ = true;
   svg.addEventListener('pointerdown', atins, true);
+  g.addEventListener('pointerdown', (e) => e.stopPropagation()); // la 3D, scena ar lua ea degetul
   const opreste = () => { activ = false; indiciu.opreste(); svg.removeEventListener('pointerdown', atins, true); };
 
   function pune(p) {

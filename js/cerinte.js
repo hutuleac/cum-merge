@@ -117,6 +117,7 @@ const ALES_ZAR = CUBUL('#fff', '<g fill="#23404a"><circle cx="-14" cy="-14" r="6
 
 // Alegerile de plăcere: trei variante → lucrul care se schimbă.
 const alegi = (fel, ce) => { const v = FELURI[fel]; return `${[0, 1, 2].map((i) => la(-190 + i * 82, 0, 0.62, varianta(fel, v[i]))).join('')}${deget(-104, 14)}${sageata(46)}${la(156, 6, 0.85, ce, 'balon-sare')}`; };
+const CASUTA = (sus, zid) => `<g stroke="#23404a" stroke-width="4" stroke-linejoin="round"><path fill="${zid}" d="M-42 -4H42V46H-42Z"/><path fill="${sus}" d="M-58 -2L0 -46L58 -2Z"/><path fill="#fff" d="M-12 46V14H12V46Z"/></g>`;
 const CAP_URS = '<circle class="blana" cx="-34" cy="-6" r="15"/><circle class="blana" cx="34" cy="-6" r="15"/><ellipse class="blana" cy="22" rx="46" ry="38"/><ellipse class="bot" cy="34" rx="22" ry="16"/><circle class="ochi" cx="-16" cy="14" r="5"/><circle class="ochi" cx="16" cy="14" r="5"/><ellipse class="ochi" cy="27" rx="8" ry="6"/>';
 export const CERINTE = {
   'ales-masina': alegi('masina', MASINUTA),
@@ -125,6 +126,11 @@ export const CERINTE = {
   'ales-tren': alegi('tren', vehicul('sina')[0]),
   'ales-lift': alegi('lift', `<g transform="scale(.62)">${blocMic()}</g>`),
   'ales-garaj': alegi('garaj', GARAJ),
+  'ales-acoperis': alegi('acoperis', CASUTA('#b0482b', '#8d989d')),
+  'ales-usa': alegi('usa', b.USA_PLINA),
+  'ales-flori': alegi('flori', [-34, 0, 34].map((x, i) => `<path stroke="#3f7a34" stroke-width="6" d="M${x} 44V${i === 1 ? 0 : 12}"/><g transform="translate(${x} ${i === 1 ? -8 : 6}) scale(.55)">${varianta('abtibild', { id: 'floare' })}</g>`).join('')),
+  'ales-gard': alegi('gard', `<g fill="#f7f3e8" stroke="#23404a" stroke-width="4" stroke-linejoin="round"><path d="M-60 -4H60V8H-60ZM-60 22H60V34H-60Z"/>${[-44, -15, 15, 44].map((x) => `<path d="M${x - 9} 44V-18L${x} -30L${x + 9} -18V44Z"/>`).join('')}</g>`),
+  'ales-joaca': alegi('joaca', '<g fill="none" stroke="#23404a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M-56 44L-40 -36L-24 44M24 44L40 -36L56 44M-40 -36H40"/><path stroke-width="4" d="M-14 -36V18M14 -36V18"/><path stroke="#e2402f" stroke-width="9" d="M-20 20H20"/></g>'),
   'ales-palarie': alegi('palarie', CAP_URS),
   'ales-abtibild': alegi('abtibild', MASINUTA),
   'ales-coada': alegi('coada', `<g transform="translate(0 34)">${convoiul('masina:#ffc42e')}</g>`),

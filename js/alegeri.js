@@ -12,6 +12,8 @@ export const FELURI = {
   tren: culori('tren', ['']),
   lift: culori('lift', ['']),
   garaj: culori('garaj', ['']),
+  // La casă și la bloc: culoarea ajunge pe materiale, în `js/trei/alese.js`.
+  acoperis: culori('acoperis', []), usa: culori('usa', []), flori: culori('flori', []), gard: culori('gard', []), joaca: culori('joaca', []),
   palarie: ['sapca', 'coroana', 'casca', 'caciula', 'joben', 'floare'].map((id) => ({ id })),
   abtibild: ['stea', 'inima', 'fulger', 'floare', 'curcubeu', 'flacara'].map((id) => ({ id })),
   coada: ['steag', 'zmeu', 'panglici', 'clopot', 'felinar', 'fanion'].map((id) => ({ id })),
@@ -41,6 +43,6 @@ export function imbraca(fel, id, radacina = document.documentElement) {
 }
 export const imbracaTot = () => { for (const [fel, id] of Object.entries(alese())) imbraca(fel, id); };
 export function sterge(radacina = document.documentElement) {
-  try { localStorage.removeItem(CHEIE); } catch { /* nimic de șters */ }
+  try { localStorage.removeItem(CHEIE); localStorage.removeItem('casa-culoare'); } catch { /* nimic de șters */ }
   for (const [fel, l] of Object.entries(FELURI)) { delete radacina.dataset[fel]; for (const nume of Object.keys(l[0].variabile ?? {})) radacina.style.removeProperty(nume); }
 }

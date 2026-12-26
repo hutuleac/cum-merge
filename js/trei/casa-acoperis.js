@@ -92,7 +92,7 @@ export function acoperisul(A) {
         gsap.to(u, { k: 1, duration: 1.5, ease: 'power1.inOut', onUpdate() { intinsa.intinde(u.k); const q = pePanta(0, 3.6 * u.k, 0.1); sul.position.set(0, q.y, q.z); sul.scale.y = sul.scale.z = 1 - 0.8 * u.k; }, onComplete: () => A.sterge(sul) });
       });
       cade(sipci(), 2.5, 1.2);
-      gsap.delayedCall(3.3, tigle);
+      gsap.delayedCall(3.6, () => A.alege('acoperis', pePanta(0, 1.8, 0.4), tigle));
     });
     A.cere('folie', 'casa-invelis');
   }

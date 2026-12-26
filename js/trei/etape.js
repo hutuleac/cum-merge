@@ -4,6 +4,8 @@ import { teren, pamant, creeazaBucati, recuzita, smocuri, ceas, camp } from './s
 import { creeazaIndiciu } from '../indiciu.js';
 import { ascundeMana } from '../mana.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
+import { deAles } from '../alegere.js';
+import { vopsesteAles, vopsesteTot } from './alese.js';
 
 // `pasi`: câte o funcție pe etapă; `gataPana(n)`: tot ce e construit înainte de ea; `adanc`: de câte ori e groapa mai adâncă decât la casă.
 // `plus(A)` adaugă ce are doar clădirea aceea; `liber(runda)` întoarce, la rundele cu stradă, unde pot sta iarba înaltă și pietrele: (z, x) => bool.
@@ -34,11 +36,14 @@ export function santierul({ pasi, gataPana, adanc = 1, plus, zid = () => false, 
       },
       // Locul unde vine o piesă clipește până e ocupat.
       loc(o) { scena.add(o); return o; },
+      // Un pas de ales: `unde`, în scenă, zboară varianta aleasă.
+      alege(fel, unde, apoi) { A.sta(); deAles(svg, { fel, tinta: L.peEcran(unde), pus: (id) => vopsesteAles(fel, id, 0.7) }, apoi); },
       sterge(o) { gsap.killTweensOf([o.position, o.scale, o.rotation]); o.removeFromParent(); o.traverse((q) => q.geometry?.dispose()); },
       bine(unde = tinta) { raspunsBun(); A.bucati.scantei(unde); },
       bravo(id, dupa = 3) { rundaGata(svg, gata); voce.spune(id, false); gsap.delayedCall(dupa, gata); },
     };
     plus?.(A);
+    vopsesteTot();
     const indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => etapa.arata(A.stare) });
 
     function cadru(timp, dt) {

@@ -22,19 +22,19 @@ export const FACE = {
   balansoar() {
     const scandura = topeste(grup(cutie(2.5, 0.07, 0.3, S.galben), [-1, 1].map((k) => [cutie(0.34, 0.05, 0.36, S.rosu, [k * 1.02, 0.06, 0]), cilindru(0.022, 0.3, S.negru, [k * 0.7, 0.18, 0], 'y', 0.022, 8), cilindru(0.025, 0.34, S.negru, [k * 0.7, 0.33, 0], 'z', 0.025, 8)])));
     scandura.position.y = 0.52;
-    return Object.assign(grup(topeste(grup(cilindru(0.16, 0.5, S.usa2, [0, 0.25, 0], 'y', 0.09, 16), cilindru(0.06, 0.4, S.usa2, [0, 0.47, 0], 'z', 0.06, 12))), scandura), { misca: scandura });
+    return Object.assign(grup(topeste(grup(cilindru(0.16, 0.5, S.joaca, [0, 0.25, 0], 'y', 0.09, 16), cilindru(0.06, 0.4, S.joaca, [0, 0.47, 0], 'z', 0.06, 12))), scandura), { misca: scandura });
   },
   leagan() {
     const scaun = topeste(grup(cutie(0.62, 0.05, 0.3, S.rosu, [0, -LANT, 0]), [-1, 1].map((k) => cilindru(0.016, LANT, S.negru, [k * 0.28, -LANT / 2, 0], 'y', 0.016, 6))));
     scaun.position.y = TOP;
-    return Object.assign(grup(topeste(grup(PICIOARE.leagan.map(([x, z]) => bara([x, 0, z], [x * 0.96, TOP + 0.03, 0], 0.09, S.usa2)), cilindru(0.055, 2.05, S.usa2, [0, TOP, 0], 'x', 0.055, 12))), scaun), { misca: scaun });
+    return Object.assign(grup(topeste(grup(PICIOARE.leagan.map(([x, z]) => bara([x, 0, z], [x * 0.96, TOP + 0.03, 0], 0.09, S.joaca)), cilindru(0.055, 2.05, S.joaca, [0, TOP, 0], 'x', 0.055, 12))), scaun), { misca: scaun });
   },
   tobogan() {
     const l = Math.hypot(1.55, 0.93), u = -Math.atan2(0.93, 1.55), jgheab = (z, g, h, y, m) => cutie(l, h, g, m, [0.17, 0.695 + y, z], [0, 0, u]);
     return topeste(grup(
-      PICIOARE.tobogan.slice(0, 2).map(([x, z]) => bara([x, 0, z], [x, 1.72, z], 0.08, S.usa2)), sir(5, (i) => cilindru(0.025, 0.6, S.galben, [-0.95, 0.2 + i * 0.2, 0], 'z', 0.025, 8)),
-      cutie(0.42, 0.06, 0.66, S.galben, [-0.78, 1.15, 0]), [-1, 1].map((k) => [bara([-0.95, 1.7, k * 0.3], [-0.5, 1.32, k * 0.3], 0.05, S.usa2), jgheab(k * 0.24, 0.05, 0.17, 0.06, S.rosu)]),
-      jgheab(0, 0.46, 0.05, 0, S.portocaliu), cutie(0.36, 0.05, 0.46, S.portocaliu, [1.1, 0.225, 0]), [-1, 1].map((k) => cutie(0.36, 0.12, 0.05, S.rosu, [1.1, 0.26, k * 0.24])), cutie(0.1, 0.22, 0.3, S.usa2, [1.05, 0.11, 0]),
+      PICIOARE.tobogan.slice(0, 2).map(([x, z]) => bara([x, 0, z], [x, 1.72, z], 0.08, S.joaca)), sir(5, (i) => cilindru(0.025, 0.6, S.galben, [-0.95, 0.2 + i * 0.2, 0], 'z', 0.025, 8)),
+      cutie(0.42, 0.06, 0.66, S.galben, [-0.78, 1.15, 0]), [-1, 1].map((k) => [bara([-0.95, 1.7, k * 0.3], [-0.5, 1.32, k * 0.3], 0.05, S.joaca), jgheab(k * 0.24, 0.05, 0.17, 0.06, S.rosu)]),
+      jgheab(0, 0.46, 0.05, 0, S.portocaliu), cutie(0.36, 0.05, 0.46, S.portocaliu, [1.1, 0.225, 0]), [-1, 1].map((k) => cutie(0.36, 0.12, 0.05, S.rosu, [1.1, 0.26, k * 0.24])), cutie(0.1, 0.22, 0.3, S.joaca, [1.05, 0.11, 0]),
     ));
   },
 };
@@ -120,7 +120,7 @@ export function curteaNoua(A) {
         p.pus = loc.plin = true;
         A.bucati.praf(LOC[p.fel], { cat: 8, raza: 1, tare: 0.4 });
         A.bine(V(LOC[p.fel].x, 1.4, LOC[p.fel].z + 0.6));
-        gsap.delayedCall(1, B.libere().length ? () => A.cere('joaca', 'bloc-joaca') : () => { locuri.forEach(A.sterge); pomii(); });
+        gsap.delayedCall(1, B.libere().length ? () => A.cere('joaca', 'bloc-joaca') : () => { locuri.forEach(A.sterge); A.alege('joaca', LOC.leagan, pomii); });
         return;
       }
       // Picioarele nu nimeresc găurile: se clatină.

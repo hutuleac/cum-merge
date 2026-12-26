@@ -204,7 +204,7 @@ export function geamul(l, h, sticla = S.sticla) {
 }
 // Ușa stă în balamale, în stânga; `foaie` e partea care se deschide.
 export function usa(l, h) {
-  const t = 0.07, m = l - 2 * t, foaie = topeste(grup(cutie(m, h - t, 0.07, S.usa, [m / 2, (h - t) / 2, 0]), [0.32, 0.72].map((k) => cutie(m - 0.26, h * 0.3, 0.03, S.usa2, [m / 2, h * k, 0.04])), bila(0.05, S.galben, [m - 0.1, h * 0.5, 0.09])));
+  const t = 0.07, m = l - 2 * t, foaie = topeste(grup(cutie(m, h - t, 0.07, S.usa, [m / 2, (h - t) / 2, 0]), [0.32, 0.72].map((k) => cutie(m - 0.26, h * 0.3, 0.03, S.usaPanou, [m / 2, h * k, 0.04])), bila(0.05, S.galben, [m - 0.1, h * 0.5, 0.09])));
   foaie.position.x = -m / 2;
   const f = grup(foaie);
   return Object.assign(grup(topeste(grup([-1, 1].map((k) => cutie(t, h, 0.14, S.toc, [k * (l - t) / 2, h / 2, 0])), cutie(m, t, 0.14, S.toc, [0, h - t / 2, 0]))), f), { foaie });

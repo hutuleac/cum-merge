@@ -1,5 +1,5 @@
 // Curtea casei: ce crește la mutare (etapa 12) și rămâne la toate rundele de după ea. Aici sunt doar formele, fără pași.
-import { T, S, grup, cutie, cilindru, corp, bila, sir, topeste, mobila } from './santier.js';
+import { T, S, FLORI, grup, cutie, cilindru, corp, bila, sir, topeste, mobila } from './santier.js';
 import { baterie } from './bloc-soare.js';
 import { copac } from './bloc-parc.js';
 import { restulMobilei } from './casa-interior.js';
@@ -8,7 +8,7 @@ import { CASA, ETAJ, ACOPERIS } from '../santier.js';
 import { COPAC, LOC_PANOU, GARD_CASA, LAT_GARD, POMPA, CALORIFERE, POMISORI, STRATURI_FLORI, locGard } from '../casa-locuita.js';
 
 export const LOCUL = { bedSingle: [1.95, ETAJ + 0.02, 0.6, -Math.PI / 2], loungeSofa: [1.2, CASA.podea + 0.03, 0.35, 0], kitchenFridge: [-2.85, CASA.podea + 0.02, -0.7, Math.PI / 2] };
-const FLORI = ['#e8463a', '#ffce3a', '#b86ad0', '#ff8fb0', '#ffffff'].map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0 }));
+const MERE = new T.MeshStandardMaterial({ color: '#e8463a', roughness: 0.6, metalness: 0 });
 const mic = (r, m, loc) => corp(new T.IcosahedronGeometry(r, 1), m, loc);
 export const floare = (x, z, i, k) => { const g = topeste(grup(cilindru(0.018, 0.36, S.tufa, [0, 0.18, 0], 'y', 0.014, 5), sir(6, (j) => mic(0.055, FLORI[i % 5], [0.075 * Math.cos(j * 1.05), 0.38, 0.075 * Math.sin(j * 1.05)])), mic(0.045, S.galben, [0, 0.4, 0]))); g.position.set(x, 0, z); g.scale.setScalar(k); return g; };
 const la = (o, x, y, z) => { const g = grup(o); g.position.set(x, y, z); return g; };
@@ -21,7 +21,7 @@ export function bucatileGradinii() {
     // Straturi de flori sub geamuri, tufe la colțuri, copacii.
     ...sir(4, (k) => ({ o: topeste(grup(sir(4, (j) => { const i = k * 4 + j; return floare(0.1 + (i % 8) * 0.36, 3 + Math.floor(i / 8) * 0.36, i * 3, 1.2 + (i % 3) * 0.2); }))), cand: 1.6 + k * 0.2 })),
     ...[[-4.4, 1.1, 0.55], [-3.4, 3.1, 0.5], [4.3, 0.6, 0.6], [4.3, -1.4, 0.5]].map(([x, z, r], i) => ({ o: la(topeste(grup(bila(r, S.frunze2, [0, r * 0.7, 0], [1, 0.85, 1]), bila(r * 0.7, S.frunze2, [r * 0.7, r * 0.5, 0.1]))), x, 0, z), cand: 1.4 + i * 0.15 })),
-    ...[[-6.6, 0.4, 4.4], [7.2, -2.2, 5]].map(([x, z, h], i) => ({ o: la(topeste(grup(cilindru(0.05 * h, h * 0.55, S.trunchi, [0, h * 0.25, 0], 'y', 0.03 * h, 8), [[0, 0.68, 0, 0.25], [0.17, 0.55, 0.08, 0.19], [-0.18, 0.56, 0, 0.19], [0, 0.52, 0.17, 0.18]].map(([a, b, c, r]) => corp(new T.IcosahedronGeometry(r * h, 2), S.frunze, [a * h, b * h, c * h])), sir(9, (k) => mic(0.11, FLORI[0], [Math.sin(k * 2.4) * 0.26 * h, h * (0.48 + (k % 4) * 0.08), 0.12 * h + Math.abs(Math.cos(k * 2.4)) * 0.16 * h])))), x, 0, z), cand: 1.8 + i * 0.3 })),
+    ...[[-6.6, 0.4, 4.4], [7.2, -2.2, 5]].map(([x, z, h], i) => ({ o: la(topeste(grup(cilindru(0.05 * h, h * 0.55, S.trunchi, [0, h * 0.25, 0], 'y', 0.03 * h, 8), [[0, 0.68, 0, 0.25], [0.17, 0.55, 0.08, 0.19], [-0.18, 0.56, 0, 0.19], [0, 0.52, 0.17, 0.18]].map(([a, b, c, r]) => corp(new T.IcosahedronGeometry(r * h, 2), S.frunze, [a * h, b * h, c * h])), sir(9, (k) => mic(0.11, MERE, [Math.sin(k * 2.4) * 0.26 * h, h * (0.48 + (k % 4) * 0.08), 0.12 * h + Math.abs(Math.cos(k * 2.4)) * 0.16 * h])))), x, 0, z), cand: 1.8 + i * 0.3 })),
     { o: copacInalt(), cand: 2.3 },
   ];
 }
@@ -89,7 +89,7 @@ export const caloriferele = () => CALORIFERE.map((c) => { const o = Object.assig
 // ---- gardul ----
 export const PIESA_GARD = {
   S: () => topeste(grup(cutie(0.2, 1.15, 0.2, S.scandura2, [0, 0.575, 0]), cutie(0.26, 0.07, 0.26, S.toc, [0, 1.18, 0]))),
-  P: () => topeste(grup([0.35, 0.78].map((y) => cutie(LAT_GARD.P - 0.18, 0.09, 0.06, S.toc, [0, y, 0])), sir(5, (i) => cutie(0.2, 0.92, 0.05, S.toc, [-0.68 + i * 0.34, 0.52, 0.05])))),
+  P: () => topeste(grup([0.35, 0.78].map((y) => cutie(LAT_GARD.P - 0.18, 0.09, 0.06, S.gard, [0, y, 0])), sir(5, (i) => cutie(0.2, 0.92, 0.05, S.gard, [-0.68 + i * 0.34, 0.52, 0.05])))),
   G: () => { const f = grup(topeste(grup([0.3, 0.8].map((y) => cutie(LAT_GARD.G - 0.24, 0.1, 0.07, S.usa2, [0.68, y, 0])), sir(5, (i) => cutie(0.16, 0.95, 0.05, S.usa2, [0.12 + i * 0.28, 0.55, 0.05])), bila(0.06, S.galben, [1.25, 0.62, 0.12])))); f.position.x = -0.68; return Object.assign(grup(f), { foaie: f }); },
 };
 export const Z_GARD = 7.9;

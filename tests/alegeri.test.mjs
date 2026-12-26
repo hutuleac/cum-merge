@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { FELURI, ceSeAlege, felulDeSus, alese, tine } from '../js/alegeri.js';
 import { varianta } from '../js/desen-alegeri.js';
 import { VEHICULE } from '../js/vehicule.js';
@@ -34,4 +34,11 @@ test('alegerile se țin minte, fiecare la felul ei', () => {
   assert.deepEqual(alese(unde), {});
   tine('masina', '#e2402f', unde); tine('palarie', 'coroana', unde); tine('masina', '#ffc42e', unde);
   assert.deepEqual(alese(unde), { masina: '#ffc42e', palarie: 'coroana' });
+});
+
+test('ce se alege la casă și la bloc are unde se vopsi', () => {
+  const trei = new URL('../js/trei/', import.meta.url), pe = readFileSync(new URL('alese.js', trei), 'utf8');
+  const cerute = readdirSync(trei).flatMap((f) => [...readFileSync(new URL(f, trei), 'utf8').matchAll(/A\.alege\('([a-z]+)'/g)].map(([, fel]) => fel));
+  assert.ok(cerute.length >= 5);
+  for (const fel of cerute) { assert.ok(FELURI[fel], fel); assert.match(pe, new RegExp(`\\b${fel}: \\(c\\)`), fel); }
 });

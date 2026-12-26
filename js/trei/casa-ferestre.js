@@ -85,7 +85,7 @@ export function ferestrele(A) {
       scena.add(o);
       gsap.delayedCall(0.5 + i * 0.3, () => { o.visible = true; sunet.prinde(); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.35, ease: 'back.out(1.8)' }); });
     });
-    gsap.delayedCall(0.9 + libere.length * 0.3, () => { A.priveste([-0.6, 2.7, 13], [-0.9, 1.75, 0], 1.6); gsap.delayedCall(1.6, () => A.cere('bate', 'casa-bate')); });
+    gsap.delayedCall(0.9 + libere.length * 0.3, () => { A.priveste([-0.6, 2.7, 13], [-0.9, 1.75, 0], 1.6); gsap.delayedCall(1.6, () => A.alege('usa', laUsa(), () => A.cere('bate', 'casa-bate'))); });
   }
 
   // ---- cioc, cioc, cioc ----

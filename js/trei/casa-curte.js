@@ -189,7 +189,7 @@ export function gardul(A) {
     gsap.to(poarta.foaie.rotation, { y: -1.7, duration: 0.7 });
     A.bine(V(POARTA_X, 1.5, Z_GARD));
     gsap.delayedCall(0.7, () => { const t = urs.mergi([[POARTA_X, 0, 9.6]], 2); gsap.delayedCall(t, () => { gsap.to(urs.rotation, { y: 0, duration: 0.2 }); urs.saluta(); }); });
-    gsap.delayedCall(2.4, () => A.bravo('casa-poarta', 3));
+    gsap.delayedCall(2.4, () => A.alege('gard', new T.Vector3(0, 0.7, Z_GARD), () => A.bravo('casa-poarta', 3)));
   }
   gsap.delayedCall(1, urmatorul);
   return {

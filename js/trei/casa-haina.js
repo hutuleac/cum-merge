@@ -97,7 +97,7 @@ export function hainaCasei(A) {
   // ---- b. culoarea, la alegere ----
   function culorile() {
     L.cerul.vreme('zi', 2);
-    piese = CULORI_CASA.map((c, i) => { const o = grup(galeata(new T.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0 }))); o.add(prinde(1.5, 1.4, 1.2, [0, 0.4, 0])); return Object.assign(vino(scena, o, (i - 1) * 2.2, 0, 5.6, i, 1.3), { fel: c }); });
+    piese = CULORI_CASA.map((c, i) => { const o = grup(galeata(new T.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0 }))); o.add(prinde(1.5, 1.4, 1.2, [0, 0.4, 0])); return Object.assign(vino(scena, o, (i - 2.5) * 1.75, 0, 5.6, i, 1.15), { fel: c }); });
     pePus = (p) => { A.sta(); sunet.pleosc(); p.pus = true; tine(p.fel); piese.forEach((o) => { if (o !== p) gsap.to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, onComplete: () => A.sterge(o) }); }); zboara(p, V(-4.6, 0, 4.2), 0.6, 0.6); gsap.delayedCall(0.6, () => vopsitul(p.fel)); };
     A.cere('culoare', 'casa-culoare');
   }
