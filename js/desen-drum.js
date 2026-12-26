@@ -11,6 +11,7 @@ const LINII = {
 export function bucata(tip, fel) {
   const d = LINII[fel];
   if (tip === 'sina') return `<path class="pietris" d="${d(0)}"/><path class="traverse" d="${d(0)}"/><path class="sina" d="${d(-20)}"/><path class="sina" d="${d(20)}"/>`;
+  if (tip === 'apa') return `<path class="canal-mal" d="${d(0)}"/><path class="canal" d="${d(0)}"/><path class="canal-val" d="${d(-17)}"/><path class="canal-val invers" d="${d(17)}"/>`;
   return `<path class="asfalt-margine" d="${d(0)}"/><path class="asfalt" d="${d(0)}"/><path class="asfalt-linie" d="${d(0)}"/>`;
 }
 
@@ -29,6 +30,7 @@ function legatura(a, b, r = 0) {
 export function nod(tip, brate) {
   const perechi = brate.flatMap((a, i) => brate.slice(i + 1).map((b) => [a, b])), d = (r = 0) => perechi.map(([a, b]) => legatura(a, b, r)).join('');
   const strat = (clasa, cale) => `<path class="${clasa}" d="${cale}"/>`;
+  if (tip === 'apa') return strat('canal-mal', d()) + strat('canal', d()) + (brate.length === 2 ? strat('canal-val', d(-17)) + strat('canal-val invers', d(17)) : '');
   if (tip === 'strada') {
     // La capăt de stradă e un loc rotund, de întors.
     const capat = brate.length < 2, cale = capat ? (brate.length ? `M0 0H70` : 'M0 0') : d(), rotit = capat && brate.length ? ` transform="rotate(${brate[0] * 90})"` : '';
@@ -54,6 +56,8 @@ const viaduct = (tip) => `<path stroke="#000" stroke-opacity=".2" stroke-width="
 // Podul care se ridică: două aripi, văzute de sus tot mai scurte când se ridică spre maluri (`ridicaPodul`), și câte un bec pe fiecare mal.
 const aripa = (s) => `<g class="aripa" data-mal="${64 * s}"><path stroke="#6d7a80" stroke-width="102" d="M${68 * s} 0H0"/><path class="asfalt-margine" d="M${70 * s} 0H0"/><path class="asfalt" d="M${70 * s} 0H0"/><path class="asfalt-linie" d="M${62 * s} 0H${8 * s}"/><path stroke="#e2402f" stroke-width="10" d="M${66 * s} -48H0M${66 * s} 48H0"/><path stroke="#fff" stroke-width="10" stroke-dasharray="11 11" d="M${66 * s} -48H0M${66 * s} 48H0"/><path stroke="#23404a" stroke-width="3" d="M${s} -53V53"/></g>`;
 const POD_MOBIL = `<path stroke="#23404a" stroke-width="14" stroke-linecap="round" d="M-64 -58V58M64 -58V58"/>${aripa(-1)}${aripa(1)}<circle class="lumina-rosie" cx="-64" cy="-58" r="9"/><circle class="lumina-rosie" cx="64" cy="58" r="9"/>`;
+// Șoseaua peste canalul vaporului: același pod, dar aici așteaptă mașinile.
+export const SOSEA = '<path class="asfalt-margine" d="M0 -1500V3800"/><path class="asfalt" d="M0 -1500V3800"/><path class="asfalt-linie" d="M0 -1500V3800"/>';
 export const ridicaPodul = (el, cat) => el.setAttribute('transform', `translate(${el.dataset.mal} 0) scale(${1 - 0.76 * cat} 1) translate(${-el.dataset.mal} 0)`);
 // Vaporul, văzut de sus, cu botul spre dreapta.
 export const VAPOR = '<path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round" d="M-78 -22Q-100 -30 -122 -28M-78 22Q-100 30 -122 28"/><path fill="#fff" stroke="#23404a" stroke-width="4" stroke-linejoin="round" d="M-74 -26H28Q62 -20 82 0Q62 20 28 26H-74Q-80 0 -74 -26Z"/><path fill="#c98f4e" d="M-66 -18H26Q50 -14 66 0Q50 14 26 18H-66Z"/><rect x="-50" y="-14" width="58" height="28" rx="5" fill="#2f7fc1"/><circle cx="-32" r="10" fill="#e2402f" stroke="#23404a" stroke-width="3"/><circle cx="-32" r="4" fill="#2f3437"/><rect x="-10" y="-10" width="13" height="20" rx="3" fill="#a9dcf3"/>';
@@ -62,8 +66,8 @@ export const MUNTE = '<path fill="#000" fill-opacity=".12" d="M-60 60Q0 78 70 60
 const GURI = [-1, 1].map((s) => `<path stroke="#6f6a60" stroke-width="24" stroke-linecap="round" d="M${48 * s} -44V44"/><path stroke="#d8cfbd" stroke-width="13" stroke-linecap="round" d="M${53 * s} -42V42"/><path stroke="#1d2529" stroke-width="7" d="M${61 * s} -34V34"/>`).join('');
 // Muntele de deasupra vehiculului: `.lumina-tunel` se aprinde la ieșire când vehiculul e înăuntru.
 export const tunel = (dir) => `<path class="lumina-tunel" opacity="0" fill="#ffe98a" fill-opacity=".75" d="M62 -20L128 -44V44L62 20Z"/><g transform="rotate(${-dir * 90})">${MUNTE}</g>${GURI}`;
-// Bucata dreaptă pentru ce e de trecut: 'sina', 'rau', 'vapor', 'munte' sau 'drum'. `dir`: încotro merge drumul.
-export const peste = (tip, ce, dir = 0) => (ce === 'sina' ? TRECERE : ce === 'rau' ? pod(tip) : ce === 'vapor' ? POD_MOBIL : ce === 'munte' ? bucata(tip, 'drept') + tunel(dir) : viaduct(tip));
+// Bucata dreaptă pentru ce e de trecut: 'sina', 'rau', 'vapor', 'sosea', 'munte' sau 'drum'. `dir`: încotro merge drumul.
+export const peste = (tip, ce, dir = 0) => (ce === 'sina' ? TRECERE : ce === 'rau' ? pod(tip) : ce === 'vapor' ? POD_MOBIL : ce === 'sosea' ? `${bucata(tip, 'drept')}<g transform="rotate(90)">${POD_MOBIL}</g>` : ce === 'munte' ? bucata(tip, 'drept') + tunel(dir) : viaduct(tip));
 export const PISICA = '<path fill="none" stroke="#e08a3c" stroke-width="9" stroke-linecap="round" d="M20 34Q44 30 36 6"/><ellipse cy="24" rx="22" ry="24" fill="#f0a04b" stroke="#23404a" stroke-width="3"/><ellipse cy="30" rx="11" ry="14" fill="#fff3e0"/><g class="cap-pisica"><path fill="#f0a04b" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M-24 -20L-26 -48L-8 -36H8L26 -48L24 -20Q22 2 0 2Q-22 2 -24 -20Z"/><circle cx="-9" cy="-19" r="4" fill="#23404a"/><circle cx="9" cy="-19" r="4" fill="#23404a"/><path fill="#e2402f" d="M-4 -11H4L0 -6Z"/><path fill="none" stroke="#23404a" stroke-width="2.5" stroke-linecap="round" d="M-12 -8H-26M12 -8H26"/></g>';
 
 const mic = (masina, scara) => `<g transform="scale(${scara})">${masina.osii.flatMap((o) => [-92, 92].map((y) => `<g transform="translate(${o.x} ${y})"><g${o.vireaza ? ' class="vireaza"' : ''}>${roataSus()}</g></g>`)).join('')}${desenVehicul(masina, [])}</g>`;
@@ -105,11 +109,14 @@ const CLADIRI = {
   depozit: (are) => `<rect x="-52" y="-96" width="104" height="44" rx="3" fill="#8d9ca2"/><path stroke="#74848b" stroke-width="3" d="M-34 -96V-52M-17 -96V-52M0 -96V-52M17 -96V-52M34 -96V-52"/><path stroke="#ffc52e" stroke-width="7" d="M-52 -74H52"/><path stroke="#ffc52e" stroke-width="6" stroke-linecap="round" d="M52 -74V-44"/>${PERON}${are ? `<g transform="translate(-34 -49) scale(.6)">${buturuga(-5, '#a06a3c')}</g><rect x="-8" y="-59" width="20" height="19" rx="2" fill="#ef7d22"/><rect x="16" y="-59" width="20" height="19" rx="2" fill="#7b4fa3"/>` : ''}`,
 };
 export const cladirea = (fel, are) => CLADIRI[fel](are);
-export const vehicul = (tip) => (tip === 'sina' ? TREN : [MASINUTA]);
+export const vehicul = (tip) => (tip === 'sina' ? TREN : tip === 'apa' ? [`<g transform="scale(.62)">${VAPOR}</g>`] : [MASINUTA]);
 
 const casa = (perete, acoperis, usa) => `<path fill="${perete}" d="M-44 -8H44V48H-44Z"/><path fill="${acoperis}" d="M-58 -4L0 -54L58 -4Z"/>${usa}`;
 export const GARAJ = casa('#fff', '#2f7fc1', '<path fill="#8d9ca2" d="M-28 8H28V48H-28Z"/><path class="coaste" d="M-28 22H28M-28 35H28"/>');
 export const CASA = casa('#ffe7a8', '#e2402f', '<rect x="-34" y="8" width="24" height="20" rx="3" fill="#a9dcf3"/><rect x="6" y="6" width="24" height="42" rx="3" fill="#a06a3c"/>');
+// La vapor: hangarul de la chei și farul.
+export const PORT = casa('#fff', '#2f7fc1', '<path fill="#6cc3ea" d="M-28 8H28V48H-28Z"/><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M-20 26q7 -7 14 0t14 0t12 0"/>') + '<circle cy="-22" r="10" fill="none" stroke="#fff" stroke-width="5"/>';
+export const FAR = '<path fill="#8b938f" stroke="#59645f" stroke-width="3" stroke-linejoin="round" d="M-52 50L-40 26L-14 18L18 20L42 28L54 50Z"/><path fill="#fff" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M-22 30L-14 -34H14L22 30Z"/><path fill="#e2402f" d="M-17 -8L-15 -26H15L17 -8ZM-20 24L-18 8H18L20 24Z"/><path fill="#ffe98a" stroke="#23404a" stroke-width="3" d="M-11 -54H11V-34H-11Z"/><path fill="#e2402f" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M-16 -54L0 -70L16 -54Z"/><path fill="#ffe98a" fill-opacity=".7" d="M12 -48L62 -62V-28L12 -40Z"/>';
 // Căsuța care așteaptă un lucru: îl arată într-un balon, stins după ce l-a primit.
 export const casuta = (fel) => `<g transform="translate(-14 12) scale(.92)">${casa('#fff', '#2f9e58', '<rect x="-34" y="8" width="24" height="20" rx="3" fill="#a9dcf3"/><rect x="6" y="6" width="24" height="42" rx="3" fill="#a06a3c"/>')}</g><g class="vrea"><path fill="#fff" stroke="#23404a" stroke-width="3" d="M4 -8L10 -22A29 29 0 1 1 24 -9Z"/><g transform="translate(36 -36) scale(.56)">${LUCRURI[fel]}</g></g>`;
 export const GARA = `<path fill="#ffe7a8" d="M-52 -8H52V48H-52Z"/><path fill="#7b4fa3" d="M-64 -20H64L54 0H-54Z"/><path fill="#ffe7a8" d="M-22 -22V-56H22V-22Z"/><circle cy="-38" r="13" fill="#fff" stroke="#23404a" stroke-width="4"/><path d="M0 -46V-38H6" fill="none" stroke="#23404a" stroke-width="3"/><path fill="#a06a3c" d="M-14 10H14V48H-14Z"/><path fill="#a9dcf3" d="M-42 10H-24V28H-42ZM24 10H42V28H24Z"/>`;

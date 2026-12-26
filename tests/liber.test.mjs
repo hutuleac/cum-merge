@@ -280,3 +280,12 @@ test('pe o linie cu două capete, trenul oprește la gară la fiecare trecere, o
     jurnal.forEach((ce, i) => assert.equal(ce, i % 2 ? 'urca' : 'coboara'));
   }
 });
+
+test('o hartă salvată pe câmpul vechi, de 9 pe 5, se vede întreagă pe cel nou', () => {
+  const vechi = { strada: Array(45).fill(null), sina: Array(45).fill(null), gari: Array(45).fill(null) };
+  vechi.strada[0] = 1; vechi.strada[1] = 4; // două căsuțe legate, în colțul din stânga sus
+  vechi.sina[42] = 1; vechi.sina[43] = 5; vechi.sina[44] = 4; vechi.gari[43] = 'gara'; // rândul de jos, la dreapta
+  const h = citita(vechi);
+  assert.deepEqual([h.strada[1], h.strada[2]], [1, 4]);
+  assert.deepEqual([h.sina[la(7, 4)], h.sina[la(8, 4)], h.sina[la(9, 4)], h.gari[la(8, 4)]], [1, 5, 4, 'gara']);
+});

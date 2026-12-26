@@ -12,15 +12,15 @@ import * as sunet from '../sunet.js';
 import { glas } from '../glas.js';
 import * as progres from '../progres.js';
 
-const BARA = 636, K = 0.9, LOC = { x: (1133 - COL * L * K) / 2, y: (BARA - LIN * L * K) / 2 };
-const TAVA_Y = 690, OSIE_TREN = 25, TAVI = [690, 850, 1010]; // tăvile din dreapta uneltelor: mașina următoare sau, la șină, două vagoane și o gară
+const BARA = 656, K = 0.73, LOC = { x: (1133 - COL * L * K) / 2, y: (BARA - LIN * L * K) / 2 };
+const TAVA_Y = 702, OSIE_TREN = 25, TAVI = [748, 882, 1016]; // tăvile din dreapta uneltelor: mașina următoare sau, la șină, două vagoane și o gară
 const MARI = [2, 4]; // în `MASINI`: camionul și autobuzul
 const PRINS = 58; // cât de aproape de mijlocul unei căsuțe trebuie să treacă degetul, ca o diagonală să nu lase bucăți în plus
 const RADIERA = '<g transform="rotate(-24)"><rect x="-50" y="-26" width="100" height="52" rx="10" fill="#f08cc0" stroke="#23404a" stroke-width="5"/><path fill="#2f7fc1" stroke="#23404a" stroke-width="5" d="M-6 -26H40Q50 -26 50 -16V16Q50 26 40 26H-6Z"/></g>';
 const UNELTE = [
-  { id: 'strada', x: 184, desen: `<g transform="scale(.56)">${nod('strada', [0, 2])}</g><g transform="scale(.62)">${vehicul('strada')[0]}</g>` },
-  { id: 'sina', x: 344, desen: `<g transform="scale(.56)">${nod('sina', [0, 2])}</g><g transform="scale(.62)">${vehicul('sina')[0]}</g>` },
-  { id: 'radiera', x: 504, desen: `<g transform="scale(.8)">${RADIERA}</g>` },
+  { id: 'strada', x: 346, desen: `<g transform="scale(.45)">${nod('strada', [0, 2])}</g><g transform="scale(.5)">${vehicul('strada')[0]}</g>` },
+  { id: 'sina', x: 480, desen: `<g transform="scale(.45)">${nod('sina', [0, 2])}</g><g transform="scale(.5)">${vehicul('sina')[0]}</g>` },
+  { id: 'radiera', x: 614, desen: `<g transform="scale(.64)">${RADIERA}</g>` },
 ];
 
 let indiciu = null;
@@ -40,8 +40,8 @@ export default {
         <g id="vehicule">${[...MASINUTE.map((m) => [m.desen]), [LOCOMOTIVA_SUS, ...Array(CEL_MULT).fill('')]].map((v) => `<g>${v.map((d) => `<g><g>${d}</g></g>`).join('')}</g>`).join('')}</g></g>
       <rect class="atins" id="camp" x="-2000" y="-1500" width="5200" height="${1500 + BARA}"/>
       <rect class="banc" x="-2000" y="${BARA}" width="5200" height="2000"/><rect class="muchie" x="-2000" y="${BARA}" width="5200" height="6"/>
-      ${UNELTE.map((u) => `<g class="piesa unealta" data-id="${u.id}" transform="translate(${u.x} ${TAVA_Y})"><rect class="atins" x="-79" y="-54" width="158" height="112"/><rect class="tava" x="-70" y="-42" width="140" height="86" rx="20"/><g>${u.desen}</g></g>`).join('')}
-      ${TAVI.map((x) => `<g class="piesa tava-noua" transform="translate(${x} ${TAVA_Y})"><rect class="atins" x="-79" y="-54" width="158" height="112"/><rect class="tava" x="-70" y="-42" width="140" height="86" rx="20"/><g class="ce"></g><g class="plus" transform="translate(48 -24)"><circle r="17" fill="#2f9e58" stroke="#fff" stroke-width="4"/><path stroke="#fff" stroke-width="5" stroke-linecap="round" d="M-8 0H8M0 -8V8"/></g></g>`).join('')}
+      ${UNELTE.map((u) => `<g class="piesa unealta" data-id="${u.id}" transform="translate(${u.x} ${TAVA_Y})"><rect class="atins" x="-66" y="-46" width="132" height="88"/><rect class="tava" x="-56" y="-34" width="112" height="69" rx="16"/><g>${u.desen}</g></g>`).join('')}
+      ${TAVI.map((x) => `<g class="piesa tava-noua" transform="translate(${x} ${TAVA_Y})"><rect class="atins" x="-66" y="-46" width="132" height="88"/><rect class="tava" x="-56" y="-34" width="112" height="69" rx="16"/><g class="ce"></g><g class="plus" transform="translate(42 -21) scale(.85)"><circle r="17" fill="#2f9e58" stroke="#fff" stroke-width="4"/><path stroke="#fff" stroke-width="5" stroke-linecap="round" d="M-8 0H8M0 -8V8"/></g></g>`).join('')}
       <g id="dusa" pointer-events="none"></g>${MANA}`;
     const $ = (s) => svg.querySelector(s), casute = [...$('#retea').children], unelte = [...svg.querySelectorAll('.unealta')];
     const desenate = [...$('#vehicule').children].map((g) => [...g.children]);
@@ -130,10 +130,10 @@ export default {
     function inTava(n) {
       if (unealta !== 'sina') {
         const k = urmatoarea();
-        return n ? null : { desen: `<g transform="scale(${k === 4 ? 0.95 : 1.1})">${MASINUTE[k < 0 ? 0 : k].desen}</g>`, gata: k < 0, pune: incaUna };
+        return n ? null : { desen: `<g transform="scale(${k === 4 ? 0.76 : 0.88})">${MASINUTE[k < 0 ? 0 : k].desen}</g>`, gata: k < 0, pune: incaUna };
       }
-      if (n < 2) return { desen: `<g transform="scale(1.15)">${vagonul({ fel: vagonNou(n), plin: true })}</g>`, gata: marfa.length >= CEL_MULT, pune: () => incaUnVagon(n) };
-      return { desen: `<g transform="translate(0 52) scale(.85)">${cladirea(garaLaRand, true)}</g>`, pune: incaOGara };
+      if (n < 2) return { desen: `<g transform="scale(.92)">${vagonul({ fel: vagonNou(n), plin: true })}</g>`, gata: marfa.length >= CEL_MULT, pune: () => incaUnVagon(n) };
+      return { desen: `<g transform="translate(0 42) scale(.68)">${cladirea(garaLaRand, true)}</g>`, pune: incaOGara };
     }
     function arataTavile() {
       tavi.forEach((el, n) => {

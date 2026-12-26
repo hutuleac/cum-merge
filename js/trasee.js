@@ -4,7 +4,7 @@ const PASI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 export const BUCATI = { stanga: -1, drept: 0, dreapta: 1 };
 
 // start: garajul și direcția în care iese drumul; pisica: căsuța prin care drumul trebuie să treacă.
-// benzi: căi ferate, râuri și munți, pe o coloană (c) sau pe un rând (l) întreg; se trec doar drept, de-a curmezișul. vapor: pe râul acela podul se ridică.
+// fel: 'strada', 'sina' sau 'apa' (canalul vaporului). benzi: căi ferate, râuri, munți și, la vapor, șosele cu pod care se ridică (`sosea`), pe o coloană (c) sau pe un rând (l) întreg; se trec doar drept, de-a curmezișul. vapor: pe râul acela podul se ridică.
 // culege: lucruri de luat pe drum, dacă drumul trece pe la ele; obstacole: câte apar la condus, la întâmplare.
 // casute: cine așteaptă un lucru anume dintre cele de cules; îl primește dacă drumul trece întâi pe la lucru, apoi pe la căsuță.
 export const HARTI = [
@@ -28,6 +28,11 @@ export const HARTI = [
   { fel: 'sina', col: 16, lin: 9, start: { c: 0, l: 8, dir: 0 }, final: { c: 8, l: 8 }, balta: [[0, 4], [11, 4], [10, 2], [13, 1], [2, 3], [12, 4], [11, 2], [10, 3]], copaci: [[4, 4], [15, 8], [0, 0], [5, 2], [1, 2], [4, 7], [13, 8], [4, 8], [15, 7], [10, 1], [4, 2], [11, 7], [5, 6], [13, 6], [11, 8], [15, 0], [5, 1], [14, 7], [5, 5], [1, 6], [4, 6]], benzi: [{ fel: 'rau', c: 6 }, { fel: 'rau', c: 3 }], culege: [[1, 1, 'capsuna'], [4, 1, 'ursulet'], [13, 4, 'floare'], [5, 4, 'cadou']], obstacole: 2, casute: [[10, 6, 'ursulet'], [8, 5, 'cadou']] },
   { fel: 'strada', col: 16, lin: 9, start: { c: 0, l: 8, dir: 0 }, final: { c: 13, l: 5 }, balta: [[0, 0], [9, 3], [9, 7], [7, 0], [3, 5], [10, 8], [12, 2], [10, 6], [1, 7], [3, 8], [2, 5], [8, 4], [15, 3], [1, 0]], copaci: [[5, 6], [8, 6], [12, 5], [9, 6], [1, 4], [3, 4], [9, 0], [13, 6], [5, 5], [6, 0], [7, 7], [6, 6], [13, 4], [9, 2]], benzi: [{ fel: 'rau', c: 11 }, { fel: 'rau', l: 1 }, { fel: 'sina', c: 4 }], culege: [[7, 4, 'mar'], [6, 3, 'capsuna'], [8, 2, 'cadou'], [15, 7, 'floare']], obstacole: 3, casute: [[15, 4, 'capsuna'], [12, 3, 'cadou']] },
   { fel: 'strada', col: 16, lin: 9, start: { c: 0, l: 0, dir: 0 }, final: { c: 10, l: 0 }, balta: [[12, 4], [2, 1], [7, 8], [3, 3], [7, 1], [10, 6], [7, 7], [7, 2]], copaci: [[14, 3], [2, 7], [14, 7], [15, 6], [3, 7], [11, 4], [6, 6], [2, 6], [6, 0], [12, 7], [2, 8], [2, 3]], benzi: [{ fel: 'sina', l: 5 }, { fel: 'rau', c: 5 }, { fel: 'rau', c: 8 }], culege: [[13, 0, 'mar'], [1, 4, 'capsuna'], [2, 2, 'cadou'], [10, 1, 'floare']], pisica: { c: 12, l: 8 }, obstacole: 3, casute: [[10, 3, 'cadou']] },
+  { fel: 'strada', col: 18, lin: 10, start: { c: 0, l: 2, dir: 0 }, final: { c: 15, l: 1 }, balta: [[14, 5], [17, 5], [16, 8], [7, 7], [3, 0], [17, 4], [9, 6], [8, 1], [17, 0], [3, 5], [10, 0], [11, 0], [10, 8], [17, 9], [0, 6], [13, 2], [16, 9], [9, 3], [4, 7], [14, 8], [15, 4], [10, 5]], copaci: [[15, 5], [16, 5], [14, 7], [15, 7], [17, 8], [1, 5], [16, 0], [1, 6], [10, 9], [0, 1], [0, 5], [4, 2], [15, 0], [2, 6], [7, 5], [8, 0], [1, 7], [3, 3], [9, 2], [3, 7], [8, 4], [4, 6], [4, 5], [11, 5], [2, 3], [13, 7], [1, 3], [13, 3], [5, 0], [17, 2], [2, 8], [2, 0]], benzi: [{ fel: 'rau', c: 6 }, { fel: 'sina', c: 12 }], culege: [[11, 4, 'floare'], [8, 9, 'capsuna'], [3, 8, 'cadou']], pisica: { c: 17, l: 7 }, obstacole: 3, casute: [[10, 2, 'floare']] },
+  // Vaporul: canale în loc de drum, de la un drum mai scurt la unul lung.
+  { fel: 'apa', col: 14, lin: 8, start: { c: 0, l: 3, dir: 0 }, final: { c: 12, l: 0 }, balta: [], copaci: [[4, 0], [9, 0], [11, 0], [3, 7], [12, 6], [2, 0], [0, 7], [12, 1], [10, 6], [2, 1], [1, 6], [1, 2], [6, 6], [6, 5], [10, 2], [4, 7], [1, 7], [2, 6], [6, 3], [9, 3]], benzi: [{ fel: 'sosea', c: 8 }], culege: [[6, 4, 'capsuna'], [4, 3, 'floare'], [11, 6, 'cadou']], obstacole: 1 },
+  { fel: 'apa', col: 18, lin: 10, start: { c: 0, l: 0, dir: 0 }, final: { c: 17, l: 6 }, balta: [], copaci: [[16, 3], [1, 2], [15, 5], [0, 5], [12, 4], [17, 4], [13, 5], [13, 1], [6, 5], [5, 9], [13, 0], [16, 9], [2, 4], [11, 8], [10, 8], [8, 5], [15, 2], [13, 8], [17, 2], [10, 9], [11, 6], [10, 2], [17, 5], [13, 6], [13, 7], [8, 0], [8, 3], [15, 3], [2, 8], [6, 8], [17, 0], [16, 8], [5, 3], [6, 4], [13, 4], [9, 0], [2, 9], [0, 7], [6, 1], [17, 8]], benzi: [{ fel: 'sosea', c: 4 }, { fel: 'munte', c: 14 }], culege: [[1, 0, 'floare'], [2, 0, 'capsuna'], [11, 3, 'mar']], obstacole: 2, casute: [[10, 5, 'floare']] },
+  { fel: 'apa', col: 20, lin: 11, start: { c: 0, l: 10, dir: 0 }, final: { c: 9, l: 0 }, balta: [], copaci: [[3, 10], [0, 9], [13, 3], [9, 4], [14, 6], [6, 3], [12, 2], [11, 2], [9, 6], [3, 6], [6, 10], [1, 3], [5, 4], [18, 9], [13, 5], [12, 1], [12, 7], [1, 5], [17, 3], [0, 7], [19, 5], [11, 6], [8, 2], [4, 7], [12, 8], [8, 3], [10, 7], [14, 3], [16, 4], [14, 0], [8, 4], [11, 5], [12, 5], [13, 6], [12, 3], [5, 0], [19, 1], [11, 8], [5, 10], [5, 1], [6, 5], [4, 2], [6, 1], [13, 10], [14, 5], [17, 4], [14, 7], [14, 10], [18, 1], [1, 6], [11, 3], [10, 9], [17, 1], [8, 6], [6, 8], [5, 8], [19, 7], [9, 8]], benzi: [{ fel: 'sosea', c: 7 }, { fel: 'sosea', c: 15 }], culege: [[1, 0, 'cadou'], [1, 7, 'mar'], [17, 8, 'capsuna'], [2, 7, 'floare']], obstacole: 3, casute: [[11, 9, 'cadou'], [3, 8, 'mar']] },
 ];
 
 const e = (lista, c, l) => lista.some(([a, b]) => a === c && b === l);
@@ -49,18 +54,22 @@ export const celule = (harta, bucati) => parcurge(harta, bucati).celule;
 // De ce s-a blocat drumul: în copaci sau altfel (margine, drumul însuși, calea ferată).
 export const inCopaci = (harta, bucati) => { const { c, l } = parcurge(harta, bucati).capat; return e(harta.copaci, c, l); };
 // Ce e de trecut în căsuța în care se intră cu direcția `dir`: null (nimic), 'sina', 'rau', 'vapor' (râu cu pod care se ridică), 'munte',
-// 'drum' (propriul drum, drept, trecut o singură dată cu un pod) sau 'zid' (nu se poate).
+// 'drum' (propriul drum, de-a curmezișul: cu bucata dreaptă, un pod), 'iar' (propriul drum, refolosit; canalele se încrucișează mereu așa) sau 'zid' (nu se poate).
+// Printr-o căsuță se trece de cel mult două ori, deci drumul nu se învârte la nesfârșit.
 function trecere(harta, puse, { c, l, dir }) {
   const benzi = (harta.benzi ?? []).filter((b) => b.c === c || b.l === l), aici = puse.filter((p) => p.c === c && p.l === l);
   if (benzi.length > 1 || aici.length > 1) return 'zid';
-  if (benzi.length) return aici.length || (benzi[0].c === c) !== (dir % 2 === 0) ? 'zid' : benzi[0].vapor ? 'vapor' : benzi[0].fel;
+  if (benzi.length) return (benzi[0].c === c) !== (dir % 2 === 0) ? 'zid' : benzi[0].vapor ? 'vapor' : benzi[0].fel;
   if (!aici.length) return null;
-  return aici[0].fel === 'drept' && (aici[0].dir - dir) % 2 ? 'drum' : 'zid';
+  return harta.fel !== 'apa' && aici[0].fel === 'drept' && (aici[0].dir - dir) % 2 ? 'drum' : 'iar';
 }
 // Căsuțele acoperite, fiecare și cu ce trece ea peste.
 export function treceriPe(harta, bucati) {
   const puse = celule(harta, bucati);
-  return puse.map((p, i) => ({ ...p, peste: trecere(harta, puse.slice(0, i), p) }));
+  return puse.map((p, i) => {
+    const peste = trecere(harta, puse.slice(0, i), p);
+    return { ...p, peste: peste === 'drum' && p.fel !== 'drept' ? 'iar' : peste }; // o curbă pusă peste propriul drum se leagă de el
+  });
 }
 // Bucățile pe care stă câte un obstacol, la întâmplare: nu la capete, nu pe un pod, pe șine sau imediat după ele, nu peste ceva de cules, și nu prea aproape între ele.
 export function loculObstacolelor(harta, bucati, cate, rnd = Math.random) {
@@ -79,7 +88,7 @@ export function loculObstacolelor(harta, bucati, cate, rnd = Math.random) {
 export function stare(harta, bucati) {
   const { celule: puse, capat } = parcurge(harta, bucati);
   const { c, l } = capat;
-  const intors = treceriPe(harta, bucati).some((p) => p.peste && p.fel !== 'drept'), peste = trecere(harta, puse, capat);
+  const intors = treceriPe(harta, bucati).some((p) => p.peste && p.peste !== 'iar' && p.fel !== 'drept'), peste = trecere(harta, puse, capat);
   let fel = 'liber';
   if (c === harta.final.c && l === harta.final.l) fel = harta.pisica && !puse.some((p) => p.c === harta.pisica.c && p.l === harta.pisica.l) ? 'ocolit' : 'gata';
   else if (e(harta.balta, c, l)) fel = 'balta';
@@ -92,7 +101,7 @@ export function stare(harta, bucati) {
 
 // Cele mai puține bucăți cu care se ajunge de aici la final, sau null.
 // Un drum e un șir de căsuțe libere vecine; din ce e de trecut se intră și se iese doar de-a curmezișul.
-// Bucățile drepte deja puse se pot trece și ele, cu un pod. Drumul căutat nu trece peste el însuși.
+// Prin căsuțele deja puse se mai trece o dată. Drumul căutat nu trece peste el însuși decât dacă altfel nu se poate lua pisica.
 export function cale(harta, bucati) {
   const aici = stare(harta, bucati);
   if (aici.fel === 'gata') return [];
@@ -102,14 +111,22 @@ export function cale(harta, bucati) {
   // Pe ce direcție se poate trece: 0 = orizontal, 1 = vertical, -1 = deloc.
   const doar = new Map();
   for (const b of harta.benzi ?? []) for (let i = 0; i < (b.l === undefined ? lin : col); i++) { const n = b.l === undefined ? i * col + b.c : b.l * col + i; doar.set(n, doar.has(n) ? -1 : b.l === undefined ? 0 : 1); }
-  const ocupat = new Set([start, ...puse.filter((p) => { const liber = trecere(harta, puse, { ...p, dir: p.dir + 1 }) === 'drum'; if (liber) doar.set(nr(p), (p.dir + 1) % 2); return !liber; })].map(nr).concat([...harta.balta, ...harta.copaci].map(([c, l]) => nr({ c, l }))));
+  const deDouaOri = puse.filter((p, i) => puse.findIndex((q) => nr(q) === nr(p)) < i);
+  const ocupat = new Set([start, ...deDouaOri].map(nr).concat([...harta.balta, ...harta.copaci].map(([c, l]) => nr({ c, l }))));
+  // Din capătul drumului nu se poate da înapoi; `prin` merge și invers, deci perechea e închisă în ambele sensuri.
+  const inapoi = nr({ c: aici.c - PASI[aici.dir][0], l: aici.l - PASI[aici.dir][1] }), intoarce = (a, b) => a === A && b === inapoi;
   const vecini = (n) => PASI.flatMap(([dc, dl], dir) => {
     const c = (n % col) + dc, l = Math.floor(n / col) + dl;
-    return c < 0 || l < 0 || c >= col || l >= lin || ocupat.has(nr({ c, l })) || [n, nr({ c, l })].some((q) => doar.has(q) && doar.get(q) !== dir % 2) ? [] : [nr({ c, l })];
+    return c < 0 || l < 0 || c >= col || l >= lin || ocupat.has(nr({ c, l })) || intoarce(n, nr({ c, l })) || intoarce(nr({ c, l }), n) || [n, nr({ c, l })].some((q) => doar.has(q) && doar.get(q) !== dir % 2) ? [] : [nr({ c, l })];
   });
   const P = pisica && !puse.some((p) => nr(p) === nr(pisica)) ? nr(pisica) : A;
   const drum = P === A ? direct(A, F, vecini) : prin(P, A, F, vecini, col * lin);
-  if (!drum) return null;
+  if (!drum) {
+    if (P === A) return null;
+    // Pisica e într-un loc cu o singură intrare: întâi până la ea, apoi înapoi, pe același drum.
+    const pana = cale({ ...harta, pisica: undefined, final: pisica, balta: [...harta.balta, [final.c, final.l]] }, bucati), rest = pana && cale(harta, [...bucati, ...pana]);
+    return rest && [...pana, ...rest];
+  }
   let { dir } = aici;
   return drum.slice(1).map((n, i) => {
     const spre = PASI.findIndex(([dc, dl]) => dc + dl * col === n - drum[i]), rotire = (spre - dir + 4) % 4;

@@ -4,6 +4,13 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Trasee mai mari și vaporul
+- „Construiește drumul” și „Traseul meu”: butoanele cu piese stau la mijlocul barei și sunt cu 20% mai mici, iar bara e mai joasă.
+- Pe iPad, pornit de pe ecranul principal, jocul se întinde și sub bara cu ora și bateria.
+- „Construiește drumul”: drumul și șinele se pot refolosi. Copilul se leagă de drumul lui, merge înapoi pe el și trece din nou peste același pod.
+- Patru runde noi, până la 20 × 11 căsuțe: una în care se intră și se iese de la pisică pe același drum și, la final, trei cu vaporul, pe canale, până la far. La șosea trec mașinile, apoi podul se ridică.
+- „Traseul meu”: căsuțe mai mici și mai multe, 11 × 6 în loc de 9 × 5. Traseul salvat rămâne.
+
 ### Copilul alege
 - În 11 jocuri, din trei în trei runde, înainte de plecare vine un pas de ales, cu șase variante, toate bune: culoarea mașinii, a camionului, a autobuzului, a trenului, a liftului sau a garajului, pălăria ursului, un abțibild pe ușă, ce flutură în spatele șirului
 - Ce a ales rămâne: mașina vopsită la „Ce roți punem?” e la fel la „Ce rampă?” și la „Ce s-a stricat?”. Se șterge doar cu ↺ de pe ecranul de acasă

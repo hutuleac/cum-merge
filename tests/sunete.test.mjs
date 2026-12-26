@@ -39,6 +39,7 @@ test('fiecare vehicul are glasul lui', () => {
   for (const id of ['pompieri', 'autobuz:#7b4fa3', 'tractor:#2f9e58', 'monstru']) assert.equal(glas(id).claxon, sunet.claxonMare, id);
   for (const id of ['auto', 'politie', 'porsche', 'otel', 'g80']) assert.equal(glas(id).claxon, sunet.claxon, id);
   assert.equal(glas('tren').claxon, sunet.tren);
+  assert.equal(glas('vapor').claxon, sunet.vapor);
 });
 
 // O sursă de sunet numită greșit ar tăcea abia în joc, la atingere.

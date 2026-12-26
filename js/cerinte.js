@@ -5,7 +5,7 @@ import { INTERSECTIE, cladire as dinOras } from './desen-oras.js';
 import { PIETONI, vehicul as masinaSemafor } from './desen-semafor.js';
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
-import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
+import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, PORT, FAR, VACA, POD, PISICA, LUCRURI, OBSTACOLE, MUNTE, casuta } from './desen-drum.js';
 
 const FLACARA = '<path d="M-18 14Q-34 -12 -8 -24Q-10 -8 2 -14Q0 -36 14 -46Q36 -20 22 14Z" fill="#ff6a13"/><path d="M-8 14Q-16 -2 0 -10Q2 0 8 -4Q18 6 10 14Z" fill="#ffc42e"/>';
 import { convoiul } from './desen-convoi.js';
@@ -379,6 +379,8 @@ export const CERINTE = {
 
   'drum-cere': drum('strada', GARAJ, CASA),
   'drum-sina': drum('sina', `<g transform="scale(.9)">${vehicul('sina')[0]}</g>`, GARA),
+  'drum-apa': drum('apa', PORT, FAR),
+  'drum-sosea': `${la(-110, 0, 0.8, peste('apa', 'sosea'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('strada', 'drept')}</g>${golul(0, 0, 100, 90)}`)}`,
   'drum-trecere': `${la(-110, 0, 0.8, TRECERE, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('sina', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
   'drum-pod': `${la(-110, 0, 0.8, POD, 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<path stroke="#6cc3ea" stroke-width="80" d="M0 -66V66"/>${golul(0, 0, 100, 90)}`)}`,
   'drum-tunel': `${la(-110, 0, 0.8, peste('strada', 'munte'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `${MUNTE}${golul(0, 0, 100, 100)}`)}`,
@@ -396,7 +398,7 @@ export const CERINTE = {
   'construiesc-cere': `${la(-130, 10, 0.9, PLATA)}${sageata(-46)}${la(56, 26, 0.8, CUB)}${la(56, -34, 0.8, '<path fill="#e2402f" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M-40 8L4 -58L44 6L-4 24Z"/><path fill="none" stroke="#23404a" stroke-width="5" d="M4 -58L-4 24"/>')}${deget(84, -30)}`,
   'liber-cere': `${la(-130, 0, 0.7, nod('strada', [0]))}${la(-32, 0, 0.7, nod('strada', [0, 2]))}${la(66, 0, 0.7, nod('strada', [2]))}${deget(74, 8)}${la(166, 0, 0.9, vehicul('strada')[0], 'balon-pleaca')}`,
   'drum-ia': `${la(-160, 0, 0.8, GARAJ)}${sageata(-84)}${la(0, 4, 0.95, PISICA, 'balon-sare')}${sageata(82)}${la(162, 0, 0.8, CASA)}`,
-  'drum-peste': `${la(-110, 0, 0.8, peste('strada', 'drum'), 'balon-pleaca')}${sageata(-10)}${la(110, 0, 0.8, `<g transform="rotate(90)">${bucata('strada', 'drept')}</g>${golul(0, 0, 100, 100)}`)}`,
+  'drum-peste': `${la(-110, 0, 0.8, peste('strada', 'drum'), 'balon-pleaca')}${la(110, 0, 0.8, nod('strada', [0, 1, 3]), 'balon-pleaca')}`,
   'drum-culege': `${la(-184, 0, 0.6, GARAJ)}${sageata(-126)}${['capsuna', 'cadou', 'minge'].map((f, i) => la(-64 + i * 62, 0, 0.7, LUCRURI[f], 'balon-sare')).join('')}${sageata(112)}${la(182, 0, 0.6, CASA)}`,
   'drum-obstacol': `${la(-90, 0, 0.9, OBSTACOLE.bolovan, 'balon-pleaca')}${deget(-84, 6)}${sageata(-6)}${la(110, 0, 0.8, bucata('strada', 'drept'))}`,
 };

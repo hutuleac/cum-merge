@@ -11,7 +11,7 @@ const fisiere = ['../js/', '../js/scene/', '../js/trei/'].flatMap((d) => readdir
 const cerute = new Set(fisiere.flatMap((cod) => [...cod.matchAll(/\bcere(?:\(|: )[^;\n]*|voce\.spune\((?![^;\n]*false)[^;\n]*/g)].flatMap(([t]) => [...t.matchAll(/'([a-z]+-[a-z0-9-]+)'/g)].map(([, id]) => id))).filter((id) => replici[id]));
 // Nu cer nimic sau se înțeleg din ecran: cardurile de acasă, butoanele de la final, reacțiile, vehiculul care pleacă singur.
 const FARA_DESEN = ['acasa-cere', 'motor-pornit', 'motor-turat', 'motor-oprit', 'curse-iar', 'curse-impreuna', 'curse-avans-nu', 'curse-ghicit', 'curse-aluneca', 'curse-ajunge',
-  'curse-otel', 'curse-sport', 'curse-iarna', 'curse-greu', 'drum-condu-tren', 'drum-condu-masina', 'casa-lung'];
+  'curse-otel', 'curse-sport', 'curse-iarna', 'curse-greu', 'drum-condu-tren', 'drum-condu-masina', 'drum-condu-vapor', 'casa-lung'];
 
 test('fiecare desen are o replică, iar fiecare cerință are un desen', () => {
   for (const id of Object.keys(CERINTE)) assert.ok(replici[id], id);

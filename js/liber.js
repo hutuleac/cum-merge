@@ -2,7 +2,7 @@
 // Direcții, ca în trasee.js: 0 dreapta, 1 jos, 2 stânga, 3 sus. O căsuță ține, pentru fiecare fel, brațele ei ca biți.
 import { lungime, punct } from './trasee.js';
 
-export const COL = 9, LIN = 5, L = 140;
+export const COL = 11, LIN = 6, L = 140;
 const N = COL * LIN, PASI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const opus = (d) => (d + 2) % 4, celalalt = { strada: 'sina', sina: 'strada' };
 const PLIN = [5, 10]; // drept, orizontal sau vertical
@@ -78,16 +78,20 @@ export function sterge(h, i) {
   curata(h);
   return true;
 }
+// Hărțile salvate când câmpul avea 9 × 5 căsuțe, puse la mijlocul celui de acum.
+const VECHI = { col: 9, lin: 5 };
+const largita = (m) => { if (!Array.isArray(m) || m.length !== VECHI.col * VECHI.lin) return m; const r = Array(N).fill(null); m.forEach((v, i) => { r[Math.floor(i / VECHI.col) * COL + (i % VECHI.col) + 1] = v; }); return r; };
 // Ce s-a salvat poate fi vechi sau stricat: se păstrează doar brațele care au pereche.
 export function citita(date) {
   const h = gol();
   for (const tip of ['strada', 'sina']) {
-    const m = date?.[tip];
+    const m = largita(date?.[tip]);
     if (!Array.isArray(m) || m.length !== N) continue;
     m.forEach((v, i) => { if (Number.isInteger(v) && v >= 0 && v < 16) h[tip][i] = 0; });
     m.forEach((v, i) => { if (h[tip][i] !== null) for (const d of brate(v)) { const j = vecin(i, d); if (j !== null && (m[j] >> opus(d)) & 1) leaga(h, tip, i, d); } });
   }
-  if (Array.isArray(date?.gari)) date.gari.forEach((g, i) => { if (i < N && ['gara', 'depozit'].includes(g)) h.gari[i] = g; });
+  const gari = largita(date?.gari);
+  if (Array.isArray(gari)) gari.forEach((g, i) => { if (i < N && ['gara', 'depozit'].includes(g)) h.gari[i] = g; });
   curata(h);
   return h;
 }

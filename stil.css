@@ -144,6 +144,7 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 .iarba { fill: #a9d58b; } .patrat { fill: #fff; fill-opacity: .16; }
 .asfalt-margine, .asfalt, .asfalt-linie, .pietris, .traverse, .sina, .scandura { fill: none; }
 .asfalt-margine { stroke: #f2f4f4; stroke-width: 88; } .asfalt { stroke: #59656b; stroke-width: 78; } .asfalt-linie { stroke: #f2f4f4; stroke-width: 6; stroke-dasharray: 20 15; }
+.canal-mal, .canal, .canal-val { fill: none; } .canal-mal { stroke: #e3cf9b; stroke-width: 92; } .canal { stroke: #6cc3ea; stroke-width: 76; } .canal-val { stroke: #fff; stroke-opacity: .75; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 13 77; stroke-dashoffset: -14; } .canal-val.invers { stroke-dashoffset: -62; }
 .pietris { stroke: #d9cbb0; stroke-width: 78; } .traverse { stroke: #8a5f2c; stroke-width: 62; stroke-dasharray: 10 13; } .sina { stroke: #5b686e; stroke-width: 7; }
 .scandura { stroke: #b98a50; stroke-width: 28; }
 .aici { fill: #fff3b8; fill-opacity: .85; stroke: #23606b; stroke-width: 6; stroke-dasharray: 16 12; stroke-linecap: round; }
