@@ -55,6 +55,8 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 - Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3, 5, 9 și 10, cu 4–6 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
 - Online nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
 - După 12 secunde arată mâna (atunci se repetă și cerința, ca desen, mai puțin la `drum` și `liber`); în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
+- **Cerința scrisă e pentru părinte:** un rând mic, sus, cât jocul așteaptă ceva (`js/text.js`, din `audio/replici.json`). Vine singură din `voce.spune` și `indiciu.asteapta`; copilul nu trebuie s-o citească.
+- **Semnele** (inel pe piese, cerc punctat la locul lor) vin o dată la fiecare cerere, după 4,5 secunde fără atingere, doar în jocurile din `CU_SEMNE` (`js/joc.js`), de probă. La o alegere, `arataUna` pune inelul pe toate variantele, niciodată pe una.
 - Butonul „?” arată cerința desenată și mâna; a doua atingere face pasul, prin `this.pas`. Deci `pas` trebuie să meargă în orice stare, nu doar la probe.
 - Balonul cu cerința e mic și stă sus (`arataCerinta`). Vine singur doar în primele două runde în care apare cerința, o dată pe rundă (`cuDesene`, numărate în `progres`, șterse cu ↺); apoi doar de la indiciu, difuzor sau „?”.
 - Progresul are același cod peste tot (pe ecranul cu runde, chenarul imaginii și numărul ei): verde = rundă jucată, galben = aici a rămas, gol = nejucată, pătrat = runda de acum, stea = joc terminat (`stadiu` în `js/progres.js`, `inel` în `js/acasa.js`, `#etapa` pe butonul din colț). E pentru părinte; nu e scor.

@@ -2,7 +2,8 @@
 // Desenul unei cerințe vine singur doar în primele două runde în care apare, o dată pe rundă. După aceea copilul știe:
 // îl mai aduc difuzorul, „?” și indiciul, când stă pe loc. `vazute` ține minte de câte ori a venit fiecare.
 const DE_ORI = 2;
-export function cuDesene(voce, arata, vazute) {
+// `scrie` primește fiecare cerință, pentru rândul de text al părintelui.
+export function cuDesene(voce, arata, vazute, scrie = () => {}) {
   let ceruta = null, acum = new Set();
   const deseneaza = () => { if (ceruta) arata(ceruta); };
   return {
@@ -11,6 +12,7 @@ export function cuDesene(voce, arata, vazute) {
       voce.spune(id, cerinta);
       if (!cerinta) return;
       ceruta = id;
+      scrie(id);
       if (acum.has(id) || vazute.cate(id) >= DE_ORI) return;
       acum.add(id);
       vazute.inca(id);

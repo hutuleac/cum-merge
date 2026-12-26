@@ -7,7 +7,7 @@ import { pornesteLin } from '../logica.js';
 import { piese, apar, gest, punctSvg } from '../atinge.js';
 import { creeazaTragere } from '../tragere.js';
 import { creeazaIndiciu } from '../indiciu.js';
-import { arataMana, ascundeMana } from '../mana.js';
+import { arataMana, arataUna, ascundeMana } from '../mana.js';
 import { jucarie } from '../viu.js';
 import * as sunet from '../sunet.js';
 import { glas } from '../glas.js';
@@ -84,7 +84,7 @@ export default {
     const lista = [...$('#piesele').children].map((el, i) => ({ el, fel: FELURI[i], acasa: { x: TAVI[i], y: TAVA_Y } }));
     const vagoane = [...$('#vehicul').children], cap = $('#vehicul');
     const poz = { d: 0, bariera: 0, pod: 0 };
-    let auzit = 0, puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', vine = false, indemn = 0;
+    let auzit = 0, puse = [], seg = segmente(harta, puse, L), stare = 'asteapta', vine = false;
     // Lucrurile de cules: unde sunt pe drum (null, dacă drumul nu trece pe la ele) și dacă sunt deja în vehicul.
     const casute = (harta.casute ?? []).map(([c, l, fel], i) => ({ c, l, fel, el: $('#casute').children[i], d: null, dus: false }));
     const lucruri = (harta.culege ?? []).map(([c, l, fel], i) => ({ c, l, casuta: casute.find((q) => q.fel === fel), el: $('#lucruri').children[i], semn: $('#lada').children[i].firstElementChild, d: null, luat: false }));
@@ -182,11 +182,11 @@ export default {
       arata: () => {
         if (stare === 'pune') {
           const u = undeDuce(harta, puse), oferite = lista.filter(oferita);
-          arataMana(oferite[indemn++ % oferite.length].acasa, peEcran(mijloc(u.c, u.l)));
+          arataUna(oferite.map((p) => p.acasa), peEcran(mijloc(u.c, u.l)));
         } else if (stare === 'condu' && oprirea()?.fel === 'obstacol') {
           const p = peEcran(oprirea().loc);
           arataMana(p, { x: p.x + 60, y: p.y - 90 });
-        } else if (stare === 'alege') arataMana({ x: indemn++ % 2 ? INAINTE : IARASI, y: TAVA_Y });
+        } else if (stare === 'alege') arataUna([INAINTE, IARASI].map((x) => ({ x, y: TAVA_Y })));
       },
     });
     svg.onpointerdown = () => indiciu.atins();

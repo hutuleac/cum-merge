@@ -6,7 +6,7 @@ import { LAZI, LADA_Y, NUMERE, lada } from '../atelier.js';
 import { MANA } from '../desen.js';
 import { piese, apar, gest } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
-import { arataMana, ascundeMana } from '../mana.js';
+import { arataMana, arataUna, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
@@ -47,7 +47,7 @@ export default {
         if (stare === 'coboara') { const p = coboara.find((q) => !q.dus); arataMana(p.acasa, { x: p.acasa.x, y: TROTUAR }); }
         else if (stare === 'urca') arataMana(urca.find((q) => !q.dus).acasa, USA);
         else if (stare === 'sterge') arataMana({ x: 206, y: 330 }, { x: 710, y: 330 });
-        else arataMana(lazi[Math.floor(Math.random() * 3)].acasa);
+        else arataUna(lazi.map((l) => l.acasa));
       },
     });
     svg.onpointerdown = () => indiciu.atins();

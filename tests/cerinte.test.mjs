@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CERINTE } from '../js/cerinte.js';
-import { creeazaIndiciu, arataDevreme } from '../js/indiciu.js';
+import { creeazaIndiciu, arataDevreme, arataSemne } from '../js/indiciu.js';
 
 const replici = JSON.parse(readFileSync(new URL('../audio/replici.json', import.meta.url), 'utf8'));
 
@@ -43,4 +43,29 @@ test('mâna vine devreme o singură dată, în prima rundă; apoi la 12 secunde'
   t.mock.timers.tick(2000);
   assert.equal(aratari, 2);
   indiciu.opreste();
+});
+
+test('semnele vin la 4,5 secunde, o dată la fiecare cerere, iar mâna rămâne la 12', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let aratari = 0;
+  const indiciu = creeazaIndiciu({ repeta() {}, ascunde() {}, arata() { aratari++; } });
+  t.after(() => arataSemne(false));
+  arataDevreme(false);
+  arataSemne(true);
+  indiciu.asteapta();
+  t.mock.timers.tick(4499);
+  assert.equal(aratari, 0);
+  t.mock.timers.tick(1);
+  assert.equal(aratari, 1);
+  t.mock.timers.tick(7500);
+  assert.equal(aratari, 2); // mâna
+  indiciu.atins();
+  t.mock.timers.tick(11999);
+  assert.equal(aratari, 2); // semnele nu revin
+  indiciu.asteapta();
+  t.mock.timers.tick(4500);
+  assert.equal(aratari, 3); // cerere nouă
+  indiciu.opreste();
+  t.mock.timers.tick(20000);
+  assert.equal(aratari, 3);
 });

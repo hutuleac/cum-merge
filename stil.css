@@ -191,6 +191,13 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 .cot { fill: none; stroke: #4b585e; stroke-width: 14; stroke-linejoin: round; } .arbore { fill: none; stroke: #4b585e; stroke-width: 24; stroke-linecap: round; } rect.carter { stroke-width: 8; } .deal-verde { fill: #8ccf9b; } .deal-drum { fill: none; stroke: #59656b; stroke-width: 14; } #transmisia .lant { stroke: #dfe6e8; stroke-width: 8; }
 
 /* Cerința desenată */
+/* Cerința scrisă, pentru părinte: mică, sus, prin ea se atinge jocul. */
+#text { position: absolute; z-index: 1; top: calc(max(6px, env(safe-area-inset-top))); left: 50%; margin: 0; padding: 3px 14px; max-width: 80vw; transform: translateX(-50%); border-radius: 14px; background: #fffc; color: #23404a; font: 600 clamp(14px, 1.6vw, 18px)/1.35 system-ui, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .4s; }
+#text.vazut { opacity: .85; }
+#scena:has(#balon) ~ #text { opacity: 0; } /* balonul stă în același loc */
+.semn-atinge circle, .semn-loc circle { fill: none; stroke: #23404a; stroke-width: 11; stroke-opacity: .55; stroke-linecap: round; }
+.semn-atinge circle + circle, .semn-loc circle + circle { stroke: #fff; stroke-width: 6; stroke-opacity: 1; }
+.semn-loc circle { stroke-dasharray: 3 17.4; }
 #balon { pointer-events: none; } .balon-fond { fill: #fff; stroke: #23404a; stroke-width: 4; }
 .balon-sageata { fill: none; stroke: #23404a; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .balon-gol { fill: #fff3b8; stroke: #23606b; stroke-width: 4; stroke-dasharray: 8 7; } .balon-plin { fill: #2f3437; } .balon-sasiu { fill: #8fb9c9; }

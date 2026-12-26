@@ -7,7 +7,7 @@ import { MASINA, MASINA_MICA, desenRoata } from './scene/roti.js';
 import * as d from './desen-rampa.js';
 import { piese, gest, apar } from './atinge.js';
 import { creeazaIndiciu } from './indiciu.js';
-import { arataMana, ascundeMana } from './mana.js';
+import { arataMana, arataUna, ascundeMana } from './mana.js';
 import { atingeri, sapcaZboara } from './viu.js';
 import * as sunet from './sunet.js';
 import { rundaGata } from './sarbatoare.js';
@@ -80,13 +80,12 @@ export function porneste(svg, { voce, gata, cer }) {
   const seLasa = (cat) => gsap.fromTo(poz, { dip: cat }, { dip: 0, duration: 0.7, ease: 'elastic.out(1, 0.35)' });
 
   // --- Cerința și indiciul ---
-  const manaLa = () => {
-    if (tras) { const a = peEcran(STALP_X, poz.h), sus = poz.h < 110 ? 70 : -70; return [a, { x: a.x, y: a.y - sus }]; }
-    if (stare === 'ghici') return [{ x: TAVI[1], y: TAVA_Y }, { x: TAVI[1], y: DRUM - 60 }];
-    const p = lista.filter((q) => !q.pusa), q = p[Math.floor(Math.random() * p.length)];
-    return [q.acasa, fel === 'sari' ? peEcran(520, 20) : { x: 90, y: DRUM - 120 }];
+  const arataGestul = () => {
+    if (tras) { const a = peEcran(STALP_X, poz.h), sus = poz.h < 110 ? 70 : -70; return arataMana(a, { x: a.x, y: a.y - sus }); }
+    if (stare === 'ghici') return arataUna(TAVI.map((x) => ({ x, y: TAVA_Y })));
+    arataUna(lista.filter((q) => !q.pusa).map((q) => q.acasa), fel === 'sari' ? peEcran(520, 20) : { x: 90, y: DRUM - 120 });
   };
-  indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: () => arataMana(...manaLa()) });
+  indiciu = creeazaIndiciu({ repeta: voce.repeta, ascunde: ascundeMana, arata: arataGestul });
   svg.onpointerdown = () => indiciu.atins();
   function cere(id, noua = 'alege') {
     stare = noua;

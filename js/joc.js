@@ -1,7 +1,8 @@
-import { arataAcum, arataDevreme } from './indiciu.js';
+import { arataAcum, arataDevreme, arataSemne } from './indiciu.js';
 import { arataCerinta, ascundeCerinta } from './cerinte.js';
 import { deblocheaza, opresteTot, bravo, ia, volum, puneVolumul } from './sunet.js';
 import * as voce from './voce.js';
+import * as text from './text.js';
 import { cuDesene } from './replici.js';
 import * as progres from './progres.js';
 import { arataRunde, arataUrmeaza } from './runde.js';
@@ -45,18 +46,22 @@ if ('serviceWorker' in navigator && (!LOCAL || cereri.has('offline'))) {
 }
 const $ = (id) => document.getElementById(id);
 const svg = $('scena');
-const replici = cuDesene(voce, (id) => arataCerinta(svg, id), { cate: (id) => progres.vazut(scena.id, id), inca: (id) => progres.incaVazut(scena.id, id) });
+const replici = cuDesene(voce, (id) => arataCerinta(svg, id), { cate: (id) => progres.vazut(scena.id, id), inca: (id) => progres.incaVazut(scena.id, id) }, text.cere);
 // `parte`: mașina aleasă, la jocul cu garaj (`scena.parti`); fiecare are rundele și progresul ei.
 let scena = null, parte = null, runda = 0, ajutat = 0, ceas = null, ascunde = null;
 
 const cheie = () => progres.cheia(scena.id, parte), totalul = () => (parte ?? scena).runde;
 const stadii = (s) => s.parti.map((p) => ({ total: p.runde, ...progres.stadiu(progres.cheia(s.id, p), p.runde) }));
 
+// Jocurile în care apar semnele discrete dinaintea mâinii (`js/mana.js`). La unul nou, `arata` trece prin `arataMana` sau `arataUna`.
+const CU_SEMNE = ['drum', 'statia', 'rampa'];
+
 // Oprește indiciile și toate animațiile și replicile programate.
 function opreste() {
   intreRunde = false;
   scena?.opreste();
   opresteTot();
+  text.uita();
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 
@@ -95,6 +100,7 @@ function porneste(aleasa, r, p = null) {
   ajutat = 0;
   replici.uita();
   arataDevreme(runda === 0);
+  arataSemne(CU_SEMNE.includes(scena.id));
   scena.porneste(svg, { voce: replici, runda, gata, acasa, parte });
 }
 

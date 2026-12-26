@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Indicații discrete
+- În toate jocurile, cerința apare scrisă sus, pe un rând mic, pentru părintele care ghidează
+- La Drumul, Stația și Rampa, după câteva secunde fără atingere, piesele de luat primesc un inel, iar locul lor un cerc punctat; dispar la prima atingere. La alegeri, inelul e pe toate variantele
+
 ### Sunetele se potrivesc cu ce se vede
 - Vocea e oprită și acasă: indicațiile vorbite erau prea multe și se repetau. Rămân desenul cerinței și mâna
 - La curse, o mașină care trece sună a mașină; până acum se auzea un tren

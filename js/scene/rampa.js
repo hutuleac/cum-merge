@@ -8,7 +8,7 @@ import { MANA, FUNDAL, DRUM } from '../desen.js';
 import { MASINA, MASINA_MICA, desenRoata } from './roti.js';
 import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
-import { arataMana, ascundeMana } from '../mana.js';
+import { arataUna, ascundeMana } from '../mana.js';
 import { atingeri, sapcaZboara } from '../viu.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
@@ -71,7 +71,7 @@ export default {
     indiciu = creeazaIndiciu({
       repeta: voce.repeta,
       ascunde: ascundeMana,
-      arata: () => arataMana(lista[Math.floor(Math.random() * 3)].acasa, { x: 170, y: DRUM - 40 }),
+      arata: () => arataUna(lista.map((p) => p.acasa), { x: 170, y: DRUM - 40 }),
     });
     svg.onpointerdown = () => indiciu.atins();
 

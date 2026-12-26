@@ -45,6 +45,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **„?” se poate apăsa cu o piesă în mână.** Când `pas` preia piesa, gestul trebuie oprit (`tras = false`, `singur`), altfel ridicarea degetului o pune a doua oară sau o ia înapoi și runda se blochează. În 3D, `etape.js` îl anulează singur (`pointercancel` cu `pas: true`).
 - **Un deget sprijinit pe ecran nu oprește jocul:** nu filtra cu `isPrimary`. Dacă primul deget stă nemișcat, cel nou preia; dacă trage o piesă, rămâne la ea.
 - **Ce apare cu `apar()` se ascunde întâi** (`autoAlpha: 0`), altfel piesele stau la vedere în colțul din stânga sus până le vine rândul.
+- **Un joc nou în `CU_SEMNE`:** `arata` trece doar prin `arataMana`, `arataUna` sau `arataRotire`, iar `ascunde` e `ascundeMana`. Scenele care mișcă `#mana` direct (`roti`, `cate`, `aduna*`, `ridica*`, `cate-grele`) ar arăta mâna întreagă în locul semnelor. La gesturile de plimbat degetul, cercul punctat ar arăta un loc unde nu merge nimic. Proba: `semne.mjs`.
 - **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; la schimbarea rundei `joc.js` stinge tot (`opresteTot`), și fluierul abia început. Ce s-a auzit: `handoffs/probe/jocuri/sunete.mjs`. GSAP nu le oprește.
 - O atingere de joacă (`viu.js`) răspunde doar cu sunet și mișcare: o replică ar întrerupe cerința.
 - `voce.spune(id)` ține minte cerința pentru repetare; pentru reacții folosește `voce.spune(id, false)`.
