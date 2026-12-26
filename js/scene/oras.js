@@ -26,10 +26,10 @@ export default {
 
   porneste(svg, { voce }) {
     const vechi = citit(progres.tinut('oras')), st = incepe();
-    let noapte = vechi.noapte, jucat = false, dus = null, timp = 0, semafoareAtinse = 0;
+    let noapte = vechi.noapte, jucat = false, dus = null, timp = 0, atinsLa = 0, semafoareAtinse = 0;
     st.cladiri = vechi.cladiri;
     vechi.vehicule.forEach((fel) => adauga(st, fel));
-    svg.innerHTML = `${STRAZI}<g id="cladiri">${LOCURI_GOALE}</g><g id="oameni">${STATII.map((s, i) => `<g transform="translate(${s.x} ${i ? 422 : 308})"></g>`).join('')}</g><g id="masini"></g>
+    svg.innerHTML = `${STRAZI}<g id="cladiri">${LOCURI_GOALE}</g><g id="oameni">${STATII.map((s, i) => `<g transform="translate(${s.x} ${i ? 422 : 308})"></g>`).join('')}</g><g id="pleaca"></g><g id="masini"></g>
       <rect id="noaptea" x="-2000" y="-1500" width="5200" height="4000" fill="#0b1a42" pointer-events="none" opacity="${noapte ? 0.62 : 0}"/>
       <g id="lumini">${LOCURI_GOALE}</g><g id="faruri"></g><g id="semafoare">${NODURI.map((n) => `<g>${semafoare(n.c, n.r)}</g>`).join('')}</g><g id="focuri">${LOCURI_GOALE}</g><g id="apa"></g><g id="numere"></g>
       <rect class="atins" id="camp" x="-2000" y="-1500" width="5200" height="4000"/>
@@ -75,7 +75,7 @@ export default {
     }
 
     // ---- ce poate face copilul ----
-    const aJucat = () => { if (!jucat) { jucat = true; indiciu.opreste(); } };
+    const aJucat = () => { jucat = true; }, incercat = {}, eSirena = (v) => v.fel === 'pompieri' || v.fel === 'politie';
     function plin() {
       sunet.boing();
       voce.spune('oras-plin', false);
@@ -108,28 +108,30 @@ export default {
       aJucat();
     }
     function vineOm(i) {
+      incercat.statie = true;
       aJucat();
       if (st.statii[i] < ASTEAPTA_MULT) { st.statii[i]++; statia(i, true); sunet.sus(); }
       else gsap.fromTo($('#oameni').children[i].children, { y: 0 }, { y: -9, duration: 0.14, repeat: 3, yoyo: true, stagger: 0.05 });
       voce.spune(`nr-${st.statii[i]}`, false);
     }
     // Pompierii atinși pleacă la un foc; fără clădiri, doar pornesc sirena.
-    function incendiu() {
+    function incendiu(v) {
       const i = amestecate(LOCURI.flatMap((_, k) => (st.cladiri[k] && st.cladiri[k].fel !== 'parc' && !st.cladiri[k].foc ? [k] : [])))[0];
-      if (i === undefined || !daFoc(st, i)) return false;
+      if (i === undefined || !daFoc(st, i, v)) return false;
       locul(i);
       voce.spune('oras-foc', false);
       return true;
     }
     function atinsVehicul(v) {
+      if (eSirena(v)) incercat.sirena = true;
       aJucat();
-      if (v.fel === 'pompieri') { if (v.foc === undefined && !incendiu()) { v.sirena = !v.sirena; v.pana = timp + SIRENA; } sunet.claxonMare(); }
+      if (v.fel === 'pompieri') { if (v.foc === undefined && !incendiu(v)) { v.sirena = !v.sirena; v.pana = timp + SIRENA; } sunet.claxonMare(); }
       else if (v.fel === 'politie') { v.sirena = !v.sirena; v.pana = timp + SIRENA; sunet.prinde(); }
       else if (v.fel === 'autobuz') sunet.claxonMare();
       else sunet.claxonDeJoaca();
       salt(desenate.get(v)?.el.firstElementChild);
     }
-    function lumina(i) { const c = st.cladiri[i]; c.aprins = !c.aprins; locul(i); salt(inauntru('cladiri', i).firstElementChild); sunet.prinde(); tine(); aJucat(); }
+    function lumina(i) { const c = st.cladiri[i]; c.aprins = !c.aprins; locul(i); salt(inauntru('cladiri', i).firstElementChild); sunet.prinde(); tine(); incercat.lumina = true; aJucat(); }
 
     // Ce e sub deget: intersecția, apoi vehiculul, stația, clădirea; la urmă, ce e aproape.
     function sub(p) {
@@ -175,7 +177,8 @@ export default {
         const la = acolo && loculDe(acolo), alta = la !== null && st.cladiri[la];
         if (alta?.foc) construieste(d.c, d.de);
         else { if (alta) { st.cladiri[d.de] = alta; locul(d.de, true); } construieste(d.c, la ?? d.de); }
-      } else if (p && in_(p, 566, 372, 566 - 145, 800)) pune(d.fel, acolo);
+      } else if (p && in_(p, d.x, d.y, 70)) pune(d.fel); // tras puțin, apoi lăsat pe butonul lui: tot o atingere
+      else if (p && in_(p, 566, 372, 566 - 145, 800)) pune(d.fel, acolo);
     }
     function apasat(e, tinta) {
       const p = punctSvg(svg, e.clientX, e.clientY);
@@ -188,15 +191,15 @@ export default {
         ultimul = punctSvg(svg, q.clientX, q.clientY);
         if (!miscat && Math.hypot(q.clientX - e.clientX, q.clientY - e.clientY) > TAP) {
           miscat = true;
-          if (tinta.fel) ridica({ fel: tinta.fel });
+          if (tinta.fel) ridica(tinta);
           else if (tinta.v && tinta.v.piese.length) ridica({ fel: tinta.v.fel, v: tinta.v });
           else if (tinta.loc !== undefined && st.cladiri[tinta.loc] && !st.cladiri[tinta.loc].foc) ridica({ fel: st.cladiri[tinta.loc].fel, c: st.cladiri[tinta.loc], de: tinta.loc });
         }
         if (dus) poarta(ultimul);
       };
       const gata = (q, forta = false) => {
-        if (!forta && (q.pointerId !== e.pointerId || !tragere.termina(q.pointerId))) return;
-        if (forta) tragere.termina(e.pointerId);
+        if (!forta && q.pointerId !== e.pointerId) return;
+        tragere.termina(e.pointerId);
         el.removeEventListener('pointermove', misca);
         for (const tip of ['pointerup', 'pointercancel', 'lostpointercapture']) el.removeEventListener(tip, gata);
         lasa = null;
@@ -212,15 +215,22 @@ export default {
       else if (t.v) atinsVehicul(t.v); else if (t.statie !== undefined) vineOm(t.statie);
       else if (t.loc !== undefined) { if (!st.cladiri[t.loc]) construieste({ fel: ultima, aprins: false, foc: 0 }, t.loc); else if (st.cladiri[t.loc].foc) sunet.claxonMare(); else lumina(t.loc); }
     }
-    svg.onpointerdown = () => { if (jucat) ascundeMana(); else indiciu.atins(); };
+    svg.onpointerdown = () => { atinsLa = timp; indiciu.atins(); };
     camp.addEventListener('pointerdown', (e) => apasat(e, sub(punctSvg(svg, e.clientX, e.clientY))));
-    for (const el of svg.querySelectorAll('[data-fel]')) el.addEventListener('pointerdown', (e) => apasat(e, { fel: el.dataset.fel }));
+    for (const el of svg.querySelectorAll('[data-fel]')) el.addEventListener('pointerdown', (e) => apasat(e, TAVA.find((t) => t.fel === el.dataset.fel)));
     $('#cerul').addEventListener('pointerdown', () => { noapte = !noapte; cerul(); sunet.prinde(); tine(); aJucat(); });
 
     // ---- timpul ----
+    // Cine coboară se vede: iese din autobuz și pleacă pe trotuar.
+    function pleacaOm(i) {
+      const { x } = STATII[i], y = i ? 454 : 296, spre = Math.random() < 0.5 ? -1 : 1;
+      $('#pleaca').insertAdjacentHTML('beforeend', `<g><g transform="scale(.29)">${om(Math.floor(Math.random() * 12))}</g></g>`);
+      const el = $('#pleaca').lastElementChild;
+      gsap.timeline({ onComplete: () => el.remove() }).fromTo(el, { x, y: y - 20, autoAlpha: 0 }, { y: i ? 432 : 306, autoAlpha: 1, duration: 0.3 }).to(el, { x: x + spre * 105, duration: 1.8, ease: 'none' }).to(el, { autoAlpha: 0, duration: 0.3 }, '-=0.3');
+    }
     function laEveniment(e) {
       if (e.fel === 'urca') { statia(e.i); sunet.poc(); }
-      else if (e.fel === 'coboara') sunet.jos();
+      else if (e.fel === 'coboara') { sunet.jos(); pleacaOm(e.i); }
       else if (e.fel === 'opreste') sunet.fas();
       else if (e.fel === 'stins') { locul(e.i); sunet.bravo(); }
     }
@@ -252,10 +262,9 @@ export default {
       }
       // Cine așteaptă de mult la roșu claxonează slab; prima dată, spune și vocea ce e de făcut.
       const cozi = lungaCoada(st), lunga = Math.max(...cozi);
-      if (lunga > 9 && timp - (st.claxonat ?? 0) > 12 && !dus) {
+      if (lunga > 9 && timp - (st.claxonat ?? 0) > 12 && timp - atinsLa < 40 && !dus) {
         st.claxonat = timp;
         sunet.claxonSlab();
-        if (jucat && semafoareAtinse < 3) arataMana(NODURI.find((n) => n.i === cozi.indexOf(lunga)));
         if (jucat && !semafoareAtinse && !st.spus) { st.spus = true; voce.spune('oras-semafor', false); }
       }
       acum = { stare: dus ? 'dus' : 'joc', cladiri: st.cladiri.map((c) => (c ? c.fel[0] + (c.aprins ? '*' : '') + (c.foc ? '!' : '') : '-')).join(' '), vehicule: st.vehicule.map((v) => ({ fel: v.fel, oameni: v.oameni, sirena: v.sirena, ...(v.piese.length ? asezare(v) : {}) })), statii: [...st.statii], semafoare: st.semafoare.map((m) => m.verde).join(''), noapte };
@@ -266,8 +275,15 @@ export default {
 
     let rand = 0;
     indiciu = creeazaIndiciu({
-      repeta: () => voce.repeta(false), ascunde: ascundeMana,
-      arata() { const i = libere()[0]; if (rand++ % 2 || i === undefined) arataMana(NODURI[rand % 4]); else arataMana({ x: STANGA, y: RANDURI[0] }, { x: LOCURI[i].x, y: LOCURI[i].y }); },
+      repeta: () => { if (!jucat) voce.repeta(false); }, ascunde: ascundeMana,
+      // Întâi arată cum se construiește, apoi, pe rând, doar ce n-a încercat încă; după aceea, nimic.
+      arata() {
+        const i = libere()[0], cozi = lungaCoada(st), coada = Math.max(...cozi) > 4 ? cozi.indexOf(Math.max(...cozi)) : rand % 4, camion = st.vehicule.find((v) => eSirena(v) && v.piese.length), casa = st.cladiri.findIndex((c) => c && !c.foc);
+        const noi = jucat ? [!semafoareAtinse && NODURI[coada], !incercat.statie && { x: STATII[0].x, y: 318 }, !incercat.lumina && LOCURI[casa], !incercat.sirena && camion && asezare(camion)].filter(Boolean) : [];
+        if (noi.length) return arataMana(noi[rand++ % noi.length]);
+        if (jucat || i === undefined) return;
+        arataMana({ x: STANGA, y: RANDURI[0] }, { x: LOCURI[i].x, y: LOCURI[i].y });
+      },
     });
     // „?” face pe rând câte ceva din tot ce se poate.
     let pasul = 0;

@@ -12,6 +12,13 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Uneori pe drum stă o vacă: mașina oprește singură, iar claxonul o pune pe fugă
 - Trei mașini la alegere, cu alt sunet și alt ritm: galbena, cea de teren și autopompa, care are și sirenă
 
+### Mici reparații la jocurile libere
+- Orașul meu: cine coboară din autobuz se vede plecând pe trotuar; la foc pleacă exact camionul atins
+- Orașul meu: după 12 secunde, mâna arată pe rând ce n-a încercat încă copilul; claxoanele de la roșu se opresc dacă nu se mai joacă nimeni
+- Orașul meu: o piesă trasă puțin și lăsată pe butonul ei contează ca o atingere
+- Blocul meu: etajele cerute se păstrează și dacă ieși înainte să le așeze macaraua; noaptea se văd blocul și curtea
+- Traseul meu și Construiește drumul: nu se mai văd fire subțiri între bucățile de stradă
+
 ### Orașul meu: joc nou, liber
 - Copilul pune case, blocuri, magazine și parcuri, apoi mașini, autobuze, poliție și pompieri, care merg singure pe străzi
 - Patru semafoare se schimbă la atingere; cine stă mult la roșu claxonează

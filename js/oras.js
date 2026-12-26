@@ -68,7 +68,7 @@ function peBucati(v) {
 const ultima = (v) => v.piese.at(-1), eLa = (v, cheie) => v.piese.some((p) => p.cheie === cheie);
 
 function incape(st, b, a, z, afara) {
-  return st.vehicule.every((q) => q === afara || !q.piese.length || peBucati(q).every(([p, c, f]) => p.cheie !== b.cheie || f < a - SPATIU || c > z + SPATIU));
+  return st.vehicule.every((q) => q === afara || !q.piese.length || peBucati(q).every(([p, c, f]) => p.cheie !== b.cheie || f < a - SPATIU || c - inSpate(q) > z + SPATIU));
 }
 function intra(st, v) {
   const cat = v.tinta && pana(v.tinta.cheie), libere = INTRARI.filter((b) => incape(st, b, -20, lung(v), v));
@@ -85,9 +85,10 @@ export function adauga(st, fel, loc = null) {
   if (loc) asazaPe(st, v, loc);
   return v;
 }
+// Nu chiar la linie: acolo poate fi încă coada celui care tocmai a intrat în intersecție.
 export function asazaPe(st, v, { x, y }) {
   const l = lung(v), bune = BUCATI.map((b) => {
-    const t = Math.abs((oriz(b.d) ? x : y) - b.de) * (((oriz(b.d) ? x : y) - b.de) * (inainte(b.d) ? 1 : -1) > 0 ? 1 : 0), s = Math.max(l + 1, Math.min(b.L - 4, t + l / 2)), p = b.punct(s - l / 2);
+    const t = Math.abs((oriz(b.d) ? x : y) - b.de) * (((oriz(b.d) ? x : y) - b.de) * (inainte(b.d) ? 1 : -1) > 0 ? 1 : 0), s = Math.max(l + 1, Math.min(b.L - 30, t + l / 2)), p = b.punct(s - l / 2);
     return { b, s, cat: Math.hypot(p.x - x, p.y - y) };
   }).filter((q) => q.cat < 90 && incape(st, q.b, q.s - l, q.s, v)).sort((a, b) => a.cat - b.cat);
   Object.assign(v, { piese: [], v: 0, afara: 0, sta: 0, asteptat: 0 });
@@ -137,20 +138,22 @@ function alegeDrumul(st, v, b, pana_) {
 }
 
 // ---- focul ----
-export function daFoc(st, i) {
+export function daFoc(st, i, camion = null) {
   const c = st.cladiri[i];
   if (!c || c.foc) return false;
   c.foc = 1;
+  if (camion) pleacaLa(camion, i);
   trimite(st);
   return true;
 }
+const pleacaLa = (v, i) => Object.assign(v, { foc: i, tinta: laFoc(i), sirena: true });
 // Pompierii liberi primesc focul la care nu merge nimeni; dacă orașul n-are niciun camion, vine unul.
 export function trimite(st) {
   st.cladiri.forEach((c, i) => {
     if (!c?.foc || st.vehicule.some((v) => v.foc === i)) return;
     let v = st.vehicule.find((q) => q.fel === 'pompieri' && q.foc === undefined);
     if (!v && !st.vehicule.some((q) => q.fel === 'pompieri')) v = adauga(st, 'pompieri');
-    if (v) Object.assign(v, { foc: i, tinta: laFoc(i), sirena: true });
+    if (v) pleacaLa(v, i);
   });
 }
 function gataFocul(v) { Object.assign(v, { tinta: null, sirena: false, stinge: 0 }); delete v.foc; }
@@ -176,7 +179,7 @@ export function avanseaza(st, dt) {
     }
     let bot = peBucati(v), [b, , f] = bot.at(-1), loc = Infinity;
     // Cine e în față, pe aceleași bucăți.
-    for (const [p, , f0] of bot) if (f0 >= 0 || p === b) for (const q of st.vehicule) if (q !== v && q.piese.length) for (const [p2, c2, f2] of peBucati(q)) if (p2.cheie === p.cheie && f2 > f0 && f2 >= 0 && c2 < p.L) loc = Math.min(loc, c2 - SPATIU - f0);
+    for (const [p, , f0] of bot) if (f0 >= 0 || p === b) for (const q of st.vehicule) if (q !== v && q.piese.length) for (const [p2, c2, f2] of peBucati(q)) if (p2.cheie === p.cheie && f2 > f0 && f2 >= 0 && c2 < p.L) loc = Math.min(loc, c2 - inSpate(q) - SPATIU - f0);
     const oprire = v.tinta && v.tinta.cheie === b.cheie && f <= v.tinta.s + 1 ? v.tinta.s - f : null;
     if (oprire !== null) loc = Math.min(loc, oprire);
     if (b.nod && oprire === null) {
@@ -202,8 +205,11 @@ export function avanseaza(st, dt) {
 
 const peDrum = (v, s) => { let i = 0; while (i < v.piese.length - 1 && s > v.piese[i].L) s -= v.piese[i++].L; return v.piese[i].punct(s); };
 // Unde se desenează: osiile stau pe drum. Cea din față e aproape de bot, altfel botul ar intra în viraj pe banda vecină.
+const osii = (v) => [0.06, 0.94].map((k) => peDrum(v, v.s - lung(v) * k));
+// La viraj, osiile sunt mai aproape între ele decât pe drum drept, deci coada desenată rămâne puțin în spate.
+function inSpate(v) { const [a, b] = osii(v); return lung(v) * 0.88 - Math.hypot(a.x - b.x, a.y - b.y); }
 export function asezare(v) {
-  const l = lung(v), a = peDrum(v, v.s - l * 0.06), b = peDrum(v, v.s - l * 0.94), u = Math.atan2(a.y - b.y, a.x - b.x);
+  const l = lung(v), [a, b] = osii(v), u = Math.atan2(a.y - b.y, a.x - b.x);
   return { x: a.x - Math.cos(u) * l * 0.44, y: a.y - Math.sin(u) * l * 0.44, rot: (u * 180) / Math.PI };
 }
 

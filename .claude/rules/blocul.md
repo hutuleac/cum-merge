@@ -17,3 +17,4 @@ paths:
 - Etajul atins se află din punctul de pe zid (`peZid`), nu din obiect: dreapta (`PUT`) cheamă liftul, restul aprinde lumina. O culoare lăsată pe un etaj îl vopsește; lăsată în altă parte, vine un etaj nou deasupra.
 - Cât macaraua duce un etaj, altul nu se poate scoate; cele cerute așteaptă în `coada`. Cu ceva în mână, camera stă.
 - Un lucru nou: un rând în `LUCRURI`, `LUCRU` și `SEMNE_BLOC`, plus loc în tavă.
+- `salveaza` ține și etajele din `coada`, din macara și din mână. Lumina de noapte e `luna`, separată de cer.

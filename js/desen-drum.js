@@ -32,8 +32,10 @@ export function nod(tip, brate) {
   if (tip === 'strada') {
     // La capăt de stradă e un loc rotund, de întors.
     const capat = brate.length < 2, cale = capat ? (brate.length ? `M0 0H70` : 'M0 0') : d(), rotit = capat && brate.length ? ` transform="rotate(${brate[0] * 90})"` : '';
+    // Peste marginea dintre două căsuțe, ca să nu se vadă un fir subțire.
+    const cusaturi = brate.map((b) => ['M68 0H72', 'M0 68V72', 'M-68 0H-72', 'M0 -68V-72'][b]).join('');
     const rotund = (r, culoare) => (capat ? `<circle r="${r}" fill="${culoare}"/>` : '');
-    return `<g${rotit}>${strat('asfalt-margine', cale)}${rotund(62, '#f2f4f4')}${strat('asfalt', cale)}${rotund(57, '#59656b')}${brate.length === 2 ? strat('asfalt-linie', cale) : ''}</g>`;
+    return `<g${rotit}>${strat('asfalt-margine', cale)}${rotund(62, '#f2f4f4')}${strat('asfalt', cale)}${rotund(57, '#59656b')}${strat('asfalt', capat ? (brate.length ? 'M68 0H72' : '') : cusaturi)}${brate.length === 2 ? strat('asfalt-linie', cale) : ''}</g>`;
   }
   if (brate.length < 2) return `<g transform="rotate(${(brate[0] ?? 0) * 90})">${['pietris', 'traverse'].map((c) => strat(c, brate.length ? 'M0 0H70' : 'M-36 0H36')).join('')}${strat('sina', brate.length ? 'M0 -20H70M0 20H70' : 'M-36 -20H36M-36 20H36')}${brate.length ? '<path stroke="#23404a" stroke-width="18" stroke-linecap="round" d="M2 -34V34"/><path stroke="#e2402f" stroke-width="11" d="M2 -34V34"/><path stroke="#fff" stroke-width="11" stroke-dasharray="11 12" d="M2 -28V34"/>' : ''}</g>`;
   return strat('pietris', d()) + strat('traverse', d()) + strat('sina', d(-20) + d(20));

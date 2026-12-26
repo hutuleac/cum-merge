@@ -89,7 +89,7 @@ export function porneste(svg, panza, { voce }) {
 
   // ---- ce e construit ---- `etaje`: de jos în sus; `coada`: cele care așteaptă macaraua; `dus`: ce e în mână.
   const salvat = citit(progres.tinut('blocul'));
-  let etaje = [], lucruri = [], coada = [], inAer = null, noapte = salvat.noapte, gest = null, dus = null, cabinaLa = 0, rand = 0, urm = 0;
+  let etaje = [], lucruri = [], coada = [], inAer = null, noapte = salvat.noapte, gest = null, dus = null, cabinaLa = 0, rand = 0, urm = 0, inchis = false;
   const tot = () => etaje.length + coada.length + (inAer ? 1 : 0) + (dus?.etaj ? 1 : 0), varfY = () => nivel(etaje.length);
   // Acoperișul: marginea lui, căsuța liftului și ce s-a pus pe el urcă și coboară împreună.
   const varf = grup(topeste(grup([-1, 1].map((k) => [cutie(BLOC.l + 0.1, 0.28, 0.1, S.toc, [0, 0.14, k * 2.2]), cutie(0.1, 0.28, BLOC.a, S.toc, [k * 3.2, 0.14, 0])]), cutie(1.5, 0.75, 1.7, S.tencuiala, [2.5, 0.38, 1.4]), cutie(1.65, 0.1, 1.85, S.rosu, [2.5, 0.8, 1.4]))));
@@ -99,14 +99,17 @@ export function porneste(svg, panza, { voce }) {
   cabina.position.set(2.5, nivel(0), 1.5);
   const tinteste = cutie(BLOC.l + 0.3, 1, BLOC.a + 0.5, S.loc, [0, 0, 0]);
   tinteste.visible = tinteste.castShadow = false;
-  scena.add(varf, cabina, tinteste);
+  const luna = new T.DirectionalLight('#b9cdff', 0); // noaptea, blocul și curtea trebuie să se vadă
+  luna.position.set(5, 9, 14);
+  scena.add(varf, cabina, tinteste, luna);
 
   const M = macara(tronsoanePentru(Math.max(1, salvat.etaje.length)));
   scena.add(M.tot);
   const creste = () => { while (M.tronsoane() < tronsoanePentru(Math.min(CEL_MULT, etaje.length + 1))) { M.pune(); sunet.prinde(); } };
 
   const cere = (id) => { voce.spune(id); indiciu.asteapta(); };
-  const salveaza = () => progres.tine('blocul', { etaje: etaje.map(({ c, aprins }) => ({ c, aprins })), lucruri: lucruri.map(({ f, x, z, sus }) => ({ f, x, z, sus })), noapte });
+  // Se salvează și etajele care încă așteaptă macaraua sau sunt în mână: copilul poate ieși oricând.
+  const salveaza = () => progres.tine('blocul', { etaje: [...etaje, dus?.etaj, inAer, ...coada.map((c) => ({ c }))].filter(Boolean).map(({ c, aprins }) => ({ c, aprins: !!aprins })), lucruri: lucruri.map(({ f, x, z, sus }) => ({ f, x, z, sus })), noapte });
   const arunca = (o) => { o.removeFromParent(); o.traverse((q) => { if (q.isMesh) q.geometry.dispose(); }); };
   const peTava = () => tava.forEach((el) => { el.style.opacity = (CULORI.includes(el.dataset.f) ? tot() >= CEL_MULT : lucruri.length >= LUCRURI_MULT) ? 0.45 : 1; });
   function nuMaiIncape() {
@@ -143,6 +146,7 @@ export function porneste(svg, panza, { voce }) {
   function comanda(c) {
     if (tot() >= CEL_MULT) { nuMaiIncape(); return; }
     coada.push(c);
+    salveaza();
     sunet.ia();
     peTava();
     urmatorul();
@@ -240,10 +244,11 @@ export function porneste(svg, panza, { voce }) {
   }
   function joaca(q) {
     q.joaca();
-    if (q.toate) etaje.forEach((e, i) => gsap.delayedCall(0.2 + i * 0.12, () => { if (etaje.includes(e)) lumina(e, true); }));
+    if (q.toate) etaje.forEach((e, i) => gsap.delayedCall(0.2 + i * 0.12, () => { if (!inchis && etaje.includes(e)) lumina(e, true); }));
   }
   function cerul(durata = 1.2) {
     L.cerul.vreme(noapte ? 'noapte' : 'zi', durata);
+    gsap.to(luna, { intensity: noapte ? 1.5 : 0, duration: durata, overwrite: true });
     gsap.set('#cer-luna', { display: noapte ? 'none' : '' });
     gsap.set('#cer-soare', { display: noapte ? '' : 'none' });
   }
@@ -327,7 +332,7 @@ export function porneste(svg, panza, { voce }) {
       lucruri.push(l);
       aterizeaza(l);
     } else if (d.lucru) {
-      if (laCos(q)) { lucruri = lucruri.filter((l) => l !== d.lucru); arunca(d.lucru.g); sunet.pufait(); peTava(); salveaza(); } else aterizeaza(d.lucru);
+      if (laCos(q) && !intrerupt) { lucruri = lucruri.filter((l) => l !== d.lucru); arunca(d.lucru.g); sunet.pufait(); peTava(); salveaza(); } else aterizeaza(d.lucru);
     } else {
       if (laCos(q) && !intrerupt) { arunca(d.etaj.g); sunet.pufait(); } else etaje = insereaza(etaje, locIntre(d.y, etaje.length), d.etaj);
       asaza();
@@ -408,6 +413,7 @@ export function porneste(svg, panza, { voce }) {
       else { noapte = !noapte; cerul(); salveaza(); }
     },
     opreste() {
+      inchis = true;
       gsap.ticker.remove(cadru);
       indiciu.opreste();
       inAer?.mers.kill();

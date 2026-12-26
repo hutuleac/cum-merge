@@ -20,3 +20,5 @@ paths:
 - Noaptea e un strat peste hartă: ce luminează (ferestre, faruri, semafoare, foc) stă deasupra lui.
 - Coșul apare în locul lunii, doar cu ceva luat de pe hartă.
 - Un vehicul e desenat într-un `<g>` în plus: `salt` animă scara și ar șterge-o pe a desenului.
+- Vehiculul lăsat cu mâna nu se așază chiar la linia de oprire: acolo poate fi încă coada celui care intră în intersecție. La viraj, coada desenată rămâne în urma celei calculate (`inSpate`).
+- Mâna arată doar ce n-a încercat copilul (`incercat`), apoi tace.

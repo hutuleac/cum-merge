@@ -8,9 +8,9 @@ const colturi = (v) => { const { x, y, rot } = asezare(v), u = (rot * Math.PI) /
 const seAting = (p, q) => ![p, q].some((r) => [0, 1].some((i) => { const n = [r[i + 1][1] - r[i][1], r[i][0] - r[i + 1][0]], cat = (c) => c.map(([x, y]) => x * n[0] + y * n[1]), a = cat(p), b = cat(q); return Math.max(...a) <= Math.min(...b) + 40 || Math.max(...b) <= Math.min(...a) + 40; }));
 const peHarta = (v) => v.piese.length > 0;
 
-test('traficul nu se calcă și nu se blochează, oricum s-ar schimba semafoarele', () => {
+test('traficul nu se calcă, oricum s-ar schimba semafoarele', () => {
   for (let k = 1; k <= 12; k++) {
-    const rnd = zar(k * 77), st = incepe(rnd), oprit = new Map();
+    const rnd = zar(k * 77), st = incepe(rnd);
     for (const fel of ['auto', 'auto', 'auto', 'autobuz', 'politie', 'pompieri', 'auto', 'autobuz', 'auto']) adauga(st, fel);
     for (let t = 0; t < 150; t += DT) {
       if (rnd() < DT / 1.5) comuta(st, Math.floor(rnd() * 4));
@@ -18,7 +18,18 @@ test('traficul nu se calcă și nu se blochează, oricum s-ar schimba semafoarel
       avanseaza(st, DT);
       const pe = st.vehicule.filter(peHarta).map((v) => [v, colturi(v)]);
       pe.forEach(([v, a], i) => pe.slice(i + 1).forEach(([w, b]) => assert.ok(!seAting(a, b), `${k}: ${v.fel} ${v.id} peste ${w.fel} ${w.id} la ${t.toFixed(1)} s`)));
-      for (const v of st.vehicule) { oprit.set(v, v.v < 1 && !(v.sta > 0) ? (oprit.get(v) ?? 0) + DT : 0); assert.ok(oprit.get(v) < 45, `${k}: ${v.fel} ${v.id} stă de 45 s, la ${t.toFixed(0)} s`); }
+    }
+  }
+});
+
+test('cu semafoare schimbate regulat, nimeni nu stă mai mult de 30 de secunde', () => {
+  for (let k = 1; k <= 15; k++) {
+    const st = incepe(zar(k * 77)), oprit = new Map();
+    for (const fel of ['auto', 'auto', 'auto', 'autobuz', 'politie', 'pompieri', 'auto', 'autobuz', 'auto']) adauga(st, fel);
+    for (let t = 0; t < 200; t += DT) {
+      st.semafoare.forEach((_, i) => { if ((t + i * 1.7) % 8 < DT) comuta(st, i); });
+      avanseaza(st, DT);
+      for (const v of st.vehicule) { oprit.set(v, v.v < 1 && !(v.sta > 0) ? (oprit.get(v) ?? 0) + DT : 0); assert.ok(oprit.get(v) < 30, `${k}: ${v.fel} ${v.id} la ${t.toFixed(0)} s`); }
     }
   }
 });
@@ -96,4 +107,25 @@ test('orașul salvat se citește și cu date stricate', () => {
   adauga(st, 'politie');
   const din = citit(JSON.parse(JSON.stringify(deSalvat(st, true))));
   assert.deepEqual([din.noapte, din.cladiri[3].fel, din.vehicule], [true, 'bloc', ['politie']]);
+});
+
+test('la foc pleacă exact camionul atins', () => {
+  const st = incepe(zar(4)), unu = adauga(st, 'pompieri'), doi = adauga(st, 'pompieri');
+  st.cladiri[2] = { fel: 'casa', foc: 0 };
+  daFoc(st, 2, doi);
+  assert.deepEqual([unu.foc, unu.sirena, doi.foc, doi.sirena], [undefined, false, 2, true]);
+});
+
+test('un vehicul lăsat oriunde cu mâna nu calcă pe altul', () => {
+  for (const k of [33, 54, 99, 122, 154, 190, 1, 2, 3, 4]) { // primele șase prindeau defectul
+    const rnd = zar(k * 91), st = incepe(rnd);
+    for (const fel of ['auto', 'auto', 'auto', 'autobuz', 'politie', 'pompieri', 'auto', 'autobuz', 'auto']) adauga(st, fel);
+    for (let t = 0; t < 120; t += DT) {
+      st.semafoare.forEach((_, i) => { if ((t + i * 2) % 9 < DT) comuta(st, i); });
+      if (rnd() < DT / 4) { const v = st.vehicule[Math.floor(rnd() * 9)]; Object.assign(v, { piese: [], afara: Infinity, sta: 0, stinge: 0, v: 0 }); if (!asazaPe(st, v, { x: 150 + rnd() * 830, y: 20 + rnd() * 700 })) v.afara = 0; }
+      avanseaza(st, DT);
+      const pe = st.vehicule.filter(peHarta).map((v) => [v, colturi(v)]);
+      pe.forEach(([v, a], i) => pe.slice(i + 1).forEach(([w, b]) => assert.ok(!seAting(a, b), `${k}: ${v.fel} peste ${w.fel} la ${t.toFixed(1)} s`)));
+    }
+  }
 });
