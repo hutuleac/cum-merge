@@ -40,3 +40,9 @@ test('doar roata dințată mică urcă dealul până sus', () => {
   assert.equal(catUrca(18), 1);
   assert.ok(catUrca(44) < catUrca(30) && catUrca(30) < 0.5);
 });
+
+test('boxerul cu șase: o scânteie la fiecare 120°, în ordinea 1-6-2-4-3-5, iar pistoanele față în față merg la fel', () => {
+  const D = DECALAJE[6], la = (u) => D.map((d, i) => [i + 1, (((u + d) % 720) + 720) % 720]).filter(([, f]) => f === 0).map(([i]) => i);
+  assert.deepEqual([0, 120, 240, 360, 480, 600].map((u) => la(u)), [[1], [6], [2], [4], [3], [5]]);
+  for (let i = 0; i < 3; i++) for (let u = 0; u < 720; u += 10) assert.ok(Math.abs(inaltimePiston(u + D[i], 0.2, 0.62) - inaltimePiston(u + D[i + 3], 0.2, 0.62)) < 1e-9);
+});

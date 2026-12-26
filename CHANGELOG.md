@@ -12,6 +12,9 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Trei mașini noi: 911 cu tricolor, 911 portocaliu și 911 Turbo roșu
 - Pe câmp apar case, mori, oi, vaci, flori și baloți
 - Reparat: cu accelerația ținută, la trecerea din R în D mașina mergea mai departe înapoi
+- Motorul nu mai stă într-un cadru negru: e mic, în colțul din stânga sus, direct în peisaj. La atingere crește, apoi se strânge singur
+- Cele trei Porsche au motorul lor adevărat: boxer cu șase cilindri culcați, trei pe stânga și trei pe dreapta
+- Mașina se vede mai mare
 
 ### Curse, runda 8: șase mașini noi în garaj
 - Un 911 lărgit, alb, cu tricolorul pe capotă, plafon și aripi și cu numărul 89; un 911 portocaliu cu aripă mare; un 911 Turbo roșu cu coadă

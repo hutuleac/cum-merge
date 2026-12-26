@@ -17,8 +17,8 @@ paths:
 
 - Joc liber, fără runde, ca „Atelierul meu”. Se ține minte doar mașina aleasă (`progres.tine`).
 - Mașina stă pe loc, iar drumul se mută pe sub ea și se repetă la 60 m. Ce stă pe drum (vaca) se mută cu `dx`.
-- Motorul din lupă e cel de la `motor`, prins de cameră și micșorat: lumina din cilindri se micșorează cu pătratul scării, altfel orbește.
-- Toate au patru cilindri, ca motorul desenat. La Porsche raza lupei arată spre spate, unde e motorul, dar desenul rămâne cel cu patru cilindri în linie, nu un boxer. Un V8 sau un boxer cer întâi un motor desenat așa.
+- Motorul stă mic, fără cadru și fără fundal, în colțul din stânga sus, prins de cameră (`MOTOARE` în `js/trei/masina.js`: locul, mărimea și cum e întors, `mic` și `mare`). La atingere crește 10 secunde, cu radiator, turbină și țevi, iar mașina se dă la dreapta; la un obstacol nou se strânge singur. Lumina din cilindri se micșorează cu pătratul scării, altfel orbește.
+- Cele trei Porsche (`boxer: true` în `MASINI`) au boxerul cu șase cilindri din `js/trei/boxer.js`: ordinea 1-6-2-4-3-5 (`DECALAJE[6]`), pistoanele față în față merg la fel, ventilatorul e în spate. Celelalte au motorul în linie de la `motor`. Amândouă folosesc aceleași piese din `js/trei/motor-piese.js` (`cilindrul`, `miscaCilindrul`, `chiulasa`, `axulCuCame`): o schimbare acolo se vede și la `motor`. Un V8 cere întâi un motor desenat așa.
 - Din mers, `R` și `P` așteaptă: mașina frânează singură, apoi intră treapta (`vrea` și `treapta`). START pornește doar în `P` sau `N`.
 - Vaca nu e lovită niciodată, oricât apasă pe accelerație (test). Claxonul o alungă.
 - O mașină nouă: un rând în `MASINI` și locurile măsurate pe model; stropii se așază singuri pe geam.
