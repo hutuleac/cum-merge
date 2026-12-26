@@ -9,6 +9,8 @@ import { bucata, nod, vehicul, peste, TRECERE, GARAJ, CASA, GARA, VACA, POD, PIS
 
 const FLACARA = '<path d="M-18 14Q-34 -12 -8 -24Q-10 -8 2 -14Q0 -36 14 -46Q36 -20 22 14Z" fill="#ff6a13"/><path d="M-8 14Q-16 -2 0 -10Q2 0 8 -4Q18 6 10 14Z" fill="#ffc42e"/>';
 import { convoiul } from './desen-convoi.js';
+import { FELURI } from './alegeri.js';
+import { varianta } from './desen-alegeri.js';
 import { autobuzMic, om, COVRIG, GHIOZDAN, geamAburit } from './desen-statie.js';
 import { BEC, BIDON, POMPA } from './reparatii.js';
 import { BAGAJE, BAGAJ_X, BAGAJ_Y, trambulinaMica } from './desen-rampa.js';
@@ -113,7 +115,19 @@ const ALES_ROBOT = CUBUL('#8fb0bd', '<path stroke="#23404a" stroke-width="5" str
 const ALES_CADOU = CUBUL('#e2402f', '<path stroke="#ffc42e" stroke-width="10" d="M0 -28V28M-28 0H28"/>');
 const ALES_ZAR = CUBUL('#fff', '<g fill="#23404a"><circle cx="-14" cy="-14" r="6"/><circle r="6"/><circle cx="14" cy="14" r="6"/></g>');
 
+// Alegerile de plăcere: trei variante → lucrul care se schimbă.
+const alegi = (fel, ce) => { const v = FELURI[fel]; return `${[0, 1, 2].map((i) => la(-190 + i * 82, 0, 0.62, varianta(fel, v[i]))).join('')}${deget(-104, 14)}${sageata(46)}${la(156, 6, 0.85, ce, 'balon-sare')}`; };
+const CAP_URS = '<circle class="blana" cx="-34" cy="-6" r="15"/><circle class="blana" cx="34" cy="-6" r="15"/><ellipse class="blana" cy="22" rx="46" ry="38"/><ellipse class="bot" cy="34" rx="22" ry="16"/><circle class="ochi" cx="-16" cy="14" r="5"/><circle class="ochi" cx="16" cy="14" r="5"/><ellipse class="ochi" cy="27" rx="8" ry="6"/>';
 export const CERINTE = {
+  'ales-masina': alegi('masina', MASINUTA),
+  'ales-camion': alegi('camion', convoiul('camion:#8d989d').replace(/^/, '<g transform="translate(0 34)">') + '</g>'),
+  'ales-autobuz': alegi('autobuz', autobuzMic()),
+  'ales-tren': alegi('tren', vehicul('sina')[0]),
+  'ales-lift': alegi('lift', `<g transform="scale(.62)">${blocMic()}</g>`),
+  'ales-garaj': alegi('garaj', GARAJ),
+  'ales-palarie': alegi('palarie', CAP_URS),
+  'ales-abtibild': alegi('abtibild', MASINUTA),
+  'ales-coada': alegi('coada', `<g transform="translate(0 34)">${convoiul('masina:#ffc42e')}</g>`),
   'forme-trage': `${la(-90, 14, 1.1, PLATA)}${deget(-84, 10)}${b.susJos(10, true)}${la(110, 0, 1, CUB)}`,
   'forme-pliaza': `${[[0, 0], [-36, 0], [36, 0], [0, -36], [0, 36]].map(([x, y]) => la(-90 + x, y, 1, FETE)).join('')}${deget(-46, 6)}${sageata(10)}${la(120, 0, 1, CUB.replace('#f0a02c', '#e2402f'))}`,
   'forme-invarte': `<path stroke="#5d666a" stroke-width="7" stroke-linecap="round" d="M0 -54V54"/><path fill="#2f7fe0" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M0 -36H34V36H0Z"/>${b.invarte(58)}${deget(50, 10)}`,

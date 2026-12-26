@@ -6,6 +6,7 @@ import { piese, apar } from './atinge.js';
 import { virajNou } from './progres.js';
 import * as sunet from './sunet.js';
 import { glas } from './glas.js';
+import { deAles } from './alegere.js';
 
 export const CX = 566, CY = 290;
 export const LAZI = [270, 566, 862], LADA_Y = 640;
@@ -99,6 +100,9 @@ export function alegeTotalul(svg, locuri, { voce, indiciu, corect }) {
 export function pleaca(svg, v, poz, aseaza, spune, gata) {
   svg.querySelector('#lazile').replaceChildren();
   svg.querySelector('#degete').replaceChildren(); // altfel ar acoperi următoarea alegere
+  deAles(svg, { vehicul: v.camion?.id ?? v.id, tinta: { x: poz.x + poz.s * (v.lung / 2 - 90), y: poz.y } }, () => iese(svg, v, poz, aseaza, spune, gata));
+}
+function iese(svg, v, poz, aseaza, spune, gata) {
   gsap.to('#total', { autoAlpha: 0, duration: 0.3 });
   gsap.to('#bancul', { y: 260, duration: 0.5 });
   // Bancul coboară și ne mutăm privirea: podeaua se mișcă odată cu vehiculul, altfel el ar aluneca în lateral.

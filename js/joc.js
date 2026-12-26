@@ -9,6 +9,8 @@ import { arataRunde, arataUrmeaza } from './runde.js';
 import { planseaza, eGata } from './poze.js';
 import { arataGarajul, antetul, ascultaAntetul } from './garaj.js';
 import { artificii } from './sarbatoare.js';
+import { rundaDeAcum, pasAlegere, inchideAlegerea } from './alegere.js';
+import { imbracaTot, sterge as uitaAlesele } from './alegeri.js';
 import roti from './scene/roti.js';
 import cate from './scene/cate.js';
 import { remorca, perechi } from './aduna.js';
@@ -37,6 +39,7 @@ import { arataAcasa, arataNumere, NUMERE } from './acasa.js';
 const SCENE = [roti, lift, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, masina, desfa, curse, casa, bloc, forme, construiesc, blocul, oras, liber, semafor];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă (la jocul cu garaj, &masina=otel&runda=3; fără `masina`, garajul); ?proba arată butoanele de salt (pe laptop apar mereu).
+imbracaTot();
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const PROBA = cereri.has('proba') || LOCAL;
@@ -60,6 +63,7 @@ const CU_SEMNE = ['drum', 'statia', 'rampa'];
 function opreste() {
   intreRunde = false;
   scena?.opreste();
+  inchideAlegerea();
   opresteTot();
   text.uita();
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
@@ -101,6 +105,7 @@ function porneste(aleasa, r, p = null) {
   replici.uita();
   arataDevreme(runda === 0);
   arataSemne(CU_SEMNE.includes(scena.id));
+  rundaDeAcum(scena.id, runda, replici);
   scena.porneste(svg, { voce: replici, runda, gata, acasa, parte });
 }
 
@@ -206,13 +211,15 @@ for (const id of ['repeta', 'volum', 'ajutor']) $(id).addEventListener('pointerd
 svg.addEventListener('pointerdown', () => deschideMeniul(false), true);
 $('acasa').addEventListener('pointerup', () => (scena && NUMERE.includes(scena.id) ? numere() : acasa()));
 $('runde').addEventListener('pointerup', () => alegeRunda());
-$('pas').addEventListener('click', () => { if (!intreRunde) scena?.pas(); });
+// Un pas de ales deschis peste joc are întâietate.
+const pas = () => { if (!pasAlegere()) scena?.pas(); };
+$('pas').addEventListener('click', () => { if (!intreRunde) pas(); });
 // Ajutorul: întâi explică și arată gestul; la a doua atingere face pasul, ca nimeni să nu rămână blocat.
 $('ajutor').addEventListener('pointerup', () => {
   if (!scena || intreRunde) return;
   const acum = performance.now();
   if (ajutat && acum - ajutat < 1200) return; // două atingeri grăbite nu dau răspunsul
-  if (ajutat) { ajutat = 0; scena.pas(); return; }
+  if (ajutat) { ajutat = 0; pas(); return; }
   ajutat = acum;
   voce.spune(`ajutor-${scena.id}`, false);
   replici.deseneaza();
@@ -244,7 +251,7 @@ $('reset').addEventListener('pointerdown', () => {
   $('reset').classList.add('tine');
   ceas = setTimeout(() => {
     if (scena?.parti && !parte) { for (const p of [null, ...scena.parti]) progres.stergeJoc(progres.cheia(scena.id, p)); garajul(scena); }
-    else if (scena) { progres.stergeJoc(cheie()); runda = 0; alegeRunda(); } else { progres.sterge(); acasa(); }
+    else if (scena) { progres.stergeJoc(cheie()); runda = 0; alegeRunda(); } else { progres.sterge(); uitaAlesele(); acasa(); }
     lasaReset();
     bravo();
     vorbesteReset('Gata, de la zero!');

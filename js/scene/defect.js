@@ -12,6 +12,7 @@ import { TOATE, RUNDE, NOI_DE_LA, LOCURI, loculLui, pieseLa, stricate } from '..
 import { LUPITA, creeazaCautarea } from '../lupa.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
+import { deAles } from '../alegere.js';
 
 const MIJLOC = 500, AX = 150, RAZA = 62, TAVI = [270, 566, 862], TAVA_Y = 632;
 const LASATA = 18; // cât coboară axul când cauciucul e dezumflat
@@ -242,6 +243,9 @@ export default {
     function pleaca() {
       stare = 'gata';
       mirat(false);
+      deAles(svg, {}, porneste);
+    }
+    function porneste() {
       rundaGata(svg, gata);
       sapcaZboara(svg, 0.4);
       gsap.to(noi ? ['#lupa', '#lupa-geam', '#bife'] : '#lupa', { autoAlpha: 0, duration: 0.3, delay: 1.7 });

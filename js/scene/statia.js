@@ -9,6 +9,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, arataUna, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
+import { deAles } from '../alegere.js';
 
 const TROTUAR = 585; // capul unui om care stă pe trotuar
 const BORDURA = 500;
@@ -306,12 +307,16 @@ export default {
       if (!cer.invers) arataTotal(total);
       [...inauntru.values()].forEach((p, i) => gsap.to(p.el, { y: '-=8', duration: 0.14, delay: i * 0.05, repeat: 3, yoyo: true }));
       dupa(1.6, () => {
-        stare = 'pleaca';
-        rundaGata(svg, gata);
-        spune(genti ? 'statia-inapoi' : 'statia-gata');
-        gsap.to(['#lazile', '#cifre', '#covrigii', '#total', '#acum'], { autoAlpha: 0, duration: 0.3 });
-        dupa(1.2, () => { sunet.claxonMare(); sunet.camion(); gsap.to(poz, { x: 1250, duration: 2.4, ease: 'power2.in', onUpdate: aseaza, onComplete: gata }); });
+        gsap.to('#lazile', { autoAlpha: 0, duration: 0.3 });
+        deAles(svg, { tinta: { x: 566, y: 330 } }, porneste);
       });
+    }
+    function porneste() {
+      stare = 'pleaca';
+      rundaGata(svg, gata);
+      spune(genti ? 'statia-inapoi' : 'statia-gata');
+      gsap.to(['#lazile', '#cifre', '#covrigii', '#total', '#acum'], { autoAlpha: 0, duration: 0.3 });
+      dupa(1.2, () => { sunet.claxonMare(); sunet.camion(); gsap.to(poz, { x: 1250, duration: 2.4, ease: 'power2.in', onUpdate: aseaza, onComplete: gata }); });
     }
 
     // Pentru probe și „?”: face singur pasul la care e jocul.

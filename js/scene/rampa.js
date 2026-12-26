@@ -12,6 +12,7 @@ import { arataUna, ascundeMana } from '../mana.js';
 import { atingeri, sapcaZboara } from '../viu.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
+import { deAles } from '../alegere.js';
 
 const TAVI = [270, 566, 862], TAVA_Y = 632;
 
@@ -122,8 +123,8 @@ export default {
         sunet.claxon();
         voce.spune('rampa-bine', false);
         sapcaZboara(svg, 0.3);
-        if (cer.cursa) raspunsBun(); else rundaGata(svg, gata);
-        gsap.delayedCall(2.1, cer.cursa ? cursa : pleacaAcasa);
+        if (cer.cursa) { raspunsBun(); gsap.delayedCall(2.1, cursa); return; }
+        gsap.delayedCall(0.4, () => deAles(svg, { tinta: { x: tinta, y: DRUM - 90 } }, () => { rundaGata(svg, gata); gsap.delayedCall(1.7, pleacaAcasa); }));
         return;
       }
       // Steagul arată până unde a dus-o rampa asta, ca să poată compara.

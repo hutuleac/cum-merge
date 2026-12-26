@@ -1,6 +1,6 @@
 // Bucățile de drum și de șină, trenul și mașinuța, văzute de sus. O bucată intră pe la stânga unei căsuțe de 140.
 import { VEHICULE } from './vehicule.js';
-import { desenVehicul, roataSus } from './desen-sus.js';
+import { desenVehicul, roataSus, VOPSEA } from './desen-sus.js';
 
 const LINII = {
   drept: (y) => `M-70 ${y}H70`,
@@ -69,7 +69,7 @@ export const PISICA = '<path fill="none" stroke="#e08a3c" stroke-width="9" strok
 const mic = (masina, scara) => `<g transform="scale(${scara})">${masina.osii.flatMap((o) => [-92, 92].map((y) => `<g transform="translate(${o.x} ${y})"><g${o.vireaza ? ' class="vireaza"' : ''}>${roataSus()}</g></g>`)).join('')}${desenVehicul(masina, [])}</g>`;
 const MASINUTA = mic(VEHICULE[0], 0.23);
 // Mașinile din traseul liber, în ordinea din `MASINI` (js/liber.js): destul de înguste cât să încapă două alături. `osii`: jumătate din distanța dintre osii.
-const vehiculul = (id) => VEHICULE.find((v) => v.id === id), vopsita = (culoare) => mic(VEHICULE[0], 0.15).replaceAll('#2f63c1', culoare);
+const vehiculul = (id) => VEHICULE.find((v) => v.id === id), vopsita = (culoare) => mic(VEHICULE[0], 0.15).replaceAll(VOPSEA, culoare);
 export const MASINUTE = [
   { desen: mic(VEHICULE[0], 0.15), osii: 22.5 },
   { desen: vopsita('#f7c325'), osii: 22.5 },
@@ -77,7 +77,7 @@ export const MASINUTE = [
   { desen: vopsita('#3fa564'), osii: 22.5 },
   { desen: mic(vehiculul('autobuz'), 0.14), osii: 31.5 },
 ];
-const LOCOMOTIVA = `<rect fill="#e2402f" x="-40" y="-25" width="80" height="50" rx="12"/><rect fill="#2f3437" x="-34" y="-19" width="30" height="38" rx="6"/><rect class="parbriz" x="-29" y="-14" width="20" height="28" rx="4"/>
+const LOCOMOTIVA = `<rect style="fill:var(--tren, #e2402f)" x="-40" y="-25" width="80" height="50" rx="12"/><rect fill="#2f3437" x="-34" y="-19" width="30" height="38" rx="6"/><rect class="parbriz" x="-29" y="-14" width="20" height="28" rx="4"/>
   <circle fill="#ffc52e" cx="20" r="13"/><circle fill="#2f3437" cx="20" r="7"/><rect class="far-sus" x="36" y="-16" width="6" height="10" rx="3"/><rect class="far-sus" x="36" y="6" width="6" height="10" rx="3"/>`;
 const vagon = (culoare, marfa) => `<path class="cupla" d="M34 0H48"/><rect fill="${culoare}" x="-36" y="-24" width="72" height="48" rx="8"/>${marfa}`;
 const VAGOANE = [

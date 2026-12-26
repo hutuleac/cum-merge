@@ -11,6 +11,8 @@ import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
 import { glas } from '../glas.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
+import { deAles } from '../alegere.js';
+import { coada } from '../desen-alegeri.js';
 
 const JOS = 516, MARE = 1.55; // drumul; pe tavă, vehiculele sunt mai mari
 const RITM = 0.36;
@@ -107,7 +109,7 @@ export default {
       gsap.to('#tava', { autoAlpha: 0, duration: 0.3 });
       dupa(0.4, () => dupa(canta(cer.n - 1) + 0.2, () => {
         raspunsBun();
-        dupa(0.9, () => {
+        dupa(0.9, () => deAles(svg, { tinta: { x: x(cer.n - 1) + 60, y: JOS - 50 }, pus: agata }, () => {
           stare = 'pleaca';
           rundaGata(svg, gata);
           spune('convoi-gata');
@@ -115,8 +117,14 @@ export default {
           gsap.set('#rosu', { opacity: 0.2 });
           gsap.set('#verde', { opacity: 1 });
           dupa(0.8, () => { glas(sir[0]).claxon(); glas(sir[0]).pleaca(); locuri.forEach((o, k) => muta(o, { x: x(k) - 1300 }, { duration: 2.1, delay: k * 0.09, ease: 'power2.in' })); dupa(2.1 + cer.n * 0.09, gata); });
-        });
+        }));
       }));
+    }
+    // Ce a ales copilul flutură în spatele ultimului.
+    function agata(id) {
+      const o = locuri[cer.n - 1];
+      o.sare.insertAdjacentHTML('beforeend', `<g transform="translate(50 -24) scale(1.2)"><g>${coada(id)}</g></g>`);
+      gsap.fromTo(o.sare.lastElementChild.firstElementChild, { rotation: -7, svgOrigin: '0 0' }, { rotation: 7, duration: 0.3, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     }
     // Nu se potrivește: strică ritmul, tușește și pleacă înapoi. Apoi grupurile care se repetă se colorează pe drum, pe rând.
     function hopa(i) {

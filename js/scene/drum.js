@@ -11,7 +11,8 @@ import { arataMana, arataUna, ascundeMana } from '../mana.js';
 import { jucarie } from '../viu.js';
 import * as sunet from '../sunet.js';
 import { glas } from '../glas.js';
-import { raspunsBun, rundaGata } from '../sarbatoare.js';
+import { raspunsBun } from '../sarbatoare.js';
+import { deAles } from '../alegere.js';
 
 const L = 140, LAT = 1133, BARA = 636; // căsuța, lățimea ecranului, unde începe bara de jos
 const GARAJUL = 0.6; // câtă căsuță ocupă garajul, în stânga hărții
@@ -492,9 +493,12 @@ export default {
       });
       const uitate = [...lucruri.filter((q) => !q.luat), ...casute.filter((o) => !o.dus)].map((q) => q.el);
       if (uitate.length) gsap.to(uitate, { y: '-=26', duration: 0.25, delay: 1.2, repeat: 7, yoyo: true, ease: 'power1.out' });
-      rundaGata(svg);
-      gsap.to('#alegeri', { autoAlpha: 1, duration: 0.3, delay: 1 });
-      gsap.delayedCall(1.2, () => { stare = 'alege'; indiciu.asteapta(); });
+      raspunsBun();
+      gsap.delayedCall(1.4, () => deAles(svg, { vehicul: eTren ? 'tren' : 'masina', tinta: peEcran(p) }, () => {
+        gsap.to('#alegeri', { autoAlpha: 1, duration: 0.3 });
+        stare = 'alege';
+        indiciu.asteapta();
+      }));
     }
 
     function inca() {

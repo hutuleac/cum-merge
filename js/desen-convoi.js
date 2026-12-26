@@ -7,7 +7,8 @@ const roata = (x, r = RAZA) => `<g transform="translate(${x} ${-r})"><g class="r
 const GEAM = '#cfe6f5';
 
 const DESENE = {
-  porsche: () => `<g transform="translate(0 -13) scale(-.205 .205)">${MASINA_MICA}</g>`,
+  // mereu albastru: în șir contează culoarea
+  porsche: () => `<g style="--masina:#2f63c1;--masina-lucire:#7fa8ea;--masina-usa:#1d4488" transform="translate(0 -13) scale(-.205 .205)">${MASINA_MICA}</g>`,
   masina: (c) => `<path fill="${c}" ${LINIE} d="M-50 -14V-30Q-50 -36 -42 -37L-28 -40L-16 -57Q-13 -61 -7 -61H18Q24 -61 28 -56L39 -40Q50 -39 50 -30V-14Z"/><path fill="${GEAM}" ${LINIE} d="M-18 -40L-8 -53H3V-40ZM10 -40V-53H18L28 -40Z"/><rect fill="#ffe27a" x="-50" y="-32" width="7" height="8" rx="3"/>${roata(-28)}${roata(28)}`,
   camion: (c) => `<path fill="#5d666a" ${LINIE} d="M-46 -22H50V-14H-46Z"/><path fill="${c}" ${LINIE} d="M-14 -66H52L44 -24H-8Z"/><path fill="none" ${LINIE} opacity=".45" d="M6 -58L9 -32M20 -58V-32M34 -58L31 -32"/><path fill="${c}" ${LINIE} d="M-51 -16V-38L-42 -60Q-41 -63 -37 -63H-20V-16Z"/><path fill="${GEAM}" ${LINIE} d="M-44 -40L-37 -55H-27V-40Z"/><rect fill="#ffe27a" x="-51" y="-30" width="7" height="8" rx="3"/>${roata(-32)}${roata(12)}${roata(37)}`,
   autobuz: (c) => `<rect fill="${c}" ${LINIE} x="-51" y="-72" width="102" height="60" rx="10"/><path fill="${GEAM}" ${LINIE} d="M-46 -60H-31V-38H-46ZM-23 -60H-7V-42H-23ZM1 -60H17V-42H1ZM25 -60H42V-42H25Z"/><path fill="#fff" opacity=".8" d="M-49 -33H49V-28H-49Z"/><rect fill="#ffe27a" x="-51" y="-25" width="7" height="8" rx="3"/>${roata(-28)}${roata(29)}`,

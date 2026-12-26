@@ -1,4 +1,5 @@
 // Desenele de la „Semafor”: mașinile văzute de sus (botul spre dreapta), intersecția și semafoarele.
+import { VOPSEA } from './desen-sus.js';
 import { MASINUTE } from './desen-drum.js';
 import { K, CX, CY, DRUM, STOP, LARGA, LUNGIME } from './intersectie.js';
 
@@ -7,7 +8,7 @@ const mica = (i) => `<g transform="scale(${MARE})">${MASINUTE[i].desen}</g>`;
 const girofar = (x) => `<g transform="translate(${x} 0)"><rect fill="#23404a" x="-9" y="-27" width="18" height="54" rx="7"/>
   <rect class="girofar-a" fill="#3b82f6" x="-6" y="-23" width="12" height="21" rx="4"/><rect class="girofar-b" fill="#3b82f6" x="-6" y="2" width="12" height="21" rx="4"/></g>`;
 
-const POLITIE = `<g transform="scale(${MARE})">${MASINUTE[0].desen.replaceAll('#2f63c1', '#f4f6f7')}</g>
+const POLITIE = `<g transform="scale(${MARE})">${MASINUTE[0].desen.replaceAll(VOPSEA, '#f4f6f7')}</g>
   <path fill="none" stroke="#1d4ed8" stroke-width="9" d="M-52 -27H40M-52 27H40"/>${girofar(-12)}`;
 const POMPIERI = `${[-58, 14, 62].map((x) => `<rect fill="#23303a" x="${x - 17}" y="-34" width="34" height="68" rx="9"/>`).join('')}
   <rect fill="#d8342a" stroke="#8d1c15" stroke-width="3" x="-90" y="-29" width="180" height="58" rx="10"/>

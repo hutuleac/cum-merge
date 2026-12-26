@@ -8,7 +8,8 @@ const fisiere = readdirSync(dosar);
 const scene = await Promise.all(fisiere.map(async (f) => (await import(new URL(f, dosar))).default));
 const { remorca, perechi } = await import('../js/aduna.js');
 const { REPLICI } = await import('../js/acasa.js');
-const toate = [...scene, remorca, perechi, { replici: REPLICI }];
+const { REPLICI_ALES } = await import('../js/alegeri.js'); // pasul de ales, comun mai multor jocuri
+const toate = [...scene, remorca, perechi, { replici: REPLICI }, { replici: REPLICI_ALES }];
 // Orice joc are și o explicație pentru butonul de ajutor.
 const ajutor = [...scene, remorca, perechi].map((s) => `ajutor-${s.id}`);
 

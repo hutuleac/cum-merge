@@ -629,5 +629,14 @@
   "masina-ocol": "Drumul e blocat! Semnalizează și ocolește!",
   "masina-ploaie": "Plouă! Pornește ștergătoarele!",
   "masina-noapte": "S-a făcut noapte! Aprinde farurile!",
-  "ajutor-masina": "Atinge orice buton și vezi ce face."
+  "ajutor-masina": "Atinge orice buton și vezi ce face.",
+  "ales-masina": "Ce culoare îi dăm mașinii?",
+  "ales-camion": "Ce culoare îi dăm camionului?",
+  "ales-autobuz": "Ce culoare îi dăm autobuzului?",
+  "ales-tren": "Ce culoare îi dăm trenului?",
+  "ales-lift": "Ce culoare îi dăm liftului?",
+  "ales-garaj": "Ce culoare îi dăm garajului?",
+  "ales-palarie": "Ce punem pe capul ursului?",
+  "ales-abtibild": "Ce lipim pe ușa mașinii?",
+  "ales-coada": "Ce agățăm la ultimul?"
 }

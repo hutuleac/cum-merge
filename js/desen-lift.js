@@ -38,7 +38,7 @@ export function blocul(etaje) {
     ${lista.map((n) => `<path stroke="#6c7c84" stroke-width="3" d="M${lift - latLift / 2} ${podeaua(etaje, n)}H${lift + latLift / 2}"/>`).join('')}`;
 }
 // Cabina, cu podeaua la 0; ușile ei se dau în lături.
-export const cabina = (h) => `<rect x="-47" y="${-h + 3}" width="94" height="${h - 5}" rx="6" fill="#ffe9a8" ${L}/><path stroke="#c9a227" stroke-width="4" d="M-40 ${-h * 0.4}H40"/>`;
+export const cabina = (h) => `<rect x="-47" y="${-h + 3}" width="94" height="${h - 5}" rx="6" style="fill:var(--lift, #ffe9a8)" ${L}/><path stroke="#c9a227" stroke-width="4" d="M-40 ${-h * 0.4}H40"/>`;
 export const USILE = (h) => [-1, 1].map((k) => `<rect class="usa-lift" x="${k < 0 ? -45 : 0}" y="${-h + 5}" width="45" height="${h - 9}" fill="#c3ccd0" fill-opacity=".22" ${L}/>`).join('');
 export const sageataEtaj = (sus) => `<path fill="${sus ? '#35a853' : '#2f7fe0'}" ${L} d="${sus ? 'M0 -16L14 2H6V16H-6V2H-14Z' : 'M0 16L14 -2H6V-16H-6V-2H-14Z'}"/>`;
 export const placa = (n, plus = '') => `<rect class="eticheta" ${plus} x="-40" y="-40" width="80" height="80" rx="14"/><text class="cifra" dy=".35em" style="font-size:50px">${n}</text>`;

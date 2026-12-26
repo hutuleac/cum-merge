@@ -8,7 +8,7 @@ export const roataMoaleSus = () => `<path fill="#6b767c" stroke="#23404a" stroke
   <rect x="-45" y="-22" width="90" height="44" rx="13" fill="#454e53"/><path class="profil" d="${[-30, -15, 0, 15, 30].map((x, i) => `M${x} -16l${i % 2 ? 4 : -4} 11M${x} 5l${i % 2 ? -4 : 4} 11`).join('')}"/>
   <path stroke="#23404a" stroke-width="9" stroke-linecap="round" d="M8 2L22 -18"/><path stroke="#eef2f3" stroke-width="5" stroke-linecap="round" d="M8 2L22 -18"/><ellipse cx="23" cy="-20" rx="11" ry="8" transform="rotate(35 23 -20)" fill="#eef2f3" stroke="#23404a" stroke-width="3"/>`;
 
-const dr = (x, y, w, h, rx, clasa, culoare) => `<rect class="${clasa}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"${culoare ? ` fill="${culoare}"` : ''}/>`;
+const dr = (x, y, w, h, rx, clasa, culoare) => `<rect class="${clasa}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"${culoare ? (culoare.startsWith('var(') ? ` style="fill:${culoare}"` : ` fill="${culoare}"`) : ''}/>`;
 
 // Cabină de camion cu botul la x = f.
 const cabina = (f, culoare) => `
@@ -21,11 +21,12 @@ const cabina = (f, culoare) => `
 const repeta = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 
 // Același 911 Targa ca din lateral: faruri rotunde pe aripi, bara argintie, geamul din spate și eleronul.
+export const VOPSEA = 'var(--masina, #2f63c1)'; // aleasă de copil; altă mașină o înlocuiește cu culoarea ei
 const caroserieMasina = `
-  <path fill="#2f63c1" d="M-240 -56 Q-238 -82 -204 -84 H-128 Q-80 -78 -30 -77 H96 Q124 -83 168 -82 Q216 -78 236 -48 Q250 -24 250 0 Q250 24 236 48 Q216 78 168 82 Q124 83 96 77 H-30 Q-80 78 -128 84 H-204 Q-238 82 -240 56Z"/>
+  <path style="fill:${VOPSEA}" d="M-240 -56 Q-238 -82 -204 -84 H-128 Q-80 -78 -30 -77 H96 Q124 -83 168 -82 Q216 -78 236 -48 Q250 -24 250 0 Q250 24 236 48 Q216 78 168 82 Q124 83 96 77 H-30 Q-80 78 -128 84 H-204 Q-238 82 -240 56Z"/>
   <path class="linie" d="M98 -54 Q176 -48 228 -30 M98 54 Q176 48 228 30"/>
   <path class="parbriz" d="M-124 -60 Q-176 -54 -202 -38 V38 Q-176 54 -124 60Z"/><path class="linie" d="M-206 -28V28"/>
-  <path fill="#23303a" d="M-214 -70 H-240 Q-256 -68 -256 -52 V52 Q-256 68 -240 70 H-214 Q-222 0 -214 -70Z"/><path fill="#2f63c1" d="M-222 -58 H-236 Q-246 -56 -246 -46 V46 Q-246 56 -236 58 H-222 Q-228 0 -222 -58Z"/>
+  <path fill="#23303a" d="M-214 -70 H-240 Q-256 -68 -256 -52 V52 Q-256 68 -240 70 H-214 Q-222 0 -214 -70Z"/><path style="fill:${VOPSEA}" d="M-222 -58 H-236 Q-246 -56 -246 -46 V46 Q-246 56 -236 58 H-222 Q-228 0 -222 -58Z"/>
   <rect class="interior" x="-104" y="-62" width="154" height="124" rx="22"/>
   <rect class="targa" x="-126" y="-72" width="24" height="144" rx="9"/>
   <path class="parbriz" d="M52 -66 Q84 -60 86 0 Q84 60 52 66 Q64 0 52 -66Z"/>
@@ -34,7 +35,7 @@ const caroserieMasina = `
   <circle class="blana" cx="-44" cy="6" r="11"/><circle class="blana" cx="-44" cy="54" r="11"/>
   <circle class="blana" cx="-22" cy="30" r="29"/>
   <path class="cozoroc" d="M-4 10 Q26 14 26 30 Q26 46 -4 50Z"/><circle class="sapca" cx="-20" cy="30" r="24"/>
-  ${[-60, 60].map((y) => `<ellipse class="far-sus" cx="206" cy="${y}" rx="17" ry="14" stroke="#d5dde0" stroke-width="5"/>`).join('')}${dr(48, -92, 20, 18, 7, '', '#2f63c1')}${dr(48, 74, 20, 18, 7, '', '#2f63c1')}`;
+  ${[-60, 60].map((y) => `<ellipse class="far-sus" cx="206" cy="${y}" rx="17" ry="14" stroke="#d5dde0" stroke-width="5"/>`).join('')}${dr(48, -92, 20, 18, 7, '', VOPSEA)}${dr(48, 74, 20, 18, 7, '', VOPSEA)}`;
 
 const EXCAVATOR = `<g transform="translate(-150 0)">
   ${dr(-105, -76, 230, 42, 18, 'senila')}${dr(-105, 34, 230, 42, 18, 'senila')}
@@ -75,11 +76,11 @@ function caroserie(v) {
   // Întâi coada: oiștea fiecărei remorci intră sub ce e în fața ei.
   if (v.remorca || v.remorci) return `${v.remorci ? [...v.remorci].reverse().map((r) => remorcaSus(r, r.x)).join('') : remorcaSus(v.remorca, -20)}<g transform="translate(${v.camion.x} 0)">${caroserie(v.camion)}</g>`;
   if (v.id.startsWith('autobuz')) {
-    return `${dr(f - 30, -98, 14, 18, 5, 'oglinda')}${dr(f - 30, 80, 14, 18, 5, 'oglinda')}${dr(s, -84, v.lung, 168, 26, '', v.culoare ?? '#23a094')}
+    return `${dr(f - 30, -98, 14, 18, 5, 'oglinda')}${dr(f - 30, 80, 14, 18, 5, 'oglinda')}${dr(s, -84, v.lung, 168, 26, '', `var(--autobuz, ${v.culoare ?? '#23a094'})`)}
       ${dr(s + 26, -62, v.lung - 90, 124, 18, 'lumina')}<path class="parbriz" d="M${f - 46} -68 Q${f - 10} -64 ${f - 12} 0 Q${f - 10} 64 ${f - 46} 68 Q${f - 34} 0 ${f - 46} -68Z"/>
       ${dr(s + 90, -36, 90, 72, 12, 'trapa')}${dr(s + 330, -36, 90, 72, 12, 'trapa')}${dr(f - 8, -70, 10, 24, 5, 'far-sus')}${dr(f - 8, 46, 10, 24, 5, 'far-sus')}`;
   }
-  if (v.id.startsWith('camion')) return `${dr(s + 10, -30, v.lung - 40, 60, 6, 'sasiu')}${marfa(v, s, f - 146)}${cabina(f, v.culoare)}`;
+  if (v.id.startsWith('camion')) return `${dr(s + 10, -30, v.lung - 40, 60, 6, 'sasiu')}${marfa(v, s, f - 146)}${cabina(f, `var(--camion, ${v.culoare})`)}`;
   // Platformă: gâtul din față se sprijină pe camionul care o trage.
   const joasa = v.id === 'platforma-joasa';
   return `<path class="sasiu" d="M${f - 190} -52 L${f - 130} -36 H${f - 12} Q${f} -36 ${f} 0 Q${f} 36 ${f - 12} 36 H${f - 130} L${f - 190} 52Z"/><circle class="osie" cx="${f - 60}" r="13"/>

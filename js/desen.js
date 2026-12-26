@@ -1,4 +1,5 @@
 // Desene comune scenelor.
+import { PE_CAP } from './desen-alegeri.js';
 
 export const DRUM = 500; // înălțimea drumului, văzut din lateral
 
@@ -41,6 +42,6 @@ export const URS = `
       <g id="mirat"><circle class="alb" cx="-24" cy="-178" r="11"/><circle class="alb" cx="13" cy="-178" r="11"/>
         <circle class="ochi" cx="-22" cy="-178" r="5"/><circle class="ochi" cx="15" cy="-178" r="5"/>
         <ellipse class="gura" cx="-3" cy="-142" rx="7" ry="9"/></g>
-      <g id="sapca"><path class="sapca" d="M-58 -188 Q-56 -224 -18 -224 Q20 -224 22 -190Z"/><path class="cozoroc" d="M8 -196 H50 Q54 -186 44 -186 H8Z"/></g>
+      <g id="sapca">${PE_CAP}</g>
     </g>
   </g>`;

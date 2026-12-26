@@ -59,8 +59,8 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 .cric { fill: none; stroke: #7b8a90; stroke-width: 12; stroke-linecap: round; } .talpa { fill: #4b585e; }
 
 /* Mașina */
-.caroserie { fill: #2f63c1; } .lucire { fill: none; stroke: #7fa8ea; stroke-width: 9; stroke-linecap: round; }
-.usa { fill: none; stroke: #1d4488; stroke-width: 4; } .maner { fill: #1d4488; } .eleron { fill: #23303a; }
+.caroserie { fill: var(--masina, #2f63c1); } .lucire { fill: none; stroke: var(--masina-lucire, #7fa8ea); stroke-width: 9; stroke-linecap: round; }
+.usa { fill: none; stroke: var(--masina-usa, #1d4488); stroke-width: 4; } .maner { fill: var(--masina-usa, #1d4488); } .eleron { fill: #23303a; }
 .targa { fill: #d5dde0; stroke: #8d9ca2; stroke-width: 3; } .caroserie ~ .far { stroke: #d5dde0; stroke-width: 5; }
 .bara { fill: #8d9ca2; } .far { fill: #fffbe0; stroke: #d99a10; stroke-width: 4; } .stop { fill: #e2402f; }
 .geam { fill: #eafaff; stroke: #3b4a50; stroke-width: 6; stroke-linejoin: round; } .spatar { fill: #a8402c; }
@@ -134,7 +134,7 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 
 /* „Proba pe rampă” */
 .rampa-lemn { fill: #d8a868; stroke: #8a5f2c; stroke-width: 6; stroke-linejoin: round; }
-.garaj { fill: #e2402f; } .garaj-spate { fill: #7d3128; } .garaj-acoperis { fill: #a8402c; stroke: #a8402c; stroke-width: 6; stroke-linejoin: round; }
+.garaj { fill: var(--garaj, #e2402f); } .garaj-spate { fill: #7d3128; } .garaj-acoperis { fill: #a8402c; stroke: #a8402c; stroke-width: 6; stroke-linejoin: round; }
 .bat { stroke: #3b4a50; stroke-width: 7; stroke-linecap: round; } .fanion { fill: #fff; stroke: #23404a; stroke-width: 4; stroke-linejoin: round; }
 
 .suprafata.normal .fond-drum { fill: #59656b; } .suprafata.normal .semne-drum { stroke: #f2f4f4; } .suprafata.gheata .fond-drum { fill: #bfe6f7; } .suprafata.gheata .semne-drum { stroke: #fff; } .suprafata.nisip .fond-drum { fill: #ecc877; } .suprafata.nisip .semne-drum { stroke: #c99a45; stroke-dasharray: 1 14; }
@@ -231,3 +231,9 @@ body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #s
 #bife, #stropi, #lupita use { pointer-events: none; }
 .cu-sirena .girofar-a { animation: girofar-oras .5s steps(1) infinite; } .cu-sirena .girofar-b { animation: girofar-oras .5s steps(1) -.25s infinite; }
 @keyframes girofar-oras { 0% { fill: #3b82f6; } 50% { fill: #dbeafe; } }
+
+/* Ce a ales copilul (js/alegeri.js). Pălăriile și abțibildurile sunt toate în desen; se vede doar cea aleasă. */
+.pe-cap:not(.pe-cap-sapca), .pe-usa { display: none; }
+:root:is([data-palarie="coroana"], [data-palarie="casca"], [data-palarie="caciula"], [data-palarie="joben"], [data-palarie="floare"]) .pe-cap-sapca { display: none; }
+[data-palarie="coroana"] .pe-cap-coroana, [data-palarie="casca"] .pe-cap-casca, [data-palarie="caciula"] .pe-cap-caciula, [data-palarie="joben"] .pe-cap-joben, [data-palarie="floare"] .pe-cap-floare, [data-abtibild="stea"] .pe-usa-stea, [data-abtibild="inima"] .pe-usa-inima, [data-abtibild="fulger"] .pe-usa-fulger, [data-abtibild="floare"] .pe-usa-floare, [data-abtibild="curcubeu"] .pe-usa-curcubeu, [data-abtibild="flacara"] .pe-usa-flacara { display: inline; }
+.fond-ales { fill: #fffaf0; stroke: #23404a; stroke-width: 4; } .ales-acum { fill: #ffe9a8; }

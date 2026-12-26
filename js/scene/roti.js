@@ -5,6 +5,8 @@ import { piese } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { MANA, FUNDAL, URS, DRUM } from '../desen.js';
 import { atingeri, sapcaZboara } from '../viu.js';
+import { PE_USA } from '../desen-alegeri.js';
+import { deAles } from '../alegere.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
@@ -68,6 +70,7 @@ export const MASINA = `
       H224 A74 74 0 0 0 76 14 H-76 A74 74 0 0 0 -224 14Z"/>
     <path class="lucire" d="M-212 -72 Q-180 -84 -146 -84 H100 Q150 -82 192 -73"/>
     <path class="usa" d="M-82 -94 V-34 Q-80 -10 -62 -8 H50 Q66 -12 66 -30 L72 -94"/>
+    ${PE_USA}
     <path class="eleron" d="M-73 2H73L76 14H-76Z"/>
     <rect class="maner" x="-68" y="-66" width="32" height="9" rx="4.5"/>
     <path class="caroserie" d="M74 -92 L78 -112 Q80 -120 92 -118 L102 -115 Q106 -106 98 -98 L92 -92Z"/>
@@ -251,6 +254,9 @@ export default {
 
     function sfarsit() {
       gsap.to('#urma', { autoAlpha: 0, duration: 0.4 });
+      deAles(svg, {}, porneste);
+    }
+    function porneste() {
       voce.spune(cer.final, false);
       rundaGata(svg, gata);
       sapcaZboara(svg);

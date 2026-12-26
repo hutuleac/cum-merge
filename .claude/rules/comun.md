@@ -20,6 +20,7 @@ paths:
 | `js/voci.js`, `tools/voce.py` | ce voce are fiecare joc (un joc nou cu mașini sau mecanică intră în `BARBAT`); generarea replicilor, verificate cu Whisper |
 | `js/replici.js` | vocea dată jocurilor: cerința se aude și se vede, reacția doar se aude |
 | `js/glas.js` | ce claxon și ce plecare are fiecare fel de vehicul (mașină, greu, tren); un vehicul greu nou intră în `GREI` |
+| `js/alegeri.js`, `js/alegere.js`, `js/desen-alegeri.js` | pasul de ales, comun: variantele, rundele (`JOCURI`) și memoria; pasul de peste scenă (`deAles(svg, { tinta, vehicul, pus }, apoi)`, care pornește direct `apoi` dacă runda n-are de ales); desenele |
 | `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec la sfârșitul rundei (`rundaGata`; claxonul îl dă scena, cu `glas`); artificiile vin rar, doar după ultima rundă a unui joc (`eBonus`) |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
@@ -45,6 +46,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **„?” se poate apăsa cu o piesă în mână.** Când `pas` preia piesa, gestul trebuie oprit (`tras = false`, `singur`), altfel ridicarea degetului o pune a doua oară sau o ia înapoi și runda se blochează. În 3D, `etape.js` îl anulează singur (`pointercancel` cu `pas: true`).
 - **Un deget sprijinit pe ecran nu oprește jocul:** nu filtra cu `isPrimary`. Dacă primul deget stă nemișcat, cel nou preia; dacă trage o piesă, rămâne la ea.
 - **Ce apare cu `apar()` se ascunde întâi** (`autoAlpha: 0`), altfel piesele stau la vedere în colțul din stânga sus până le vine rândul.
+- **`deAles` se cheamă înainte de `rundaGata`** (stratul ei ar prinde atingerea), când vehiculul stă pe loc și se vede. O culoare nouă e o variabilă CSS cu rezervă în desen (`var(--masina, #2f63c1)`), în `style`, nu în `fill=""`; cine înlocuiește culoarea în desen înlocuiește `VOPSEA`, cu tot cu variabilă. Unde culoarea contează pentru răspuns (șirul), variabila se fixează la loc. Proba: `ales.mjs`.
 - **Un joc nou în `CU_SEMNE`:** `arata` trece doar prin `arataMana`, `arataUna` sau `arataRotire`, iar `ascunde` e `ascundeMana`. Scenele care mișcă `#mana` direct (`roti`, `cate`, `aduna*`, `ridica*`, `cate-grele`) ar arăta mâna întreagă în locul semnelor. La gesturile de plimbat degetul, cercul punctat ar arăta un loc unde nu merge nimic. Proba: `semne.mjs`.
 - **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; la schimbarea rundei `joc.js` stinge tot (`opresteTot`), și fluierul abia început. Ce s-a auzit: `handoffs/probe/jocuri/sunete.mjs`. GSAP nu le oprește.
 - O atingere de joacă (`viu.js`) răspunde doar cu sunet și mișcare: o replică ar întrerupe cerința.

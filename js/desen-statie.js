@@ -44,7 +44,7 @@ export const COVRIG = '<circle fill="none" stroke="#7d4518" stroke-width="17" r=
 // Uitat pe scaun de cine a coborât.
 export const GHIOZDAN = `<path fill="none" ${LINIE} d="M-9 -20Q-9 -31 0 -31Q9 -31 9 -20"/><rect fill="#ffb81c" ${LINIE} x="-23" y="-22" width="46" height="46" rx="13"/><rect fill="#e2402f" ${LINIE} x="-15" y="0" width="30" height="18" rx="6"/><path ${LINIE} d="M-23 -8H23"/>`;
 
-const [ROSU, INCHIS] = ['#d63b30', '#a32920'];
+const [ROSU, INCHIS] = ['var(--autobuz, #d63b30)', 'var(--autobuz-inchis, #a32920)'];
 export const USA = { x: 822, y: 326 }; // capul celui care trece prin ușă
 export const VOLAN = { x: 936, y: 350 };
 const ROATA = 42;
@@ -52,8 +52,8 @@ export const ROTI = [286, 930];
 
 // Totul e la locul din stație: autobuzul oprit are deplasarea 0.
 export const AUTOBUZ = `
-  <path fill="${ROSU}" ${LINIE} d="M116 456V140Q116 118 138 118H972Q1000 118 1006 146L1020 290Q1024 330 1024 380V456Z"/>
-  <path fill="${INCHIS}" d="M118 254H1014L1016 276H118Z"/><path fill="#fff" opacity=".85" d="M118 414H1021V424H118Z"/>
+  <path style="fill:${ROSU}" ${LINIE} d="M116 456V140Q116 118 138 118H972Q1000 118 1006 146L1020 290Q1024 330 1024 380V456Z"/>
+  <path style="fill:${INCHIS}" d="M118 254H1014L1016 276H118Z"/><path fill="#fff" opacity=".85" d="M118 414H1021V424H118Z"/>
   ${LOCURI.map((l) => `<g transform="translate(${l.x} ${l.y})"><rect fill="#cfe6f5" ${LINIE} x="-56" y="-46" width="112" height="116" rx="12"/><path fill="#7fa0b3" d="M-34 68V34Q-34 22 -22 22H22Q34 22 34 34V68Z"/></g>`).join('')}
   <path fill="#cfe6f5" ${LINIE} d="M790 134H966Q982 134 984 148L992 250H790Z"/>
   <clipPath id="cabina"><path d="M876 284H992Q1000 284 1002 296L1006 396H876Z"/></clipPath>
@@ -61,7 +61,7 @@ export const AUTOBUZ = `
   <g clip-path="url(#cabina)"><g transform="translate(944 430) scale(.56)">${URS}</g></g>
   <path fill="none" ${LINIE} d="M876 284H992Q1000 284 1002 296L1006 396H876Z"/>
   <rect fill="#3b4a52" ${LINIE} x="778" y="280" width="88" height="172" rx="6"/>
-  <g id="usa">${[780, 822].map((x) => `<g><rect fill="${ROSU}" ${LINIE} x="${x}" y="282" width="42" height="168" rx="4"/><rect fill="#cfe6f5" x="${x + 8}" y="292" width="26" height="112" rx="5"/></g>`).join('')}</g>
+  <g id="usa">${[780, 822].map((x) => `<g><rect style="fill:${ROSU}" ${LINIE} x="${x}" y="282" width="42" height="168" rx="4"/><rect fill="#cfe6f5" x="${x + 8}" y="292" width="26" height="112" rx="5"/></g>`).join('')}</g>
   <rect fill="#ffe27a" ${LINIE} x="1006" y="418" width="18" height="24" rx="7"/><rect fill="#8a1f18" x="116" y="380" width="10" height="30" rx="4"/>
   ${ROTI.map((x) => `<path fill="#23404a" d="M${x - 54} 456A54 54 0 0 1 ${x + 54} 456Z"/><g class="roata-bus" transform="translate(${x} ${500 - ROATA})"><g><g transform="scale(${ROATA / 62})">${desenRoata('rotunda')}</g></g></g>`).join('')}`;
 export const RAZA_ROTII = ROATA;
@@ -77,5 +77,5 @@ export const ORAS = `
   <path stroke="#c6bfae" stroke-width="4" d="M-2000 640H5000${Array.from({ length: 40 }, (_, i) => `M${-1000 + i * 150} 556V1400`).join('')}"/>`;
 
 // Pictograma autobuzului: pe stâlpul stației, pe cardul de acasă și în cerințe. `oameni`: capete la geamuri.
-export const autobuzMic = (oameni = 0) => `<rect fill="${ROSU}" ${LINIE} x="-74" y="-44" width="148" height="80" rx="13"/>${[0, 1, 2, 3].map((i) => `<rect fill="#cfe6f5" ${LINIE} x="${-64 + i * 33}" y="-33" width="28" height="34" rx="5"/>${i < oameni ? `<g fill="${FELURI[i][0]}"><path d="M${-61 + i * 33} -1Q${-50 + i * 33} -17 ${-39 + i * 33} -1Z"/><circle fill="${FELURI[i][1]}" cx="${-50 + i * 33}" cy="-18" r="8"/></g>` : ''}`).join('')}${[-42, 42].map((x) => `<circle fill="#2f3437" stroke="#23404a" stroke-width="4" cx="${x}" cy="38" r="15"/><circle fill="#cfd6d8" cx="${x}" cy="38" r="6"/>`).join('')}`;
+export const autobuzMic = (oameni = 0) => `<rect style="fill:${ROSU}" ${LINIE} x="-74" y="-44" width="148" height="80" rx="13"/>${[0, 1, 2, 3].map((i) => `<rect fill="#cfe6f5" ${LINIE} x="${-64 + i * 33}" y="-33" width="28" height="34" rx="5"/>${i < oameni ? `<g fill="${FELURI[i][0]}"><path d="M${-61 + i * 33} -1Q${-50 + i * 33} -17 ${-39 + i * 33} -1Z"/><circle fill="${FELURI[i][1]}" cx="${-50 + i * 33}" cy="-18" r="8"/></g>` : ''}`).join('')}${[-42, 42].map((x) => `<circle fill="#2f3437" stroke="#23404a" stroke-width="4" cx="${x}" cy="38" r="15"/><circle fill="#cfd6d8" cx="${x}" cy="38" r="6"/>`).join('')}`;
 export const STALP = `<path stroke="#5d666a" stroke-width="12" stroke-linecap="round" d="M0 -40V150"/><rect fill="#24609f" ${LINIE} x="-48" y="-92" width="96" height="80" rx="12"/><g transform="translate(0 -52) scale(.5)">${autobuzMic()}</g>`;

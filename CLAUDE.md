@@ -52,7 +52,8 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 - Alegerea pornește direct urmarea, fără buton de play. „Runda următoare” e mereu săgeata `MAI_DEPARTE` (`js/desen.js`).
 - Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128; în bara joasă de la `drum` și `liber`, 158 × 112.
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
-- Cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3, 5, 9 și 10, cu 4–6 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
+- **Alegerile de plăcere** (`js/alegeri.js`, `js/alegere.js`): fără răspuns greșit, șase variante, în rundele date de `ceSeAlege`, înainte de plecare. Ce a ales rămâne în toate jocurile. Nu la fiecare rundă: obosește, ca vocea.
+- La întrebări, cel mult 3 variante, cu poziția amestecată. Excepție: „Desfă motorul”, rundele 2, 3, 5, 9 și 10, cu 4–6 piese pe tavă. Răspunsul nu e mereu cel din mijloc.
 - Online nu există voce: orice cerință nouă primește și un desen în `CERINTE`, care nu arată răspunsul.
 - După 12 secunde arată mâna (atunci se repetă și cerința, ca desen, mai puțin la `drum` și `liber`); în prima rundă a unui joc, la prima cerere, după 2. Mâna nu arată răspunsul.
 - **Cerința scrisă e pentru părinte:** un rând mic, sus, cât jocul așteaptă ceva (`js/text.js`, din `audio/replici.json`). Vine singură din `voce.spune` și `indiciu.asteapta`; copilul nu trebuie s-o citească.

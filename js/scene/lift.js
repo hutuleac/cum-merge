@@ -11,6 +11,7 @@ import { arataMana, ascundeMana } from '../mana.js';
 import { suna } from '../aduna-comun.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
+import { deAles } from '../alegere.js';
 
 const PE_ETAJ = 0.5, PAUZA = 0.32; // cât merge între două etaje și cât stă cât se aude numărul
 const BUTOANE = [736, 888, 1040], BUTON_Y = 520, SUS = { x: 888, y: 420 }, JOS = { x: 888, y: 588 }, RAND = 226;
@@ -123,8 +124,7 @@ export default {
       gsap.fromTo('#prieten .sare', { y: 0 }, { y: -20, duration: 0.18, delay: 0.2, repeat: 9, yoyo: true });
       gsap.fromTo('#calator .sare', { y: 0 }, { y: -20, duration: 0.18, delay: 0.85, repeat: 7, yoyo: true });
       svg.querySelectorAll('.camera').forEach((c, i) => { for (const r of [0, 0.75]) dupa(0.3 + r + i * 0.06, () => lumineaza(c)); });
-      dupa(0.9, () => { spune('lift-gata'); rundaGata(svg, gata); });
-      dupa(3, gata);
+      dupa(1.2, () => deAles(svg, { tinta: { x: BLOC.lift, y: podeaua(etaje, lift.n) - h / 2 } }, () => { spune('lift-gata'); rundaGata(svg, gata); dupa(1.8, gata); }));
     }
 
     // ---- „du”: copilul apasă, liftul merge câte un etaj ----
