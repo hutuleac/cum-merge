@@ -17,6 +17,14 @@ Toate sunt sub licența [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/
 | monstru.glb | [Monster Truck Game – Lunchbox Van](https://sketchfab.com/3d-models/monster-truck-game-lunchbox-van-70a16d116a594328a701a7c079044ad6) | [Jorma Rysky (Joona Venäläinen)](https://sketchfab.com/Rysky) |
 | clasic.glb | [Porsche 911](https://sketchfab.com/3d-models/porsche-911-e5d5f35870344bd4a005ef5599a63313) | [Philipp Busse](https://sketchfab.com/WoTiger) |
 | tractare.glb | [Lightbody '90 MD Tow Truck](https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7) | [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |
+| tricolor.glb | [Porsche 911 RAUH-Welt FREE](https://sketchfab.com/3d-models/porsche-911-rauh-welt-free-0e1f5e1c0ddc4c3f88b8484461146a79) | [autoNgraphic](https://sketchfab.com/autoNgraphic) |
+| lat.glb | [FREE Porsche 911 RWB 993](https://sketchfab.com/3d-models/free-porsche-911-rwb-993-523206619f5f4234aea72dc9305bb11a) | [GORDEYKOMARK](https://sketchfab.com/gordeykomark) |
+| balena.glb | [Porsche 911 930 Turbo 1975](https://sketchfab.com/3d-models/porsche-911-930-turbo-1975-de1ffd344c41481892511f7fd332c136) | [Lexyc16](https://sketchfab.com/Lexyc16) |
+| chiron.glb | [TOON : Bugatti Chiron Pur Sport](https://sketchfab.com/3d-models/toon-bugatti-chiron-pur-sport-93472db8f4384038abb1af857f4956a5) | [LePoint_BAT](https://sketchfab.com/LePointBAT) |
+| p1.glb | [FREE McLaren P1 GTR](https://sketchfab.com/3d-models/free-mclaren-p1-gtr-d805bec04cf5407fa7c036c20c726d39) | [Desiccated_Lemon](https://sketchfab.com/ALIEEEN) |
+| cursier.glb | [Tesla Cybertruck Racing (free model)](https://sketchfab.com/3d-models/tesla-cybertruck-racing-free-model-9826aff31f7c421b9a7de6bb78d5d4a7) | [javadbayat](https://sketchfab.com/javadbayat) |
+
+La ultimele șase n-am păstrat nicio textură din fișierele autorilor: culorile sunt din joc, iar dungile și numerele de pe `tricolor`, `p1` și `cursier` sunt desenate de noi.
 
 # De unde vin utilajele
 

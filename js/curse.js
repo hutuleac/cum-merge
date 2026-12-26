@@ -23,15 +23,25 @@ export const NOI = [
   // Pompierii: nu e un model anume; greutatea, puterea (450 CP) și viteza maximă (105 km/h) sunt alese de noi, ca ale unei autopompe.
   { id: 'politie', masa: 2250, putere: 298e3, folos: 0.58, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.1, maxim: 220 / 3.6 },
   { id: 'pompieri', masa: 15000, putere: 336e3, folos: 0.65, trag: ['spate'], peTractiune: 0.65, aer: 5, maxim: 105 / 3.6 },
+  // Cifrele 911-urilor lărgite sunt ale mașinilor de la care pornesc: 964 Turbo 3.6 (360 CP, 4,8 s, 280 km/h) și 993 Carrera (272 CP, 1.370 kg, 5,6 s, 270 km/h).
+  // 930 Turbo 3.3: 300 CP, 1.300 kg, 5,4 s, 260 km/h. Chiron Pur Sport: 1.500 CP, 2,3 s, 350 km/h; 1.945 kg (alte surse dau 1.995).
+  // P1 GTR: 1.000 CP și 1.440 kg; sursele dau 2,4–2,8 s, iar viteza maximă e cea de la P1 (350 km/h). Greutatea lui 964 e aproximativă.
+  { id: 'tricolor', masa: 1470, putere: 265e3, folos: 0.66, trag: ['spate'], peTractiune: 0.64, aer: 0.8, maxim: 280 / 3.6 },
+  { id: 'lat', masa: 1370, putere: 200e3, folos: 0.68, trag: ['spate'], peTractiune: 0.54, aer: 0.75, maxim: 270 / 3.6 },
+  { id: 'balena', masa: 1300, putere: 221e3, folos: 0.62, trag: ['spate'], peTractiune: 0.58, aer: 0.75, maxim: 260 / 3.6 },
+  { id: 'chiron', masa: 1945, putere: 1103e3, folos: 0.7, trag: ['fata', 'spate'], peTractiune: 1.18, aer: 0.9, maxim: 350 / 3.6 },
+  { id: 'p1', masa: 1440, putere: 735e3, folos: 0.62, trag: ['spate'], peTractiune: 1.06, aer: 0.95, maxim: 350 / 3.6 },
+  // Camioneta de curse: versiunea cu trei motoare de sus; coborâtă și cu cauciucuri de asfalt, alese de noi.
+  { id: 'cursier', masa: 3130, putere: 622e3, folos: 0.88, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.05, maxim: 58.1, electric: true },
 ];
 export const pilotul = (id) => PILOTI.find((p) => p.id === id) ?? NOI.find((p) => p.id === id);
 // În garaj, camioneta e versiunea cu două motoare (Tesla: 600 CP, 4,1 s, 112 mph), ca să fie mai aproape de celelalte.
 const IN_GARAJ = { otel: { ...pilotul('otel'), masa: 3009, putere: 447e3, folos: 0.645, maxim: 112 * 0.44704 } };
 export const dinGaraj = (id) => IN_GARAJ[id] ?? pilotul(id);
 // Câte trei pe ecran; în prima pagină, trei care nu seamănă deloc.
-export const GARAJ = [['gt3', 'jeep', 'monstru'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel'], ['politie', 'pompieri']];
+export const GARAJ = [['gt3', 'jeep', 'monstru'], ['tricolor', 'chiron', 'cursier'], ['p1', 'lat', 'balena'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel'], ['politie', 'pompieri']];
 // Cât loc e sub mașină, în metri, și dacă are cauciucuri de teren. Garda e rotunjită, după felul mașinii; la Jeep, cu roțile mari din model.
-const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45, politie: 0.2, pompieri: 0.3 };
+const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45, politie: 0.2, pompieri: 0.3, tricolor: 0.08, lat: 0.08, balena: 0.12, chiron: 0.1, p1: 0.08, cursier: 0.2 };
 // Camioneta are cauciucuri mixte, nu de noroi.
 const CAUCIUC = { otel: 'mixt', bronco: 'teren', jeep: 'teren', monstru: 'teren' }, cauciucul = (id) => CAUCIUC[id] ?? 'sosea';
 // Noroiul: cât e de adânc și cât ține roata pe loc; ce atinge cu burta ține mult mai tare.

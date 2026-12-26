@@ -49,6 +49,8 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
     return o;
   }
   const scoate = (o) => { o.removeFromParent(); o.cerc.geometry.dispose(); }; // forma mașinii e comună tuturor copiilor
+  // Doar paginile de lângă vin dinainte, în liniște: săgeata nu așteaptă, iar tableta nu ține tot garajul.
+  const vecinele = async () => { const a = pagina; for (const d of [1, -1]) if (!inchis) await incarcaMasinile(GARAJ.at((a + d) % GARAJ.length)).catch(() => {}); };
   // Mașinile vechi ies pe o parte, cele noi intră pe cealaltă.
   function arataPagina(n, sens) {
     const vechi = peEcran;
@@ -99,8 +101,8 @@ export function creeazaGarajul(L, svg, { culori, claxoneaza, atins, gata }) {
       L.ochi.position.set(0, 5.4, 24); L.tinta.set(0, 0.6, 0);
       L.lumineaza(0);
       gsap.to(loc, { autoAlpha: 1, duration: 0.3 });
-      // Restul vin în liniște, una câte una, ca săgeata să nu aștepte.
-      return arataPagina(0, 0).then(async () => { for (const p of GARAJ) if (!inchis) await incarcaMasinile(p).catch(() => {}); });
+      
+      return arataPagina(0, 0).then(vecinele);
     },
     ascunde() { gsap.to(loc, { autoAlpha: 0, duration: 0.25 }); },
     inchide() { deschis = false; camera.removeFromParent(); gsap.set(loc, { autoAlpha: 0 }); },

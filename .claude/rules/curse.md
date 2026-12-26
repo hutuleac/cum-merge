@@ -17,6 +17,8 @@ paths:
 | `js/trei/pista.js`, `js/trei/panou.js` | drumul, dealul, zăpada, steagurile, remorca; semaforul de start (`asaza(true)` îl pune sus, la deal, unde mașinile stau jos) și butoanele de la final |
 
 - O mașină nouă în garaj: fișierul, `MATERIALE` (`masini.js`), cifrele în `NOI`, `GARDA` și `GARAJ` (`js/curse.js`), culoarea în `CULORI` (`cursa.js`). Puterea și greutatea sunt cele publicate; ce e ales de noi se spune în comentariu.
+- Mașinile noi din 26 decembrie sunt vopsite de noi: desenul se proiectează de sus și din lateral pe un singur material (`tricolor`, `p1`, `cursier`), cu `handoffs/vopsea.mjs` și `handoffs/garaj2.mjs` (locale). Un scris poate fi și tăiat în tablă, nu doar desenat în textură: uită-te la fiecare mașină de aproape, din față și din spate.
+- Garajul aduce dinainte doar paginile vecine (`vecinele`, `js/trei/garaj.js`), nu toate mașinile.
 - În garaj, camioneta e versiunea cu două motoare (`dinGaraj`, `js/curse.js`); rundele 1–7 o păstrează pe cea cu trei (`pilotul`).
 - În noroi, rezultatul iese din garda la sol și din cauciucuri (`infundare`); cele de șosea țin și ele pe loc.
 - Drumul cu focul (`FOC`, `js/curse.js`; casa și jetul în `js/trei/foc.js`) nu stă în `DRUMURI`: apare doar cu pompierii, în locul dealului (`drumuriPentru`). Acolo câștigătorul nu e cel mai rapid (`castigatorul`), iar sărbătoarea vine când s-a stins focul.

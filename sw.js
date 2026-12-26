@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '3146dea2a79b';
+const VERSIUNE = '42f1045967c0';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -190,18 +190,23 @@ const FISIERE = [
   'lib/gsap.min.js',
   'lib/three.min.js',
   'manifest.webmanifest',
+  'modele/balena.glb',
   'modele/basculanta.glb',
   'modele/berlina.glb',
   'modele/betoniera.glb',
   'modele/bronco.glb',
+  'modele/chiron.glb',
   'modele/clasic.glb',
+  'modele/cursier.glb',
   'modele/excavator.glb',
   'modele/g80.glb',
   'modele/gt3.glb',
   'modele/jeep.glb',
+  'modele/lat.glb',
   'modele/mobila.glb',
   'modele/monstru.glb',
   'modele/otel.glb',
+  'modele/p1.glb',
   'modele/politie.glb',
   'modele/pompieri.glb',
   'modele/poze/berlina.webp',
@@ -209,6 +214,7 @@ const FISIERE = [
   'modele/poze/sport.webp',
   'modele/sport.glb',
   'modele/tractare.glb',
+  'modele/tricolor.glb',
   'modele/vision.glb',
   'poze/bloc.webp',
   'poze/casa.webp',

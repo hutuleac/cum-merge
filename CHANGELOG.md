@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Curse, runda 8: șase mașini noi în garaj
+- Un 911 lărgit, alb, cu tricolorul pe capotă, plafon și aripi și cu numărul 89; un 911 portocaliu cu aripă mare; un 911 Turbo roșu cu coadă
+- Bugatti Chiron, McLaren P1 de curse și o camionetă Tesla de curse
+- Garajul are acum șaptesprezece mașini, câte trei pe pagină
+
 ### Mașina mea: joc nou, liber
 - O mașină întreagă, cu motorul ei tăiat alături: cilindrii, fumul și sunetul merg odată cu pedala
 - Schimbătorul P, R, N, D: la liber doar turează, în mers pleacă, înapoi aprinde lumina albă și piuie

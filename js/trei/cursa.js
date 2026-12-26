@@ -18,7 +18,7 @@ import { arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
-const CULORI = { sport: '#1f5fae', berlina: '#f5b800', otel: '#aeb6ba', gt3: '#3aa32a', vision: '#f1f1ec', g80: '#7a45c4', bronco: '#2f9fb5', jeep: '#6f8f45', monstru: '#c9302a', politie: '#1b2a4a', pompieri: '#ff7a00' }, FRANA = 9;
+const CULORI = { sport: '#1f5fae', berlina: '#f5b800', otel: '#aeb6ba', gt3: '#3aa32a', vision: '#f1f1ec', g80: '#7a45c4', bronco: '#2f9fb5', jeep: '#6f8f45', monstru: '#c9302a', politie: '#1b2a4a', pompieri: '#ff7a00', tricolor: '#f4f4ef', lat: '#f26a00', balena: '#c4140c', chiron: '#0f4a96', p1: '#ffc400', cursier: '#ffa95c' }, FRANA = 9;
 const BARA = { x: 356, y: 52, lat: 400 };
 const FULG = '<path d="M0 -20V20M-17 -10L17 10M-17 10L17 -10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
 // Roata văzută din față, cu desenul ei: neted, cu șanțuri drepte sau cu crestături și fulg.

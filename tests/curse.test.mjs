@@ -112,9 +112,9 @@ test('turația crește în fiecare treaptă și cade la schimbare', () => {
 const cursaDin = (drum, ids) => rezultat({ ...DRUMURI.find((d) => d.id === drum), masini: ids }, undefined, dinGaraj);
 const TOATE_NOUA = GARAJ.flat(), DE_TEREN = ['otel', 'bronco', 'jeep', 'monstru'];
 
-test('garajul are unsprezece mașini, cel mult trei pe pagină, fiecare o singură dată', () => {
-  assert.equal(new Set(TOATE_NOUA).size, 11);
-  assert.equal(TOATE_NOUA.length, 11);
+test('garajul are șaptesprezece mașini, cel mult trei pe pagină, fiecare o singură dată', () => {
+  assert.equal(new Set(TOATE_NOUA).size, 17);
+  assert.equal(TOATE_NOUA.length, 17);
   assert.ok(GARAJ.every((p) => p.length <= 3) && TOATE_NOUA.every((id) => pilotul(id)));
   assert.deepEqual(GARAJ.at(-1), ['politie', 'pompieri']);
 });
@@ -128,7 +128,9 @@ test('poliția: 0–60 mph în 5,5 s; pompierii (cifre alese de noi): 0–35 mph
 
 test('mașinile noi: 0–100 km/h (sau 0–60 mph) ca în datele publicate', () => {
   // GT3 RS și Vision GT: Porsche; M3 G80, Jeep și Bronco: auto-data.net.
-  for (const [id, v, t, marja] of [['gt3', 100 / 3.6, 3.2, 0.25], ['vision', 100 / 3.6, 2.1, 0.25], ['vision', 200 / 3.6, 5.4, 0.5], ['g80', 100 / 3.6, 3.9, 0.3], ['jeep', 60 * om, 8.9, 0.8], ['bronco', 60 * om, 14.3, 1.5]]) {
+  for (const [id, v, t, marja] of [['gt3', 100 / 3.6, 3.2, 0.25], ['vision', 100 / 3.6, 2.1, 0.25], ['vision', 200 / 3.6, 5.4, 0.5], ['g80', 100 / 3.6, 3.9, 0.3], ['jeep', 60 * om, 8.9, 0.8], ['bronco', 60 * om, 14.3, 1.5],
+    // 964 Turbo 3.6, 993 Carrera, 930 Turbo 3.3 și Chiron: auto-data.net și Bugatti; P1 GTR: între 2,4 și 2,8 s, după sursă.
+    ['tricolor', 100 / 3.6, 4.8, 0.25], ['lat', 100 / 3.6, 5.6, 0.25], ['balena', 100 / 3.6, 5.4, 0.25], ['chiron', 100 / 3.6, 2.3, 0.2], ['p1', 100 / 3.6, 2.6, 0.2]]) {
     const cat = simuleaza(pilotul(id), 2000).candV(v);
     assert.ok(Math.abs(cat - t) < marja, `${id} ${cat} față de ${t}`);
   }
