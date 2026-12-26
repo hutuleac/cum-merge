@@ -13,6 +13,7 @@ paths:
 | `js/scene/masina.js`, `js/trei/masina.js` | scena; jocul: comenzile, camera (`CADRE`), alimentarea, sunetele, ce arată „?” (`urmatorul`) |
 | `js/trei/masina-piese.js` | drumul care curge, luminile, ploaia și stropii, vaca, pompa |
 | `js/trei/masina-drum.js` | obstacolele desenate, ce apare pe câmp (`CAMP`), curcubeul |
+| `js/trei/motoare-masini.js`, `js/trei/boxer.js` | motoarele tăiate: șase în linie, V8, respectiv boxerul |
 | `js/desen-masina.js` | semnele butoanelor, maneta și cerințele |
 
 - Joc liber, fără runde, ca „Atelierul meu”. Se ține minte doar mașina aleasă (`progres.tine`).
@@ -25,5 +26,5 @@ paths:
 - Ploaia și noaptea vin singure (`creeazaVremea`) și trec la 16 s după ce sunt pornite ștergătoarele sau farurile, ori singure, după 75 s.
 - Un obstacol nou: un rând în `OBSTACOLE` (`cum`: `claxon`, `ocoleste`, `asteapta`, `peste`) și desenul lui în `FACE`. `m.vaca` e distanța până la orice oprește mașina, nu doar până la vacă.
 - Rotitul mută camera, nu mașina. Gardul și copacii sunt pe ambele părți; se văd doar cei din spatele mașinii.
-- Proba: `handoffs/probe/jocuri/masina.mjs <capturi> ob,vreme,rot,masini`.
+- Probe, în `handoffs/probe/jocuri/`: `masina.mjs <capturi> ob,vreme,rot,masini`, `masina-butoane.mjs`, `masina-haos.mjs`.
 - Butoanele (`BUTOANE`) stau mereu la vedere, mici: semnalizarea, ștergătoarele, benzina (inelul = cât e în rezervor) și farurile pe un rând, claxonul pe bord. Cresc și bat când e nevoie de ele, sunt galbene cât sunt pornite și merg oricând; semnalizarea fără motiv se stinge singură după 5 secunde. Zona de atins rămâne de 128 și când sunt mici. Cât motorul e mare, semnalizarea se ascunde dacă nu e nevoie de ea.
