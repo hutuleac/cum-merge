@@ -2,7 +2,7 @@
 paths:
   - "js/{masina,desen-masina}.js"
   - "js/scene/masina.js"
-  - "js/trei/{masina,masina-piese,masina-drum}.js"
+  - "js/trei/{masina,masina-piese,masina-drum,motoare-masini,boxer}.js"
 ---
 
 # Mașina mea
