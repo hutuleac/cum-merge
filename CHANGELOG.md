@@ -19,6 +19,7 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 ### Mai puțin de așteptat între runde
 - Imaginea rundei următoare stă 1,2 secunde în loc de 1,7
 - Jocurile cu roți: după reușită, vehiculul virează și pleacă mai repede, cu 1–3 secunde mai puțin
+- Virajul roților se vede de primele două ori și la fiecare fel nou de vehicul; altfel pleacă direct
 - „Ce s-a stricat?”, rampa, convoiul, casa, blocul, „Din plat în 3D” și „Desfă motorul”: până la runda următoare trece cam cu o secundă mai puțin
 - Mașina stricată și convoiul intră în scenă mai repede
 

@@ -3,6 +3,7 @@ import { desenTractor } from './desen-sus.js';
 import { variante } from './logica.js';
 import { virare, osiaFixa } from './vehicule.js';
 import { piese, apar } from './atinge.js';
+import { virajNou } from './progres.js';
 import * as sunet from './sunet.js';
 
 export const CX = 566, CY = 290;
@@ -124,11 +125,12 @@ export function pleaca(svg, v, poz, aseaza, spune, gata) {
     const raza = Math.abs(viraj.g) < 0.01 ? 1e9 : (inFata - x0) / Math.tan((viraj.g * Math.PI) / 180);
     roti.forEach((r, i) => r.setAttribute('transform', `rotate(${virare(locuri[i], { x: x0, r: raza })})`));
   };
-  tl.call(() => spune(osiiCareVireaza > 1 ? 'cate-vira-doua' : 'cate-vira'), null, '+=0.3')
+  // Nou e după osii: altă marfă pe aceeași remorcă nu virează altfel.
+  if (virajNou(`${osiiCareVireaza}-${v.osii.length}`)) tl.call(() => spune(osiiCareVireaza > 1 ? 'cate-vira-doua' : 'cate-vira'), null, '+=0.3')
     .to(viraj, { g: 24, duration: 0.6, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.3')
     .to(viraj, { g: -24, duration: 0.9, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')
-    .to(viraj, { g: 0, duration: 0.5, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')
-    .call(v.id === 'masina' ? sunet.vruum : sunet.camion)
+    .to(viraj, { g: 0, duration: 0.5, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15');
+  tl.call(v.id === 'masina' ? sunet.vruum : sunet.camion)
     .call(v.id === 'masina' ? sunet.claxon : sunet.claxonMare, null, '+=0.3')
     .to(poz, { x: 2300, duration: 1.8, ease: 'power2.in', onUpdate: aseaza }, '<')
     .call(gata, null, '-=0.2'); // a ieșit deja din ecran

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citeste, inceputa, terminata, sterge, stergeJoc, tine, tinut, vazut, incaVazut, stadiu, stadiuParti, cheia } from '../js/progres.js';
+import { citeste, inceputa, terminata, sterge, stergeJoc, tine, tinut, vazut, incaVazut, virajNou, stadiu, stadiuParti, cheia } from '../js/progres.js';
 import { inel } from '../js/acasa.js';
 
 const cutie = () => {
@@ -108,4 +108,11 @@ test('garajul: fiecare mașină își ține minte rundele, iar jocul e gata abia
   assert.equal(citeste('desfa-berlina', 2, c).urmatoarea, 1);
   joaca(1, 2); joaca(2, 3);
   assert.deepEqual(stadiuParti('desfa', parti, c), { facute: [0, 1, 2], acum: null, gata: true });
+});
+
+test('virajul se vede de primele două ori, apoi doar la un vehicul nou; ↺ îl aduce înapoi', () => {
+  const c = cutie();
+  assert.deepEqual(['camion', 'camion', 'camion', 'autobuz', 'autobuz', 'camion'].map((id) => virajNou(id, c)), [true, true, false, true, false, false]);
+  sterge(c);
+  assert.equal(virajNou('camion', c), true);
 });

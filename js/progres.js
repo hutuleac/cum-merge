@@ -39,6 +39,12 @@ export const tinut = (joc, unde = globalThis.localStorage) => tot(unde)[joc]?.lu
 // De câte ori a venit singur desenul unei cerințe; se șterge odată cu progresul.
 export const vazut = (joc, id, unde = globalThis.localStorage) => tot(unde)[joc]?.vazute?.[id] ?? 0;
 export const incaVazut = (joc, id, unde = globalThis.localStorage) => scrie(joc, (j) => ({ ...j, vazute: { ...j.vazute, [id]: (j.vazute?.[id] ?? 0) + 1 } }), unde);
+// La plecare, roțile virează de primele două ori și la fiecare vehicul nou, în oricare dintre jocurile cu roți; apoi pleacă direct.
+export function virajNou(id, unde = globalThis.localStorage) {
+  const v = tot(unde).virajul?.vazute ?? {}, nou = !v[id] || Object.values(v).reduce((a, b) => a + b, 0) < 2;
+  if (nou) incaVazut('virajul', id, unde);
+  return nou;
+}
 // Alt copil începe de la zero, la toate jocurile.
 export const sterge = (unde = globalThis.localStorage) => incearca(() => unde.removeItem(CHEIE));
 // La fel, dar numai pentru un joc.
