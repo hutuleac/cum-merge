@@ -192,4 +192,13 @@ Din [FSD50K](https://zenodo.org/records/4060432), doar cele marcate CC0 de autor
 | fas-2.m4a | freesound.org/s/234782 · wubitog · Steam/hiss |
 | fas-3.m4a | freesound.org/s/140036 · Oscar de Ávila · Depressurization of the brakes of a train.mp3 |
 | racheta-1.m4a | freesound.org/s/237974 · Zovex · Large Rocket Engine |
+| porc-1.m4a | freesound.org/s/442906 · qubodup · Pig Oink |
+| porc-2.m4a | freesound.org/s/442905 · qubodup · Pig Sound |
+| porc-3.m4a | freesound.org/s/536746 · egomassive · Pig.ogg |
+| porc-4.m4a | freesound.org/s/473519 · awr1001 · Oink.mp3 |
+| gaina-1.m4a | freesound.org/s/536501 · RG2Cents · chicken clucking.mp3 |
+| gaina-2.m4a | freesound.org/s/536501 · RG2Cents · chicken clucking.mp3 |
+| gaina-3.m4a | freesound.org/s/536501 · RG2Cents · chicken clucking.mp3 |
+| iepure-1.m4a | freesound.org/s/482732 · davi-sh · A rabbit is eating a cucumber |
+| iepure-2.m4a | freesound.org/s/482732 · davi-sh · A rabbit is eating a cucumber |
 | bucla-motor.wav | freesound.org/s/386792 · RichieMcMullen · engine_idle_loop_2.wav |

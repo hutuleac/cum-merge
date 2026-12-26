@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '9405cb73ce7f';
+const VERSIUNE = '2e97e41b530e';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -330,6 +330,9 @@ const FISIERE = [
   'sunete/fas-1.m4a',
   'sunete/fas-2.m4a',
   'sunete/fas-3.m4a',
+  'sunete/gaina-1.m4a',
+  'sunete/gaina-2.m4a',
+  'sunete/gaina-3.m4a',
   'sunete/hihi-1.m4a',
   'sunete/hihi-2.m4a',
   'sunete/hihi-3.m4a',
@@ -342,6 +345,8 @@ const FISIERE = [
   'sunete/ia-5.m4a',
   'sunete/ia-6.m4a',
   'sunete/ia-7.m4a',
+  'sunete/iepure-1.m4a',
+  'sunete/iepure-2.m4a',
   'sunete/jos-1.m4a',
   'sunete/jos-2.m4a',
   'sunete/jos-3.m4a',
@@ -380,6 +385,10 @@ const FISIERE = [
   'sunete/pompa-2.m4a',
   'sunete/pompa-3.m4a',
   'sunete/pompa-4.m4a',
+  'sunete/porc-1.m4a',
+  'sunete/porc-2.m4a',
+  'sunete/porc-3.m4a',
+  'sunete/porc-4.m4a',
   'sunete/porneste-1.m4a',
   'sunete/porneste-2.m4a',
   'sunete/porneste-3.m4a',

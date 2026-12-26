@@ -79,7 +79,7 @@ export function r14(A) {
   const CLADIRI = {
     grajd() { deschis = !deschis; sunet.scartie(); gsap.to(facut.usa.foaie.rotation, { y: deschis ? -1.9 : 0, duration: 0.5 }); if (deschis) gsap.delayedCall(0.4, sunet.vaca); },
     siloz() { sunet.clopot(); for (let i = 0; i < 18; i++) gsap.delayedCall(i * 0.03, () => A.bucati.arunca(S.galben, V(LOC.siloz.x, 4.6, LOC.siloz.z), V(LOC.siloz.x, 0, LOC.siloz.z + 1.6), { arc: 1.2, risipa: 1.6, durata: 0.8, marime: 0.5 })); },
-    cotet() { animale.gaina.mananca(2); animale.gaina.sare(2); sunet.poc(); },
+    cotet() { animale.gaina.mananca(2); animale.gaina.sare(2); sunet.gaina(); },
     sera() { sunet.clic(); facut.sera.children.at(-1).scale.y = 1; gsap.fromTo(facut.sera.children.at(-1).scale, { y: 1 }, { y: 1.25, duration: 0.25, repeat: 3, yoyo: true }); },
   };
   const cladirea = (e) => { for (const [k, h] of [['grajd', 1.6], ['siloz', 2.4], ['cotet', 1.1], ['sera', 1]]) { const o = LOC[k], p = L.peSol(e, -40, o.z + o.a / 2); if (Math.abs(p.x - o.x) < o.l / 2 && p.y > 0 && p.y < h * 2) return k; } return null; };

@@ -16,7 +16,7 @@ import * as sunet from '../sunet.js';
 
 const BRAVO = 'ferma-bravo', mat = (c, r = 0.7) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 });
 const lapteM = mat('#ffffff', 0.35), portocaliu = mat('#f28a2a'), paie = mat('#d9b45e', 1), ouM = mat('#f7ead2', 0.5), cofrajM = mat('#8fa0a8', 0.95), dovleacM = mat('#ee8424', 0.6), grauM = mat('#e9b63c', 0.9);
-const glasul = { vaca: sunet.vaca, oaie: sunet.oaie };
+const glasul = { vaca: sunet.vaca, oaie: sunet.oaie, porc: sunet.porc, gaina: sunet.gaina, iepure: sunet.iepure };
 // Fiecare animal sună ca el; pentru cele fără înregistrare rămâne doar mișcarea.
 export const suna = (fel) => (glasul[fel] ?? sunet.poc)();
 

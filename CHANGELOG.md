@@ -4,6 +4,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Dosarul „Construim”
+- Casa, blocul, ferma, „Atelierul meu” și „Blocul meu” stau împreună, într-un dosar jos, lângă „Numere”. Din ele, butonul „acasă” duce întâi în dosar.
+- La fermă, porcul și găina au glasul lor, din înregistrări adevărate, iar iepurele se aude cum ronțăie.
+
 ### Ferma noastră
 - Joc nou, în 3D, 14 runde, lângă „Construim o casă” și „Construim un bloc”.
 - Rundele 1–4, construitul: grajdul și ușa pe care încape vaca, silozul, gardul țarcului, sera.

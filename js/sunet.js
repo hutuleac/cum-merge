@@ -42,7 +42,7 @@ export const MOSTRE = {
   ia: 7, prinde: 8, pistol: 4, boing: 9, buf: 4, claxon: 13, claxonMare: 5, vapor: 8, sonerie: 3, vruum: 7, camion: 5, porneste: 6, nupleaca: 1, aer: 1,
   scrasnet: 6, pleosc: 7, fas: 3, tuse: 5, stranut: 3, tren: 7, treceTren: 2, treceMasina: 6, racheta: 1, broasca: 4, ciripit: 4,
   hihi: 5, sus: 4, jos: 7, scartie: 3, bravo: 8, lemn: 7, poc: 4, pompa: 4, mac: 4,
-  vaca: 3,
+  vaca: 3, porc: 4, gaina: 3, iepure: 2,
 };
 const mostre = new Map(), ultimaMostra = {}, cand = {};
 let seIncarca = false;
@@ -142,6 +142,10 @@ export const stranut = () => mostra('stranut', tuse, { rar: 1 });
 export const porneste = () => mostra('porneste', vruum, { rar: 0.5 });
 export const scrasnet = () => mostra('scrasnet', frane, { rar: 0.5 });
 export const vaca = () => mostra('vaca', () => nota('sawtooth', 150, 105, 0.12, 0.9), { rar: 0.6 });
+export const porc = () => mostra('porc', () => nota('sawtooth', 170, 95, 0.1, 0.25), { rar: 0.4 });
+export const gaina = () => mostra('gaina', () => { for (let i = 0; i < 3; i++) nota('triangle', 620, 420, 0.09, 0.08, i * 0.16); }, { rar: 0.5 });
+// Iepurele nu prea are glas: se aude cum ronțăie.
+export const iepure = () => mostra('iepure', () => poc(), { rar: 0.6 });
 export const oaie = () => { for (let i = 0; i < 7; i++) nota('sawtooth', 350 - 9 * i, 318 - 9 * i, 0.07, 0.09, i * 0.075); };
 export const broasca = () => mostra('broasca', mac);
 export const sus = () => mostra('sus', () => nota('sine', 500, 1500, 0.2, 0.4));

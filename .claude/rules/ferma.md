@@ -23,5 +23,5 @@ paths:
 - Piesele din față nu intră în pătratul butonului din colț (stânga jos): mută `x` sau camera.
 - Un gol, o ușă, o fâșie: mărimile sunt în `js/ferma.js`, iar testul spune care singură se potrivește.
 - Plantele nu fac umbră, iar animalele doar din trup: altfel desenările cresc mult. Reper: sub 330.000 de triunghiuri și 430 de desenări, la ferma liberă plină (`CEL_MULT`).
-- Găina, porcul și iepurele n-au înregistrare: `suna` dă un pocnet scurt, nu sunetul altui animal.
+- `suna(fel)` dă glasul fiecărui animal. Iepurele nu are glas: se aude cum ronțăie. Un animal fără înregistrare ia pocnetul scurt, nu sunetul altuia.
 - La ferma liberă, atingerile se socotesc din punctul de pe ecran (`dinTava`, `inCerc`, `cladirea`), nu din elemente SVG. Ce se salvează trece prin `citita`, iar locurile prin `locBun`, deja rotunjite.

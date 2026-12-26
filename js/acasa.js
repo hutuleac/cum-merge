@@ -15,12 +15,16 @@ import { blocMic, sageataEtaj } from './desen-lift.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
-const LAT = 176, INALT = 188, PE_RAND = 7, SUS = 240, RAND = 163, PAS = 157, MARIME = 0.8; // cardul e desenat la 176 × 188 și micșorat
+const LAT = 176, INALT = 188, PE_RAND = 6, SUS = 240, RAND = 163, PAS = 178, MARIME = 0.8; // cardul e desenat la 176 × 188 și micșorat
 // Jocurile libere stau toate sus, într-un rând al lor: carduri late, galbene, pe un fond comun. Dedesubt, cele cu runde.
-const LIBERE = ['liber', 'harta', 'masina', 'construiesc', 'blocul', 'oras'], LARG = { l: 172, h: 134, y: 78, pas: 183 };
-// Jocurile cu numere stau într-un dosar: un card lat acasă, care se deschide.
-export const NUMERE = ['lift', 'statia', 'cate', 'scade', 'remorca', 'perechi', 'ridica'];
-const DOSAR = { l: 1074, h: 150, y: 570, pas: 132 }, IN_DOSAR = { peRand: 4, pas: 244, sus: 210, rand: 252, marime: 1.22 };
+const LIBERE = ['liber', 'harta', 'masina', 'oras'], LARG = { l: 230, h: 134, y: 78, pas: 268 };
+// Jocurile de același fel stau în dosare: două carduri late, jos, care se deschid. Lățimea vine din câte jocuri are fiecare.
+export const DOSARE = {
+  construim: { nume: 'Construim', fond: '#ffd2c4', jocuri: ['casa', 'bloc', 'ferma', 'construiesc', 'blocul'] },
+  numere: { nume: 'Numere', fond: '#cfe6f7', jocuri: ['lift', 'statia', 'cate', 'scade', 'remorca', 'perechi', 'ridica'] },
+};
+export const dosarulLui = (id) => Object.keys(DOSARE).find((d) => DOSARE[d].jocuri.includes(id));
+const JOS = { l: 1074, h: 150, y: 570, gol: 16, margine: 42 }, IN_DOSAR = { pas: 244, sus: 210, rand: 252, marime: 1.22 };
 // Ultimul rând stă pe mijloc, oricâte carduri are.
 const loc = (i, n) => ({ x: 566 + ((i % PE_RAND) - (Math.min(PE_RAND, n - Math.floor(i / PE_RAND) * PE_RAND) - 1) / 2) * PAS, y: SUS + Math.floor(i / PE_RAND) * RAND });
 
@@ -73,25 +77,35 @@ const card = (c, x, y, marime, restul) => `<g transform="translate(${x} ${y}) sc
 const fondul = (lat, inalt, culoare) => `<rect class="card-umbra" x="${-lat / 2}" y="${-inalt / 2 + 7}" width="${lat}" height="${inalt}" rx="32"/><rect fill="${culoare}" x="${-lat / 2}" y="${-inalt / 2}" width="${lat}" height="${inalt}" rx="32"/>`;
 const cardCuRunde = (c, { x, y }, marime, stadii) => card(c, x, y, marime, `${fondul(LAT, INALT, c.fond)}<g transform="translate(0 -13) scale(.66)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 11}">${c.nume}</text>${stadii[c.id] ? `<g transform="translate(62 -70)">${inel(stadii[c.id].total, stadii[c.id])}</g>` : ''}`);
 
-// `stadii[id]` = { total, facute, acum, gata }; jocul fără runde nu are. `alege('numere')` deschide dosarul.
+// `stadii[id]` = { total, facute, acum, gata }; jocul fără runde nu are. `alege(<dosar>)` îl deschide.
 export function arataAcasa(svg, alege, stadii) {
-  const libere = LIBERE.map((id) => CARDURI.find((c) => c.id === id)), cuRunde = CARDURI.filter((c) => !LIBERE.includes(c.id) && !NUMERE.includes(c.id)), { l, h, y, pas } = LARG;
+  const libere = LIBERE.map((id) => CARDURI.find((c) => c.id === id)), cuRunde = CARDURI.filter((c) => !LIBERE.includes(c.id) && !dosarulLui(c.id)), { l, h, y, pas } = LARG;
   svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/><rect id="libere" x="-2000" y="-1500" width="5200" height="1652"/>
     ${libere.map((c, i) => card(c, 566 + (i - (libere.length - 1) / 2) * pas, y, 1, `${fondul(l, h, '#ffd75e')}<g transform="translate(0 -13) scale(.45)">${c.desen}</g><text class="card-nume" y="${h / 2 - 10}">${c.nume}</text>`)).join('')}
     ${cuRunde.map((c, i) => cardCuRunde(c, loc(i, cuRunde.length), MARIME, stadii)).join('')}
-    ${card({ id: 'numere', nume: 'Numere' }, 566, DOSAR.y, 1, `${fondul(DOSAR.l, DOSAR.h, '#cfe6f7')}${NUMERE.map((id, i) => `<g transform="translate(${(i - (NUMERE.length - 1) / 2) * DOSAR.pas} -12) scale(.5)">${DESENE[id].desen}</g>`).join('')}<text class="card-nume" y="${DOSAR.h / 2 - 11}">Numere</text><g transform="translate(${DOSAR.l / 2 - 30} ${-DOSAR.h / 2 + 24})">${inel(NUMERE.length, stadiulDosarului(stadii))}</g>`)}`;
+    ${dosarele(stadii)}`;
   asculta(svg, alege);
 }
 
-// În dosar, un joc = o bucată de inel; e verde când toate rundele lui sunt jucate.
-function stadiulDosarului(stadii) {
-  const facute = NUMERE.flatMap((id, i) => (stadii[id].gata ? [i] : []));
-  return { facute, acum: NUMERE.findIndex((id) => !stadii[id].gata && stadii[id].facute.length), gata: facute.length === NUMERE.length };
+function dosarele(stadii) {
+  const toate = Object.entries(DOSARE), { l, h, y, gol, margine } = JOS, pas = (l - gol * (toate.length - 1) - margine * toate.length) / toate.reduce((n, [, d]) => n + d.jocuri.length, 0);
+  let x = 566 - l / 2;
+  return toate.map(([id, { nume, fond, jocuri }]) => {
+    const lat = jocuri.length * pas + margine, mijloc = x + lat / 2, cuRunde = jocuri.filter((j) => stadii[j]);
+    x += lat + gol;
+    return card({ id, nume }, mijloc, y, 1, `${fondul(lat, h, fond)}${jocuri.map((j, i) => `<g transform="translate(${(i - (jocuri.length - 1) / 2) * pas} -8) scale(${pas / 232})">${DESENE[j].desen}</g>`).join('')}<text class="card-nume" y="${h / 2 - 11}">${nume}</text><g transform="translate(${lat / 2 - 30} ${-h / 2 + 24})">${inel(cuRunde.length, stadiulDosarului(cuRunde, stadii))}</g>`);
+  }).join('');
 }
-export function arataNumere(svg, alege, stadii) {
-  const { peRand, pas, sus, rand, marime } = IN_DOSAR, n = NUMERE.length;
+// În dosar, un joc cu runde = o bucată de inel; e verde când toate rundele lui sunt jucate.
+function stadiulDosarului(jocuri, stadii) {
+  const facute = jocuri.flatMap((id, i) => (stadii[id].gata ? [i] : []));
+  return { facute, acum: jocuri.findIndex((id) => !stadii[id].gata && stadii[id].facute.length), gata: facute.length === jocuri.length };
+}
+// Cele libere rămân galbene și în dosar.
+export function arataDosar(svg, alege, stadii, dosar) {
+  const { jocuri } = DOSARE[dosar], { pas, sus, rand, marime } = IN_DOSAR, n = jocuri.length, peRand = n > 6 ? 4 : 3;
   const unde = (i) => ({ x: 566 + ((i % peRand) - (Math.min(peRand, n - Math.floor(i / peRand) * peRand) - 1) / 2) * pas, y: sus + Math.floor(i / peRand) * rand });
-  svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>${NUMERE.map((id, i) => cardCuRunde(DESENE[id], unde(i), marime, stadii)).join('')}`;
+  svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>${jocuri.map((id, i) => cardCuRunde(stadii[id] ? DESENE[id] : { ...DESENE[id], fond: '#ffd75e' }, unde(i), marime, stadii)).join('')}`;
   asculta(svg, alege);
 }
 
