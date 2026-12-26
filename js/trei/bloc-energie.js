@@ -71,7 +71,7 @@ export function norii(A) {
   return insira(A, [
     (gata) => (zi = ziua(A, { ore, nor })(gata)),
     (gata) => { zi.apune(); let c = null; gsap.delayedCall(4.4, () => { c = aprindeLa(A, { acasa, bat, gata }); }); return amanat(() => c); },
-  ], () => gsap.delayedCall(0.4, () => A.bravo('bloc-economie', 4)));
+  ], () => gsap.delayedCall(0.4, () => A.bravo('bloc-economie', 3)));
 }
 // O parte care pornește mai târziu: până atunci nu face nimic.
 export const amanat = (care) => ({ cadru: (s, t) => care()?.cadru?.(s, t), jos: (e) => care()?.jos(e), misca: (e) => care()?.misca(e), sus: (e) => care()?.sus(e), arata: () => care()?.arata(), pas: () => care()?.pas(), proba: () => care()?.proba() ?? {} });
@@ -173,7 +173,7 @@ export function pana(A) {
     gsap.to(m.position, { x: 8.4, duration: 2, ease: 'power2.out' });
     gsap.delayedCall(2.6, () => { sunet.zap(); A.bucati.scantei(V(7, 1.2, CURTE_MIJLOC)); });
     gsap.delayedCall(3.3, () => { sunet.lumina(); trece(0, 1, 0.8, peste); });
-    gsap.delayedCall(4, () => { mic.sare(2); inLift.sare(2); A.bravo('bloc-revenit', 4.4); });
+    gsap.delayedCall(4, () => { mic.sare(2); inLift.sare(2); A.bravo('bloc-revenit', 3.4); });
   }
   const tinte = () => ({ lift: V(2.36, F.y + 0.6, 2.2), felinar: V(STALP.x + 0.3, 1.4, STALP.z), beculete: V(-0.6, ACOPERIS, 2.4) });
   // Se atinge butonul sau chiar lucrul din scenă.

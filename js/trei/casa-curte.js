@@ -103,7 +103,7 @@ export function ploaiaStransa(A) {
   A.priveste([0, 7.6, 22], [-0.2, 3, 1.6]);
   let b = null;
   return insira(A, [(gata) => puneButoiul(A)((o) => { b = o; gata(); }), (gata) => { A.priveste(...VEDE_GRADINA, 1.4); let c = null; gsap.delayedCall(1.2, () => { c = udatul(A, () => b)(gata); }); return amanat(() => c); }],
-    () => gsap.delayedCall(0.3, () => A.bravo('casa-udate', 4)));
+    () => gsap.delayedCall(0.3, () => A.bravo('casa-udate', 3)));
 }
 
 // ---- 17. plantele ---- Semnul de deasupra plantei spune ce îi place; umbra pomilor se vede pe iarbă.
@@ -129,7 +129,7 @@ export function plantele(A) {
   A.priveste([-2.6, 9.4, 19.5], [-2.7, 1.3, 3]);
   POMISORI.forEach((c) => A.scena.add(copac(c)));
   let libere = STRATURI_FLORI.map((l, i) => ({ ...l, id: `strat${i}`, soare: !eUmbra(l, POMISORI) }));
-  return insira(A, amesteca(PLANTE).map((p) => (gata) => unaPlantata(A, p, libere)((l) => { libere = libere.filter((o) => o !== l); gata(); })), () => { sunet.ciripit(); gsap.delayedCall(0.4, () => A.bravo('casa-creste', 4)); });
+  return insira(A, amesteca(PLANTE).map((p) => (gata) => unaPlantata(A, p, libere)((l) => { libere = libere.filter((o) => o !== l); gata(); })), () => { sunet.ciripit(); gsap.delayedCall(0.4, () => A.bravo('casa-creste', 3)); });
 }
 
 // ---- 18. gardul ---- Ce urmează la rând: un stâlp, apoi un panou între stâlpi; poarta vine în dreptul aleii.
@@ -189,7 +189,7 @@ export function gardul(A) {
     gsap.to(poarta.foaie.rotation, { y: -1.7, duration: 0.7 });
     A.bine(V(POARTA_X, 1.5, Z_GARD));
     gsap.delayedCall(0.7, () => { const t = urs.mergi([[POARTA_X, 0, 9.6]], 2); gsap.delayedCall(t, () => { gsap.to(urs.rotation, { y: 0, duration: 0.2 }); urs.saluta(); }); });
-    gsap.delayedCall(2.4, () => A.bravo('casa-poarta', 4));
+    gsap.delayedCall(2.4, () => A.bravo('casa-poarta', 3));
   }
   gsap.delayedCall(1, urmatorul);
   return {

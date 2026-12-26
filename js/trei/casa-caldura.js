@@ -57,7 +57,7 @@ export function caldura(A) {
     if (ce === 'bun') {
       bucati.forEach((b, i) => gsap.to(b.m.color, { ...new T.Color(CALD).lerp(RECE, i / 4), duration: 0.6, delay: i * 0.4 }));
       gsap.delayedCall(2.8, () => { A.bine(V(0, 3.4, 2.6)); ursi.forEach((u) => u.sare(2)); });
-      gsap.delayedCall(4, () => A.bravo('casa-cald', 5));
+      gsap.delayedCall(4, () => A.bravo('casa-cald', 4));
       return;
     }
     // Cercul s-a închis prea devreme: o cameră a rămas rece.

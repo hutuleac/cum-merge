@@ -135,7 +135,7 @@ export function etajul(A) {
         gsap.to(u, { k: 1, duration: 1.4, onUpdate() { st.nivel(Math.min(1, u.k / 0.7)); ce.nivel(Math.max(0, (u.k - 0.7) / 0.3)); } });
         A.priveste([6.4, 9, 20.5], [0, 2.7, 0], 2.4);
       });
-      gsap.delayedCall(6.4, () => A.bravo('casa-etajul', 3.6));
+      gsap.delayedCall(6.4, () => A.bravo('casa-etajul', 2.6));
     });
     A.cere('ridica', 'casa-ridica');
   }

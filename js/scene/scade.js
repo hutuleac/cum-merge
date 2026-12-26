@@ -239,7 +239,7 @@ export default {
       rundaGata(svg, gata);
       spune('scade-gata');
       gsap.to(poz, { s: 1, duration: 0.6, ease: 'bounce.out', onUpdate: aseaza, onComplete: sunet.buf });
-      dupa(2.6, () => pleaca(svg, v, poz, aseaza, spune, gata));
+      dupa(2.4, () => pleaca(svg, v, poz, aseaza, spune, gata));
     }
 
     // Un loc gol primește cea mai apropiată roată nouă; o roată bună doar se clatină.

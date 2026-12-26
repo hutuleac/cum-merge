@@ -82,7 +82,7 @@ export function chemarile(A) {
   locuit(A);
   A.L.lumineaza(2);
   A.priveste([3, 7.6, 28], [2.2, 5.5, 0]);
-  return insira(A, [(gata) => peRand(A, CHEAMA.map((c) => amesteca(c)[0]), gata)], () => A.bravo('bloc-dusi', 4));
+  return insira(A, [(gata) => peRand(A, CHEAMA.map((c) => amesteca(c)[0]), gata)], () => A.bravo('bloc-dusi', 3));
 }
 
 // ---- 17. ce încape ----
@@ -173,7 +173,7 @@ export function drumurile(A) {
         const a = { k: 0 };
         sunet.lumina();
         gsap.to(a, { k: 0.9, duration: 0.5, onUpdate: () => facut.panouri[SUS].aprinde(a.k) });
-        gsap.delayedCall(0.8, () => A.bravo('bloc-carat', 4));
+        gsap.delayedCall(0.8, () => A.bravo('bloc-carat', 3));
       });
     });
   }

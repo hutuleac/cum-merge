@@ -152,7 +152,7 @@ export function acoperisul(A) {
     ordineTigle(true).forEach((r, i) => cade(panta(randTigle(r)), 0.1 + i * 0.14, 1.1));
     cade(coama(), 1.4, 1);
     cade(burlane(), 1.6, 1);
-    gsap.delayedCall(1.9, () => { A.priveste([6.4, 9, 21.5], [0, 3.6, 0], 2); A.bravo('casa-acoperis', 4); });
+    gsap.delayedCall(1.9, () => { A.priveste([6.4, 9, 21.5], [0, 3.6, 0], 2); A.bravo('casa-acoperis', 3); });
   }
 
   return {

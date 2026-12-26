@@ -199,10 +199,10 @@ export default {
         if (ascuns) {
           sunet.scartie();
           gsap.to('#rulou', { y: -RULOU, duration: 1, ease: 'power2.inOut' });
-          dupa(1.2, () => numara(ridicate, () => { rundaGata(svg, gata); spune(raspunsul); dupa(2.6, iesire); }, -RAZA - SUS));
+          dupa(1.2, () => numara(ridicate, () => { rundaGata(svg, gata); spune(raspunsul); dupa(2.3, iesire); }, -RAZA - SUS));
           return;
         }
-        numara(peDrum, () => { rundaGata(svg, gata); if (!incarca) gsap.to(poz, { lasat: '-=16', duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza }); spune(raspunsul); dupa(2.6, iesire); });
+        numara(peDrum, () => { rundaGata(svg, gata); if (!incarca) gsap.to(poz, { lasat: '-=16', duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza }); spune(raspunsul); dupa(2.3, iesire); });
         return;
       }
       if (ascuns) {
@@ -224,8 +224,8 @@ export default {
       stare = 'pleaca';
       $('#cifre').replaceChildren();
       $('#lazile').replaceChildren();
-      if (incarca) marfa.forEach((m) => gsap.to(m.el, { x: `+=${2100 - CX}`, duration: 2.8, ease: 'power2.in' }));
-      mergi(2100, { duration: 2.8, ease: 'power2.in', onComplete: gata });
+      if (incarca) marfa.forEach((m) => gsap.to(m.el, { x: `+=${2100 - CX}`, duration: 2, ease: 'power2.in' }));
+      mergi(2100, { duration: 2, ease: 'power2.in', onComplete: gata });
     }
 
     piese(svg, marfa, {

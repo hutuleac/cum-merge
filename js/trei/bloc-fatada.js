@@ -57,7 +57,7 @@ export function fatadele(A) {
     gsap.to(camp.iarba, { value: 1, duration: 2.4, delay: 0.6 });
     gsap.to(facut.recuzita.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.5 });
     const t = M.coboara();
-    gsap.delayedCall(t, () => A.bravo('bloc-frumos', 3.4));
+    gsap.delayedCall(t, () => A.bravo('bloc-frumos', 2.6));
   }
   gsap.delayedCall(0.5 + gata * 0.35, urmatorul);
   return {

@@ -244,7 +244,7 @@ export default {
         spune('cate-toate');
         rundaGata(svg, gata);
         salta(poz, aseaza);
-        dupa(2.2, iesire);
+        dupa(1.8, iesire);
         return;
       }
       gsap.to(p.el, { x: CX, y: LADA_Y, duration: 0.4, overwrite: true });

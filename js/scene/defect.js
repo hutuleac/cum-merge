@@ -244,10 +244,10 @@ export default {
       mirat(false);
       rundaGata(svg, gata);
       sapcaZboara(svg, 0.4);
-      gsap.to(noi ? ['#lupa', '#lupa-geam', '#bife'] : '#lupa', { autoAlpha: 0, duration: 0.3, delay: 2.4 });
-      gsap.delayedCall(3, () => {
+      gsap.to(noi ? ['#lupa', '#lupa-geam', '#bife'] : '#lupa', { autoAlpha: 0, duration: 0.3, delay: 1.7 });
+      gsap.delayedCall(2.2, () => {
         if (runda >= 3) voce.spune('defect-gata', false);
-        mergi(2300, { duration: 2.6, ease: 'power2.in', onComplete: gata });
+        mergi(2300, { duration: 1.9, ease: 'power2.in', onComplete: gata });
       });
     }
 
@@ -308,7 +308,7 @@ export default {
     if (noapte) gsap.set(['#noapte', '#raza'], { autoAlpha: 1 });
     if (noi && noapte) $('#fum').classList.add('noaptea');
     mergi(MIJLOC, {
-      duration: 1.8, ease: 'power2.out',
+      duration: 1.3, ease: 'power2.out',
       onComplete() {
         if (cauta) {
           if (!revizie) { [...ramase].forEach((d, i) => gsap.delayedCall(i * 0.9, strica[d])); mirat(true); }

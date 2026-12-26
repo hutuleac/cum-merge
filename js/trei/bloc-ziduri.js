@@ -47,7 +47,7 @@ export function peretii(A) {
     gsap.delayedCall(1.5, () => {
       const o = acoperisul();
       scena.add(o);
-      gsap.from(o.position, { y: 4, duration: 0.8, ease: 'power2.in', onComplete() { sunet.buf(); A.bine(V(0, nivel(ETAJE + 1), 2)); A.bravo('bloc-ziduri', 3.6); } });
+      gsap.from(o.position, { y: 4, duration: 0.8, ease: 'power2.in', onComplete() { sunet.buf(); A.bine(V(0, nivel(ETAJE + 1), 2)); A.bravo('bloc-ziduri', 2.6); } });
     });
   }
   aduce();

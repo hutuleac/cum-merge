@@ -123,7 +123,7 @@ export default {
         voce.spune('rampa-bine', false);
         sapcaZboara(svg, 0.3);
         if (cer.cursa) raspunsBun(); else rundaGata(svg, gata);
-        gsap.delayedCall(2.6, cer.cursa ? cursa : pleacaAcasa);
+        gsap.delayedCall(2.1, cer.cursa ? cursa : pleacaAcasa);
         return;
       }
       // Steagul arată până unde a dus-o rampa asta, ca să poată compara.
@@ -184,7 +184,7 @@ export default {
           rundaGata(svg, gata);
           voce.spune('rampa-gata', false);
           gsap.fromTo('#cursa .bara-sus, #cursa .bara-departe', { opacity: 1 }, { opacity: 0.35, duration: 0.35, repeat: 5, yoyo: true });
-          gsap.delayedCall(4, gata);
+          gsap.delayedCall(3, gata);
         },
       });
     }

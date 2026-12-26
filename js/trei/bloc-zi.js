@@ -23,5 +23,5 @@ export function oZi(A) {
     (gata) => { A.L.lumineaza(3); A.priveste([3, 7.6, 28], [2.2, 5.5, 0], 1.6); let c = null; gsap.delayedCall(1.2, () => { c = peRand(A, [lift], gata); }); return amanat(() => c); },
     (gata) => { A.L.lumineaza(7); A.priveste(...VEDE_PARCUL, 1.8); let c = null; gsap.delayedCall(1.2, () => { c = puneBanca(A, copil)(gata); }); return amanat(() => c); },
     (gata) => { A.priveste([1.4, 7.4, 29], [0, 5.7, 0], 2); zi.apune(); let c = null; gsap.delayedCall(4.4, () => { c = aprindeLa(A, { acasa, bat, gata }); }); return amanat(() => c); },
-  ], () => gsap.delayedCall(0.4, () => A.bravo('bloc-zi', 5)));
+  ], () => gsap.delayedCall(0.4, () => A.bravo('bloc-zi', 4)));
 }

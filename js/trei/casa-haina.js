@@ -142,7 +142,7 @@ export function hainaCasei(A) {
       gsap.to(m2.color, { r: cu.r, g: cu.g, b: cu.b, duration: 1.2 });
       A.bine(V(0, 3.4, 3.4));
       gsap.delayedCall(0.5, () => { A.priveste([10.5, 6.6, 22], [0, 3.1, 0], 2.6); urs.sare(); voce.spune('casa-colorata', false); });
-      gsap.delayedCall(1.6, () => A.bravo('casa-colorata', 3.8));
+      gsap.delayedCall(1.6, () => A.bravo('casa-colorata', 2.8));
     }
     A.cere('vopseste', 'casa-vopseste');
   }

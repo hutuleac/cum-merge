@@ -15,7 +15,7 @@ export function groapaAdanca(A) {
   const nr = cifre(A), e = groapa(A, {
     cupe: 1, adanc: ADANC, cere: ['bloc-sapa', 'bloc-incarca'],
     plecat(n) { sunet.cioc(); nr.pune(n, V(-3.6 + n * 1.45, 0.2, 4), { fond: '#ffc42e' }); },
-    gata: () => A.bravo('bloc-plin', 3.4),
+    gata: () => A.bravo('bloc-plin', 2.6),
   });
   return { ...e, cadru(s) { e.cadru(s); nr.cadru(); } };
 }
@@ -57,7 +57,7 @@ export function fundatiaMare(A) {
       scena.add(s, u);
       gsap.to(s.position, { y: 0, duration: 0.9, ease: 'power2.in', onComplete() { sunet.buf(); bucati.praf(V(0, 0, 2.5), { cat: 18, raza: 3.4, marime: 1.5, culoare: '#c9b7a0' }); gsap.to(u.position, { y: 0, duration: 0.8 }); } });
     });
-    gsap.delayedCall(2.2, () => { A.priveste([2.6, 8, 15], [0, 0, 0], 1.6); A.bravo('bloc-placa', 3.6); });
+    gsap.delayedCall(2.2, () => { A.priveste([2.6, 8, 15], [0, 0, 0], 1.6); A.bravo('bloc-placa', 2.6); });
   }
   A.cere('fier', 'bloc-fier');
   return {
@@ -147,7 +147,7 @@ export function macaraua(A) {
     sunet.sus();
     M.odihna.y = 1;
     gsap.to(sarcina.position, { y: 4.6, duration: 1.6, ease: 'power1.inOut' });
-    gsap.delayedCall(1.8, () => { gsap.to(sarcina.position, { y: 0.65, duration: 1.8, delay: 1.4, ease: 'power1.inOut' }); A.bravo('bloc-drept', 3.8); });
+    gsap.delayedCall(1.8, () => { gsap.to(sarcina.position, { y: 0.65, duration: 1.8, delay: 1.4, ease: 'power1.inOut' }); A.bravo('bloc-drept', 2.8); });
   }
   tronsoane();
   A.cere('tronson', 'bloc-tronson');

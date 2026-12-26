@@ -29,7 +29,7 @@ export function stalpii(A) {
   function gataScuturat() {
     A.sta();
     ultim = null;
-    if (legata) { gsap.delayedCall(0.7, () => { tremur = 0; sunet.buf(); A.bine(); A.bravo('casa-legata', 4); }); return; }
+    if (legata) { gsap.delayedCall(0.7, () => { tremur = 0; sunet.buf(); A.bine(); A.bravo('casa-legata', 3); }); return; }
     voce.spune('casa-deschise', false);
     sunet.scartie(); sunet.hihi();
     tremur = 0;

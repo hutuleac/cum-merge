@@ -115,7 +115,7 @@ export function porneste(svg, { voce, gata, cer }) {
     voce.spune(replica, false);
     sapcaZboara(svg, 0.3);
     rundaGata(svg, gata);
-    gsap.delayedCall(2.6, () => { sunet.vruum(); mergi(1500 / K + 100, { duration: 1.4, ease: 'power2.in', onComplete: gata }); });
+    gsap.delayedCall(2.1, () => { sunet.vruum(); mergi(1500 / K + 100, { duration: 1.4, ease: 'power2.in', onComplete: gata }); });
   }
   // Cât a lipsit sau cât a trecut: o săgeată de la mașină la țintă.
   function catLipseste(tinta, sus) {

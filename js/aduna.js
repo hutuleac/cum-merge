@@ -169,7 +169,7 @@ function scenaDeAdunat(id, runde, replici) {
             rundaGata(svg, gata);
             salta(poz, aseaza);
             spune(`${id}-suma-${total(v)}`);
-            dupa(2.8, iesire);
+            dupa(2.4, iesire);
             return;
           }
           spune(lipsa > 0 ? (lipsa === 1 ? 'cate-lipsa-una' : 'cate-lipsa') : lipsa === -1 ? 'cate-plus-una' : 'cate-plus');
@@ -185,7 +185,7 @@ function scenaDeAdunat(id, runde, replici) {
       function intreabaTotalul() {
         stare = 'total';
         raspundeTotalul = alegeTotalul(svg, [...puse(v).map((l) => ({ ...l, cate: 1 })), ...goale], {
-          voce, indiciu, corect: date.fel ? numaraImpreuna : (t) => { rundaGata(svg, gata); salta(poz, aseaza); stare = 'asteapta'; dupa(0.5, () => { spune(`${id}-suma-${t}`); dupa(2.6, iesire); }); },
+          voce, indiciu, corect: date.fel ? numaraImpreuna : (t) => { rundaGata(svg, gata); salta(poz, aseaza); stare = 'asteapta'; dupa(0.2, () => { spune(`${id}-suma-${t}`); dupa(2.4, iesire); }); },
         });
       }
 

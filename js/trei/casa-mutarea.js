@@ -120,7 +120,7 @@ export function mutarea(A) {
     sir(5, (i) => gsap.delayedCall(1 + i * 0.35, sunet.lemn));
     if (eIncarcata('clasic')) acasa();
     gsap.delayedCall(2.2, () => { sunet.ciripit(); urs.position.set(-1.75, CASA.podea, 1.6); gsap.to(facut.usa.foaie.rotation, { y: 1.75, duration: 0.7 }); const d = urs.mergi([[-1.75, CASA.podea, 2.6], [-1.75, 0, 3.2], [-1.6, 0, 5]], 1.7); gsap.delayedCall(d, () => { gsap.to(urs.rotation, { y: 0.2, duration: 0.2 }); urs.saluta(); }); });
-    gsap.delayedCall(3.6, () => { A.bine(V(0, 3.4, 3)); A.bravo('casa-gradina', 6); });
+    gsap.delayedCall(3.6, () => { A.bine(V(0, 3.4, 3)); A.bravo('casa-gradina', 5); });
   }
 
   // Mașina familiei vine pe alee și se oprește lângă casă.

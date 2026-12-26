@@ -10,7 +10,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 
 // ---- 1. groapa: cupa merge după deget; ridici degetul și sapă sau golește ----
 // `cupe`: din câte cupe se umple un camion; la bloc, groapa adâncă umple câte unul la fiecare.
-export function groapa(A, { cupe = 4, adanc = 1, cere = ['casa-sapa', 'casa-incarca'], gata = () => A.bravo('casa-plin', 3.2), plecat } = {}) {
+export function groapa(A, { cupe = 4, adanc = 1, cere = ['casa-sapa', 'casa-incarca'], gata = () => A.bravo('casa-plin', 2.6), plecat } = {}) {
   const { L, scena, sol, bucati } = A, ex = excavator(), camion = basculanta(-0.6, -5.7), facut = [0, 0, 0, 0];
   scena.add(ex.tot, camion.tot);
   A.priveste([3, 11.4, 19.4], [-1.8, 1.5, -1.8]);
@@ -194,7 +194,7 @@ export function fundatia(A) {
       for (let i = 0; i < 40; i++) gsap.delayedCall(i * 0.025, () => { const t = Math.random() * 2 * Math.PI, x = 3.95 * Math.sign(Math.cos(t)), z = 5.6 * (Math.random() - 0.5), c = i % 2 ? V(x, 0, z) : V(7 * (Math.random() - 0.5), 0, 2.95 * Math.sign(Math.sin(t))); bucati.arunca(S.pamant, c.clone().setY(2.2), c, { arc: 0, risipa: 0.2, durata: 0.4 }); });
       sunet.buf();
     });
-    gsap.delayedCall(1.4, () => { A.priveste([3.2, 9, 12], [0, 0, -0.2], 1.6); A.bravo('casa-tare', 4); });
+    gsap.delayedCall(1.4, () => { A.priveste([3.2, 9, 12], [0, 0, -0.2], 1.6); A.bravo('casa-tare', 3); });
   }
   const muta = mutaPiese(L, { piese: () => piese.filter((p) => !p.pus), tinte: () => locuri.filter((l) => !l.plin), pus, sus: 1.1, rezerva: 90, aproape: 170 });
   A.cere('fier', 'casa-fier');

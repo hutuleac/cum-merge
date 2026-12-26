@@ -66,7 +66,7 @@ export function apaSiLumina(A) {
     gsap.to(tablou.maneta.rotation, { x: -0.5, duration: 0.2 });
     L.cerul.vreme('amurg', 1.8);
     lampi.forEach((l, i) => gsap.delayedCall(0.8 + i * 0.4, () => { sunet.lumina(); const u = { k: 0 }; gsap.to(u, { k: 1, duration: 0.3, onUpdate: () => l.aprinde(u.k) }); }));
-    gsap.delayedCall(3.6, () => { A.bine(V(0, nivel(ETAJE), 2.4)); A.bravo('bloc-lumini', 3.6); });
+    gsap.delayedCall(3.6, () => { A.bine(V(0, nivel(ETAJE), 2.4)); A.bravo('bloc-lumini', 2.6); });
   }
   A.sta();
   gsap.delayedCall(0.6, golul);

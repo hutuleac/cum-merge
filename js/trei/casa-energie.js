@@ -73,7 +73,7 @@ export function panourile(A) {
     B.seteaza([], [], () => {});
     A.priveste([4.2, 9, 24], [0.6, 3.6, 0], 2);
     gsap.delayedCall(2.2, () => A.bine(LOC_BATERIE.clone().add(V(0, 1, 0.6))));
-    gsap.delayedCall(2.9, () => A.bravo('casa-la-soare', 4));
+    gsap.delayedCall(2.9, () => A.bravo('casa-la-soare', 3));
   }
   gsap.delayedCall(1, urmatorul);
   return {
@@ -150,7 +150,7 @@ export function seara(A) {
   urs.rotation.y = -0.5;
   scena.add(urs);
   return insira(A, [(gata) => { let c = null; gsap.delayedCall(2.2, () => { c = consumul(A, { tel: 'trei', casnice, bat })(gata); }); return amanat(() => c); }, (gata) => { urs.sare(1); return consumul(A, { tel: 'cuptor', casnice, bat })(gata); }],
-    () => { urs.sare(); gsap.delayedCall(0.6, () => A.bravo('casa-ajunge', 4)); });
+    () => { urs.sare(); gsap.delayedCall(0.6, () => A.bravo('casa-ajunge', 3)); });
 }
 
 // ---- 19. mașina electrică ---- Cablul se duce la stâlpul cu panouri sau la cel cu baterie. Are curent doar unul.
@@ -238,5 +238,5 @@ export function masinaElectrica(A) {
   locuita(A);
   A.L.lumineaza(2);
   A.priveste(...VEDE_ALEEA);
-  return insira(A, [incarcarea(A, [INCARCARI[0], ...amesteca(INCARCARI.slice(1))])], () => { A.L.cerul.vreme('zi', 1.2); gsap.delayedCall(1, () => A.bravo('casa-drum', 4)); });
+  return insira(A, [incarcarea(A, [INCARCARI[0], ...amesteca(INCARCARI.slice(1))])], () => { A.L.cerul.vreme('zi', 1.2); gsap.delayedCall(1, () => A.bravo('casa-drum', 3)); });
 }

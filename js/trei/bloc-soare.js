@@ -187,7 +187,7 @@ export function soarele(A) {
     // Fiecare celulă aprinde două etaje.
     const u = { k: 1 };
     facut.panouri.forEach((p, n) => gsap.delayedCall(3.2 + n * 0.45, () => { const a = { k: 0 }; sunet.lumina(); gsap.to(a, { k: 1, duration: 0.35, onUpdate: () => p.aprinde(a.k) }); gsap.to(u, { k: 1 - (n + 1) / 9, duration: 0.35, onUpdate: () => bat.plin(u.k) }); }));
-    gsap.delayedCall(6.4, () => A.bravo('bloc-seara', 4));
+    gsap.delayedCall(6.4, () => A.bravo('bloc-seara', 3));
   }
   const acum = () => (A.stare === 'soare' ? zi : B.muta);
   return {

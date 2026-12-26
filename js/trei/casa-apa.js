@@ -127,7 +127,7 @@ export function apa(A) {
         p.pus = t.plin = true;
         stropi.forEach((o, i) => gsap.to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.6, delay: 0.5 + i * 0.15, onComplete: () => A.sterge(o) }));
         lista.forEach((o) => { if (o !== p) gsap.to(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3, onComplete: () => A.sterge(o) }); });
-        gsap.delayedCall(2.2, () => { A.bine(V(-1.7, 2.6, 0)); urs.sare(); A.priveste([1.4, 5, 21], [-0.3, 3.2, 0], 2); A.bravo('casa-curge', 4); });
+        gsap.delayedCall(2.2, () => { A.bine(V(-1.7, 2.6, 0)); urs.sare(); A.priveste([1.4, 5, 21], [-0.3, 3.2, 0], 2); A.bravo('casa-curge', 3); });
       });
     };
     A.cere('scurgere', 'casa-scurgere');

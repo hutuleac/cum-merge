@@ -176,7 +176,7 @@ export function curteaNoua(A) {
     gsap.to(M.tot.position, { x: 36, duration: 2.2, delay: 0.5, ease: 'power1.in', onComplete() { A.sterge(M.tot); } });
     seJoaca = laJoaca(A, joaca);
     gsap.delayedCall(4.6, () => A.bine(V(LOC.leagan.x, 2.4, LOC.leagan.z + 1)));
-    gsap.delayedCall(6, () => A.bravo('bloc-curte', 5.5));
+    gsap.delayedCall(6, () => A.bravo('bloc-curte', 5.2));
   }
   return {
     cadru(s, timp) { B.cadru(s, timp); if (M.tot.parent) M.cadru(s); seJoaca?.(s); },

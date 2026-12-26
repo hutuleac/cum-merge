@@ -99,7 +99,7 @@ export function liftul(A) {
       sunet.sonerie();
       A.bine(V(2.5, SUS + 0.7, 2.4));
       urs.sare();
-      A.bravo('bloc-merge', 3.6);
+      A.bravo('bloc-merge', 2.6);
     });
     mana.du(0, cere);
   }
@@ -171,7 +171,7 @@ export function vecinii(A) {
     L.cerul.vreme('amurg', 1.6);
     gsap.delayedCall(1.7, () => L.cerul.vreme('noapte', 2));
     [0, 2, 4].forEach((n, i) => gsap.delayedCall(1.6 + i * 0.6, () => aprinde(n)));
-    gsap.delayedCall(4, () => A.bravo('bloc-mutat', 4.4));
+    gsap.delayedCall(4, () => A.bravo('bloc-mutat', 3.4));
   }
   gsap.delayedCall(0.8, () => mana.du(0, urmatorul));
   return {

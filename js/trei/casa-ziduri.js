@@ -160,7 +160,7 @@ export function zidurile(A) {
     const u = { a: 0.2 };
     gsap.to(u, { a: 0.95, duration: 2.6, ease: 'power1.inOut', onUpdate: () => L.ochi.position.set(15 * Math.sin(u.a), 6.5, 15 * Math.cos(u.a)) });
     gsap.to(L.tinta, { x: 0, y: 1.2, z: 0, duration: 1.5 });
-    A.bravo('casa-gata', 4);
+    A.bravo('casa-gata', 3);
   }
 
   return {

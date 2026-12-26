@@ -130,7 +130,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     joc = alegerea(c);
   }
   function incheie(c, obiect) {
-    devine(c, obiect).call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); if (!['casa', 'dintate'].includes(obiect)) sare(c); }, null, '+=0.1').call(gata, null, '+=3.6');
+    devine(c, obiect).call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); if (!['casa', 'dintate'].includes(obiect)) sare(c); }, null, '+=0.1').call(gata, null, '+=2.6');
   }
 
   // Trasul în sus și învârtitul: un singur număr, de la plat la gata.
@@ -278,7 +278,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       if (!q.bune) tl.add(devine(c, q.obiect));
       tl.call(() => { raspunsBun(); sare(c); sare(model); });
       if (++i < cer.intrebari.length) tl.call(() => { for (const r of [model, ...lista]) { r.o.removeFromParent(); r.o.traverse((x) => x.geometry?.dispose()); } pune(); }, null, '+=2.2');
-      else tl.call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); }, null, '+=0.6').call(gata, null, '+=3');
+      else tl.call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); }, null, '+=0.6').call(gata, null, '+=2.6');
     }
     pune();
     const libere = () => lista.filter((r) => !gasite.includes(r.forma));

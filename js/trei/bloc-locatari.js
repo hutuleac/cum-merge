@@ -112,7 +112,7 @@ export function locatarii(A) {
     A.priveste([6.3, 7, 23], [6.2, 3.3, 0], 3);
     [0, 1, 2, 3, 4, 5].forEach((n) => gsap.delayedCall(2 + n * 0.3, () => lumina(n)));
     gsap.delayedCall(4.8, () => A.bine(V(8.2, 2.6, 3.6)));
-    gsap.delayedCall(6, () => A.bravo('bloc-prieteni', 6));
+    gsap.delayedCall(6, () => A.bravo('bloc-prieteni', 5));
   }
   gsap.delayedCall(0.8, urmatorul);
   return {

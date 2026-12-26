@@ -33,9 +33,9 @@ export function arataUrmeaza(svg, { plansa, total, runda, gata }) {
   svg.innerHTML = `${PERETE}<g transform="translate(566 360)"><g id="urmeaza"><rect fill="#fff" x="${-l / 2}" y="${-h / 2}" width="${l}" height="${h}" rx="48"/>${poza(plansa, runda, total, l, h, '-mare')}${rama(l, h)}<g transform="translate(${-l / 2 + 22} ${-h / 2 + 22})">${numar(runda, true, 1.7)}</g></g></g>`;
   let dus = false;
   const mai = () => { if (dus) return; dus = true; svg.onpointerdown = null; gata(); };
-  gsap.from('#urmeaza', { x: 420, autoAlpha: 0, duration: 0.45, ease: 'power3.out' });
-  gsap.to('#urmeaza', { scale: 1.05, transformOrigin: '50% 50%', duration: 1.2, delay: 0.45, ease: 'sine.inOut' });
-  gsap.delayedCall(1.7, mai);
+  gsap.from('#urmeaza', { x: 420, autoAlpha: 0, duration: 0.35, ease: 'power3.out' });
+  gsap.to('#urmeaza', { scale: 1.05, transformOrigin: '50% 50%', duration: 0.8, delay: 0.4, ease: 'sine.inOut' });
+  gsap.delayedCall(1.2, mai);
   // Degetul care tocmai a terminat runda nu sare peste imagine.
   gsap.delayedCall(0.35, () => { svg.onpointerdown = mai; });
 }

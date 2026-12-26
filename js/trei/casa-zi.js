@@ -32,5 +32,5 @@ export function oZiAcasa(A) {
       gsap.delayedCall(5, () => A.priveste(...VEDE_PARTERUL, 1.3));
       return dupa(6.4, () => consumul(A, { tel: zi.tel, casnice, bat })(gata));
     },
-  ], () => { urs.sare(); gsap.delayedCall(0.5, () => A.bravo('casa-zi', 5)); });
+  ], () => { urs.sare(); gsap.delayedCall(0.5, () => A.bravo('casa-zi', 4)); });
 }

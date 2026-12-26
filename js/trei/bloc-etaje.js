@@ -74,7 +74,7 @@ export function primulEtaj(A) {
         gsap.killTweensOf(p.position);
         gsap.to(p.position, { z: 6, y: 1, duration: 0.8, ease: 'power2.inOut', onStart: sunet.lemn });
         gsap.to(p.position, { y: -0.2, x: 14, duration: 1.1, delay: 0.9, ease: 'power2.in', onComplete: () => A.sterge(p) });
-        gsap.delayedCall(0.9, () => { A.bine(V(0, 1.8, 2.2)); A.bravo('bloc-podea', 3.4); });
+        gsap.delayedCall(0.9, () => { A.bine(V(0, 1.8, 2.2)); A.bravo('bloc-podea', 2.6); });
       });
       A.cere('cofraj', 'bloc-cofraj');
     });
@@ -111,7 +111,7 @@ export function etajele(A) {
           nr.pune(k, V(-BLOC.l / 2 - 0.5, nivel(k) + 0.7, 2.2), { fond: '#ffc42e', marime: 0.8 });
           A.L.lumineaza(0, k > 2 ? 3 : 0);
           n++;
-          if (n > ETAJE) { A.priveste([3.4, 9.6, 32], [0, 6.6, 0], 1.6); A.bine(V(0, nivel(6), 2)); A.bravo('bloc-cinci', 4); return; }
+          if (n > ETAJE) { A.priveste([3.4, 9.6, 32], [0, 6.6, 0], 1.6); A.bine(V(0, nivel(6), 2)); A.bravo('bloc-cinci', 3); return; }
           A.bine(V(0, nivel(n), 2));
           vedere(1);
           gsap.delayedCall(0.6, aduce);

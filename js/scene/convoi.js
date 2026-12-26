@@ -69,8 +69,8 @@ export default {
       const DEPARTE = 1250;
       sir.forEach((v, i) => { if (!cer.lipsa.includes(i)) locuri[i] = vehicul(v, { x: x(i) + DEPARTE, y: JOS }); });
       sunet.camion();
-      locuri.forEach((o, i) => o && muta(o, { x: x(i) }, { duration: 2.2, ease: 'power2.out' }));
-      dupa(2.4, () => { gsap.to('#goluri', { autoAlpha: 1, duration: 0.3 }); dupa(canta(cer.n - 1) + 0.3, () => { puneTava(); arataGolul(); cere(); }); });
+      locuri.forEach((o, i) => o && muta(o, { x: x(i) }, { duration: 1.4, ease: 'power2.out' }));
+      dupa(1.5, () => { gsap.to('#goluri', { autoAlpha: 1, duration: 0.3 }); dupa(canta(cer.n - 1) + 0.3, () => { puneTava(); arataGolul(); cere(); }); });
     }
     function arataGolul() {
       [...$('#goluri').children].forEach((g, k) => {
@@ -113,7 +113,7 @@ export default {
           gsap.to('#benzi', { autoAlpha: 0, duration: 0.3 });
           gsap.set('#rosu', { opacity: 0.2 });
           gsap.set('#verde', { opacity: 1 });
-          dupa(0.8, () => { sunet.camion(); locuri.forEach((o, k) => muta(o, { x: x(k) - 1300 }, { duration: 2.8, delay: k * 0.09, ease: 'power2.in' })); dupa(2.8 + cer.n * 0.09, gata); });
+          dupa(0.8, () => { sunet.camion(); locuri.forEach((o, k) => muta(o, { x: x(k) - 1300 }, { duration: 2.1, delay: k * 0.09, ease: 'power2.in' })); dupa(2.1 + cer.n * 0.09, gata); });
         });
       }));
     }

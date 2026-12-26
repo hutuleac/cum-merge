@@ -100,7 +100,7 @@ export function curentul(A) {
       A.priveste([1.4, 5, 21], [-0.3, 3.2, 0], 2.2);
       L.cerul.vreme('noapte', 2.5);
       camere.lampi.slice(1).forEach((l, i) => gsap.delayedCall(1.2 + i * 0.5, () => { sunet.lumina(); const u = { k: 0 }; gsap.to(u, { k: 0.9, duration: 0.4, onUpdate: () => l.lumineaza(u.k) }); }));
-      gsap.delayedCall(2.8, () => A.bravo('casa-becuri', 3.4));
+      gsap.delayedCall(2.8, () => A.bravo('casa-becuri', 2.6));
     });
   }
 

@@ -197,7 +197,7 @@ export function parcNou(A) {
     // Cine a stat în nisip rămâne acolo; ceilalți patru ies la joacă.
     joaca = laJoaca(A, facut.curte.joaca);
     gsap.delayedCall(4.4, () => A.bine(V(8.2, 2.6, 3.6)));
-    gsap.delayedCall(5.6, () => A.bravo('bloc-parc', 5));
+    gsap.delayedCall(5.6, () => A.bravo('bloc-parc', 4));
   });
   return { ...S1, cadru(s, t) { S1.cadru(s, t); joaca?.(s); } };
 }

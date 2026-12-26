@@ -136,7 +136,7 @@ export function scarile(A) {
     [0, 1, 2, 3].forEach((e) => gsap.delayedCall(0.3 + e * 0.2, () => lumina(e)));
     for (let e = 3; e < ETAJE; e++) { gsap.delayedCall(t, () => gsap.delayedCall(urs.mergi(mersPeScara(e), 1.5), () => lumina(e + 1))); t += (BLOC.h * 1.75) / 1.5 + 0.8; }
     gsap.delayedCall(t, () => { urs.mergi([[0.1, nivel(ETAJE), 1.3]], 1.4); gsap.delayedCall(0.6, () => { gsap.to(urs.rotation, { y: 0, duration: 0.2 }); urs.saluta(); }); A.bine(V(-0.5, nivel(ETAJE) + 0.9, 2)); });
-    gsap.delayedCall(t + 2.6, () => { facut.lampi.forEach((l) => l.aprinde(0)); const d = fata(A, false); gsap.delayedCall(d, () => { urs.visible = false; A.bravo('bloc-sus', 3); }); });
+    gsap.delayedCall(t + 2.6, () => { facut.lampi.forEach((l) => l.aprinde(0)); const d = fata(A, false); gsap.delayedCall(d, () => { urs.visible = false; A.bravo('bloc-sus', 2.6); }); });
   }
 
   gsap.delayedCall(0.6, () => {

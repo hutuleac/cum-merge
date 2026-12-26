@@ -406,7 +406,7 @@ export function porneste(svg, panza, { voce, gata, runda, masina: masinaAleasa }
     o.children[0].visible = false;
     gsap.to(o.g.position, { y: 0, duration: 0.3 });
     gsap.to(o.position, {
-      x: 11, duration: 2, delay: 0.5, ease: 'power2.in',
+      x: 11, duration: 1.6, delay: 0.3, ease: 'power2.in',
       onUpdate() { o.g.traverse((q) => { if (q.userData.roata) q.rotation.z = -(o.position.x - x0) / (q.userData.roata * 0.95); }); },
       onComplete: gata,
     });

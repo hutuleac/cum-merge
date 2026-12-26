@@ -104,7 +104,7 @@ export function ferestrele(A) {
     gsap.delayedCall(0.5, () => { sunet.lumina(); sticla.emissive.set('#ffc860'); gsap.fromTo(sticla, { emissiveIntensity: 0 }, { emissiveIntensity: 0.75, opacity: 0.8, duration: 0.6 }); });
     gsap.delayedCall(1.2, () => {
       const d = urs.mergi([[x, JOS, 2.7], [x, 0, 3.1], [x + 0.2, 0, 4]], 1.7);
-      gsap.delayedCall(d, () => { gsap.to(urs.rotation, { y: 0, duration: 0.2 }); urs.saluta(); A.priveste([5.4, 6, 23], [0, 3.4, 0], 2.6); A.bravo('casa-acasa', 5); });
+      gsap.delayedCall(d, () => { gsap.to(urs.rotation, { y: 0, duration: 0.2 }); urs.saluta(); A.priveste([5.4, 6, 23], [0, 3.4, 0], 2.6); A.bravo('casa-acasa', 4); });
     });
   }
 

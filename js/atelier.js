@@ -104,11 +104,11 @@ export function pleaca(svg, v, poz, aseaza, spune, gata) {
   const priveste = () => { aseaza(); svg.querySelector('#podea').setAttribute('transform', `translate(${poz.x - poz.s * CX} ${poz.y - poz.s * CY}) scale(${poz.s})`); };
   const privit = { ease: 'power2.inOut', onUpdate: priveste, onComplete() { poz.privirea = false; } };
   const osiiCareVireaza = v.osii.filter((o) => o.vireaza).length;
-  const tl = gsap.timeline();
+  const tl = gsap.timeline().timeScale(1.3);
   if (!osiiCareVireaza) {
     const tractor = svg.querySelector('#vehicul .tractor');
     tractor.innerHTML = desenTractor(v.lung / 2);
-    spune('cate-tractor');
+    gsap.delayedCall(0.6, () => spune('cate-tractor')); // după „toate roțile”
     tl.to(poz, { s: 0.72, x: CX - 68, y: 372, duration: 0.6, ...privit }, 0)
       .fromTo(tractor, { x: 1300 }, { x: 0, duration: 1.7, ease: 'power2.out', onUpdate() { tractor.style.strokeDashoffset = -gsap.getProperty(tractor, 'x'); }, onComplete() { tractor.style.strokeDashoffset = ''; } }, 0.2)
       .call(sunet.buf);
@@ -129,7 +129,7 @@ export function pleaca(svg, v, poz, aseaza, spune, gata) {
     .to(viraj, { g: -24, duration: 0.9, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')
     .to(viraj, { g: 0, duration: 0.5, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')
     .call(v.id === 'masina' ? sunet.vruum : sunet.camion)
-    .call(v.id === 'masina' ? sunet.claxon : sunet.claxonMare, null, '+=0.5')
-    .to(poz, { x: 2300, duration: 2.2, ease: 'power2.in', onUpdate: aseaza }, '-=0.3')
-    .call(gata);
+    .call(v.id === 'masina' ? sunet.claxon : sunet.claxonMare, null, '+=0.3')
+    .to(poz, { x: 2300, duration: 1.8, ease: 'power2.in', onUpdate: aseaza }, '<')
+    .call(gata, null, '-=0.2'); // a ieșit deja din ecran
 }
