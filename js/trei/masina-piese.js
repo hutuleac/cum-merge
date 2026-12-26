@@ -15,13 +15,26 @@ export function drumul() {
     const x = (t - 2) * TREAPTA;
     return [
       sir(10, (i) => plan(2.4, 0.16, F.alb, x + i * 6 + 1.2, 0.022, -2.1)),
+    ];
+  })));
+  // Gardul și copacii, pe fiecare parte a drumului; cei dintre noi și mașină nu se văd.
+  const margine = topeste(grup(sir(4, (t) => {
+    const x = (t - 2) * TREAPTA;
+    return [
       sir(12, (i) => [cutie(0.12, 0.9, 0.12, F.alb, [x + i * 5, 0.45, -5.6]), cutie(5, 0.09, 0.05, F.alb, [x + i * 5 + 2.5, 0.72, -5.6]), cutie(5, 0.09, 0.05, F.alb, [x + i * 5 + 2.5, 0.42, -5.6])]),
       copaci.map(([a, z, h, m]) => copac(x + a, z, h, m)),
     ];
   })));
   mic.traverse((o) => { o.castShadow = false; });
-  const g = grup(plan(340, 300, F.iarba, 0, -0.02, 0), plan(340, 7.6, F.asfalt, 0, 0.01, -2), [-5.6, 1.62].map((z) => plan(340, 0.14, F.alb, 0, 0.02, z)), mic);
-  return { g, pune(d) { mic.position.x = -(((d % TREAPTA) + TREAPTA) % TREAPTA); } };
+  margine.traverse((o) => { o.castShadow = false; });
+  const oglinda = margine.clone();
+  oglinda.rotation.y = Math.PI; oglinda.position.z = -4;
+  const g = grup(plan(340, 300, F.iarba, 0, -0.02, 0), plan(340, 7.6, F.asfalt, 0, 0.01, -2), [-5.6, 1.62].map((z) => plan(340, 0.14, F.alb, 0, 0.02, z)), mic, margine, oglinda);
+  return { g, pune(d, ochi = 12) {
+    mic.position.x = margine.position.x = -(((d % TREAPTA) + TREAPTA) % TREAPTA);
+    oglinda.position.x = mic.position.x + TREAPTA - 5;
+    margine.visible = ochi > -5; oglinda.visible = ochi < 1;
+  } };
 }
 
 let pata = null;
@@ -52,7 +65,8 @@ function bec(g, color, locuri, raza, halo) {
 export function luminile(d) {
   const g = new T.Group(), doua = ([x, y, z]) => [[x, y, z], [x, y, -z]];
   const far = bec(g, '#fff3cf', doua(d.far), 0.075, 1.5), stop = bec(g, '#ff1a0c', doua(d.stop), 0.075, 1.15), inapoi = bec(g, '#ffffff', doua([d.stop[0], d.stop[1] - 0.14, d.stop[2] - 0.12]), 0.055, 0.9);
-  const semnal = bec(g, '#ff9a0a', [d.semnal, [d.stop[0] + 0.04, d.stop[1] + 0.1, d.stop[2] + 0.06], [d.semnal[0] - 1.0, d.semnal[1] + 0.1, d.semnal[2] + 0.12]], 0.06, 1.1);
+  const [dreapta, stanga] = [1, -1].map((k) => bec(g, '#ff9a0a', [d.semnal, [d.stop[0] + 0.04, d.stop[1] + 0.1, d.stop[2] + 0.06], [d.semnal[0] - 1.0, d.semnal[1] + 0.1, d.semnal[2] + 0.12]].map(([x, y, z]) => [x, y, k * z]), 0.06, 1.1));
+  const semnal = (cat, ochi, spreDreapta) => { dreapta(spreDreapta ? cat : 0, ochi); stanga(spreDreapta ? 0 : cat, ochi); };
   // Ce luminează farurile pe drum.
   const pe = stralucire('#ffe9b0', 11, 5.4), raze = [1, -1].map((s) => {
     const c = new T.Mesh(new T.CylinderGeometry(0.95, 0.07, 6.5, 24, 1, true), new T.MeshBasicMaterial({ color: '#ffeebb', transparent: true, opacity: 0, depthWrite: false, blending: 2, side: 2, fog: false }));

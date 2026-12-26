@@ -607,5 +607,9 @@
   "masina-mergi": "Mută maneta la mers, apoi apasă pedala!",
   "masina-benzina": "Nu mai e benzină! Umple rezervorul!",
   "masina-vaca": "Vaca stă pe drum! Claxonează!",
+  "masina-animal": "Animalele stau pe drum! Claxonează!",
+  "masina-ocol": "Drumul e blocat! Semnalizează și ocolește!",
+  "masina-ploaie": "Plouă! Pornește ștergătoarele!",
+  "masina-noapte": "S-a făcut noapte! Aprinde farurile!",
   "ajutor-masina": "Atinge orice buton și vezi ce face."
 }

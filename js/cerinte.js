@@ -16,7 +16,7 @@ import { STERGATOR, CHEIE, CUREA, TOBA, ARZATOR } from './reparatii-noi.js';
 import { LUPA_MICA } from './lupa.js';
 import { GREA } from './desen-ridica.js';
 import * as b from './cerinte-bucati.js';
-import { MASINUTA, MANETA_MICA, SEMNE } from './desen-masina.js';
+import { MASINUTA, MANETA_MICA, SEMNE, OAIE } from './desen-masina.js';
 import * as bl from './cerinte-bloc.js';
 import * as ca from './cerinte-casa.js';
 // Bidonul albastru e de apă, cel roșu de benzină.
@@ -357,6 +357,10 @@ export const CERINTE = {
   'masina-mergi': `${la(-160, 0, 0.9, MANETA_MICA)}${la(-66, 0, 0.9, b.PEDALA)}${deget(-58, 6)}${sageata(18)}${la(136, 4, 0.9, MASINUTA, 'balon-pleaca')}`,
   'masina-benzina': `${la(-120, 0, 1.5, SEMNE.buson)}${sageata(-34)}${la(104, 4, 1, MASINUTA, 'balon-sare')}`,
   'masina-vaca': `${la(-130, 0, 1.4, SEMNE.claxon)}${deget(-118, 10)}${sageata(-30)}${la(100, -4, 0.9, VACA, 'balon-pleaca')}`,
+  'masina-animal': `${la(-130, 0, 1.4, SEMNE.claxon)}${deget(-118, 10)}${sageata(-30)}${la(100, 0, 0.9, OAIE, 'balon-pleaca')}`,
+  'masina-ocol': `${la(-140, 0, 1.4, SEMNE.semnal)}${deget(-128, 10)}${sageata(-50)}${la(116, 14, 0.9, '<path d="M-26 30H26V22H15L4 -28H-4L-15 22H-26Z" fill="#f08a1c" stroke="#23404a" stroke-width="5" stroke-linejoin="round"/><path d="M-9 -4H9L12 10H-12Z" fill="#fff"/>')}<path fill="none" stroke="#35a853" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 15" d="M36 30Q50 -44 116 -44T196 30"/>`,
+  'masina-ploaie': `${la(-120, 0, 1.4, SEMNE.sterge)}${deget(-110, 12)}${sageata(-26)}${la(108, 10, 0.9, MASINUTA)}<path stroke="#2f7fe0" stroke-width="7" stroke-linecap="round" d="M56 -52L48 -34M92 -58L84 -40M128 -58L120 -40M164 -52L156 -34"/>`,
+  'masina-noapte': `${la(-120, 0, 1.4, SEMNE.far)}${deget(-110, 12)}${sageata(-26)}${la(104, 10, 0.85, MASINUTA)}<path d="M176 -54A20 20 0 1 0 190 -22A24 24 0 0 1 176 -54Z" fill="#ffd54a" stroke="#23404a" stroke-width="4" stroke-linejoin="round"/>`,
   'oras-cere': `${la(-130, 0, 0.95, dinOras('casa'))}${deget(-118, 14)}${sageata(-40)}${la(80, 0, 0.62, INTERSECTIE)}${la(48, -32, 0.42, dinOras('bloc'), 'balon-sare')}${la(112, 32, 0.42, dinOras('casa'), 'balon-sare')}`,
   'blocul-cere': `${la(-130, 0, 0.95, SEMNE_BLOC.albastru)}${deget(-118, 14)}${sageata(-40)}${la(80, 22, 0.8, SEMNE_BLOC.crem, 'balon-sare')}${la(80, -20, 0.8, SEMNE_BLOC.caramiziu, 'balon-sare')}`,
   'construiesc-cere': `${la(-130, 10, 0.9, PLATA)}${sageata(-46)}${la(56, 26, 0.8, CUB)}${la(56, -34, 0.8, '<path fill="#e2402f" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M-40 8L4 -58L44 6L-4 24Z"/><path fill="none" stroke="#23404a" stroke-width="5" d="M4 -58L-4 24"/>')}${deget(84, -30)}`,

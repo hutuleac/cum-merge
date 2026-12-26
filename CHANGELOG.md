@@ -4,6 +4,15 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Mașina mea: drum cu întâmplări
+- Zece obstacole, mereu în altă ordine: vaca, oile și rațele pleacă la claxon; conurile, bușteanul și baloții se ocolesc după ce semnalizezi; la semafor și la ursul de pe trecere se așteaptă; prin baltă și peste prag se trece
+- Ploaia și noaptea vin singure; după ploaie apare un curcubeu
+- Liniile de la butoane spre mașină au dispărut. Pompa, ștergătoarele, farurile, semnalizarea și claxonul apar doar când e nevoie de ele
+- Mașina se rotește cu degetul, de jur împrejur
+- Trei mașini noi: 911 cu tricolor, 911 portocaliu și 911 Turbo roșu
+- Pe câmp apar case, mori, oi, vaci, flori și baloți
+- Reparat: cu accelerația ținută, la trecerea din R în D mașina mergea mai departe înapoi
+
 ### Curse, runda 8: șase mașini noi în garaj
 - Un 911 lărgit, alb, cu tricolorul pe capotă, plafon și aripi și cu numărul 89; un 911 portocaliu cu aripă mare; un 911 Turbo roșu cu coadă
 - Bugatti Chiron, McLaren P1 de curse și o camionetă Tesla de curse

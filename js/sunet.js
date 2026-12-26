@@ -129,6 +129,7 @@ export const stranut = () => mostra('stranut', tuse, { rar: 1 });
 export const porneste = () => mostra('porneste', vruum, { rar: 0.5 });
 export const scrasnet = () => mostra('scrasnet', frane, { rar: 0.5 });
 export const vaca = () => mostra('vaca', () => nota('sawtooth', 150, 105, 0.12, 0.9), { rar: 0.6 });
+export const oaie = () => { for (let i = 0; i < 7; i++) nota('sawtooth', 350 - 9 * i, 318 - 9 * i, 0.07, 0.09, i * 0.075); };
 export const broasca = () => mostra('broasca', mac);
 export const sus = () => mostra('sus', () => nota('sine', 500, 1500, 0.2, 0.4));
 export const jos = () => mostra('jos', () => nota('sine', 1400, 300, 0.2, 0.6));
