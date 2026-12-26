@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '4a2dd4e79e42';
+const VERSIUNE = '393c15864108';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -17,6 +17,7 @@ const FISIERE = [
   'js/atelier.js',
   'js/atinge.js',
   'js/bloc.js',
+  'js/blocul.js',
   'js/calitate.js',
   'js/casa-locuita.js',
   'js/cate-grele.js',
@@ -29,6 +30,7 @@ const FISIERE = [
   'js/convoi.js',
   'js/curse.js',
   'js/defecte.js',
+  'js/desen-blocul.js',
   'js/desen-convoi.js',
   'js/desen-drum.js',
   'js/desen-masina.js',
@@ -68,6 +70,7 @@ const FISIERE = [
   'js/sarbatoare.js',
   'js/scena3d.js',
   'js/scene/bloc.js',
+  'js/scene/blocul.js',
   'js/scene/casa.js',
   'js/scene/cate.js',
   'js/scene/construiesc.js',
@@ -110,6 +113,7 @@ const FISIERE = [
   'js/trei/bloc-zi.js',
   'js/trei/bloc-ziduri.js',
   'js/trei/bloc.js',
+  'js/trei/blocul.js',
   'js/trei/casa-acoperis.js',
   'js/trei/casa-apa.js',
   'js/trei/casa-caldura.js',

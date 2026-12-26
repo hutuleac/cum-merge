@@ -7,13 +7,15 @@ import { MASINA_MICA, desenRoata } from './scene/roti.js';
 import { autobuzMic, om } from './desen-statie.js';
 import { convoiul } from './desen-convoi.js';
 import { MASINUTA, MANETA_MICA } from './desen-masina.js';
+import { SEMNE_BLOC } from './desen-blocul.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
-const LAT = 176, INALT = 196, PE_RAND = 7, SUS = 128, RAND = 196, MARIME = 0.87; // cardul e desenat la 176 × 196 și micșorat
+const LAT = 176, INALT = 188, PE_RAND = 6, SUS = 240, RAND = 163, PAS = 183, MARIME = 0.8; // cardul e desenat la 176 × 188 și micșorat
+// Jocurile libere stau toate sus, într-un rând al lor: carduri late, galbene, pe un fond comun. Dedesubt, cele cu runde.
+const LIBERE = ['liber', 'masina', 'construiesc', 'blocul'], LARG = { l: 252, h: 134, y: 78, pas: 268 };
 // Ultimul rând stă pe mijloc, oricâte carduri are.
-const peRandul = (i) => Math.min(PE_RAND, CARDURI.length - Math.floor(i / PE_RAND) * PE_RAND);
-const loc = (i) => ({ x: 566 + ((i % PE_RAND) - (peRandul(i) - 1) / 2) * 159, y: SUS + Math.floor(i / PE_RAND) * RAND });
+const loc = (i, n) => ({ x: 566 + ((i % PE_RAND) - (Math.min(PE_RAND, n - Math.floor(i / PE_RAND) * PE_RAND) - 1) / 2) * PAS, y: SUS + Math.floor(i / PE_RAND) * RAND });
 
 const deSus = (v, scara) => `<g transform="scale(${scara})">${v.osii.flatMap((o) => (o.dubla ? [-130, -100, 100, 130] : [-100, 100]).map((y) => `<g transform="translate(${o.x} ${y})">${roataSus()}</g>`)).join('')}${desenVehicul(v, [])}</g>`;
 const cifra = (n, x, y) => `<g transform="translate(${x} ${y})"><circle class="disc" r="27"/><text class="cifra mica" dy=".35em">${n}</text></g>`;
@@ -39,6 +41,7 @@ const CARDURI = [
   { id: 'casa', nume: 'Construim o casă', fond: '#ffd2c4', desen: `<path d="M-104 -8L0 -92L104 -8Z" fill="#b8432c" stroke="#23404a" stroke-width="6" stroke-linejoin="round"/><rect x="-84" y="-8" width="168" height="88" fill="#cfc8b8"/><g fill="#c4643c">${Array.from({ length: 4 }, (_, r) => Array.from({ length: r % 2 ? 5 : 4 }, (_, i) => { const a = Math.max(-82, -82 + i * 42 - (r % 2 ? 21 : 0)), b = Math.min(82, -82 + i * 42 - (r % 2 ? 21 : 0) + 38); return `<rect x="${a}" y="${-5 + r * 21.5}" width="${b - a}" height="18" rx="2"/>`; }).join('')).join('')}</g><rect x="-60" y="16" width="42" height="64" fill="#2f7fc1" stroke="#23404a" stroke-width="5"/><rect x="14" y="16" width="46" height="34" fill="#cfe6f5" stroke="#23404a" stroke-width="5"/><path d="M-104 82H104" stroke="#80593a" stroke-width="10" stroke-linecap="round"/>` },
   { id: 'bloc', nume: 'Construim un bloc', fond: '#ffd2c4', desen: '<path fill="#c3c8c6" stroke="#23404a" stroke-width="5" d="M-20 -52H70V92H-20Z"/><path stroke="#23404a" stroke-width="5" d="M-20 -16H70M-20 20H70M-20 56H70"/><path fill="#8ed0ef" d="M-8 -42H16V-24H-8ZM34 -42H58V-24H34ZM-8 -6H16V12H-8ZM34 -6H58V12H34ZM-8 30H16V48H-8ZM34 30H58V48H34Z"/><path fill="#24609f" d="M12 64H38V92H12Z"/><path fill="none" stroke="#e0a011" stroke-width="8" stroke-linejoin="round" d="M-60 92V-92L70 -76H-92L-60 -92"/><path stroke="#23404a" stroke-width="4" d="M44 -74V-58"/><path fill="none" stroke="#5d666a" stroke-width="6" d="M-96 92H88"/>' },
   { id: 'forme', nume: 'Din plat în 3D', fond: '#ffd2c4', desen: '<g stroke="#23404a" stroke-width="6" stroke-linejoin="round"><path fill="#f0a02c" d="M-92 26L-34 8L4 26L-54 48Z"/><path fill="#f0a02c" d="M4 -40L52 -58L96 -40V48L48 68L4 48Z"/><path fill="#ffc35e" d="M4 -40L52 -58L96 -40L48 -20Z"/><path fill="none" d="M48 -20V68"/></g><path fill="none" stroke="#2f8f5b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M-66 -20Q-56 -70 -18 -62M-34 -80L-16 -62L-36 -46"/>' },
+  { id: 'blocul', nume: 'Blocul meu', fond: '#ffd2c4', desen: `<g transform="scale(1.15)">${['crem', 'albastru', 'caramiziu'].map((c, i) => `<g transform="translate(-14 ${44 - i * 52})">${SEMNE_BLOC[c]}</g>`).join('')}<g transform="translate(66 24) scale(.95)">${SEMNE_BLOC.copac}</g></g>` },
   { id: 'construiesc', nume: 'Atelierul meu', fond: '#ffd2c4', desen: '<g stroke="#23404a" stroke-width="6" stroke-linejoin="round"><path fill="#2f7fe0" d="M-88 10V74A24 10 0 0 0 -40 74V10ZM40 10V74A24 10 0 0 0 88 74V10Z"/><path fill="#e2572f" d="M-98 -22H98V14H-98Z"/><path fill="#c4532f" d="M-92 -22L-62 -76L-32 -22Z"/><circle cx="62" cy="-54" r="31" fill="#ffc42e"/><path fill="#f0a02c" d="M-24 -72H24V-22H-24Z"/><path fill="#f2690d" d="M-22 -72L0 -114L22 -72Z"/></g><path stroke="#5d666a" stroke-width="8" stroke-linecap="round" d="M-104 86H104"/>' },
 ];
 
@@ -56,10 +59,12 @@ export function inel(total, { facute, acum, gata }) {
 
 // `stadii[id]` = { total, facute, acum, gata }; jocul fără runde nu are.
 export function arataAcasa(svg, alege, stadii) {
-  svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/>${CARDURI.map((c, i) => `
-    <g transform="translate(${loc(i).x} ${loc(i).y}) scale(${MARIME})"><g class="piesa card" role="button" aria-label="${c.nume}" data-joc="${c.id}">
-      <rect class="card-umbra" x="${-LAT / 2}" y="${-INALT / 2 + 8}" width="${LAT}" height="${INALT}" rx="34"/><rect fill="${c.fond}" x="${-LAT / 2}" y="${-INALT / 2}" width="${LAT}" height="${INALT}" rx="34"/>
-      <g transform="translate(0 -13) scale(.66)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 13}">${c.nume}</text>${stadii[c.id] ? `<g transform="translate(62 -76)">${inel(stadii[c.id].total, stadii[c.id])}</g>` : ''}</g></g>`).join('')}`;
+  const libere = LIBERE.map((id) => CARDURI.find((c) => c.id === id)), cuRunde = CARDURI.filter((c) => !LIBERE.includes(c.id)), { l, h, y, pas } = LARG;
+  const card = (c, x, y, marime, restul) => `<g transform="translate(${x} ${y}) scale(${marime})"><g class="piesa card" role="button" aria-label="${c.nume}" data-joc="${c.id}">${restul}</g></g>`;
+  const fondul = (lat, inalt, culoare) => `<rect class="card-umbra" x="${-lat / 2}" y="${-inalt / 2 + 7}" width="${lat}" height="${inalt}" rx="32"/><rect fill="${culoare}" x="${-lat / 2}" y="${-inalt / 2}" width="${lat}" height="${inalt}" rx="32"/>`;
+  svg.innerHTML = `<rect class="perete" x="-2000" y="-1500" width="5200" height="4000"/><rect id="libere" x="-2000" y="-1500" width="5200" height="1652"/>
+    ${libere.map((c, i) => card(c, 566 + (i - (libere.length - 1) / 2) * pas, y, 1, `${fondul(l, h, '#ffd75e')}<g transform="translate(0 -13) scale(.45)">${c.desen}</g><text class="card-nume" y="${h / 2 - 10}">${c.nume}</text>`)).join('')}
+    ${cuRunde.map((c, i) => card(c, loc(i, cuRunde.length).x, loc(i, cuRunde.length).y, MARIME, `${fondul(LAT, INALT, c.fond)}<g transform="translate(0 -13) scale(.66)">${c.desen}</g><text class="card-nume" y="${INALT / 2 - 11}">${c.nume}</text>${stadii[c.id] ? `<g transform="translate(62 -70)">${inel(stadii[c.id].total, stadii[c.id])}</g>` : ''}`)).join('')}`;
   svg.onpointerdown = null;
   let ales = false;
   for (const el of svg.querySelectorAll('.card')) {

@@ -37,9 +37,10 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 | `curse` | `curse.md` + `trei.md` |
 | `casa`, `bloc` | `casa-bloc.md` + `trei.md` |
 | `forme`, `construiesc` | `forme.md` + `trei.md` |
+| `blocul` | `blocul.md` + `trei.md` |
 | orice joc: contractul scenei, gesturi, sunet, cerințe | `comun.md` |
 
-- `js/joc.js`: lista scenelor (`SCENE`), pornire, continuare, butoane. `js/acasa.js`: cardurile de acasă.
+- `js/joc.js`: lista scenelor (`SCENE`), pornire, continuare, butoane. `js/acasa.js`: cardurile de acasă; un joc liber nou intră și în `LIBERE`, rândul galben de sus.
 - `js/scene/`: câte o scenă pe joc. `js/trei/`: tot ce e 3D. `js/*.js`: date, calcule testate, desene.
 - O regulă nouă merge în fișierul jocului ei. Aici rămâne doar ce e valabil peste tot.
 

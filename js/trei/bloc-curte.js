@@ -18,7 +18,7 @@ const cauciuc = new T.MeshStandardMaterial({ color: '#c96a4a', roughness: 0.95, 
 const PICIOARE = { balansoar: [[0, 0]], tobogan: [[-0.95, 0.3], [-0.95, -0.3], [1.05, 0]], leagan: [[-0.98, 0.5], [-0.98, -0.5], [0.98, 0.5], [0.98, -0.5]] };
 export const LOC = { balansoar: V(5.6, 0, 4.4), leagan: V(8.2, 0, 2.6), tobogan: V(10.9, 0, 4) }, CARLIG = { balansoar: 1.15, leagan: 2, tobogan: 2 };
 const TOP = 1.8, LANT = 1.32; // bara leagănului și cât de jos atârnă scaunul
-const FACE = {
+export const FACE = {
   balansoar() {
     const scandura = topeste(grup(cutie(2.5, 0.07, 0.3, S.galben), [-1, 1].map((k) => [cutie(0.34, 0.05, 0.36, S.rosu, [k * 1.02, 0.06, 0]), cilindru(0.022, 0.3, S.negru, [k * 0.7, 0.18, 0], 'y', 0.022, 8), cilindru(0.025, 0.34, S.negru, [k * 0.7, 0.33, 0], 'z', 0.025, 8)])));
     scandura.position.y = 0.52;

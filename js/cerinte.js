@@ -1,5 +1,6 @@
 // Cerințele ca desene, pentru jocul fără voce: ce iei → unde îl pui. Aceleași id-uri ca replicile.
 // Un desen spune ce e de făcut, nu care e răspunsul.
+import { SEMNE_BLOC } from './desen-blocul.js';
 import { PIETONI, vehicul as masinaSemafor } from './desen-semafor.js';
 import { desenRoata } from './scene/roti.js';
 import { roataSus, roataMoaleSus, perecheSus } from './desen-sus.js';
@@ -355,6 +356,7 @@ export const CERINTE = {
   'masina-mergi': `${la(-160, 0, 0.9, MANETA_MICA)}${la(-66, 0, 0.9, b.PEDALA)}${deget(-58, 6)}${sageata(18)}${la(136, 4, 0.9, MASINUTA, 'balon-pleaca')}`,
   'masina-benzina': `${la(-120, 0, 1.5, SEMNE.buson)}${sageata(-34)}${la(104, 4, 1, MASINUTA, 'balon-sare')}`,
   'masina-vaca': `${la(-130, 0, 1.4, SEMNE.claxon)}${deget(-118, 10)}${sageata(-30)}${la(100, -4, 0.9, VACA, 'balon-pleaca')}`,
+  'blocul-cere': `${la(-130, 0, 0.95, SEMNE_BLOC.albastru)}${deget(-118, 14)}${sageata(-40)}${la(80, 22, 0.8, SEMNE_BLOC.crem, 'balon-sare')}${la(80, -20, 0.8, SEMNE_BLOC.caramiziu, 'balon-sare')}`,
   'construiesc-cere': `${la(-130, 10, 0.9, PLATA)}${sageata(-46)}${la(56, 26, 0.8, CUB)}${la(56, -34, 0.8, '<path fill="#e2402f" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M-40 8L4 -58L44 6L-4 24Z"/><path fill="none" stroke="#23404a" stroke-width="5" d="M4 -58L-4 24"/>')}${deget(84, -30)}`,
   'liber-cere': `${la(-130, 0, 0.7, nod('strada', [0]))}${la(-32, 0, 0.7, nod('strada', [0, 2]))}${la(66, 0, 0.7, nod('strada', [2]))}${deget(74, 8)}${la(166, 0, 0.9, vehicul('strada')[0], 'balon-pleaca')}`,
   'drum-ia': `${la(-160, 0, 0.8, GARAJ)}${sageata(-84)}${la(0, 4, 0.95, PISICA, 'balon-sare')}${sageata(82)}${la(162, 0, 0.8, CASA)}`,

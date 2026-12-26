@@ -127,8 +127,8 @@ export function lampa(n) {
 
 // ---- fațada ---- Un panou pe etaj, cu trei ferestre; la parter, una e ușa.
 export const CULORI = { caramiziu: mata('#e07b52'), crem: mata('#f5dc9a'), albastru: mata('#6fafcf') };
-export function fatada(n, culoare) {
-  const m = CULORI[culoare], X0 = -3.27, X1 = 1.86, Z = 2.3, F = [-2.2, -0.52, 1.05], l = 1.02, jos = 0.32, h = 0.84, usa = n === 0;
+export function fatada(n, culoare, m = CULORI[culoare]) {
+  const X0 = -3.27, X1 = 1.86, Z = 2.3, F = [-2.2, -0.52, 1.05], l = 1.02, jos = 0.32, h = 0.84, usa = n === 0;
   const geam = new T.MeshStandardMaterial({ color: '#86b7d4', roughness: 0.1, metalness: 0.1, emissive: '#ffc255', emissiveIntensity: 0 });
   const plin = (a, b, y0, y1) => cutie(b - a, y1 - y0, 0.12, m, [(a + b) / 2, (y0 + y1) / 2, Z]), margini = [X0, ...F.flatMap((x) => [x - l / 2, x + l / 2]), X1];
   const g = topeste(grup(
