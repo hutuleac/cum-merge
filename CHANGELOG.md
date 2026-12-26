@@ -15,6 +15,10 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Motorul nu mai stă într-un cadru negru: e mic, în colțul din stânga sus, direct în peisaj. La atingere crește, apoi se strânge singur
 - Cele trei Porsche au motorul lor adevărat: boxer cu șase cilindri culcați, trei pe stânga și trei pe dreapta
 - Mașina se vede mai mare
+- BMW-ul, Bronco și autopompa au și ele motoarele lor: șase cilindri în linie, V8 și un motor mare cu șase în linie, văzute din colț
+- Farurile, ștergătoarele, semnalizarea, benzina și claxonul au iar butoane, mici și discrete; cresc când e nevoie de ele. Inelul de la benzină arată cât mai e în rezervor
+- Semnalizarea are săgeți în ambele părți: săgeata spre dreapta apărea și când mașina ocolea prin stânga
+- Reparat: noaptea nu mai cere farurile dacă sunt deja aprinse, iar vocea nu mai pornește după ieșirea din joc
 
 ### Curse, runda 8: șase mașini noi în garaj
 - Un 911 lărgit, alb, cu tricolorul pe capotă, plafon și aripi și cu numărul 89; un 911 portocaliu cu aripă mare; un 911 Turbo roșu cu coadă

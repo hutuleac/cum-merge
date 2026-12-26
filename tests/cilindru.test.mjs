@@ -46,3 +46,11 @@ test('boxerul cu șase: o scânteie la fiecare 120°, în ordinea 1-6-2-4-3-5, i
   assert.deepEqual([0, 120, 240, 360, 480, 600].map((u) => la(u)), [[1], [6], [2], [4], [3], [5]]);
   for (let i = 0; i < 3; i++) for (let u = 0; u < 720; u += 10) assert.ok(Math.abs(inaltimePiston(u + D[i], 0.2, 0.62) - inaltimePiston(u + D[i + 3], 0.2, 0.62)) < 1e-9);
 });
+
+test('șase în linie și V8: ordinea scânteilor, iar la V8 două biele împart același maneton', () => {
+  const ordinea = (D) => D.map((d, i) => [((-d % 720) + 720) % 720, i + 1]).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(ordinea(DECALAJE.linie6), [[0, 1], [120, 5], [240, 3], [360, 6], [480, 2], [600, 4]]);
+  assert.deepEqual(ordinea(DECALAJE.v8), [[0, 1], [90, 5], [180, 4], [270, 2], [360, 6], [450, 3], [540, 7], [630, 8]]);
+  // rândurile sunt înclinate la -45° și +45°; manetonul stă la înclinare + decalaj
+  for (let i = 0; i < 4; i++) assert.equal((((45 + DECALAJE.v8[i + 4]) - (-45 + DECALAJE.v8[i])) % 360) + 0, 0);
+});

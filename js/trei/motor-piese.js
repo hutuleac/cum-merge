@@ -59,7 +59,7 @@ function blocul(camasa, cuUlei) {
 }
 
 const capacUlei = () => cilindru(0.09, 0.05, M.lucios, GURA_ULEI.toArray());
-export function chiulasa(cuCapac, xs = X, lat = LAT, lagare = LAGARE) {
+export function chiulasa(cuCapac, xs = X, lat = LAT, lagare = LAGARE, bujii = true) {
   const contur = (s) => {
     s.moveTo(-lat / 2, BLOC);
     xs.forEach((x) => {
@@ -75,10 +75,10 @@ export function chiulasa(cuCapac, xs = X, lat = LAT, lagare = LAGARE) {
     // Canalele: deschis pe unde intră aerul, ars pe unde ies gazele.
     xs.map((x) => [[-1, AER], [1, OXID]].map(([k, m]) => cutie(0.156, 0.18, 0.02, m, [x + k * SUPAPA, 1.11, -0.24]))),
     // Bujia cu porțelanul ei, piulița și fișa.
-    xs.map((x, i) => [strunjit([[0, 0.99], [0.008, 0.99], [0.008, 1.02], [0.026, 1.025], [0.026, 1.13], [0.034, 1.13], [0.034, 1.17], [0.022, 1.18], [0.02, 1.35], [0, 1.36]], M.portelan, [x, 0, 0.012], 'y', 20), cilindru(0.027, 0.1, M.prelucrat, [x, 1.075, 0.012]), cilindru(0.044, 0.05, M.prelucrat, [x, 1.15, 0.012], 'y', 0.044, 6),
+    !bujii ? [] : xs.map((x, i) => [strunjit([[0, 0.99], [0.008, 0.99], [0.008, 1.02], [0.026, 1.025], [0.026, 1.13], [0.034, 1.13], [0.034, 1.17], [0.022, 1.18], [0.02, 1.35], [0, 1.36]], M.portelan, [x, 0, 0.012], 'y', 20), cilindru(0.027, 0.1, M.prelucrat, [x, 1.075, 0.012]), cilindru(0.044, 0.05, M.prelucrat, [x, 1.15, 0.012], 'y', 0.044, 6),
       i === 1 ? [] : fisa(x)]),
     lagare.map((x) => [rotunjit(0.1, 0.3, 0.16, 0.02, TURNAT, [x, 1.47, -0.1]), taietura(0.1, 0.2, x, 1.43, FREZAT)]),
-    peX(profil((s) => { s.moveTo(-0.4, SUS); s.lineTo(-0.4, 1.66); s.quadraticCurveTo(-0.38, 1.84, -0.16, 1.86); s.lineTo(0, 1.86); s.lineTo(0, 1.825); s.lineTo(-0.16, 1.825); s.quadraticCurveTo(-0.345, 1.81, -0.36, 1.66); s.lineTo(-0.36, SUS); s.closePath(); }, LAT, NEGRU, 0)),
+    peX(profil((s) => { s.moveTo(-0.4, SUS); s.lineTo(-0.4, 1.66); s.quadraticCurveTo(-0.38, 1.84, -0.16, 1.86); s.lineTo(0, 1.86); s.lineTo(0, 1.825); s.lineTo(-0.16, 1.825); s.quadraticCurveTo(-0.345, 1.81, -0.36, 1.66); s.lineTo(-0.36, SUS); s.closePath(); }, lat, NEGRU, 0)),
     taietura(lat, 0.035, 0, 1.8425), sir(Math.round(lat * 2.2), (i) => surub(0.022, M.prelucrat, [0.12 - lat / 2 + i * 0.5, 1.86, -0.1])), cuCapac ? capacUlei() : []];
 }
 

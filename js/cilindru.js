@@ -22,7 +22,8 @@ export const unghiDeget = (p, c) => Math.atan2(p.x - c.x, c.y - p.y) / RAD;
 // Mai mulți cilindri pe același arbore. Fiecare e în urmă față de primul, ca scânteile să vină pe rând:
 // la patru cilindri în ordinea 1-3-4-2, ca la mașinile adevărate.
 // La boxerul cu șase, ordinea e 1-6-2-4-3-5, ca la Porsche 911: cilindrii 1–3 sunt pe stânga, 4–6 pe dreapta, iar 1 stă față în față cu 4.
-export const DECALAJE = { 4: [0, -540, -180, -360], 6: [0, -240, -480, -360, -600, -120] };
+// `linie6`: șase în linie, 1-5-3-6-2-4, ca la BMW. `v8`: 1-5-4-2-6-3-7-8, cilindrii 1–4 pe un rând, 5–8 pe celălalt.
+export const DECALAJE = { 4: [0, -540, -180, -360], 6: [0, -240, -480, -360, -600, -120], linie6: [0, -480, -240, -600, -120, -360], v8: [0, -270, -450, -180, -90, -360, -540, -630] };
 
 // Dealul: lin jos și sus, abrupt la mijloc. O roată dințată mică la motor trage mai tare, dar merge mai încet.
 export const DEAL = { x0: 330, x1: 850, urca: 170 };

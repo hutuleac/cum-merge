@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '144563e863f4';
+const VERSIUNE = 'fdb5c8869e45';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -165,6 +165,7 @@ const FISIERE = [
   'js/trei/materiale.js',
   'js/trei/miscari.js',
   'js/trei/montaj.js',
+  'js/trei/motoare-masini.js',
   'js/trei/motoare.js',
   'js/trei/motor-curge.js',
   'js/trei/motor-cutie.js',

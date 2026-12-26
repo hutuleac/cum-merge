@@ -2,15 +2,15 @@
 import { creeazaMotorul, LIMITA } from './turatie.js';
 
 // `ritm`: cât de repede urcă turația; `ton`: cât de ascuțit sună; `far`, `stop`, `semnal`, `buson`, `teava`: locul lor pe model, în metri, pe partea dinspre noi.
-// `motor`: unde e motorul adevărat (la Porsche, în spate).
+// `motor`: unde e motorul adevărat (la Porsche, în spate). `motorul`: cum arată (js/trei/motoare-masini.js, js/trei/boxer.js).
 // `parbriz`: marginea de jos și cea de sus [x, y], apoi jumătate din lățime. Ritmul și tonul sunt alese de noi, nu măsurate.
 export const MASINI = [
-  { fel: 'berlina', ritm: 1.25, ton: 1.12, fum: 1, motor: [1.3, 0.75], far: [2.03, 0.6, 0.62], stop: [-2.1, 0.7, 0.62], semnal: [1.98, 0.6, 0.78], buson: [-1.45, 0.78, 0.86], teava: [-2.15, 0.25, 0.45], parbriz: [[0.86, 0.84], [0.3, 1.15], 0.55] },
-  { fel: 'bronco', ritm: 1, ton: 0.92, fum: 1.2, motor: [1.35, 0.95], far: [2.02, 0.86, 0.62], stop: [-2.02, 0.82, 0.82], semnal: [2.0, 0.62, 0.8], buson: [-1.5, 0.95, 0.98], teava: [-2.05, 0.35, 0.5], parbriz: [[0.74, 1.18], [0.5, 1.62], 0.62] },
-  { fel: 'pompieri', ritm: 0.6, ton: 0.62, fum: 1.8, motor: [2.4, 1.0], far: [3.12, 0.8, 0.9], stop: [-3.5, 0.95, 1.0], semnal: [3.1, 0.98, 1.08], buson: [-2.2, 0.9, 1.2], teava: [-3.3, 0.4, 0.7], parbriz: [[3.08, 1.38], [2.99, 1.92], 0.95] },
-  { fel: 'tricolor', boxer: true, ritm: 1.35, ton: 1.05, fum: 1, motor: [-1.6, 0.6], far: [1.98, 0.57, 0.57], stop: [-1.88, 0.5, 0.6], semnal: [2.02, 0.36, 0.6], buson: [1.25, 0.7, 0.72], teava: [-2.1, 0.2, 0.32], parbriz: [[0.72, 0.86], [0.38, 1.1], 0.52] },
-  { fel: 'lat', boxer: true, ritm: 1.3, ton: 1.1, fum: 1, motor: [-1.6, 0.6], far: [1.85, 0.65, 0.6], stop: [-2.02, 0.59, 0.6], semnal: [1.9, 0.4, 0.68], buson: [1.25, 0.74, 0.84], teava: [-2.15, 0.2, 0.5], parbriz: [[0.62, 0.94], [0.34, 1.14], 0.52] },
-  { fel: 'balena', boxer: true, ritm: 1.2, ton: 1, fum: 1.1, motor: [-1.6, 0.6], far: [1.85, 0.68, 0.62], stop: [-1.95, 0.55, 0.64], semnal: [2.0, 0.42, 0.62], buson: [1.25, 0.76, 0.78], teava: [-2.1, 0.22, 0.45], parbriz: [[0.64, 0.94], [0.28, 1.17], 0.52] },
+  { fel: 'berlina', motorul: 'sase', ritm: 1.25, ton: 1.12, fum: 1, motor: [1.3, 0.75], far: [2.03, 0.6, 0.62], stop: [-2.1, 0.7, 0.62], semnal: [1.98, 0.6, 0.78], buson: [-1.45, 0.78, 0.86], teava: [-2.15, 0.25, 0.45], parbriz: [[0.86, 0.84], [0.3, 1.15], 0.55] },
+  { fel: 'bronco', motorul: 'v8', ritm: 1, ton: 0.92, fum: 1.2, motor: [1.35, 0.95], far: [2.02, 0.86, 0.62], stop: [-2.02, 0.82, 0.82], semnal: [2.0, 0.62, 0.8], buson: [-1.5, 0.95, 0.98], teava: [-2.05, 0.35, 0.5], parbriz: [[0.74, 1.18], [0.5, 1.62], 0.62] },
+  { fel: 'pompieri', motorul: 'camion', ritm: 0.6, ton: 0.62, fum: 1.8, motor: [2.4, 1.0], far: [3.12, 0.8, 0.9], stop: [-3.5, 0.95, 1.0], semnal: [3.1, 0.98, 1.08], buson: [-2.2, 0.9, 1.2], teava: [-3.3, 0.4, 0.7], parbriz: [[3.08, 1.38], [2.99, 1.92], 0.95] },
+  { fel: 'tricolor', motorul: 'boxer', ritm: 1.35, ton: 1.05, fum: 1, motor: [-1.6, 0.6], far: [1.98, 0.57, 0.57], stop: [-1.88, 0.5, 0.6], semnal: [2.02, 0.36, 0.6], buson: [1.25, 0.7, 0.72], teava: [-2.1, 0.2, 0.32], parbriz: [[0.72, 0.86], [0.38, 1.1], 0.52] },
+  { fel: 'lat', motorul: 'boxer', ritm: 1.3, ton: 1.1, fum: 1, motor: [-1.6, 0.6], far: [1.85, 0.65, 0.6], stop: [-2.02, 0.59, 0.6], semnal: [1.9, 0.4, 0.68], buson: [1.25, 0.74, 0.84], teava: [-2.15, 0.2, 0.5], parbriz: [[0.62, 0.94], [0.34, 1.14], 0.52] },
+  { fel: 'balena', motorul: 'boxer', ritm: 1.2, ton: 1, fum: 1.1, motor: [-1.6, 0.6], far: [1.85, 0.68, 0.62], stop: [-1.95, 0.55, 0.64], semnal: [2.0, 0.42, 0.62], buson: [1.25, 0.76, 0.78], teava: [-2.1, 0.22, 0.45], parbriz: [[0.64, 0.94], [0.28, 1.17], 0.52] },
 ];
 export const TREPTE = ['P', 'R', 'N', 'D'];
 export const PE_SECUNDA = 24 / LIMITA; // din turația roții în metri pe secundă: circa 85 km/h la capăt

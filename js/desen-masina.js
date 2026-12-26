@@ -2,13 +2,13 @@
 const LINIE = 'fill="none" stroke="#23404a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"';
 export const SEMNE = {
   far: `<path d="M4 -20C-26 -20 -26 20 4 20Z" fill="#ffd54a" stroke="#23404a" stroke-width="6" stroke-linejoin="round"/><path ${LINIE} d="M14 -16L32 -20M14 0H34M14 16L32 20"/>`,
-  semnal: '<path d="M-4 -24L32 0L-4 24V11H-30V-11H-4Z" fill="#ff9a1a" stroke="#23404a" stroke-width="6" stroke-linejoin="round"/>',
+  semnal: '<path d="M-7 -21L-35 0L-7 21ZM7 -21L35 0L7 21Z" fill="#ff9a1a" stroke="#23404a" stroke-width="6" stroke-linejoin="round"/>',
   sterge: `<path d="M-34 6Q0 -32 34 6L22 24Q0 4 -22 24Z" fill="#bfe3f5" stroke="#23404a" stroke-width="6" stroke-linejoin="round"/><path ${LINIE} d="M0 24L18 -8"/><path fill="#2f7fe0" d="M-18 -34q7 9 0 13q-7 -4 0 -13M4 -40q7 9 0 13q-7 -4 0 -13"/>`,
   buson: '<path d="M-22 26V-20Q-22 -26 -16 -26H4Q10 -26 10 -20V26Z" fill="#d8322a" stroke="#23404a" stroke-width="6" stroke-linejoin="round"/><rect x="-13" y="-17" width="14" height="12" rx="2" fill="#fff"/><path fill="none" stroke="#23404a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M10 2H18V16Q24 22 28 16V-8L18 -20"/>',
   claxon: `<path d="M-28 -8H-12L10 -24V24L-12 8H-28Z" fill="#ffd54a" stroke="#23404a" stroke-width="6" stroke-linejoin="round"/><path ${LINIE} d="M20 -12Q28 0 20 12"/>`,
   schimba: `<path ${LINIE} d="M-24 -6A25 25 0 0 1 20 -16M24 6A25 25 0 0 1 -20 16"/><path fill="#23404a" d="M12 -4L30 -8L24 -28ZM-12 4L-30 8L-24 28Z"/>`,
 };
-export const semn = (fel, s = 1) => `<g transform="scale(${s})"><circle r="40" fill="#fff" stroke="#23404a" stroke-width="5"/><g transform="scale(.82)">${SEMNE[fel]}</g></g>`;
+export const semn = (fel, s = 1) => `<g transform="scale(${s})"><circle class="fata" r="40" fill="#fff" stroke="#23404a" stroke-width="5"/><g transform="scale(.82)">${SEMNE[fel]}</g></g>`;
 
 // Schimbătorul: P, R, N, D, ca la o mașină automată. Săgeata spune încotro merge.
 export const PAS_TREAPTA = 126;
