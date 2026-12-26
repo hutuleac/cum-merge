@@ -4,6 +4,14 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Ferma noastră
+- Joc nou, în 3D, 14 runde, lângă „Construim o casă” și „Construim un bloc”.
+- Rundele 1–4, construitul: grajdul și ușa pe care încape vaca, silozul, gardul țarcului, sera.
+- Rundele 5–8, câmpul: arat, semănat, udat și cules cu combina. Tractorul se duce după deget; o atingere îl trimite singur până la capăt.
+- Rundele 9–13: cine ce mănâncă, mulsul, ouăle numărate, camionul pentru piață, apoi o zi întreagă, până seara, când fiecare animal merge la casa lui.
+- Runda 14: ferma rămâne liberă. Animale, pomi și dovleci din tavă, câmpul lucrat oricând, soare, ploaie sau noapte. Ce a pus copilul rămâne.
+- O alegere nepotrivită își arată urmarea: oaia iese pe unde scândura e prea scurtă, plantele se ofilesc sub tablă, vaca nu încape pe ușă.
+
 ### Robotul șofer
 - Joc nou, 20 de runde: copilul pune cartonașe cu comenzi la rând, apoi robotul le face întocmai. Întâi doar înainte, apoi viraje, lucruri de luat, vaci care pleacă la claxon și, din runda 14, cartonașul care o ia de la capăt.
 - Dacă robotul nu ajunge, programul rămâne, iar cartonașul la care s-a oprit are un chenar galben. În primele șase runde, o umbră arată dinainte unde ar ajunge.

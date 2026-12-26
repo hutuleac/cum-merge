@@ -7,6 +7,6 @@ export const GLASURI = {
   tren: { claxon: sunet.tren, pleaca: sunet.pufait },
   vapor: { claxon: sunet.vapor, pleaca: sunet.vapor },
 };
-const GREI = /^(camion|autobuz|platforma|remorca|pompieri|tractor|monstru)/;
+const GREI = /^(camion|autobuz|platforma|remorca|pompieri|tractor|combina|monstru)/;
 export const felul = (vehicul) => (/^vapor/.test(vehicul) ? 'vapor' : /^(tren|locomotiva|sina)/.test(vehicul) ? 'tren' : GREI.test(vehicul) ? 'greu' : 'masina');
 export const glas = (vehicul) => GLASURI[felul(vehicul)];

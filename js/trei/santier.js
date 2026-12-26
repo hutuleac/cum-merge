@@ -126,10 +126,10 @@ export const furtun = (de, la) => teava([[de.x, de.y, de.z], [de.x + (la.x - de.
 // ---- terenul ----
 const zar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export const intins = (l, a, m, x, y, z) => { const o = corp(new T.PlaneGeometry(l, a), m, [x, y, z], [-Math.PI / 2, 0, 0]); o.castShadow = false; return o; };
-// Rama: iarbă cu un gol dreptunghiular, umplut de groapă. `liber(z, x)`: false unde nu au voie pietre, ca pe o stradă.
-export function teren(liber = () => true) {
+// Rama: iarbă cu un gol dreptunghiular, umplut de groapă. `liber(z, x)`: false unde nu au voie pietre, ca pe o stradă. `plin`: fără gol, pentru ce nu are fundație.
+export function teren(liber = () => true, plin = false) {
   const { l, a } = GROAPA, D = 240, r = zar(31), m = S.teren;
-  const sol = [intins(D, (D - a) / 2, m, 0, 0, -(D + a) / 4), intins(D, (D - a) / 2, m, 0, 0, (D + a) / 4), intins((D - l) / 2, a, m, -(D + l) / 4, 0, 0), intins((D - l) / 2, a, m, (D + l) / 4, 0, 0)];
+  const sol = [intins(D, (D - a) / 2, m, 0, 0, -(D + a) / 4), intins(D, (D - a) / 2, m, 0, 0, (D + a) / 4), intins((D - l) / 2, a, m, -(D + l) / 4, 0, 0), intins((D - l) / 2, a, m, (D + l) / 4, 0, 0), ...(plin ? [intins(l, a, m, 0, 0, 0)] : [])];
   const gard = sir(23, (i) => [cutie(0.12, 1.3, 0.12, F.alb, [-27 + i * 2.5, 0.65, -14]), i < 22 && [0.5, 1].map((y) => cutie(2.5, 0.16, 0.05, F.alb, [-25.75 + i * 2.5, y, -14]))]).flat(3).filter(Boolean);
   const copaci = sir(17, (i) => pom(-34 + i * 4.3 + r() * 2, -18 - r() * 6, 5 + r() * 3.4, i % 2 ? S.frunze : S.frunze2, r)).flat(2);
   const dealuri = [[-70, -105, 62, 13], [5, -120, 75, 17], [82, -108, 58, 12]].map(([x, z, R, h], i) => { const o = corp(new T.SphereGeometry(1, 36, 14, 0, 2 * Math.PI, 0, Math.PI / 2), i === 1 ? S.deal : S.deal2, [x, -1, z]); o.scale.set(R, h, R * 0.55); o.castShadow = false; return o; });

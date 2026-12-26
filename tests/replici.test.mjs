@@ -20,7 +20,7 @@ test('scenele declară exact replicile care există', () => {
 test('replicile rostite în cod sunt declarate de scenă', () => {
   fisiere.forEach((f, i) => {
     const cod = readFileSync(new URL(f, dosar), 'utf8');
-    for (const [, id] of cod.matchAll(/'((?:roti|cate|scade|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse|casa|bloc|liber|harta|robot|semafor|statia|lift|convoi|forme|construiesc|masina|blocul|oras)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
+    for (const [, id] of cod.matchAll(/'((?:roti|cate|scade|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse|casa|bloc|liber|harta|robot|semafor|statia|lift|convoi|forme|construiesc|masina|blocul|oras|ferma)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
   });
 });
 
@@ -34,10 +34,10 @@ test('rundele 3D ale motorului rostesc exact replicile declarate', () => {
   assert.deepEqual([...new Set(rostite)].sort(), [...motor.replici].sort());
 });
 
-for (const joc of ['casa', 'bloc']) test(`etapele de la ${joc} rostesc exact replicile declarate`, () => {
+for (const joc of ['casa', 'bloc', 'ferma']) test(`etapele de la ${joc} rostesc exact replicile declarate`, () => {
   const trei = new URL('../js/trei/', import.meta.url), { replici: declarate } = scene.find((s) => s.id === joc);
   const rostite = readdirSync(trei).filter((f) => f.startsWith(joc)).flatMap((f) => [...readFileSync(new URL(f, trei), 'utf8').matchAll(/'([a-z]+-[a-z-]+)'/g)].map(([, id]) => id)).filter((id) => id.startsWith(`${joc}-`));
-  assert.deepEqual([...new Set(rostite)].sort(), [...declarate].sort());
+  assert.deepEqual([...new Set(rostite)].sort(), declarate.filter((id) => !id.startsWith('nr-')).sort());
 });
 
 test('un joc vorbește cu o singură voce, iar numerele vin în vocea lui', async () => {

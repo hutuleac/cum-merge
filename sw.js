@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '021c0b48ea7d';
+const VERSIUNE = '9405cb73ce7f';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -26,6 +26,7 @@ const FISIERE = [
   'js/cerinte-bloc.js',
   'js/cerinte-bucati.js',
   'js/cerinte-casa.js',
+  'js/cerinte-ferma.js',
   'js/cerinte.js',
   'js/cilindru.js',
   'js/construiesc.js',
@@ -48,6 +49,7 @@ const FISIERE = [
   'js/desen.js',
   'js/dinamica.js',
   'js/explica.js',
+  'js/ferma.js',
   'js/forme.js',
   'js/garaj.js',
   'js/glas.js',
@@ -90,6 +92,7 @@ const FISIERE = [
   'js/scene/defect.js',
   'js/scene/desfa.js',
   'js/scene/drum.js',
+  'js/scene/ferma.js',
   'js/scene/forme.js',
   'js/scene/harta.js',
   'js/scene/liber.js',
@@ -161,6 +164,15 @@ const FISIERE = [
   'js/trei/desfa-frana.js',
   'js/trei/desfa-roata.js',
   'js/trei/etape.js',
+  'js/trei/ferma-ajutor.js',
+  'js/trei/ferma-animale.js',
+  'js/trei/ferma-camp.js',
+  'js/trei/ferma-construit.js',
+  'js/trei/ferma-ingrijit.js',
+  'js/trei/ferma-libera.js',
+  'js/trei/ferma-straturi.js',
+  'js/trei/ferma-utilaje.js',
+  'js/trei/ferma.js',
   'js/trei/foc.js',
   'js/trei/forme-alegeri.js',
   'js/trei/forme-corpuri.js',
@@ -246,6 +258,7 @@ const FISIERE = [
   'poze/desfa-otel.webp',
   'poze/desfa-sport.webp',
   'poze/drum.webp',
+  'poze/ferma.webp',
   'poze/forme.webp',
   'poze/lift.webp',
   'poze/motor.webp',

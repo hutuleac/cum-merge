@@ -24,6 +24,7 @@ import { blocMic, sageataEtaj, placa } from './desen-lift.js';
 import { MASINUTA, MANETA_MICA, SEMNE, OAIE } from './desen-masina.js';
 import * as bl from './cerinte-bloc.js';
 import * as ca from './cerinte-casa.js';
+import { DESENE_FERMA } from './cerinte-ferma.js';
 // Bidonul albastru e de apă, cel roșu de benzină.
 const BENZINA = BIDON.replace('class="bidon"', 'fill="#c4261c"').replace('class="picatura"', 'fill="#ffc42e"');
 
@@ -400,6 +401,7 @@ export const CERINTE = {
   'oras-cere': `${la(-130, 0, 0.95, dinOras('casa'))}${deget(-118, 14)}${sageata(-40)}${la(80, 0, 0.62, INTERSECTIE)}${la(48, -32, 0.42, dinOras('bloc'), 'balon-sare')}${la(112, 32, 0.42, dinOras('casa'), 'balon-sare')}`,
   'blocul-cere': `${la(-130, 0, 0.95, SEMNE_BLOC.albastru)}${deget(-118, 14)}${sageata(-40)}${la(80, 22, 0.8, SEMNE_BLOC.crem, 'balon-sare')}${la(80, -20, 0.8, SEMNE_BLOC.caramiziu, 'balon-sare')}`,
   'construiesc-cere': `${la(-130, 10, 0.9, PLATA)}${sageata(-46)}${la(56, 26, 0.8, CUB)}${la(56, -34, 0.8, '<path fill="#e2402f" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M-40 8L4 -58L44 6L-4 24Z"/><path fill="none" stroke="#23404a" stroke-width="5" d="M4 -58L-4 24"/>')}${deget(84, -30)}`,
+  ...DESENE_FERMA,
   'robot-cere': robotel(['stanga', 'inainte', 'dreapta'], CASA),
   'robot-ia': `${la(-170, 0, 0.62, ROBOT)}${sageata(-112)}${la(-40, 4, 0.8, LUCRURI.cadou, 'balon-sare')}${la(44, 0, 0.62, cartonas('ia'))}${sageata(104)}${la(174, 0, 0.66, CASA)}`,
   'robot-claxon': `${la(-150, 0, 0.62, ROBOT)}${la(-60, 0, 0.62, cartonas('claxon'), 'balon-sare')}${sageata(0)}${la(110, 0, 0.8, VACA, 'balon-pleaca')}`,

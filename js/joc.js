@@ -27,6 +27,7 @@ import bloc from './scene/bloc.js';
 import liber from './scene/liber.js';
 import harta from './scene/harta.js';
 import robot from './scene/robot.js';
+import ferma from './scene/ferma.js';
 import semafor from './scene/semafor.js';
 import statia from './scene/statia.js';
 import convoi from './scene/convoi.js';
@@ -38,7 +39,7 @@ import masina from './scene/masina.js';
 import lift from './scene/lift.js';
 import { arataAcasa, arataNumere, NUMERE } from './acasa.js';
 
-const SCENE = [roti, lift, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, robot, defect, motor, masina, desfa, curse, casa, bloc, forme, construiesc, blocul, oras, liber, harta, semafor];
+const SCENE = [roti, lift, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, robot, defect, motor, masina, desfa, curse, casa, bloc, ferma, forme, construiesc, blocul, oras, liber, harta, semafor];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă (la jocul cu garaj, &masina=otel&runda=3; fără `masina`, garajul); ?proba arată butoanele de salt (pe laptop apar mereu).
 imbracaTot();

@@ -8,18 +8,19 @@ import { deAles } from '../alegere.js';
 import { vopsesteAles, vopsesteTot } from './alese.js';
 
 // `pasi`: câte o funcție pe etapă; `gataPana(n)`: tot ce e construit înainte de ea; `adanc`: de câte ori e groapa mai adâncă decât la casă.
-// `plus(A)` adaugă ce are doar clădirea aceea; `liber(runda)` întoarce, la rundele cu stradă, unde pot sta iarba înaltă și pietrele: (z, x) => bool.
-export function santierul({ pasi, gataPana, adanc = 1, plus, zid = () => false, liber }) {
+// `curat: true`: iarbă peste tot, fără groapă și fără scule pe jos, ca la fermă. `plus(A)` adaugă ce are doar clădirea aceea; `liber(runda)` întoarce, la rundele cu stradă, unde pot sta iarba înaltă și pietrele: (z, x) => bool.
+export function santierul({ pasi, gataPana, adanc = 1, plus, zid = () => false, liber, curat = false }) {
   return function porneste(svg, panza, { voce, gata, runda }) {
     const L = creeazaLumea(svg, panza, { departe: 260, umbre: 11, afara: true, podeaGoala: false }), { scena, ochi, tinta } = L;
     const sol = pamant();
     sol.o.scale.y = adanc;
     sol.pune(runda ? [1, 1, 1, 1] : [0, 0, 0, 0]);
     const facut = gataPana(runda);
-    scena.add(teren(liber?.(runda)), smocuri(260, liber?.(runda)), sol.o, facut);
-    if (runda > 1) scena.add(facut.recuzita = recuzita());
+    scena.add(teren(liber?.(runda), curat), smocuri(260, liber?.(runda)), facut);
+    if (!curat) scena.add(sol.o);
+    if (runda > 1 && !curat) scena.add(facut.recuzita = recuzita());
     L.lumineaza(0);
-    camp.iarba.value = 0;
+    camp.iarba.value = curat ? 1 : 0;
     camp.casa.value = zid(runda) ? 1 : 0;
     let etapa = null;
     const A = {

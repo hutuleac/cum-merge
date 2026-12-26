@@ -31,6 +31,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 | `rampa`, `defect` | `rampa-defect.md` |
 | `drum`, `liber`, `harta` | `drum-liber.md` |
 | `robot` | `robot.md` |
+| `ferma` | `ferma.md` + `trei.md` |
 | `semafor`, `statia`, `convoi` | `semafor-statie-sir.md` |
 | `lift` | `lift.md` |
 | `motor` | `motor.md` + `trei.md` |
