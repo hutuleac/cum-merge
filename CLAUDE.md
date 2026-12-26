@@ -30,6 +30,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 | `roti`, `cate`, `scade`, `remorca`, `perechi`, `ridica` | `roti.md` |
 | `rampa`, `defect` | `rampa-defect.md` |
 | `drum`, `liber`, `harta` | `drum-liber.md` |
+| `robot` | `robot.md` |
 | `semafor`, `statia`, `convoi` | `semafor-statie-sir.md` |
 | `lift` | `lift.md` |
 | `motor` | `motor.md` + `trei.md` |
@@ -49,7 +50,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 ## Reguli de joc
 
 - Totul se înțelege fără citit. O singură cerință odată, cel mult 8 cuvinte.
-- Alegerea pornește direct urmarea, fără buton de play. „Runda următoare” e mereu săgeata `MAI_DEPARTE` (`js/desen.js`).
+- Alegerea pornește direct urmarea, fără buton de play (excepție: `robot`, unde programul se face întâi întreg). „Runda următoare” e mereu săgeata `MAI_DEPARTE` (`js/desen.js`).
 - Orice piesă se poate și trage, și atinge. Zonele de atins au minimum 128 × 128; în bara joasă de la `drum`, `liber` și `harta`, 132 × 88 (bara e mai mică, cerut de părinte).
 - Fără „greșit”, scor sau cronometru. Copilul vede urmarea, apoi numărăm împreună. Niciodată blocaj.
 - **Alegerile de plăcere** (`js/alegeri.js`, `js/alegere.js`): fără răspuns greșit, șase variante, în rundele date de `ceSeAlege`, înainte de plecare. Ce a ales rămâne în toate jocurile. Nu la fiecare rundă: obosește, ca vocea.

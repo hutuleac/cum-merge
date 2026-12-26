@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = '67c0b301b851';
+const VERSIUNE = '021c0b48ea7d';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -41,6 +41,7 @@ const FISIERE = [
   'js/desen-oras.js',
   'js/desen-rampa.js',
   'js/desen-ridica.js',
+  'js/desen-robot.js',
   'js/desen-semafor.js',
   'js/desen-statie.js',
   'js/desen-sus.js',
@@ -74,6 +75,7 @@ const FISIERE = [
   'js/replici.js',
   'js/ridica-pod.js',
   'js/roata.js',
+  'js/robot.js',
   'js/runde.js',
   'js/santier.js',
   'js/sarbatoare.js',
@@ -97,6 +99,7 @@ const FISIERE = [
   'js/scene/oras.js',
   'js/scene/rampa.js',
   'js/scene/ridica.js',
+  'js/scene/robot.js',
   'js/scene/roti.js',
   'js/scene/scade.js',
   'js/scene/semafor.js',
@@ -250,6 +253,7 @@ const FISIERE = [
   'poze/rampa.webp',
   'poze/remorca.webp',
   'poze/ridica.webp',
+  'poze/robot.webp',
   'poze/roti.webp',
   'poze/scade.webp',
   'poze/semafor.webp',

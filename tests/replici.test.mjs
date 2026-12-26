@@ -20,7 +20,7 @@ test('scenele declară exact replicile care există', () => {
 test('replicile rostite în cod sunt declarate de scenă', () => {
   fisiere.forEach((f, i) => {
     const cod = readFileSync(new URL(f, dosar), 'utf8');
-    for (const [, id] of cod.matchAll(/'((?:roti|cate|scade|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse|casa|bloc|liber|harta|semafor|statia|lift|convoi|forme|construiesc|masina|blocul|oras)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
+    for (const [, id] of cod.matchAll(/'((?:roti|cate|scade|nr|remorca|perechi|ridica|rampa|drum|defect|motor|desfa|curse|casa|bloc|liber|harta|robot|semafor|statia|lift|convoi|forme|construiesc|masina|blocul|oras)-[a-z0-9-]+)'/g)) assert.ok(scene[i].replici.includes(id), `${f}: ${id}`);
   });
 });
 

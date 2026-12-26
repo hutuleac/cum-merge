@@ -3,6 +3,7 @@ import { vehicul as masinaSemafor } from './desen-semafor.js';
 import { VEHICULE, REMORCI, DUBLE } from './vehicule.js';
 import { desenVehicul, roataSus, roataMoaleSus } from './desen-sus.js';
 import { bucata, nod, vehicul, CASA, COPACI, PISICA } from './desen-drum.js';
+import { ROBOT, cartonas } from './desen-robot.js';
 import { MASINA_MICA, desenRoata } from './scene/roti.js';
 import { autobuzMic, om } from './desen-statie.js';
 import { convoiul } from './desen-convoi.js';
@@ -13,7 +14,7 @@ import { blocMic, sageataEtaj } from './desen-lift.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
-const LAT = 176, INALT = 188, PE_RAND = 6, SUS = 240, RAND = 163, PAS = 183, MARIME = 0.8; // cardul e desenat la 176 × 188 și micșorat
+const LAT = 176, INALT = 188, PE_RAND = 7, SUS = 240, RAND = 163, PAS = 157, MARIME = 0.8; // cardul e desenat la 176 × 188 și micșorat
 // Jocurile libere stau toate sus, într-un rând al lor: carduri late, galbene, pe un fond comun. Dedesubt, cele cu runde.
 const LIBERE = ['liber', 'harta', 'masina', 'construiesc', 'blocul', 'oras'], LARG = { l: 172, h: 134, y: 78, pas: 183 };
 // Jocurile cu numere stau într-un dosar: un card lat acasă, care se deschide.
@@ -34,6 +35,7 @@ const CARDURI = [
   { id: 'motor', nume: 'Cum merge motorul?', fond: '#ffe2b8', desen: `<path class="cilindru" d="M-46 -98H46V30H-46Z"/><path class="tija" d="M0 -30L30 52"/><rect class="piston" x="-38" y="-58" width="76" height="46" rx="6"/><circle class="volant" cy="62" r="40"/><circle class="maneta-bila" cx="28" cy="50" r="13"/><path class="scanteie" d="M4 -92L-14 -70H0L-8 -52L16 -78H2Z"/>` },
   { id: 'desfa', nume: 'Desfă motorul', fond: '#ffe2b8', desen: `<path fill="none" stroke="#2f8f5b" stroke-width="11" stroke-linecap="round" d="M-92 6A96 60 0 0 0 78 44"/><path fill="#2f8f5b" d="M66 18L104 26L78 60Z"/>${[-1, 1].map((k) => `<g transform="scale(${k} 1)"><rect x="30" y="-46" width="46" height="62" rx="6" fill="#aab4b8" stroke="#23404a" stroke-width="5"/><path d="M42 -46V16M53 -46V16M64 -46V16" stroke="#23404a" stroke-width="4"/><rect x="76" y="-38" width="16" height="46" rx="5" fill="#23404a"/></g>`).join('')}<rect x="-36" y="-60" width="72" height="92" rx="12" fill="#6d787d" stroke="#23404a" stroke-width="5"/><circle cy="-14" r="28" fill="#23404a"/><circle cy="-14" r="28" fill="none" stroke="#ffd23c" stroke-width="7"/>` },
   { id: 'drum', nume: 'Construiește drumul', fond: '#cfe9b9', desen: `<g transform="translate(-52 50) scale(.72)">${bucata('strada', 'stanga')}</g><g transform="translate(-52 -50) rotate(-90) scale(.72)">${bucata('sina', 'dreapta')}</g><g transform="translate(56 -50) scale(.72)">${bucata('sina', 'drept')}</g><g transform="translate(-60 -18) rotate(-90) scale(.8)">${vehicul('strada')[0]}</g><g transform="translate(60 -50) scale(.8)">${vehicul('sina')[0]}</g><g transform="translate(58 56) scale(.72)">${CASA}</g>` },
+  { id: 'robot', nume: 'Robotul șofer', fond: '#cfe9b9', desen: `<g transform="translate(0 44) scale(1.05)">${ROBOT}</g>${['inainte', 'dreapta', 'inainte'].map((c, i) => `<g transform="translate(${(i - 1) * 68} -60) scale(.6)">${cartonas(c)}</g>`).join('')}` },
   { id: 'liber', nume: 'Traseul meu', fond: '#cfe9b9', desen: `<g transform="translate(-50 -50) scale(.72)">${nod('strada', [0, 1])}</g><g transform="translate(50 -50) scale(.72)">${nod('strada', [1, 2])}</g><g transform="translate(-50 50) scale(.72)">${nod('strada', [0, 3])}</g><g transform="translate(50 50) scale(.72)">${nod('strada', [2, 3])}</g><g transform="translate(0 -50) scale(.8)">${vehicul('strada')[0]}</g><path fill="#f7c948" stroke="#23404a" stroke-width="5" stroke-linejoin="round" d="M20 98L30 64L82 12L106 36L54 88Z"/><path fill="#23404a" d="M20 98L25 81L37 93Z"/>` },
   { id: 'harta', nume: 'Runda pentru tata', fond: '#cfe9b9', desen: `<rect x="-104" y="-96" width="208" height="192" rx="22" fill="#a9d58b" stroke="#23404a" stroke-width="6"/><path stroke="#6cc3ea" stroke-width="40" d="M4 -93V93"/><g transform="translate(-54 -46) scale(.72)">${COPACI}</g><g transform="translate(62 -44) scale(.72)">${CASA}</g><g transform="translate(-54 46) scale(.8)">${PISICA}</g><path fill="none" stroke="#23404a" stroke-width="8" stroke-dasharray="16 12" stroke-linecap="round" d="M36 26H88V74H36Z"/>` },
   { id: 'semafor', nume: 'Semafor', fond: '#cfe9b9', desen: `<g transform="translate(34 -8) scale(.72)"><rect fill="#23404a" x="-42" y="-108" width="84" height="164" rx="30"/>${['#e2402f', '#ffc42e', '#34c759'].map((c, i) => `<circle cy="${-76 + i * 50}" r="21" fill="${c}"/>`).join('')}</g><g transform="translate(-30 52) scale(.62)">${masinaSemafor('pompieri', 0)}</g>` },

@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Robotul șofer
+- Joc nou, 20 de runde: copilul pune cartonașe cu comenzi la rând, apoi robotul le face întocmai. Întâi doar înainte, apoi viraje, lucruri de luat, vaci care pleacă la claxon și, din runda 14, cartonașul care o ia de la capăt.
+- Dacă robotul nu ajunge, programul rămâne, iar cartonașul la care s-a oprit are un chenar galben. În primele șase runde, o umbră arată dinainte unde ar ajunge.
+- Pe ecranul de acasă, jocurile cu runde stau câte șapte pe rând.
+
 ### Runda pentru tata
 - Joc nou, liber: copilul face harta, iar tata construiește drumul. Pune copaci, bălți, râuri, pisica și lucruri de cules, mută casa și garajul și alege mașina, trenul sau vaporul. Săgeata verde pornește runda, creionul se întoarce la hartă.
 - Nu poate ieși o rundă imposibilă: o piesă care ar închide drumul sare alături. Harta rămâne salvată.
