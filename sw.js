@@ -1,7 +1,7 @@
 // Jocul fără internet: pornește mereu din ce s-a salvat. La o publicare nouă, versiunea ei se descarcă
 // în fundal și intră la următoarea deschidere, întreagă: fișiere vechi și noi nu se amestecă.
 // VERSIUNE și FISIERE le scrie tools/offline.mjs; testele pică dacă rămân în urmă.
-const VERSIUNE = 'fdb5c8869e45';
+const VERSIUNE = 'da25d8aabc5d';
 const FISIERE = [
   './',
   'audio/replici.json',
@@ -33,6 +33,7 @@ const FISIERE = [
   'js/desen-blocul.js',
   'js/desen-convoi.js',
   'js/desen-drum.js',
+  'js/desen-lift.js',
   'js/desen-masina.js',
   'js/desen-oras.js',
   'js/desen-rampa.js',
@@ -50,6 +51,7 @@ const FISIERE = [
   'js/intersectie.js',
   'js/joc.js',
   'js/liber.js',
+  'js/lift.js',
   'js/logica.js',
   'js/lupa.js',
   'js/mana.js',
@@ -83,6 +85,7 @@ const FISIERE = [
   'js/scene/drum.js',
   'js/scene/forme.js',
   'js/scene/liber.js',
+  'js/scene/lift.js',
   'js/scene/masina.js',
   'js/scene/motor.js',
   'js/scene/oras.js',
@@ -230,6 +233,7 @@ const FISIERE = [
   'poze/desfa-sport.webp',
   'poze/drum.webp',
   'poze/forme.webp',
+  'poze/lift.webp',
   'poze/motor.webp',
   'poze/perechi.webp',
   'poze/rampa.webp',

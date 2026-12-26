@@ -31,6 +31,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 | `rampa`, `defect` | `rampa-defect.md` |
 | `drum`, `liber` | `drum-liber.md` |
 | `semafor`, `statia`, `convoi` | `semafor-statie-sir.md` |
+| `lift` | `lift.md` |
 | `motor` | `motor.md` + `trei.md` |
 | `masina` | `masina.md` + `trei.md` |
 | `desfa` | `desfa.md` + `trei.md` |
@@ -41,7 +42,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 | `oras` | `oras.md` |
 | orice joc: contractul scenei, gesturi, sunet, cerințe | `comun.md` |
 
-- `js/joc.js`: lista scenelor (`SCENE`), pornire, continuare, butoane. `js/acasa.js`: cardurile de acasă; un joc liber nou intră și în `LIBERE`, rândul galben de sus.
+- `js/joc.js`: lista scenelor (`SCENE`), pornire, continuare, butoane. `js/acasa.js`: cardurile de acasă; un joc liber nou intră și în `LIBERE`, rândul galben de sus, iar unul de adunat sau scăzut și în `NUMERE`, dosarul de jos.
 - `js/scene/`: câte o scenă pe joc. `js/trei/`: tot ce e 3D. `js/*.js`: date, calcule testate, desene.
 - O regulă nouă merge în fișierul jocului ei. Aici rămâne doar ce e valabil peste tot.
 

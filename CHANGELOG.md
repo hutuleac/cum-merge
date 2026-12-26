@@ -4,6 +4,12 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Liftul: joc nou, și dosarul „Numere”
+- „Liftul”, șaisprezece runde: cineva merge la un prieten cu liftul, iar etajele sunt numerele. În sus e adunare, în jos e scădere
+- Rundele 1–6 merg până la etajul 10, 7–11 coboară la subsol, sub zero (−1…−4), iar 12–16 ajung la 20
+- Copilul duce singur liftul, ghicește unde se oprește, câte etaje merge sau de unde a pornit. Dacă nu nimerește, la etajul acela e o vacă
+- Acasă, jocurile de adunat și scăzut stau împreună, într-un dosar: Liftul, Stația de autobuz, Câte roți?, Câte rămân?, Remorca, Roți duble și Osia care se ridică
+
 ### Mașina mea: drum cu întâmplări
 - Zece obstacole, mereu în altă ordine: vaca, oile și rațele pleacă la claxon; conurile, bușteanul și baloții se ocolesc după ce semnalizezi; la semafor și la ursul de pe trecere se așteaptă; prin baltă și peste prag se trece
 - Ploaia și noaptea vin singure; după ploaie apare un curcubeu

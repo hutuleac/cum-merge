@@ -16,6 +16,7 @@ import { STERGATOR, CHEIE, CUREA, TOBA, ARZATOR } from './reparatii-noi.js';
 import { LUPA_MICA } from './lupa.js';
 import { GREA } from './desen-ridica.js';
 import * as b from './cerinte-bucati.js';
+import { blocMic, sageataEtaj, placa } from './desen-lift.js';
 import { MASINUTA, MANETA_MICA, SEMNE, OAIE } from './desen-masina.js';
 import * as bl from './cerinte-bloc.js';
 import * as ca from './cerinte-casa.js';
@@ -77,6 +78,9 @@ const faLoc = (fel) => `${la(-100, -14, 0.8, masinaSemafor(fel, 0))}${la(60, 22,
 // Un inel rupt: piesa stricată de sub capac.
 const STRICATA = '<path fill="none" stroke="#23404a" stroke-width="15" d="M9 -25A26 26 0 1 1 -12 -23"/><path fill="none" stroke="#e2402f" stroke-width="6" stroke-linecap="round" d="M-4 -36L2 -26L-6 -20L0 -10"/>';
 
+// Liftul: câte săgeți, atâtea etaje. Numerele din rundă nu apar.
+const BLOCUL_MIC = blocMic(['', '', '', '', '']), sagetile = (x, ...l) => l.map((sus, i) => la(x + i * 40, 0, 1.3, sageataEtaj(sus))).join(''), INTREBARE = la(166, 0, 0.9, placa('?'));
+const SPRE_PRIETEN = `${la(-150, -20, 0.6, om(4), 'balon-pleaca')}${la(-30, 0, 0.62, BLOCUL_MIC)}`;
 // Un om coboară din autobuz sau urcă în el; câte un covrig de fiecare; geamul aburit, șters cu degetul.
 const COBOARA = `${la(-90, 0, 1, autobuzMic(3))}${sageata(18)}${la(130, -20, 0.6, om(4), 'balon-pleaca')}`;
 const URCA = `${la(-140, -20, 0.6, om(4), 'balon-pleaca')}${sageata(-80)}${la(90, 0, 1, autobuzMic(2))}`;
@@ -118,6 +122,12 @@ export const CERINTE = {
   'convoi-cere': `${mic(T1, 0)}${mic(T2, 1)}${mic(T1, 2)}${mic(T2, 3)}${lipsa(4)}`,
   'convoi-mijloc': `${mic(T1, 0)}${mic(T2, 1)}${lipsa(2)}${mic(T2, 3)}${mic(T1, 4)}`,
   'convoi-multe': `${mic(T1, 0)}${mic(T2, 1)}${mic(T1, 2)}${lipsa(3)}${lipsa(4)}`,
+  'lift-du': `${SPRE_PRIETEN}${sagetile(56, true, false)}${deget(76, 16)}${la(166, -20, 0.6, om(5))}`,
+  'lift-unde': `${la(-150, 0, 0.62, BLOCUL_MIC)}${sagetile(-66, true, true)}${sageata(56)}${INTREBARE}`,
+  'lift-doi': `${la(-170, 0, 0.62, BLOCUL_MIC)}${sagetile(-90, true, true, false)}${sageata(72)}${INTREBARE}`,
+  'lift-urca': `${SPRE_PRIETEN}${sagetile(56, true)}${INTREBARE}`,
+  'lift-coboara': `${SPRE_PRIETEN}${sagetile(56, false)}${INTREBARE}`,
+  'lift-deunde': `${la(-166, 0, 0.9, placa('?'))}${sagetile(-90, true, true)}${sageata(26)}${la(130, -20, 0.6, om(5))}`,
   'statia-coboara-unul': COBOARA, 'statia-coboara': COBOARA, 'statia-urca-unul': URCA, 'statia-urca': URCA,
   'statia-cate': `${la(-170, -14, 0.62, om(4))}${la(-112, 6, 1, COVRIG)}${la(-50, -14, 0.62, om(5))}${la(8, 6, 1, COVRIG)}${sageata(56)}${la(152, 0, 1.1, LADA)}`,
   // Știi câți erau și câți sunt; în ladă vine câți au urcat, respectiv câte ghiozdane au uitat cei coborâți.

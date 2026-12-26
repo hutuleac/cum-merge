@@ -30,9 +30,10 @@ import construiesc from './scene/construiesc.js';
 import blocul from './scene/blocul.js';
 import oras from './scene/oras.js';
 import masina from './scene/masina.js';
-import { arataAcasa } from './acasa.js';
+import lift from './scene/lift.js';
+import { arataAcasa, arataNumere, NUMERE } from './acasa.js';
 
-const SCENE = [roti, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, masina, desfa, curse, casa, bloc, forme, construiesc, blocul, oras, liber, semafor];
+const SCENE = [roti, lift, cate, scade, remorca, perechi, ridica, statia, convoi, rampa, drum, defect, motor, masina, desfa, curse, casa, bloc, forme, construiesc, blocul, oras, liber, semafor];
 const cereri = new URLSearchParams(location.search);
 // ?scena=cate&runda=3 pornește direct o rundă (la jocul cu garaj, &masina=otel&runda=3; fără `masina`, garajul); ?proba arată butoanele de salt (pe laptop apar mereu).
 const DIRECT = SCENE.find((s) => s.id === cereri.get('scena'));
@@ -159,20 +160,31 @@ function alegeRunda(final = false) {
   if (parte) ascultaAntetul(svg, alegeMasina);
 }
 
-function acasa() {
+const intraIn = (id) => { const s = SCENE.find((q) => q.id === id); if (s.parti) intra(s); else intra(s, progres.citeste(id, s.runde).urmatoarea); };
+const toateStadiile = () => Object.fromEntries(SCENE.filter((s) => s.runde > 1).map((s) => [s.id, s.parti ? { total: s.parti.length, ...progres.stadiuParti(s.id, s.parti) } : { total: s.runde, ...progres.stadiu(s.id, s.runde) }]));
+function iese() {
   opreste();
   strangeButoanele(false);
-  const venit = !!scena;
   scena = parte = null;
   replici.uita();
-  $('proba').hidden = $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  $('proba').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+}
+function acasa() {
+  const venit = !!scena;
+  iese();
+  $('acasa').hidden = true;
   document.body.classList.add('la-acasa');
   arataReset(true);
-  arataAcasa(svg, (id) => {
-    const s = SCENE.find((q) => q.id === id);
-    if (s.parti) intra(s); else intra(s, progres.citeste(id, s.runde).urmatoarea);
-  }, Object.fromEntries(SCENE.filter((s) => s.runde > 1).map((s) => [s.id, s.parti ? { total: s.parti.length, ...progres.stadiuParti(s.id, s.parti) } : { total: s.runde, ...progres.stadiu(s.id, s.runde) }])));
+  arataAcasa(svg, (id) => (id === 'numere' ? numere() : intraIn(id)), toateStadiile());
   if (venit) voce.spune('acasa-cere');
+}
+// Dosarul cu jocurile de numere. Dintr-un joc al lui, butonul „acasă” se întoarce întâi aici.
+function numere() {
+  iese();
+  document.body.classList.remove('la-acasa');
+  $('acasa').hidden = false;
+  arataReset(false);
+  arataNumere(svg, intraIn, toateStadiile());
 }
 
 async function intra(aleasa, r, p) {
@@ -186,7 +198,7 @@ $('meniu').addEventListener('pointerup', () => deschideMeniul(!document.body.cla
 // Cât se folosesc butoanele, meniul rămâne deschis; o atingere pe joc îl strânge.
 for (const id of ['repeta', 'volum', 'ajutor']) $(id).addEventListener('pointerdown', () => { if (document.body.classList.contains('deschis')) deschideMeniul(true); });
 svg.addEventListener('pointerdown', () => deschideMeniul(false), true);
-$('acasa').addEventListener('pointerup', acasa);
+$('acasa').addEventListener('pointerup', () => (scena && NUMERE.includes(scena.id) ? numere() : acasa()));
 $('runde').addEventListener('pointerup', () => alegeRunda());
 $('pas').addEventListener('click', () => { if (!intreRunde) scena?.pas(); });
 // Ajutorul: întâi explică și arată gestul; la a doua atingere face pasul, ca nimeni să nu rămână blocat.
