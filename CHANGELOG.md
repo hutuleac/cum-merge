@@ -2,6 +2,12 @@
 
 Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentru detalii: `git show <cod>`.
 
+## 27 decembrie 2026
+
+### Înapoi și acasă
+- Săgeata ← face un singur pas înapoi, la fel peste tot: din joc la runde, apoi la dosar sau la garaj, apoi acasă. Ea ține și locul butonului cu buline.
+- Căsuța duce direct acasă, din orice joc. Când săgeata duce tot acolo, căsuța nu mai apare.
+
 ## 26 decembrie 2026
 
 ### Dosarul „Construim”

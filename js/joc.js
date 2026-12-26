@@ -72,6 +72,21 @@ function opreste() {
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 
+// Două butoane, la fel peste tot: săgeata face un singur pas înapoi (joc, runde, garaj, dosar, acasă), căsuța duce direct acasă.
+// Căsuța nu apare când săgeata duce tot acolo.
+let peEcran = 'acasa';
+function pasulInapoi() {
+  if (peEcran === 'joc' && scena.runde !== 1) return alegeRunda;
+  if (peEcran === 'runde' && parte) return () => garajul(scena);
+  const d = scena && dosarulLui(scena.id);
+  return d ? () => dosar(d) : acasa;
+}
+function ecranul(care) {
+  peEcran = care;
+  $('inapoi').hidden = care === 'acasa';
+  $('acasa').hidden = pasulInapoi() === acasa;
+}
+
 // Toate butoanele stau în stânga jos. Cât se joacă, sunt strânse într-unul singur; pe celelalte ecrane stau pe un rând.
 let strange = null;
 function deschideMeniul(da) {
@@ -97,8 +112,9 @@ function porneste(aleasa, r, p = null) {
   strangeButoanele(true);
   $('proba').hidden = !PROBA;
   document.body.classList.remove('la-acasa');
-  $('acasa').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = false;
-  if (scena.runde === 1) $('runde').hidden = $('sari').hidden = true; // joc liber, fără runde
+  $('ajutor').hidden = false;
+  $('sari').hidden = scena.runde === 1; // joc liber, fără runde
+  ecranul('joc');
   // Numărul rundei stă pe buton, în aceleași culori ca bulinele.
   $('etapa').hidden = scena.runde === 1;
   $('etapa').textContent = runda + 1;
@@ -144,8 +160,7 @@ function laAles() {
   strangeButoanele(false);
   voce.taci();
   document.body.classList.remove('la-acasa');
-  $('acasa').hidden = false;
-  $('proba').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  $('proba').hidden = $('ajutor').hidden = $('sari').hidden = true;
   arataReset(true);
 }
 
@@ -154,6 +169,7 @@ function garajul(s, abia) {
   laAles();
   scena = s;
   parte = null;
+  ecranul('garaj');
   replici.uita();
   s.incalzeste();
   arataGarajul(svg, { joc: s.id, parti: s.parti, stadii: stadii(s), abia, alege: alegeMasina });
@@ -169,6 +185,7 @@ function alegeMasina(id) {
 
 function alegeRunda(final = false) {
   laAles();
+  ecranul('runde');
   planseaza(plansa());
   arataRunde(svg, { joc: scena.id, plansa: plansa(), total: totalul(), facute: progres.citeste(cheie(), totalul()).facute, acum: final ? -1 : runda, final, alege: (r) => porneste(scena, r, parte), antet: parte ? antetul(scena.id, scena.parti, stadii(scena), parte.id) : undefined });
   if (parte) ascultaAntetul(svg, alegeMasina);
@@ -181,22 +198,22 @@ function iese() {
   strangeButoanele(false);
   scena = parte = null;
   replici.uita();
-  $('proba').hidden = $('runde').hidden = $('ajutor').hidden = $('sari').hidden = true;
+  $('proba').hidden = $('ajutor').hidden = $('sari').hidden = true;
 }
 function acasa() {
   const venit = !!scena;
   iese();
-  $('acasa').hidden = true;
+  ecranul('acasa');
   document.body.classList.add('la-acasa');
   arataReset(true);
   arataAcasa(svg, (id) => (DOSARE[id] ? dosar(id) : intraIn(id)), toateStadiile());
   if (venit) voce.spune('acasa-cere');
 }
-// Dosarele: construim, numere. Dintr-un joc al lor, butonul „acasă” se întoarce întâi aici.
+// Dosarele: construim, numere.
 function dosar(id) {
   iese();
   document.body.classList.remove('la-acasa');
-  $('acasa').hidden = false;
+  ecranul('dosar');
   arataReset(false);
   arataDosar(svg, intraIn, toateStadiile(), id);
 }
@@ -212,8 +229,8 @@ $('meniu').addEventListener('pointerup', () => deschideMeniul(!document.body.cla
 // Cât se folosesc butoanele, meniul rămâne deschis; o atingere pe joc îl strânge.
 for (const id of ['repeta', 'volum', 'ajutor']) $(id).addEventListener('pointerdown', () => { if (document.body.classList.contains('deschis')) deschideMeniul(true); });
 svg.addEventListener('pointerdown', () => deschideMeniul(false), true);
-$('acasa').addEventListener('pointerup', () => { const d = scena && dosarulLui(scena.id); if (d) dosar(d); else acasa(); });
-$('runde').addEventListener('pointerup', () => alegeRunda());
+$('acasa').addEventListener('pointerup', () => acasa());
+$('inapoi').addEventListener('pointerup', () => pasulInapoi()());
 // Un pas de ales deschis peste joc are întâietate.
 const pas = () => { if (!pasAlegere()) scena?.pas(); };
 $('pas').addEventListener('click', () => { if (!intreRunde) pas(); });

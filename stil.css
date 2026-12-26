@@ -16,28 +16,31 @@ svg { display: block; }
 /* Butoanele: mereu în stânga jos. Cât se joacă, strânse într-unul singur (#meniu), cu celelalte deasupra lui;
    pe ecranul de acasă și la alegerea rundei, pe un rând. `--col` și `--rand`: al câtelea loc, de la colț. */
 body { --m: min(72px, 6.4vw, 11vh); --jos: calc(max(8px, env(safe-area-inset-bottom)) + 1vh); --stanga: calc(12px + env(safe-area-inset-left)); }
-#meniu, #repeta, #ajutor, #runde, #sari, #acasa, #reset, #ecran {
+#meniu, #repeta, #ajutor, #inapoi, #sari, #acasa, #reset, #ecran {
   --col: 0; --rand: 0;
   position: absolute; z-index: 1; width: var(--m); height: var(--m); padding: calc(var(--m) * .08); cursor: pointer;
   left: calc(var(--stanga) + var(--col) * var(--m)); bottom: calc(var(--jos) + var(--rand) * var(--m));
 }
-:is(#meniu, #repeta, #ajutor, #runde, #sari, #acasa, #ecran) svg { width: 100%; height: 100%; padding: 20%; border-radius: 50%; background: #fff; fill: none; stroke: #23404a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-:is(#meniu, #repeta, #ajutor, #runde, #sari, #acasa, #ecran):active svg { transform: scale(.92); }
-#repeta svg, #runde svg { fill: #23404a; stroke-width: 2; }
-#repeta path + path, #runde .goala { fill: none; }
+:is(#meniu, #repeta, #ajutor, #inapoi, #sari, #acasa, #ecran) svg { width: 100%; height: 100%; padding: 20%; border-radius: 50%; background: #fff; fill: none; stroke: #23404a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+:is(#meniu, #repeta, #ajutor, #inapoi, #sari, #acasa, #ecran):active svg { transform: scale(.92); }
+#repeta svg { fill: #23404a; stroke-width: 2; }
+#repeta path + path { fill: none; }
 #repeta .taie { stroke: #fff; stroke-width: 0; }
 #repeta.mut path:nth-child(2) { opacity: 0; }
 #repeta.mut .taie { stroke: #c0392b; stroke-width: 2.6; }
 
-#repeta { --col: 1; } #reset { --col: 2; } #ecran { --col: 3; }
+/* Rândul: înapoi, acasă, difuzorul, de la zero, ecran complet. Ce lipsește nu lasă gol. */
+body { --cu-acasa: 1; --cu-reset: 1; --cu-sari: 1; }
+body:has(#acasa[hidden]) { --cu-acasa: 0; } body:has(#reset[hidden]) { --cu-reset: 0; } body:has(#sari[hidden]) { --cu-sari: 0; }
+#acasa { --col: 1; } #repeta { --col: calc(1 + var(--cu-acasa)); } #reset { --col: calc(2 + var(--cu-acasa)); } #ecran { --col: calc(2 + var(--cu-acasa) + var(--cu-reset)); }
 .la-acasa #repeta { --col: 0; } .la-acasa #reset { --col: 1; } .la-acasa #ecran { --col: 2; }
-.strans :is(#repeta, #ajutor, #runde, #sari, #acasa) { --col: 0; }
-.strans #repeta { --rand: 1.15; } .strans #ajutor { --rand: 2.15; } .strans #runde { --rand: 3.15; } .strans #sari { --rand: 4.15; } .strans #acasa { --rand: 5.15; }
-body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #runde, #sari, #acasa), .strans #ecran { display: none; }
+.strans :is(#repeta, #ajutor, #inapoi, #sari, #acasa) { --col: 0; }
+.strans #repeta { --rand: 1.15; } .strans #ajutor { --rand: 2.15; } .strans #sari { --rand: 3.15; } .strans #inapoi { --rand: calc(3.15 + var(--cu-sari)); } .strans #acasa { --rand: calc(4.15 + var(--cu-sari)); }
+body:not(.strans) #meniu, .strans:not(.deschis) :is(#repeta, #ajutor, #inapoi, #sari, #acasa), .strans #ecran { display: none; }
 .deschis #meniu svg { background: #23404a; stroke: #fff; }
 
 /* Volumul: o bară înaltă, deasupra difuzorului; în joc, la dreapta lui. Zona de atins e cât toată bara. */
-#volum { position: absolute; z-index: 2; left: calc(var(--stanga) + var(--m)); bottom: calc(var(--jos) + var(--m) * 1.15); width: 72px; height: 260px; border-radius: 36px; background: #fff; box-shadow: 0 6px 24px #23404a33; cursor: pointer; touch-action: none; }
+#volum { position: absolute; z-index: 2; left: calc(var(--stanga) + (1 + var(--cu-acasa)) * var(--m)); bottom: calc(var(--jos) + var(--m) * 1.15); width: 72px; height: 260px; border-radius: 36px; background: #fff; box-shadow: 0 6px 24px #23404a33; cursor: pointer; touch-action: none; }
 .la-acasa #volum { left: var(--stanga); } .strans #volum { left: calc(var(--stanga) + var(--m) + 12px); }
 #volum::before, #volum i { content: ''; position: absolute; left: 29px; bottom: 26px; width: 14px; border-radius: 7px; }
 #volum::before { height: 208px; background: #dde6e6; }
