@@ -8,12 +8,13 @@ import { autobuzMic, om } from './desen-statie.js';
 import { convoiul } from './desen-convoi.js';
 import { MASINUTA, MANETA_MICA } from './desen-masina.js';
 import { SEMNE_BLOC } from './desen-blocul.js';
+import { INTERSECTIE, cladire, vehicul as dinOras } from './desen-oras.js';
 import * as sunet from './sunet.js';
 
 export const REPLICI = ['acasa-cere'];
 const LAT = 176, INALT = 188, PE_RAND = 6, SUS = 240, RAND = 163, PAS = 183, MARIME = 0.8; // cardul e desenat la 176 × 188 și micșorat
 // Jocurile libere stau toate sus, într-un rând al lor: carduri late, galbene, pe un fond comun. Dedesubt, cele cu runde.
-const LIBERE = ['liber', 'masina', 'construiesc', 'blocul'], LARG = { l: 252, h: 134, y: 78, pas: 268 };
+const LIBERE = ['liber', 'masina', 'construiesc', 'blocul', 'oras'], LARG = { l: 206, h: 134, y: 78, pas: 218 };
 // Ultimul rând stă pe mijloc, oricâte carduri are.
 const loc = (i, n) => ({ x: 566 + ((i % PE_RAND) - (Math.min(PE_RAND, n - Math.floor(i / PE_RAND) * PE_RAND) - 1) / 2) * PAS, y: SUS + Math.floor(i / PE_RAND) * RAND });
 
@@ -42,6 +43,7 @@ const CARDURI = [
   { id: 'bloc', nume: 'Construim un bloc', fond: '#ffd2c4', desen: '<path fill="#c3c8c6" stroke="#23404a" stroke-width="5" d="M-20 -52H70V92H-20Z"/><path stroke="#23404a" stroke-width="5" d="M-20 -16H70M-20 20H70M-20 56H70"/><path fill="#8ed0ef" d="M-8 -42H16V-24H-8ZM34 -42H58V-24H34ZM-8 -6H16V12H-8ZM34 -6H58V12H34ZM-8 30H16V48H-8ZM34 30H58V48H34Z"/><path fill="#24609f" d="M12 64H38V92H12Z"/><path fill="none" stroke="#e0a011" stroke-width="8" stroke-linejoin="round" d="M-60 92V-92L70 -76H-92L-60 -92"/><path stroke="#23404a" stroke-width="4" d="M44 -74V-58"/><path fill="none" stroke="#5d666a" stroke-width="6" d="M-96 92H88"/>' },
   { id: 'forme', nume: 'Din plat în 3D', fond: '#ffd2c4', desen: '<g stroke="#23404a" stroke-width="6" stroke-linejoin="round"><path fill="#f0a02c" d="M-92 26L-34 8L4 26L-54 48Z"/><path fill="#f0a02c" d="M4 -40L52 -58L96 -40V48L48 68L4 48Z"/><path fill="#ffc35e" d="M4 -40L52 -58L96 -40L48 -20Z"/><path fill="none" d="M48 -20V68"/></g><path fill="none" stroke="#2f8f5b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M-66 -20Q-56 -70 -18 -62M-34 -80L-16 -62L-36 -46"/>' },
   { id: 'blocul', nume: 'Blocul meu', fond: '#ffd2c4', desen: `<g transform="scale(1.15)">${['crem', 'albastru', 'caramiziu'].map((c, i) => `<g transform="translate(-14 ${44 - i * 52})">${SEMNE_BLOC[c]}</g>`).join('')}<g transform="translate(66 24) scale(.95)">${SEMNE_BLOC.copac}</g></g>` },
+  { id: 'oras', nume: 'Orașul meu', fond: '#d3e8b8', desen: `<g transform="scale(1.15)">${INTERSECTIE}<g transform="translate(-50 -48) scale(.62)">${cladire('casa')}</g><g transform="translate(52 -50) scale(.62)">${cladire('bloc')}</g><g transform="translate(-46 11) scale(.62)">${dinOras('pompieri')}</g><g transform="translate(52 50) scale(.55)">${cladire('parc')}</g><g transform="translate(11 48) rotate(-90) scale(.62)">${dinOras('auto', 1)}</g></g>` },
   { id: 'construiesc', nume: 'Atelierul meu', fond: '#ffd2c4', desen: '<g stroke="#23404a" stroke-width="6" stroke-linejoin="round"><path fill="#2f7fe0" d="M-88 10V74A24 10 0 0 0 -40 74V10ZM40 10V74A24 10 0 0 0 88 74V10Z"/><path fill="#e2572f" d="M-98 -22H98V14H-98Z"/><path fill="#c4532f" d="M-92 -22L-62 -76L-32 -22Z"/><circle cx="62" cy="-54" r="31" fill="#ffc42e"/><path fill="#f0a02c" d="M-24 -72H24V-22H-24Z"/><path fill="#f2690d" d="M-22 -72L0 -114L22 -72Z"/></g><path stroke="#5d666a" stroke-width="8" stroke-linecap="round" d="M-104 86H104"/>' },
 ];
 

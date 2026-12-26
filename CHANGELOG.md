@@ -12,6 +12,13 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 - Uneori pe drum stă o vacă: mașina oprește singură, iar claxonul o pune pe fugă
 - Trei mașini la alegere, cu alt sunet și alt ritm: galbena, cea de teren și autopompa, care are și sirenă
 
+### Orașul meu: joc nou, liber
+- Copilul pune case, blocuri, magazine și parcuri, apoi mașini, autobuze, poliție și pompieri, care merg singure pe străzi
+- Patru semafoare se schimbă la atingere; cine stă mult la roșu claxonează
+- La o atingere în stație vine câte un om, până la cinci, iar autobuzul îi ia și arată câți duce
+- Pompierii atinși pleacă la un foc și îl sting; mașinile le fac loc. Poliția pornește sirena
+- Clădirile se aprind, se mută sau se aruncă; zi și noapte. Orașul se păstrează
+
 ### Blocul meu: joc nou, liber
 - Copilul alege etaje în patru culori, iar macaraua le ridică și le așază, până la șapte; macaraua crește odată cu blocul
 - Un etaj se poate revopsi, muta între altele sau arunca la coș, iar blocul coboară singur la loc

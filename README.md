@@ -29,8 +29,9 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Din plat în 3D** (3D) | Trage, pliază și învârte forme plate până devin corpuri, apoi le combină într-o înghețată sau o rachetă | Forme plane și corpuri |
 | **Atelierul meu** (3D) | Construiește ce vrea din corpuri: turnuri, case, ce-i trece prin cap | Joc liber, echilibru |
 | **Blocul meu** (3D) | Pune etaje cu macaraua, le vopsește, aprinde lumini, cheamă liftul și face curtea | Joc liber, numărat până la 7 |
+| **Orașul meu** | Pune clădiri și vehicule, schimbă semafoarele, umple stațiile și trimite pompierii | Joc liber, numărat până la 5 |
 
-Jocurile se aleg din ecranul de acasă, după desen; cele libere stau sus, într-un rând al lor. Cele mai multe au 16 runde, tot mai grele; „Ce roți punem?” și continuă șirul au 12, motorul 14, casa și blocul 20, „Din plat în 3D” 17, iar drumul 20; „Desfă motorul” are câte 15–16 pentru fiecare dintre cele trei mașini. „Traseul meu” și „Atelierul meu” nu au runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
+Jocurile se aleg din ecranul de acasă, după desen; cele libere stau sus, într-un rând al lor. Cele mai multe au 16 runde, tot mai grele; „Ce roți punem?” și continuă șirul au 12, motorul 14, casa și blocul 20, „Din plat în 3D” 17, iar drumul 20; „Desfă motorul” are câte 15–16 pentru fiecare dintre cele trei mașini. Jocurile libere nu au runde: ce construiește copilul rămâne salvat. În joc, butoanele stau sub unul singur, care le deschide. Cel cu buline arată toate rundele și oricare se poate alege. Butonul » sare peste o rundă, iar „?” explică și arată gestul; atins a doua oară, face pasul. Pentru alt copil, ține apăsat ↺ două secunde pe ecranul de acasă: toate jocurile o iau de la zero. Pe ecranul cu buline, același buton resetează doar jocul respectiv.
 
 Difuzorul mare arată din nou cerința și arată un slider de volum, care merge până la mut și ține minte alegerea.
 
@@ -50,7 +51,7 @@ node --test                   # teste
 ~/Projects/Models-Local/voce/.venv/bin/python tools/voce.py   # vocile (Supertonic 3), generate local
 ```
 
-- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `masina`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `statia`, `convoi`, `forme`, `construiesc`, `blocul` sau `liber` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `masina`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `statia`, `convoi`, `forme`, `construiesc`, `blocul`, `oras` sau `liber` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Vocea (două voci generate cu Supertonic 3, câte una pe joc, `js/voci.js`) se aude doar pe calculatorul de lucru și în rețeaua de acasă; fișierele ei nu sunt în repo. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 
