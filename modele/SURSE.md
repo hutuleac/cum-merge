@@ -23,8 +23,11 @@ Toate sunt sub licența [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/
 | chiron.glb | [TOON : Bugatti Chiron Pur Sport](https://sketchfab.com/3d-models/toon-bugatti-chiron-pur-sport-93472db8f4384038abb1af857f4956a5) | [LePoint_BAT](https://sketchfab.com/LePointBAT) |
 | p1.glb | [FREE McLaren P1 GTR](https://sketchfab.com/3d-models/free-mclaren-p1-gtr-d805bec04cf5407fa7c036c20c726d39) | [Desiccated_Lemon](https://sketchfab.com/ALIEEEN) |
 | cursier.glb | [Tesla Cybertruck Racing (free model)](https://sketchfab.com/3d-models/tesla-cybertruck-racing-free-model-9826aff31f7c421b9a7de6bb78d5d4a7) | [javadbayat](https://sketchfab.com/javadbayat) |
+| testarossa.glb | [Ferrari Testarossa 84 Low Poly](https://sketchfab.com/3d-models/ferrari-testarossa-84-low-poly-1786b089bfbb40ea9ecd9dc4f4e73127) | [kekis69](https://sketchfab.com/kekis69) |
+| ccx.glb | [2007 Koenigsegg CCX (No Roof)](https://sketchfab.com/3d-models/2007-koenigsegg-ccx-no-roof-423b64e085974b97b5cfd5a87d9dcce3) | [_Sheep19](https://sketchfab.com/shobhit190401) |
+| countach.glb | [1989 Lamborghini Countach](https://sketchfab.com/3d-models/1989-lamborghini-countach-525b7214f99247758f6532e4e8f79605) | [SINNIK](https://sketchfab.com/sinnik) |
 
-La ultimele șase n-am păstrat nicio textură din fișierele autorilor: culorile sunt din joc, iar dungile și numerele de pe `tricolor`, `p1` și `cursier` sunt desenate de noi.
+La ultimele nouă n-am păstrat nicio textură din fișierele autorilor: culorile sunt din joc, iar dungile și numerele de pe `tricolor`, `p1` și `cursier` sunt desenate de noi.
 
 # De unde vin utilajele
 

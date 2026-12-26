@@ -33,15 +33,20 @@ export const NOI = [
   { id: 'p1', masa: 1440, putere: 735e3, folos: 0.62, trag: ['spate'], peTractiune: 1.06, aer: 0.95, maxim: 350 / 3.6 },
   // Camioneta de curse: versiunea cu trei motoare de sus; coborâtă și cu cauciucuri de asfalt, alese de noi.
   { id: 'cursier', masa: 3130, putere: 622e3, folos: 0.88, trag: ['fata', 'spate'], peTractiune: 1, aer: 1.05, maxim: 58.1, electric: true },
+  // Testarossa: 390 CP, 5,8 s (cifra fabricii), 290 km/h; 1.506 kg e fără lichide, aici cu ele. CCX: 806 CP, 3,2 s, 395 km/h; pentru greutate sursele dau între 1.180 și 1.456 kg.
+  // Countach (varianta din 1989): 295 km/h; puterea (455 CP), greutatea și 0–100 în jur de 5 s sunt aproximative.
+  { id: 'testarossa', masa: 1630, putere: 287e3, folos: 0.62, trag: ['spate'], peTractiune: 0.48, aer: 0.8, maxim: 290 / 3.6 },
+  { id: 'ccx', masa: 1456, putere: 593e3, folos: 0.62, trag: ['spate'], peTractiune: 0.9, aer: 0.8, maxim: 395 / 3.6 },
+  { id: 'countach', masa: 1590, putere: 335e3, folos: 0.62, trag: ['spate'], peTractiune: 0.58, aer: 0.9, maxim: 295 / 3.6 },
 ];
 export const pilotul = (id) => PILOTI.find((p) => p.id === id) ?? NOI.find((p) => p.id === id);
 // În garaj, camioneta e versiunea cu două motoare (Tesla: 600 CP, 4,1 s, 112 mph), ca să fie mai aproape de celelalte.
 const IN_GARAJ = { otel: { ...pilotul('otel'), masa: 3009, putere: 447e3, folos: 0.645, maxim: 112 * 0.44704 } };
 export const dinGaraj = (id) => IN_GARAJ[id] ?? pilotul(id);
 // Câte trei pe ecran; în prima pagină, trei care nu seamănă deloc.
-export const GARAJ = [['gt3', 'jeep', 'monstru'], ['tricolor', 'chiron', 'cursier'], ['p1', 'lat', 'balena'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel'], ['politie', 'pompieri']];
+export const GARAJ = [['gt3', 'jeep', 'monstru'], ['tricolor', 'chiron', 'cursier'], ['p1', 'lat', 'balena'], ['testarossa', 'ccx', 'countach'], ['sport', 'vision', 'bronco'], ['berlina', 'g80', 'otel'], ['politie', 'pompieri']];
 // Cât loc e sub mașină, în metri, și dacă are cauciucuri de teren. Garda e rotunjită, după felul mașinii; la Jeep, cu roțile mari din model.
-const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45, politie: 0.2, pompieri: 0.3, tricolor: 0.08, lat: 0.08, balena: 0.12, chiron: 0.1, p1: 0.08, cursier: 0.2 };
+const GARDA = { sport: 0.12, berlina: 0.12, otel: 0.25, gt3: 0.1, vision: 0.08, g80: 0.12, bronco: 0.21, jeep: 0.3, monstru: 0.45, politie: 0.2, pompieri: 0.3, tricolor: 0.08, lat: 0.08, balena: 0.12, chiron: 0.1, p1: 0.08, cursier: 0.2, testarossa: 0.12, ccx: 0.1, countach: 0.12 };
 // Camioneta are cauciucuri mixte, nu de noroi.
 const CAUCIUC = { otel: 'mixt', bronco: 'teren', jeep: 'teren', monstru: 'teren' }, cauciucul = (id) => CAUCIUC[id] ?? 'sosea';
 // Noroiul: cât e de adânc și cât ține roata pe loc; ce atinge cu burta ține mult mai tare.

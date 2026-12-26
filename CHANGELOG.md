@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Curse: încă trei mașini în garaj, și pornire mai ușoară
+- O pagină nouă în garajul din runda 8: Testarossa roșie, Koenigsegg CCX albastru, fără acoperiș, și Countach alb. Garajul are acum douăzeci de mașini
+- „Cum merge motorul?” și „Desfă motorul” aduc cu 1,3 MB mai puțin la prima deschidere
+- Reparat: jocul de acasă, prin Wi-Fi, nu mai răspundea după ce routerul schimba adresa calculatorului; fișierele vin acum comprimate
+
 ### Liftul: joc nou, și dosarul „Numere”
 - „Liftul”, șaisprezece runde: cineva merge la un prieten cu liftul, iar etajele sunt numerele. În sus e adunare, în jos e scădere
 - Rundele 1–6 merg până la etajul 10, 7–11 coboară la subsol, sub zero (−1…−4), iar 12–16 ajung la 20
