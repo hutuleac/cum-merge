@@ -29,13 +29,14 @@ test('după o fundătură rămân doar bucățile din care se mai poate ajunge',
 });
 
 test('hărțile cresc cu fiecare rundă: mai multe căsuțe, mai mici, și drumuri mai lungi', () => {
-  // Întâi 21 de hărți cu drum și șine, apoi 3 cu vaporul, care cresc din nou de la un drum mai scurt.
-  assert.equal(HARTI.length, 24);
-  assert.ok(HARTI.every((h, i) => (h.fel === 'apa') === i >= 21));
+  // Întâi 21 de hărți cu drum și șine, apoi 3 cu vaporul, care cresc din nou de la un drum mai scurt. La final, 8 la fel de grele, amestecate.
+  assert.equal(HARTI.length, 32);
+  assert.ok(HARTI.slice(0, 24).every((h, i) => (h.fel === 'apa') === i >= 21));
+  assert.deepEqual(HARTI.slice(24).map((h) => h.fel), ['strada', 'sina', 'apa', 'strada', 'sina', 'apa', 'strada', 'apa']);
   const lungimi = HARTI.map((h) => cale(h, []).length), creste = (l) => l.every((n, i) => !i || n >= l[i - 1]);
-  assert.ok(creste(lungimi.slice(0, 21)) && creste(lungimi.slice(21)), lungimi.join());
+  assert.ok(creste(lungimi.slice(0, 21)) && creste(lungimi.slice(21, 24)) && lungimi.slice(24).every((n) => n >= 26), lungimi.join());
   assert.ok(lungimi[0] <= 7 && lungimi[6] >= 12 && lungimi[13] >= 20 && lungimi[19] >= 30 && lungimi[19] <= 35 && Math.max(...lungimi) <= 40, lungimi.join());
-  assert.ok(creste(HARTI.slice(0, 21).map((h) => h.lin)) && creste(HARTI.slice(21).map((h) => h.lin)));
+  assert.ok(creste(HARTI.slice(0, 21).map((h) => h.lin)) && creste(HARTI.slice(21, 24).map((h) => h.lin)) && creste(HARTI.slice(24).map((h) => h.lin)));
   assert.deepEqual([HARTI[0], HARTI[13], HARTI[19], HARTI[20], HARTI[23]].map((h) => [h.col, h.lin]), [[6, 3], [14, 8], [16, 9], [18, 10], [20, 11]]);
   // Fără cameră: harta întreagă stă pe ecran, cu căsuțe de cel puțin 54 de pixeli. Degetul nu le atinge pe ele, ci piesele din bară.
   assert.ok(HARTI.every((h) => 1133 / (h.col + 0.6) >= 54 && 652 / h.lin >= 54));
@@ -275,9 +276,12 @@ test('munții și râurile cu vapor nu se întâlnesc cu nimic, iar drumul scurt
   assert.ok(HARTI.filter((h) => h.benzi.some((b) => b.fel === 'munte')).length >= 5);
 });
 
-test('la harta 21 se intră și se iese de la pisică pe același drum, iar vaporul trece pe sub fiecare șosea', () => {
-  const pe = celule(HARTI[20], cale(HARTI[20], [])).map((p) => `${p.c},${p.l}`);
-  assert.ok(pe.length - new Set(pe).size >= 2, pe.join(' '));
+test('la pisică se intră și se iese pe același drum, iar vaporul trece pe sub fiecare șosea', () => {
+  assert.deepEqual(HARTI.flatMap((h, i) => (h.pisica ? [i + 1] : [])), [11, 14, 17, 20, 21, 25, 28, 31]);
+  for (const [i, h] of HARTI.entries()) if (h.pisica) {
+    const pe = celule(h, cale(h, [])).map((p) => `${p.c},${p.l}`);
+    assert.ok(pe.length - new Set(pe).size >= 2, `${i + 1}: ${pe.join(' ')}`);
+  }
   for (const h of HARTI.filter((q) => q.fel === 'apa')) {
     assert.deepEqual(h.balta, []);
     const sosele = h.benzi.filter((b) => b.fel === 'sosea').length;

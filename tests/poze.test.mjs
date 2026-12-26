@@ -20,8 +20,9 @@ test('fiecare joc cu runde are planșa lui, cu loc pentru toate rundele', () => 
 
 test('imaginile rundelor încap pe ecran, nu se ating și sunt destul de mari pentru deget', () => {
   for (const [id, n] of jocuri) {
-    const { l, h, pas, rand, loc } = aseaza(n);
+    // La patru rânduri desenul jocului e mai mic, deci rundele încep mai sus, dar tot sub el (72 + 0,44 × 140 = 133,6).
+    const { l, h, pas, rand, randuri, loc } = aseaza(n), sub = randuri === 4 ? 134 : 240;
     assert.ok(pas >= 128 && rand >= 128 && l < pas && h < rand, id);
-    for (let i = 0; i < n; i++) { const { x, y } = loc(i); assert.ok(x - l / 2 > 10 && x + l / 2 < 1123 && y + h / 2 <= 650 && y - h / 2 > 240, `${id} ${i}: ${x} ${y}`); }
+    for (let i = 0; i < n; i++) { const { x, y } = loc(i); assert.ok(x - l / 2 > 10 && x + l / 2 < 1123 && y + h / 2 <= 650 && y - h / 2 > sub, `${id} ${i}: ${x} ${y}`); }
   }
 });

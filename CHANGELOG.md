@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Drumul: joc mai lung
+- „Construiește drumul” are 32 de runde, cu opt mai mult: trei cu mașina, două cu trenul și trei cu vaporul, pe rând, la fel de grele ca ultimele.
+- În rundele 11, 14, 17 și 20 pisica stă acum într-un loc cu o singură intrare: copilul se întoarce pe drumul lui, ca în runda 21. La fel în rundele noi cu mașina; în două dintre ele trece din nou și peste calea ferată.
+- Ecranul cu runde are patru rânduri, sub un desen mai mic.
+
 ### Trasee mai mari și vaporul
 - „Construiește drumul” și „Traseul meu”: butoanele cu piese stau la mijlocul barei și sunt cu 20% mai mici, iar bara e mai joasă.
 - Pe iPad, pornit de pe ecranul principal, jocul se întinde și sub bara cu ora și bateria.

@@ -5,13 +5,13 @@ export const planse = new Map();
 export const planseaza = (joc) => { if (!planse.has(joc)) { const im = new Image(); im.src = `poze/${joc}.webp`; planse.set(joc, im); } return planse.get(joc); };
 export const eGata = (joc) => { const im = planse.get(joc); return !!im?.complete && im.naturalWidth > 0; };
 
-// Locul rundelor pe ecran: cel mult trei rânduri, iar zona de atins rămâne de cel puțin 128 pe 128.
+// Locul rundelor pe ecran: cel mult patru rânduri (peste 24 de runde, sub un desen mai mic), iar zona de atins rămâne de cel puțin 128 pe 128.
 export function aseaza(total) {
-  const randuri = total > 14 ? 3 : 2, peRand = Math.ceil(total / randuri), pas = Math.min(randuri === 3 ? 176 : 190, 1080 / peRand), l = pas - 14, h = (l * INALT) / LAT, rand = Math.max(128, h + 22);
-  const sus = randuri === 3 ? 318 : 352;
+  const randuri = total > 24 ? 4 : total > 14 ? 3 : 2, peRand = Math.ceil(total / randuri), pas = Math.min(randuri > 2 ? 176 : 190, 1080 / peRand), l = pas - 14, h = (l * INALT) / LAT, rand = Math.max(128, h + 22);
+  const sus = [352, 318, 202][randuri - 2];
   // Un ultim rând mai scurt stă la mijloc.
   const pe = (i) => Math.min(peRand, total - Math.floor(i / peRand) * peRand);
-  return { l, h, pas, rand, loc: (i) => ({ x: 566 + ((i % peRand) - (pe(i) - 1) / 2) * pas, y: sus + Math.floor(i / peRand) * rand }) };
+  return { l, h, pas, rand, randuri, loc: (i) => ({ x: 566 + ((i % peRand) - (pe(i) - 1) / 2) * pas, y: sus + Math.floor(i / peRand) * rand }) };
 }
 
 // Imaginea rundei `i`, cu mijlocul în (0, 0) și colțurile rotunjite.

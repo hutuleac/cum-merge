@@ -10,9 +10,9 @@ const numar = (i, acum, s) => `<g transform="scale(${s})">${acum ? '<rect class=
 
 // `plansa`: numele planșei cu imagini (jocul sau jocul și mașina).
 export function arataRunde(svg, { joc, plansa = joc, total, facute, acum, final, alege, antet }) {
-  const { l, h, pas, rand, loc } = aseaza(total), trei = total > 14;
+  const { l, h, pas, rand, randuri, loc } = aseaza(total), [susul, scara] = [[140, 0.88], [124, 0.78], [72, 0.44]][randuri - 2];
   svg.innerHTML = `${PERETE}
-    ${antet ?? `<g transform="translate(566 ${trei ? 124 : 140}) scale(${trei ? 0.78 : 0.88})"><rect fill="${DESENE[joc].fond}" x="-130" y="-140" width="260" height="280" rx="40"/>${DESENE[joc].desen}</g>`}
+    ${antet ?? `<g transform="translate(566 ${susul}) scale(${scara})"><rect fill="${DESENE[joc].fond}" x="-130" y="-140" width="260" height="280" rx="40"/>${DESENE[joc].desen}</g>`}
     ${Array.from({ length: total }, (_, i) => `<g transform="translate(${loc(i).x} ${loc(i).y})"><g class="piesa bulina${facute.includes(i) ? ' jucata' : ''}${i === acum ? ' acum' : ''}" role="button" aria-label="Runda ${i + 1}" data-runda="${i}">
       <rect class="atins" x="${-pas / 2}" y="${-rand / 2}" width="${pas}" height="${rand}"/><rect fill="#fff" x="${-l / 2}" y="${-h / 2}" width="${l}" height="${h}" rx="16"/>${poza(plansa, i, total, l, h)}${rama(l, h)}<g transform="translate(${-l / 2 + 15} ${-h / 2 + 15})">${numar(i, i === acum, 1)}</g></g></g>`).join('')}`;
   svg.onpointerdown = null;
