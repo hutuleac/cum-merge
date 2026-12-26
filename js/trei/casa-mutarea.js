@@ -25,7 +25,7 @@ export function mutarea(A) {
   A.priveste([1.6, 5.2, 22], [-0.2, 3, 0]);
   A.fata(1);
   const u = { x: 17 };
-  gsap.to(u, { x: 7.4, duration: 1.9, ease: 'power2.out', onStart: sunet.camion, onUpdate() { camion.mergi(u.x); if (this.progress() < 0.7) bucati.praf(V(u.x - 2, 0.1, 7.6), { cat: 1, raza: 0.4, marime: 1.5, tare: 0.35 }); }, onComplete() { sunet.claxonMare(); mobilele(); } });
+  gsap.to(u, { x: 7.4, duration: 1.9, ease: 'power2.out', onStart: () => sunet.camion(1.9), onUpdate() { camion.mergi(u.x); if (this.progress() < 0.7) bucati.praf(V(u.x - 2, 0.1, 7.6), { cat: 1, raza: 0.4, marime: 1.5, tare: 0.35 }); }, onComplete() { sunet.claxonMare(); mobilele(); } });
 
   // ---- a. fiecare lucru în camera lui ----
   function mobilele() {
@@ -131,7 +131,7 @@ export function mutarea(A) {
     auto.position.set(u.x, 0.05, 6);
     scena.add(auto);
     let inainte = u.x;
-    gsap.to(u, { x: 5.6, duration: 2.2, delay: 1.4, ease: 'power2.out', onStart: sunet.vruum, onComplete: sunet.claxon, onUpdate() { auto.position.x = u.x; roti.forEach((o) => { o.rotation.z -= (inainte - u.x) / o.userData.roata; }); inainte = u.x; } });
+    gsap.to(u, { x: 5.6, duration: 2.2, delay: 1.4, ease: 'power2.out', onStart: () => sunet.vruum(2.2), onComplete: sunet.claxon, onUpdate() { auto.position.x = u.x; roti.forEach((o) => { o.rotation.z -= (inainte - u.x) / o.userData.roata; }); inainte = u.x; } });
   }
 
   return {

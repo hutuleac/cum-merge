@@ -20,7 +20,7 @@ export function fatadele(A) {
   const piese = amesteca(Object.keys(CULORI)).map((c, i) => aseaza(jos(c, i)));
   for (let i = 0; i < gata; i++) { const o = fatada(i, culori[i]); puse.push(o); scena.add(o); gsap.from(o.position, { z: 9, duration: 0.6, delay: 0.3 + i * 0.35, ease: 'power2.out', onComplete: sunet.prinde }); }
   // Modelul „cântă” de jos în sus: fiecare panou iese puțin în față.
-  const canta = (lista) => lista.forEach((o, i) => gsap.to(o.position, { z: `+=0.5`, duration: 0.14, delay: i * 0.24, repeat: 1, yoyo: true, onStart: 'A' === model[i] ? sunet.cioc : sunet.poc }));
+  const canta = (lista) => lista.forEach((o, i) => gsap.to(o.position, { z: `+=0.5`, duration: 0.14, delay: i * 0.24, repeat: 1, yoyo: true, onStart: () => sunet.ton('A' === model[i] ? 392 : 587) }));
   function urmatorul() {
     const loc = B.loc(5.1, BLOC.h, 0.2, -0.7, nivel(n) + BLOC.h / 2, 2.35);
     B.seteaza(piese, [loc], (p) => {

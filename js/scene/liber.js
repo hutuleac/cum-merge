@@ -9,10 +9,12 @@ import { creeazaTragere } from '../tragere.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
+import { glas } from '../glas.js';
 import * as progres from '../progres.js';
 
 const BARA = 636, K = 0.9, LOC = { x: (1133 - COL * L * K) / 2, y: (BARA - LIN * L * K) / 2 };
 const TAVA_Y = 690, OSIE_TREN = 25, TAVI = [690, 850, 1010]; // tăvile din dreapta uneltelor: mașina următoare sau, la șină, două vagoane și o gară
+const MARI = [2, 4]; // în `MASINI`: camionul și autobuzul
 const PRINS = 58; // cât de aproape de mijlocul unei căsuțe trebuie să treacă degetul, ca o diagonală să nu lase bucăți în plus
 const RADIERA = '<g transform="rotate(-24)"><rect x="-50" y="-26" width="100" height="52" rx="10" fill="#f08cc0" stroke="#23404a" stroke-width="5"/><path fill="#2f7fc1" stroke="#23404a" stroke-width="5" d="M-6 -26H40Q50 -26 50 -16V16Q50 26 40 26H-6Z"/></g>';
 const UNELTE = [
@@ -108,13 +110,15 @@ export default {
     }
     function apare(k) {
       gsap.from(desenate[k].map((g) => g.firstElementChild), { scale: 0, svgOrigin: '0 0', duration: 0.35, stagger: 0.08, ease: 'back.out(1.8)' });
-      if (k === MASINI.length) sunet.tren(); else sunet.vruum();
+      if (k === MASINI.length) sunet.tren(); else glas(MARI.includes(k) ? 'camion' : 'masina').pleaca(1.2);
     }
 
+    // Camionul și autobuzul au trompa lor.
+    const claxoneaza = (k) => glas(k === MASINI.length ? 'tren' : MARI.includes(k) ? 'camion' : 'masina').claxon();
     const saltul = (n) => gsap.fromTo(tavi[n].querySelector('.ce'), { rotation: -8, svgOrigin: '0 0' }, { rotation: 0, svgOrigin: '0 0', duration: 0.5, ease: 'elastic.out(1.2, .3)' });
     // Nu mai încape: mâna arată că trebuie drum.
     function cereDrum(n) {
-      sunet.claxonDeJoaca();
+      sunet.boing();
       saltul(n);
       arataMana(peMijloc(2 * COL + 2), peMijloc(2 * COL + 6));
       gsap.delayedCall(2.5, ascundeMana);
@@ -143,7 +147,7 @@ export default {
     }
     function incaUna(aproape = null) {
       const k = urmatoarea(), m = k < 0 ? null : asaza(h, 'strada', Math.random, aproape, { fel: k, alte: alte(k) });
-      if (k < 0) { sunet.claxonDeJoaca(); saltul(0); return; }
+      if (k < 0) { sunet.boing(); saltul(0); return; }
       if (!m) { cereDrum(0); return; }
       cerute[k] = true;
       pePista[k] = m;
@@ -243,7 +247,7 @@ export default {
     function lasa(e) {
       if (!tragere.termina(e.pointerId)) return;
       const atins = !miscat && e.type === 'pointerup';
-      if (atins && pe !== null && unealta !== 'radiera') { if (pe !== MASINI.length) sunet.claxonDeJoaca(); else if (marfa[vagonAtins - 1]?.fel === 'animale' && marfa[vagonAtins - 1].plin) sunet.vaca(); else sunet.tren(); }
+      if (atins && pe !== null && unealta !== 'radiera') { if (pe !== MASINI.length) claxoneaza(pe); else if (marfa[vagonAtins - 1]?.fel === 'animale' && marfa[vagonAtins - 1].plin) sunet.vaca(); else sunet.tren(); }
       else if (atins && unealta !== 'radiera' && acum !== null) {
         if (pune(h, unealta, acum, ultima[unealta])) sunet.lemn();
         // Atins, un drum nelegat de celălalt cheamă vehiculul pe el.
@@ -261,7 +265,7 @@ export default {
       const k = pePista.findLastIndex(Boolean);
       if (k < 0 || pePista.some((m) => m && legate(h, 'strada', i, m.seg[0].i))) return;
       pePista[k] = asaza(h, 'strada', Math.random, i, { fel: k, alte: alte(k) });
-      sunet.vruum();
+      glas(MARI.includes(k) ? 'camion' : 'masina').pleaca(1.2);
     }
     const asculta = (el, laInceput) => {
       el.addEventListener('pointerdown', laInceput);
@@ -330,7 +334,7 @@ export default {
       gsap.delayedCall(0.8, () => {
         if (tren !== oprit || tren.gara !== i || !h.gari[i]) return;
         const ce = schimba(h, tren, stoc);
-        if (ce) { if (h.gari[i] === 'gara') sunet.sonerie(); else sunet.lemn(); }
+        if (ce) { if (h.gari[i] === 'gara') sunet.clopot(); else sunet.lemn(); }
         deseneazaGarile();
         gsap.delayedCall(1.2, () => { if (tren === oprit) sunet.tren(); });
       });
@@ -366,7 +370,7 @@ export default {
         schimbat(true);
         return;
       }
-      sunet.claxonDeJoaca();
+      sunet.boing();
     };
 
     schimbat(true);

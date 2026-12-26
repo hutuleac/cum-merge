@@ -161,7 +161,7 @@ export function drumurile(A) {
     inauntru = [];
     duse.forEach((p) => { gsap.killTweensOf(p.position); F.cabina.attach(p); });
     A.priveste([1.4, 5.2, 21], [1, 3.6, 0], 1.2);
-    const merge = (y, gata) => gsap.to(u, { y, duration: 1.5, ease: 'power1.inOut', onUpdate: () => { F.pune(u.y); sunet.bucla('motor', 0.25); }, onComplete: gata });
+    const merge = (y, gata) => gsap.to(u, { y, duration: 1.5, ease: 'power1.inOut', onUpdate: () => { F.pune(u.y); sunet.bucla('lift', 0.4); }, onComplete: gata });
     merge(nivel(SUS), () => {
       sunet.sonerie();
       A.bine(V(2.5, nivel(SUS) + 0.8, 2.6));

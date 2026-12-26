@@ -69,7 +69,7 @@ export default {
       toate.forEach((l, i) => { l.el = goale[i]; l.el.setAttribute('class', 'ocupat'); if (fel !== 'inceput' || !scoase.includes(l)) roata(l); });
       $('#degete').innerHTML = toate.map((l) => { const p = peEcran(l); return `<rect class="atins" x="${p.x - 64}" y="${p.y - 64}" width="128" height="128"/>`; }).join('');
       [...$('#degete').children].forEach((el, i) => el.addEventListener('pointerdown', () => atinsLoc(toate[i])));
-      intraVehiculul(poz, aseaza);
+      intraVehiculul(poz, aseaza, v.id);
       dupa(1.3, () => { sunet.aer(); gsap.to(poz, { s: RIDICAT, duration: 0.7, ease: 'power2.inOut', onUpdate: aseaza }); });
       if (fel === 'inceput') { dupa(2.2, peJos); return; }
       toate.forEach((l, i) => dupa(2.2 + i * 0.7, () => {

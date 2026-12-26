@@ -132,9 +132,9 @@ export function curteaNoua(A) {
   gsap.delayedCall(1.8, () => A.cere('joaca', 'bloc-joaca'));
 
   // ---- pomii ---- Rândul „cântă”: fiecare fel sare cu sunetul lui.
-  const canta = () => pomi.forEach((o, i) => gsap.to(o.position, { y: 0.35, duration: 0.14, delay: i * 0.24, repeat: 1, yoyo: true, onStart: rand[i] === 'A' ? sunet.cioc : sunet.poc }));
+  const canta = () => pomi.forEach((o, i) => gsap.to(o.position, { y: 0.35, duration: 0.14, delay: i * 0.24, repeat: 1, yoyo: true, onStart: () => sunet.ton(rand[i] === 'A' ? 392 : 587) }));
   function pomii() {
-    pomi = alesi.slice(0, n).map((f, i) => { const o = pune(POM[f](), locPom(i)); scena.add(o); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, delay: i * 0.2, ease: 'back.out(1.8)', onStart: rand[i] === 'A' ? sunet.cioc : sunet.poc }); return o; });
+    pomi = alesi.slice(0, n).map((f, i) => { const o = pune(POM[f](), locPom(i)); scena.add(o); gsap.from(o.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45, delay: i * 0.2, ease: 'back.out(1.8)', onStart: () => sunet.ton(rand[i] === 'A' ? 392 : 587) }); return o; });
     gsap.delayedCall(1.4, urmatorulPom);
   }
   function urmatorulPom() {

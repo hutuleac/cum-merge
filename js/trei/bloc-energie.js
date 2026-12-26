@@ -114,7 +114,7 @@ export function pana(A) {
   semne.forEach((o) => o.ascunde(true));
   // Liftul urcă, fulgeră și totul se stinge.
   const u = { y: nivel(0) };
-  gsap.to(u, { y: BLOCAT, duration: 2, ease: 'none', onUpdate: () => { F.pune(u.y); sunet.bucla('motor', 0.25); }, onComplete() {
+  gsap.to(u, { y: BLOCAT, duration: 2, ease: 'none', onUpdate: () => { F.pune(u.y); sunet.bucla('lift', 0.4); }, onComplete() {
     sunet.zap();
     L.cerul.vreme('ploaie', 0.05);
     gsap.delayedCall(0.14, () => { L.cerul.vreme('noapte', 0.4); peste(0); stalp.aprinde(0); sunet.jos(); });
@@ -154,7 +154,7 @@ export function pana(A) {
       gsap.delayedCall(1, dupa);
       return;
     }
-    gsap.to(u, { y: nivel(0), duration: 1.6, ease: 'power1.inOut', onUpdate: () => { F.pune(u.y); sunet.bucla('motor', 0.25); }, onComplete() {
+    gsap.to(u, { y: nivel(0), duration: 1.6, ease: 'power1.inOut', onUpdate: () => { F.pune(u.y); sunet.bucla('lift', 0.4); }, onComplete() {
       sunet.sonerie();
       A.bine(V(2.5, 1.2, 2.8));
       scena.attach(inLift);
@@ -169,7 +169,7 @@ export function pana(A) {
     m.position.set(26, 0, CURTE_MIJLOC);
     scena.add(m);
     A.priveste([4.6, 6.6, 31], [4.4, 3.9, 0], 1.6);
-    sunet.camion();
+    sunet.vruum(2);
     gsap.to(m.position, { x: 8.4, duration: 2, ease: 'power2.out' });
     gsap.delayedCall(2.6, () => { sunet.zap(); A.bucati.scantei(V(7, 1.2, CURTE_MIJLOC)); });
     gsap.delayedCall(3.3, () => { sunet.lumina(); trece(0, 1, 0.8, peste); });

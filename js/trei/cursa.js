@@ -16,6 +16,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
+import { glas } from '../glas.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const CULORI = { sport: '#1f5fae', berlina: '#f5b800', otel: '#aeb6ba', gt3: '#3aa32a', vision: '#f1f1ec', g80: '#7a45c4', bronco: '#2f9fb5', jeep: '#6f8f45', monstru: '#c9302a', politie: '#1b2a4a', pompieri: '#ff7a00', tricolor: '#f4f4ef', lat: '#f26a00', balena: '#c4140c', chiron: '#0f4a96', p1: '#ffc400', cursier: '#ffa95c', testarossa: '#c4140c', ccx: '#0f4a96', countach: '#f1f1ec' }, FRANA = 9;
@@ -59,7 +60,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   // cine are girofar sună din sirenă, o clipă
   let suna = null;
   const sirena = () => suna = gsap.to({}, { duration: 1.6, onUpdate() { sunet.bucla('sirena', (this.progress() * 1.6) % 0.8 < 0.4 ? 0.65 : 1); } });
-  const claxonul = (d) => (d.id === 'politie' || d.id === 'pompieri' ? sirena() : d.electric ? sunet.lumina() : d.id === 'monstru' ? sunet.claxonMare() : sunet.claxon()), claxoneaza = (o) => claxonul(o.d);
+  const claxonul = (d) => (d.id === 'politie' || d.id === 'pompieri' ? sirena() : glas(d.id).claxon()), claxoneaza = (o) => claxonul(o.d);
   function cere(nou, id) { stare = nou; voce.spune(id); indiciu.asteapta(); }
   const arunca = (o) => { o.traverse((q) => q.geometry?.dispose()); o.removeFromParent(); };
 
@@ -272,7 +273,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (ales === o.metri) { sare(a_mea); return; }
     alegere = r.pleaca ? { ...alegere, [id]: o.metri } : o.metri;
     sunet.prinde();
-    sunet.vruum();
+    glas(id).pleaca(0.9);
     const de = { x: a_mea.x }, inainte = { x: a_mea.x };
     miscare?.kill();
     miscare = gsap.to(de, { x: o.metri, duration: 0.9, ease: 'power2.inOut', onUpdate() { rotile(a_mea, de.x - inainte.x); inainte.x = de.x; pePista(a_mea, de.x); } });
@@ -345,7 +346,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       gsap.to('#bara-cursa', { autoAlpha: 1, duration: 0.3 });
       if (!r.dinMers) { if (!r.iarna) sunet.scrasnet(); stare = 'cursa'; return; }
       // Startul din mers: vin de departe și trec linia una lângă alta.
-      panou.clipeste(() => { t = -2; stare = 'cursa'; ochi.position.set(fata.x + 13, 3.6, 8.6); tinta.set(-6, 0.8, 0); sunet.trece(); });
+      panou.clipeste(() => { t = -2; stare = 'cursa'; ochi.position.set(fata.x + 13, 3.6, 8.6); tinta.set(-6, 0.8, 0); sunet.treceMasina(); });
     });
   }
 
@@ -438,7 +439,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       ritm = 0.12;
       const u = { v: 0.12 };
       gsap.to(u, { v: 1, duration: 0.6, delay: 1.3, onUpdate: () => { ritm = u.v; } });
-    } else { sunet.trece(); claxoneaza(o); }
+    } else { sunet.treceMasina(); claxoneaza(o); }
     if (!maiVin()) gsap.delayedCall(r.relief ? 5.5 : r.noroi && blocate.length ? 2.6 : r.alege === 'steag' ? 1.6 : 1, laFinal);
   }
 
@@ -508,7 +509,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     L.lumineaza(mijloc);
     const stropi = () => lant.forEach((o) => o.roti.filter((w) => !w.fata && Math.random() < 0.4).forEach((w) => fum.pufai({ x: o.position.x + w.x - 0.3, z: o.position.z + w.z }, 0.6)));
     voce.spune('curse-tractare', false);
-    sunet.camion();
+    sunet.camion(2.6);
     peDrum([cap], -26, { duration: 2.6, ease: 'power2.out' });
     [0.6, 1.2, 1.8, 2.4].forEach((s) => gsap.delayedCall(s, sunet.clic));
     gsap.delayedCall(2.9, () => {
@@ -518,7 +519,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
       sfori.forEach((s) => gsap.from(s.scale, { y: 0.01, duration: 0.3 }));
       // Întâi se opintește, apoi le scoate.
       gsap.delayedCall(0.5, () => {
-        sunet.vruum();
+        sunet.camion();
         lant.forEach((o) => gsap.fromTo(o.caroserie.rotation, { x: -0.02 }, { x: 0.02, duration: 0.09, repeat: 11, yoyo: true, onUpdate: () => { stropi(); o.roti.forEach((w) => { w.o.rotation.z -= 0.25; }); }, onComplete: () => { o.caroserie.rotation.x = 0; } }));
       });
       gsap.delayedCall(1.7, () => {
@@ -580,7 +581,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     L.lumineaza(x, y);
   }
   function invarteSe(o) {
-    sunet.vruum();
+    glas(o.d.id).pleaca();
     gsap.to(o.rotation, {
       y: 2 * Math.PI, duration: 1.8, ease: 'power1.inOut',
       onUpdate() { o.roti.forEach((w) => { w.o.rotation.z -= 0.5; }); if (Math.random() < 0.5) fum.pufai(o.roti[Math.floor(Math.random() * 4)].o.getWorldPosition(new T.Vector3())); },

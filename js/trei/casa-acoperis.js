@@ -47,7 +47,7 @@ export function acoperisul(A) {
         const u = { a: 0 };
         if (p.fel === 'patrat') {
           gsap.timeline({ onUpdate: () => p.culca(u.a) }).to(u, { a: -0.2, duration: 0.3 }).to(u, { a: -0.08, duration: 0.2 }).to(u, { a: -1.47, duration: 0.7, ease: 'bounce.out', onStart: sunet.scartie });
-          gsap.delayedCall(0.9, () => { sunet.poc(); sunet.hihi(); });
+          gsap.delayedCall(0.9, () => { sunet.buf(); sunet.hihi(); });
           gsap.delayedCall(2.5, () => { sunet.boing(); gsap.to(u, { a: 0, duration: 0.4, onUpdate: () => p.culca(u.a) }); gsap.to(p.scale, { x: 0.62, y: 0.62, z: 0.62, duration: 0.5 }); gsap.to(p.rotation, { y: fata, duration: 0.5 }); muta.inapoi(p); t.visible = true; A.cere('forma', 'casa-patrat', false); });
           return;
         }

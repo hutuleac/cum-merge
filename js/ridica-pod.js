@@ -79,7 +79,7 @@ export function pod(svg, v, { voce, gata }) {
       el.firstElementChild.setAttribute('transform', `rotate(${grade[i]})`);
     });
   }
-  const mergi = (x, duration, ease, onComplete) => { sunet.camion(); gsap.to(poz, { x, duration, ease, onUpdate: aseaza, onComplete }); };
+  const mergi = (x, duration, ease, onComplete) => { sunet.camion(duration); gsap.to(poz, { x, duration, ease, onUpdate: aseaza, onComplete }); };
   function osii(care, la, f) {
     sunet.aer();
     gsap.to(h, { ...Object.fromEntries(care.map((i) => [i, la])), duration: 0.9, ease: 'power2.inOut', onUpdate: aseaza, onComplete() { sunet.buf(); f(); } });

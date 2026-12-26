@@ -86,7 +86,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   }
   function loveste() {
     lovit = true;
-    sunet.poc(); sunet.buf(); sunet.hihi();
+    sunet.buf(); sunet.hihi();
     cutii.forEach((c, i) => {
       gsap.to(c.position, { x: `+=${5 + Math.random() * 7}`, z: (i - 2) * 1.9 + (Math.random() - 0.5), duration: 1.1, ease: 'power2.out' });
       gsap.timeline().to(c.position, { y: 2.4 + Math.random() * 2, duration: 0.4, ease: 'power2.out' }).to(c.position, { y: 0.47, duration: 0.6, ease: 'bounce.out' });

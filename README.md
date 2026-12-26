@@ -55,7 +55,7 @@ node --test                   # teste
 
 - `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `masina`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `lift`, `statia`, `convoi`, `forme`, `construiesc`, `blocul`, `oras` sau `liber` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
-- Vocea (două voci generate cu Supertonic 3, câte una pe joc, `js/voci.js`) se aude doar pe calculatorul de lucru și în rețeaua de acasă; fișierele ei nu sunt în repo. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
+- Vocea (două voci generate cu Supertonic 3, câte una pe joc, `js/voci.js`) e oprită (`PORNITA` în `js/voce.js`); pornită, se aude doar pe calculatorul de lucru și în rețeaua de acasă; fișierele ei nu sunt în repo. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 
 Regulile și structura codului sunt în [CLAUDE.md](CLAUDE.md), cu detaliile fiecărui joc în [.claude/rules](.claude/rules), iar istoricul schimbărilor în [CHANGELOG.md](CHANGELOG.md).
 

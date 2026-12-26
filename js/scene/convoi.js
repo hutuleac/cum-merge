@@ -9,6 +9,7 @@ import { piese, apar } from '../atinge.js';
 import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import * as sunet from '../sunet.js';
+import { glas } from '../glas.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const JOS = 516, MARE = 1.55; // drumul; pe tavă, vehiculele sunt mai mari
@@ -68,7 +69,7 @@ export default {
       gsap.set('#goluri', { autoAlpha: 0 });
       const DEPARTE = 1250;
       sir.forEach((v, i) => { if (!cer.lipsa.includes(i)) locuri[i] = vehicul(v, { x: x(i) + DEPARTE, y: JOS }); });
-      sunet.camion();
+      glas(sir[0]).pleaca(1.4);
       locuri.forEach((o, i) => o && muta(o, { x: x(i) }, { duration: 1.4, ease: 'power2.out' }));
       dupa(1.5, () => { gsap.to('#goluri', { autoAlpha: 1, duration: 0.3 }); dupa(canta(cer.n - 1) + 0.3, () => { puneTava(); arataGolul(); cere(); }); });
     }
@@ -113,7 +114,7 @@ export default {
           gsap.to('#benzi', { autoAlpha: 0, duration: 0.3 });
           gsap.set('#rosu', { opacity: 0.2 });
           gsap.set('#verde', { opacity: 1 });
-          dupa(0.8, () => { sunet.camion(); locuri.forEach((o, k) => muta(o, { x: x(k) - 1300 }, { duration: 2.1, delay: k * 0.09, ease: 'power2.in' })); dupa(2.1 + cer.n * 0.09, gata); });
+          dupa(0.8, () => { glas(sir[0]).claxon(); glas(sir[0]).pleaca(); locuri.forEach((o, k) => muta(o, { x: x(k) - 1300 }, { duration: 2.1, delay: k * 0.09, ease: 'power2.in' })); dupa(2.1 + cer.n * 0.09, gata); });
         });
       }));
     }

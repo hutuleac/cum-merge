@@ -254,6 +254,7 @@ export default {
       voce.spune(cer.final, false);
       rundaGata(svg, gata);
       sapcaZboara(svg);
+      sunet.claxon();
       sunet.vruum();
       const p = montata, x0 = poz.x;
       gsap.to(poz, {

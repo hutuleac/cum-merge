@@ -27,7 +27,7 @@ export function leaga(svg, { voce, gata, date }) {
 
   gsap.set('#total', { x: FATA - cap.lung + (cap.lung - 146) / 2, autoAlpha: 0 });
   gsap.set('.lipsa', { autoAlpha: 0 });
-  intraVehiculul(poz, aseaza);
+  intraVehiculul(poz, aseaza, 'camion');
   if (coada.length) gsap.set($('.coada'), { x: xCoada(remorca(6)) });
   const tine = doua ? 0 : numaraStiute();
   dupa(1.4 + tine, () => {

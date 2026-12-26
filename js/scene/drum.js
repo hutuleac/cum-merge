@@ -10,6 +10,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { jucarie } from '../viu.js';
 import * as sunet from '../sunet.js';
+import { glas } from '../glas.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const L = 140, LAT = 1133, BARA = 636; // căsuța, lățimea ecranului, unde începe bara de jos
@@ -26,7 +27,7 @@ const DINCOLO = 58; // cât intră vehiculul în baltă
 const TAP = 14;
 // O zonă de atins pătrată, cu latura dată pe ecran, oricât de mică e harta.
 const zona = (lat) => `<rect class="atins" x="${-lat / 2}" y="${-lat / 2}" width="${lat}" height="${lat}"/>`;
-const SUNETE = { vaca: sunet.vaca, rate: sunet.mac, broasca: sunet.broasca, bustean: sunet.lemn, bolovan: sunet.poc, cutii: sunet.lemn };
+const SUNETE = { vaca: sunet.vaca, rate: sunet.mac, broasca: sunet.broasca, bustean: sunet.lemn, bolovan: sunet.buf, cutii: sunet.lemn };
 const MERE = [[-34, -20], [22, -30], [2, 8], [36, 4]];
 
 let indiciu = null;
@@ -37,7 +38,7 @@ export default {
   replici: ['drum-cere', 'drum-sina', 'drum-trecere', 'drum-balta', 'drum-blocat', 'drum-condu-masina', 'drum-condu-tren', 'drum-bariera', 'drum-obstacol', 'drum-gata', 'drum-pod', 'drum-peste', 'drum-ia', 'drum-ocolit', 'drum-culege', 'drum-tunel', 'drum-vapor', 'drum-livrare', 'drum-livrat'],
 
   porneste(svg, { voce, gata, runda }) {
-    const harta = HARTI[runda], eTren = harta.fel === 'sina', benzi = harta.benzi, sinele = benzi.find((b) => b.fel === 'sina'), cuVapor = benzi.find((b) => b.vapor);
+    const harta = HARTI[runda], eTren = harta.fel === 'sina', alLui = glas(eTren ? 'tren' : 'masina'), benzi = harta.benzi, sinele = benzi.find((b) => b.fel === 'sina'), cuVapor = benzi.find((b) => b.vapor);
     const TINE = { sina: 'drum-trecere', rau: 'drum-pod', vapor: 'drum-pod', munte: 'drum-tunel', drum: 'drum-peste' };
     const CERE = harta.pisica ? 'drum-ia' : harta.casute ? 'drum-livrare' : harta.culege ? 'drum-culege' : eTren ? 'drum-sina' : 'drum-cere';
     const cerinta = (id) => voce.spune(id);
@@ -114,10 +115,10 @@ export default {
       poduri.forEach((p) => { p.el.style.display = stare !== 'pune' && poz.d - coada < p.d ? '' : 'none'; if (p.tunel !== undefined) inTunel(p); });
       if (stare !== 'pune' && stare !== 'ajuns') lucruri.forEach((q) => { if (!q.luat && q.d !== null && poz.d >= q.d - 24) culege(q); else if (q.luat && q.casuta && !q.casuta.dus && q.casuta.d > q.d && poz.d >= q.casuta.d) livreaza(q); });
     }
-    // Înăuntru, claxonul are ecou, iar farurile se văd la ieșire.
+    // Înăuntru, claxonul mașinii are ecou, iar farurile se văd la ieșire.
     function inTunel(p) {
       const cat = poz.d - p.tunel, inauntru = cat > 10 && cat < L;
-      if (inauntru && !p.inauntru) sunet.ecou();
+      if (inauntru && !p.inauntru) { if (eTren) sunet.tren(); else sunet.ecou(); }
       p.inauntru = inauntru;
       p.el.querySelector('.lumina-tunel').setAttribute('opacity', inauntru ? Math.min(1, cat / 60) : 0);
     }
@@ -277,7 +278,7 @@ export default {
             sunet.pleosc();
             gsap.delayedCall(0.7, sunet.broasca);
             svg.querySelectorAll('#stropi circle').forEach((el, i) => gsap.fromTo(el, { x: p.x, y: p.y, autoAlpha: 1, scale: 1 }, { x: p.x + Math.cos(i) * 86, y: p.y + Math.sin(i) * 86, scale: 0.3, autoAlpha: 0, duration: 0.8, ease: 'power2.out' }));
-          } else if (fel === 'ocolit') { sunet.claxon(); cheama(); } else if (copaci) cadMere(undeDuce(harta, puse)); else ametit(p);
+          } else if (fel === 'ocolit') { alLui.claxon(); cheama(); } else if (copaci) cadMere(undeDuce(harta, puse)); else ametit(p);
           voce.spune(`drum-${fel}`, false);
           dute(0, {
             delay: 1.6,
@@ -297,7 +298,7 @@ export default {
     function cadMere({ c, l }) {
       const p = mijloc(c, l);
       sunet.boing();
-      gsap.delayedCall(0.3, sunet.poc);
+      gsap.delayedCall(0.3, sunet.buf);
       $('#bucati').insertAdjacentHTML('beforeend', `<g id="mere" transform="translate(${p.x} ${p.y})">${MERE.map(([x, y]) => `<g transform="translate(${x} ${y})"><g><circle r="12" fill="#e2402f" stroke="#8f2318" stroke-width="3"/><path stroke="#5c3d1e" stroke-width="4" stroke-linecap="round" d="M0 -11L4 -18"/></g></g>`).join('')}</g>`);
       gsap.from('#mere > g > g', { y: -70, duration: 0.7, stagger: 0.12, ease: 'bounce.out' });
       const copac = svg.querySelectorAll('[data-viu="copac"] > g')[harta.copaci.findIndex(([a, b]) => a === c && b === l)];
@@ -306,7 +307,7 @@ export default {
     // S-a lovit de margine sau de alt drum: stele în jurul capotei.
     function ametit(p) {
       sunet.boing();
-      sunet.claxon();
+      alLui.claxon();
       $('#deasupra').insertAdjacentHTML('beforeend', `<g id="stele" transform="translate(${p.x} ${p.y})"><g>${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a}) translate(0 -62)" fill="#ffd84d" stroke="#23404a" stroke-width="3" stroke-linejoin="round" d="M0 -14L4 -5L14 -4L6 3L9 13L0 7L-9 13L-6 3L-14 -4L-4 -5Z"/>`).join('')}</g></g>`);
       gsap.to('#stele > g', { rotation: 360, svgOrigin: '0 0', duration: 1.5, ease: 'none', onComplete: () => $('#stele')?.remove() });
     }
@@ -338,7 +339,7 @@ export default {
     function urca(o) {
       if (vine) return;
       vine = true;
-      sunet.claxon();
+      alLui.claxon();
       const p = loculLa(poz.d);
       gsap.timeline()
         .call(sunet.sus, null, 0.4)
@@ -398,7 +399,7 @@ export default {
       cap.style.pointerEvents = '';
       gsap.set('#alegeri', { autoAlpha: 0 });
       voce.spune(eTren ? 'drum-condu-tren' : 'drum-condu-masina');
-      if (eTren) sunet.tren(); else sunet.claxon();
+      alLui.claxon();
       indiciu.opreste();
       gsap.delayedCall(0.8, singur);
     }
@@ -416,7 +417,7 @@ export default {
       else if (TREC[o.fel]) TREC[o.fel](() => { o.gata = true; singur(); });
       else if (!o.claxonat) {
         o.claxonat = true;
-        if (eTren) sunet.tren(); else sunet.claxon();
+        alLui.claxon();
         cerinta('drum-obstacol');
         indiciu.asteapta();
         gsap.fromTo(o.el.firstElementChild, { scale: 1, transformOrigin: '50% 90%' }, { scale: 1.12, duration: 0.18, repeat: 3, yoyo: true });
@@ -439,13 +440,13 @@ export default {
       vine = true;
       indiciu.opreste();
       voce.spune('drum-vapor', false);
-      sunet.claxonMare();
+      sunet.vapor();
       const stinge = clipeste(), pana = (cuVapor.l === undefined ? harta.lin : harta.col + 1) * L + 220;
       gsap.timeline()
         .call(sunet.scartie, null, 0.3)
         .to(poz, { pod: 1, duration: 1.1, ease: 'sine.inOut', onUpdate: aseaza }, 0.3)
         .set('#vaporul', { x: 0, y: -L * 1.8, autoAlpha: 1 }, 0.6)
-        .call(sunet.claxonMare, null, 1.2)
+        .call(sunet.vapor, null, 1.2)
         .to('#vaporul', { y: pana, duration: 4, ease: 'none' }, 0.6)
         .to('#vaporul', { x: 5, duration: 0.5, repeat: 7, yoyo: true, ease: 'sine.inOut' }, 0.6)
         .set('#vaporul', { autoAlpha: 0 })
@@ -467,7 +468,7 @@ export default {
       gsap.timeline()
         .to(poz, { bariera: 1, duration: 0.6, onUpdate: aseaza })
         .set('#trenul-mare', { y: -L * 1.5, autoAlpha: 1 })
-        .call(() => { sunet.tren(); sunet.trece(); }, null, '+=0.4')
+        .call(() => { sunet.tren(); sunet.treceTren(); }, null, '+=0.4')
         .to('#trenul-mare', { y: pana, duration: 3.2, ease: 'none', onUpdate() { const t = Math.floor(this.progress() * 18); if (t !== auzitTren) { auzitTren = t; sunet.pufait(); } } })
         .call(stinge)
         .set('#trenul-mare', { autoAlpha: 0 })
@@ -478,7 +479,7 @@ export default {
     function ajuns() {
       stare = 'ajuns';
       gsap.killTweensOf(poz, 'd');
-      if (eTren) sunet.tren(); else sunet.claxon();
+      alLui.claxon();
       voce.spune('drum-gata', false);
       gsap.fromTo('#tinta', { scale: 1, transformOrigin: '50% 100%' }, { scale: 1.18, duration: 0.2, repeat: 5, yoyo: true });
       const p = mijloc(harta.final.c, harta.final.l);
@@ -534,7 +535,7 @@ export default {
       gsap.killTweensOf(poz, 'd');
       start = { x: ev.clientX, y: ev.clientY };
       miscat = false;
-      sunet.vruum();
+      alLui.pleaca();
     });
     cap.addEventListener('pointermove', (ev) => {
       if (!start || stare !== 'condu' || vine || !tragere.muta(ev.pointerId, 0, 0)) return;
@@ -566,7 +567,7 @@ export default {
       },
     });
 
-    const SUNA = { rata: sunet.mac, copac: sunet.ciripit, tinta: eTren ? sunet.tren : sunet.claxon };
+    const SUNA = { rata: sunet.mac, copac: sunet.ciripit, tinta: alLui.claxon };
     svg.querySelectorAll('[data-viu]').forEach((z) => jucarie(z.lastElementChild, z.dataset.viu === 'tinta' ? $('#tinta') : z.firstElementChild, SUNA[z.dataset.viu]));
 
     piese(svg, lista, {

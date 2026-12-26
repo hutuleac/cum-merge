@@ -186,7 +186,7 @@ export function roata(A) {
       gresit = true;
       A.stare = 'asteapta';
       indiciu().opreste();
-      sunet.scrasnet();
+      sunet.scartie();
       const p = locPiulita(i, 0).add(locPiulita(stranse.at(-1), 0));
       gsap.timeline().to(n.rotation, { z: '-=3', duration: 0.3 }).to(noua.rotation, { x: p.y * 0.5, y: -p.x * 0.5, duration: 0.3 }, 0).to(noua.rotation, { z: 0.05, duration: 0.07, repeat: 5, yoyo: true })
         .call(() => { sunet.boing(); voce.spune('desfa-cruce-nu', false); strambe(0.5); gsap.to(n.rotation, { z: '+=3', duration: 0.4 }); }).call(() => { noua.rotation.z = 0; A.stare = 'cruce'; indiciu().asteapta(); }, null, '+=0.55');

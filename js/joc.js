@@ -1,6 +1,6 @@
 import { arataAcum, arataDevreme } from './indiciu.js';
 import { arataCerinta, ascundeCerinta } from './cerinte.js';
-import { deblocheaza, opresteBucle, bravo, ia, volum, puneVolumul } from './sunet.js';
+import { deblocheaza, opresteTot, bravo, ia, volum, puneVolumul } from './sunet.js';
 import * as voce from './voce.js';
 import { cuDesene } from './replici.js';
 import * as progres from './progres.js';
@@ -56,7 +56,7 @@ const stadii = (s) => s.parti.map((p) => ({ total: p.runde, ...progres.stadiu(pr
 function opreste() {
   intreRunde = false;
   scena?.opreste();
-  opresteBucle();
+  opresteTot();
   gsap.globalTimeline.getChildren().forEach((t) => t.kill());
 }
 

@@ -197,7 +197,7 @@ export const incarcarea = (A, cazuri) => (gata) => {
       if (la.fel === 'panouri') panouri.forEach((q) => q.lumineaza(1));
       [1, 2, 3].forEach((n) => gsap.delayedCall(n * 0.5, () => { scrie(n); sunet.ton(360 + n * 90); if (la.fel === 'baterie') arePlin(3 - n); }));
       gsap.delayedCall(1.9, () => { A.bine(V(masina.position.x - 1, 1.6, 6.8)); s.aprinde(0); panouri.forEach((q) => q.lumineaza(0)); B.du(p, ACASA, null, 0.4); });
-      gsap.delayedCall(2.9, () => { sunet.claxon(); gsap.to(masina.position, { x: 26, duration: 1.8, ease: 'power2.in', onComplete: () => { A.sterge(masina); masina = null; urmatoarea(); } }); });
+      gsap.delayedCall(2.9, () => { sunet.claxon(); gsap.to(masina.position, { x: 26, duration: 1.8, ease: 'power2.in', onUpdate() { sunet.bucla('electric', this.progress()); }, onComplete: () => { A.sterge(masina); masina = null; urmatoarea(); } }); });
     }, 0.4);
   });
   function urmatoarea() {
@@ -211,8 +211,8 @@ export const incarcarea = (A, cazuri) => (gata) => {
     masina.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     scena.add(masina);
     scrie(0);
-    sunet.camion();
-    gsap.to(masina.position, { x: PARCAT, duration: 1.7, ease: 'power2.out', onComplete() { loc.forEach((o) => { o.visible = true; }); A.cere('cablu', 'casa-masina'); } });
+    // Se încarcă la priză: are motor electric.
+    gsap.to(masina.position, { x: PARCAT, duration: 1.7, ease: 'power2.out', onUpdate() { sunet.bucla('electric', 0.6 * (1 - this.progress())); }, onComplete() { loc.forEach((o) => { o.visible = true; }); A.cere('cablu', 'casa-masina'); } });
   }
   stecher.position.copy(ACASA);
   loc.forEach((o) => { o.visible = false; });

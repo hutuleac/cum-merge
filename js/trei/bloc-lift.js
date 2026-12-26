@@ -20,7 +20,7 @@ export function manaLift(A, F, nr, opriri, laEtaj) {
     du(n, gata = laEtaj) {
       A.sta();
       const u = { y: F.y };
-      gsap.to(u, { y: nivel(n), duration: Math.max(0.35, Math.abs(F.y - nivel(n)) * 0.22), ease: 'power1.inOut', onUpdate: () => { F.pune(u.y); sunet.bucla('motor', 0.25); }, onComplete: () => gata(n) });
+      gsap.to(u, { y: nivel(n), duration: Math.max(0.35, Math.abs(F.y - nivel(n)) * 0.22), ease: 'power1.inOut', onUpdate: () => { F.pune(u.y); sunet.bucla('lift', 0.4); }, onComplete: () => gata(n) });
     },
     jos(e) { tinta = unde(e); },
     misca(e) { if (tinta !== null) tinta = unde(e); },
@@ -32,7 +32,7 @@ export function manaLift(A, F, nr, opriri, laEtaj) {
       M.du([...opriri].sort((a, b) => Math.abs(nivel(a) - y) - Math.abs(nivel(b) - y))[0]);
     },
     cadru(s) {
-      if (tinta !== null) { const d = tinta - F.y; F.pune(F.y + Math.max(-7 * s, Math.min(7 * s, d * 8 * s))); if (Math.abs(d) > 0.05) sunet.bucla('motor', 0.25); }
+      if (tinta !== null) { const d = tinta - F.y; F.pune(F.y + Math.max(-7 * s, Math.min(7 * s, d * 8 * s))); if (Math.abs(d) > 0.05) sunet.bucla('lift', 0.4); }
       // Fiecare etaj trecut se aude și se numără.
       const n = etajul(F.y);
       if (n !== ultim) { ultim = n; semn.scrie(n); semn.sare(); sunet.cioc(); }

@@ -5,6 +5,7 @@ import { virare, osiaFixa } from './vehicule.js';
 import { piese, apar } from './atinge.js';
 import { virajNou } from './progres.js';
 import * as sunet from './sunet.js';
+import { glas } from './glas.js';
 
 export const CX = 566, CY = 290;
 export const LAZI = [270, 566, 862], LADA_Y = 640;
@@ -42,10 +43,10 @@ export function asazaVehiculul(svg, poz, el = svg.querySelector('#vehicul')) {
 export const salta = (poz, aseaza) => gsap.to(poz, { s: 1.05, duration: 0.15, repeat: 3, yoyo: true, ease: 'power2.out', onUpdate: aseaza });
 
 // Vehiculul intră singur din stânga și oprește la mijloc.
-export function intraVehiculul(poz, aseaza) {
+export function intraVehiculul(poz, aseaza, fel) {
   Object.assign(poz, { x: -700, y: CY, rot: 0, s: 1 });
   aseaza();
-  sunet.camion();
+  glas(fel).pleaca(1.1);
   gsap.to(poz, { x: CX, duration: 1.1, ease: 'power2.out', onUpdate: aseaza, onComplete: sunet.prinde });
 }
 
@@ -130,8 +131,8 @@ export function pleaca(svg, v, poz, aseaza, spune, gata) {
     .to(viraj, { g: 24, duration: 0.6, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.3')
     .to(viraj, { g: -24, duration: 0.9, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15')
     .to(viraj, { g: 0, duration: 0.5, ease: 'sine.inOut', onUpdate: vireaza }, '+=0.15');
-  tl.call(v.id === 'masina' ? sunet.vruum : sunet.camion)
-    .call(v.id === 'masina' ? sunet.claxon : sunet.claxonMare, null, '+=0.3')
+  tl.call(() => glas(v.id).pleaca())
+    .call(glas(v.id).claxon, null, '+=0.3')
     .to(poz, { x: 2300, duration: 1.8, ease: 'power2.in', onUpdate: aseaza }, '<')
     .call(gata, null, '-=0.2'); // a ieșit deja din ecran
 }

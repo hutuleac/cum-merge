@@ -12,6 +12,7 @@ import { creeazaIndiciu } from '../indiciu.js';
 import { arataMana, ascundeMana } from '../mana.js';
 import { arc } from '../dinamica.js';
 import * as sunet from '../sunet.js';
+import { glas } from '../glas.js';
 import { raspunsBun, rundaGata } from '../sarbatoare.js';
 
 const CASA = 126, IN_FATA = { politie: 118, pompieri: 110 }, POTRIVIT = { foc: 'pompieri', goana: 'politie' }, CERE = { foc: 'curse-cine-stinge', goana: 'curse-cine-prinde' };
@@ -77,7 +78,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     sunet.prinde();
     sirena = o;
     sare(o);
-    gsap.delayedCall(0.7, () => { sunet.vruum(); if (probleme[acum] === 'foc') spreFoc(o); else urmareste(o); });
+    gsap.delayedCall(0.7, () => { glas(o.d.id).pleaca(); if (probleme[acum] === 'foc') spreFoc(o); else urmareste(o); });
   }
 
   // ---- 2. focul ----
@@ -189,7 +190,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
     if (trece) {
       const inainte = trece.t;
       trece.t += s;
-      if (inainte < -0.5 && trece.t >= -0.5) sunet.trece();
+      if (inainte < -0.5 && trece.t >= -0.5) sunet.treceMasina();
       if (trece.t > 5) trece.t = -45 / GOANA;
       const x = GOANA * trece.t;
       if (x < fugara.x) asaza(fugara, x); else pune(fugara, x, GOANA);

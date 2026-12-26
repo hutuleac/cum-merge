@@ -71,7 +71,7 @@ export default {
       asezate = [];
       $('#vehicul').innerHTML = `${desenVehicul(v, toate)}<g id="total"><circle class="eticheta" r="50"/><text class="cifra" dy=".35em"></text></g>`;
       gsap.set('#total', { autoAlpha: 0 });
-      intraVehiculul(poz, aseaza);
+      intraVehiculul(poz, aseaza, v.id);
 
       const goale = svg.querySelectorAll('#vehicul .locuri > g');
       toate.forEach((l, i) => { l.el = goale[i]; });

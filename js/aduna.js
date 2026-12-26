@@ -66,7 +66,7 @@ function scenaDeAdunat(id, runde, replici) {
         v = altul(vehicule);
         $('#vehicul').innerHTML = `${cuRoti(v, puse(v), deCompletat(v))}<g id="total"><circle class="eticheta" r="50"/><text class="cifra" dy=".35em"></text></g>`;
         gsap.set('#total', { x: v.remorci ? v.camion.x - 73 : v.remorca ? 205 : 0, autoAlpha: 0 }); // pe camion, nu peste cuplaj
-        intraVehiculul(poz, aseaza);
+        intraVehiculul(poz, aseaza, v.id);
 
         const locuri = $('#vehicul .locuri').children;
         goale = deCompletat(v).map((l, i) => ({ ...l, el: locuri[i] }));

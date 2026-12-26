@@ -61,7 +61,7 @@ export function apa(A) {
   const prinTeava = Object.values(DRUM_APA).map((p) => { const o = apaPrin(p); o.curge(0); scena.add(o); return o; });
   function deschide() {
     A.sta();
-    sunet.scrasnet();
+    sunet.scartie();
     gsap.to(rob.roata.rotation, { z: -7, duration: 1.1, ease: 'power1.inOut' });
     const u = { k: 0 }, b = { k: 0 };
     gsap.to(u, { k: 1, duration: 2.2, delay: 0.5, ease: 'none', onStart: sunet.fas, onUpdate: () => { prinTeava[0].curge(u.k); sunet.bucla('apa', 0.35); } });

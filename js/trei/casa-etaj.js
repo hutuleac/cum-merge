@@ -41,7 +41,7 @@ export function etajul(A) {
       gsap.timeline().to(p.position, { x, y: JOS + 0.1, z: z + 1.6, duration: 0.5, ease: 'power2.inOut' }).to(p.position, { y: JOS, z, duration: 0.3 });
       const { fel } = p, inapoi = (id) => gsap.delayedCall(1.7, () => { sunet.boing(); gsap.to(lemn.position, { y: SUB, duration: 0.4 }); gsap.to(lemn.rotation, { x: 0, z: 0, duration: 0.4 }); gsap.to(p.rotation, { z: 0, duration: 0.3 }); t.visible = true; muta.inapoi(p); A.cere('sprijin', id, false); });
       gsap.delayedCall(0.85, () => {
-        if (fel === 'scurt') { sunet.scartie(); gsap.to(lemn.position, { y: SUB - 0.7, duration: 0.6, ease: 'bounce.out', onComplete: sunet.poc }); gsap.to(lemn.rotation, { z: 0.09, duration: 0.5 }); gsap.to(p.rotation, { z: -0.16, duration: 0.5 }); inapoi('casa-scurt'); return; }
+        if (fel === 'scurt') { sunet.scartie(); gsap.to(lemn.position, { y: SUB - 0.7, duration: 0.6, ease: 'bounce.out', onComplete: sunet.buf }); gsap.to(lemn.rotation, { z: 0.09, duration: 0.5 }); gsap.to(p.rotation, { z: -0.16, duration: 0.5 }); inapoi('casa-scurt'); return; }
         if (fel === 'lung') { sunet.boing(); gsap.to(lemn.position, { y: SUB + 0.62, duration: 0.25, ease: 'back.out(3)' }); gsap.to(lemn.rotation, { z: -0.12, x: 0.05, duration: 0.25 }); inapoi('casa-prealung'); return; }
         sunet.prinde();
         p.pus = true;
@@ -98,7 +98,7 @@ export function etajul(A) {
         const d = urs.mergi(bun ? [[jos[0], JOS, 0.4], jos, laK(1), [-0.7, ETAJ, SCARA.z], [-0.7, ETAJ, 0.8]] : [[jos[0], JOS, 0.4], jos, laK(0.5)], 1.9);
         gsap.delayedCall(d, () => {
           if (!bun) {
-            sunet.poc(); gsap.delayedCall(0.2, sunet.hihi);
+            sunet.buf(); gsap.delayedCall(0.2, sunet.hihi);
             gsap.to(urs.casca.position, { y: 0.25, duration: 0.15, repeat: 3, yoyo: true });
             gsap.to(urs.casca.rotation, { z: 0.5, duration: 0.3 });
             gsap.delayedCall(1, () => { A.priveste([1.6, 6.4, 17], [0, 1.8, 0.2], 1.4); const i = urs.mergi([jos, [0, JOS, 1.7]], 2.6); gsap.to(urs.casca.rotation, { z: 0, duration: 0.3, delay: i }); gsap.to(urs.rotation, { y: 0, duration: 0.3, delay: i + 0.05 }); gsap.to(p.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 0.5, delay: i }); gsap.delayedCall(i, () => { muta.inapoi(p); locuri.forEach((o) => { o.visible = true; }); A.cere('scara', 'casa-cap', false); }); });

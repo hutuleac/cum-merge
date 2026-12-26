@@ -98,7 +98,7 @@ export function porneste(svg, panza, { voce, gata, runda, masina: masinaAleasa }
   // ---- 1. mașina intră în atelier și îi vedem motorul ----
   function incepe() {
     const o = ales;
-    if (o.d.electric) sunet.lumina(); else sunet.claxon();
+    sunet.claxon();
     if (etapa) m = etapa.motor(o.d); else pregateste(o.d);
     rotitor.add(m.tot);
     if (etapa) Object.assign(rot, m.rot); else rot.y = cer.lipsesc > 1 ? o.d.startMulte : cer.lipsesc ? o.d.start : spreNoi(m.locuri[locCapac(o.d)].normala, 0) + Math.PI - 0.4;
@@ -401,13 +401,14 @@ export function porneste(svg, panza, { voce, gata, runda, masina: masinaAleasa }
   }
   function pleaca() {
     const o = ales, x0 = o.position.x;
-    if (o.d.electric) sunet.sus(); else sunet.vruum();
+    sunet.claxon();
+    if (!o.d.electric) sunet.vruum();
     gsap.to(o.g.rotation, { y: 0, duration: 0.6, ease: 'power2.inOut' });
     o.children[0].visible = false;
     gsap.to(o.g.position, { y: 0, duration: 0.3 });
     gsap.to(o.position, {
       x: 11, duration: 1.6, delay: 0.3, ease: 'power2.in',
-      onUpdate() { o.g.traverse((q) => { if (q.userData.roata) q.rotation.z = -(o.position.x - x0) / (q.userData.roata * 0.95); }); },
+      onUpdate() { if (o.d.electric) sunet.bucla('electric', this.progress()); o.g.traverse((q) => { if (q.userData.roata) q.rotation.z = -(o.position.x - x0) / (q.userData.roata * 0.95); }); },
       onComplete: gata,
     });
   }

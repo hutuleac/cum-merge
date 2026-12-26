@@ -4,6 +4,17 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Sunetele se potrivesc cu ce se vede
+- Vocea e oprită și acasă: indicațiile vorbite erau prea multe și se repetau. Rămân desenul cerinței și mâna
+- La curse, o mașină care trece sună a mașină; până acum se auzea un tren
+- Camionul, autobuzul, tractorul și pompierii au trompă de camion; până acum era aproape mereu una de vapor. Vaporul și-a păstrat-o
+- Claxonul mașinii e mereu de mașină, nu uneori rață sau sonerie de bicicletă; motoarele de mașină nu mai sunt uneori de motocicletă
+- Trenul fluieră doar cu fluier de locomotivă cu aburi, pufăie când pleacă, iar în tunel nu mai claxonează ca o mașină
+- La finalul rundei se aude doar cântecul, plus vehiculul de pe ecran; claxoanele nu mai vin și la case, forme sau lift
+- Liftul are motorul lui, moale, și un clinchet la sosire; mașinile electrice pleacă cu sunet electric, iar racheta ca o rachetă
+- Ușile autobuzului și roata dezumflată fâsâie; pașii, merele și bolovanii nu mai pocnesc ca artificiile
+- Motorul tace când mașina s-a oprit, iar un sunet început nu mai trece în runda următoare
+
 ### Curse: încă trei mașini în garaj, și pornire mai ușoară
 - O pagină nouă în garajul din runda 8: Testarossa roșie, Koenigsegg CCX albastru, fără acoperiș, și Countach alb. Garajul are acum douăzeci de mașini
 - „Cum merge motorul?” și „Desfă motorul” aduc cu 1,3 MB mai puțin la prima deschidere

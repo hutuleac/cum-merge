@@ -170,7 +170,7 @@ export function porneste(svg, { voce, gata, cer }) {
       .to(c, { x: VARF, duration: 1.1, ease: 'sine.inOut' }, '-=0.15')
       .to(c, { unghi: 0.05, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, '<')
       .to(c, { y: sus.y, unghi: sus.unghi, duration: 0.6, ease: 'power1.in' })
-      .call(() => { cade = null; stat = null; poz.x = VARF; aseaza(); sunet.poc(); seLasa(5); })
+      .call(() => { cade = null; stat = null; poz.x = VARF; aseaza(); sunet.buf(); seLasa(5); })
       .to('#chingi', { autoAlpha: 0, duration: 0.3 })
       .to(q, { a: 1, duration: 0.2, onComplete: dinNou });
   }
@@ -183,7 +183,7 @@ export function porneste(svg, { voce, gata, cer }) {
       onUpdate() { const p = s.zbor.la(m.t); rotit = rot0.map((g) => g + tura * m.t); pune({ ...p, y: p.y + RAZA }); poz.x = p.x; },
       onComplete() {
         if (!s.trece) { inApa(s.jos); return; }
-        sunet.poc();
+        sunet.buf();
         seLasa(9);
         const t1 = (2 * (s.oprire - s.jos.x)) / s.zbor.vx, r1 = [...rotit], q = { p: 0 };
         gsap.to(q, {
@@ -286,7 +286,7 @@ export function porneste(svg, { voce, gata, cer }) {
     gsap.to(p.el, { x: VARF + bx * Math.cos(a) - by * Math.sin(a), y: DRUM - m.y + bx * Math.sin(a) + by * Math.cos(a) - 14, scale: 0.34, duration: 0.35, ease: 'power2.out', onComplete() {
       gsap.set(p.el, { autoAlpha: 0 });
       $('#roata-spate').insertAdjacentHTML('beforebegin', `<g transform="translate(${d.BAGAJ_X} ${d.BAGAJ_Y[0] - inalt})">${d.BAGAJE[p.i]}</g>`);
-      sunet.poc();
+      sunet.buf();
       seLasa(2 + n * 2);
       if (n === lista.length) { opresteCererea('asteapta'); gsap.delayedCall(0.9, garajul); }
     } });

@@ -12,7 +12,7 @@ Orice schimbare pe care o vede sau o aude copilul primește un rând în `CHANGE
 - Pornire: `python3 -m http.server 8123`, apoi http://127.0.0.1:8123/
 - Teste: `node --test`
 - După orice fișier al jocului schimbat, adăugat sau șters: `node tools/offline.mjs`, apoi teste (altfel `sw.js` rămâne în urmă și testul pică)
-- **Vocea** se aude doar acasă (Mac, tabletă în Wi-Fi), pentru folosire personală; online nu există. Sunt două voci generate, după joc: `js/voci.js`. Doar voci generate, niciodată înregistrarea unei persoane. După o replică nouă sau schimbată în `audio/replici.json`: `~/Projects/Models-Local/voce/.venv/bin/python tools/voce.py` (reface doar ce s-a schimbat).
+- **Vocea e oprită** (`PORNITA` în `js/voce.js`): indicațiile erau prea multe și se repetau. Pornită, se aude doar acasă (Mac, tabletă în Wi-Fi); online nu există. Sunt două voci generate, după joc: `js/voci.js`. Doar voci generate, niciodată înregistrarea unei persoane. După o replică nouă sau schimbată în `audio/replici.json`: `~/Projects/Models-Local/voce/.venv/bin/python tools/voce.py` (reface doar ce s-a schimbat).
 - Joc pe tabletă, prin Wi-Fi: `python3 tools/tableta.py`
 - `?scena=<id>&runda=3` pornește direct o rundă (la `desfa` și `&masina=sport`, `berlina` sau `otel`); `?proba` arată butonul de pas › (pe localhost apar mereu)
 - Publicare: push pe `main`, fără să întrebi, după ce e verificat; apoi GitHub Pages. Durează cam un minut; verifică fișierul online, nu doar push-ul.
@@ -61,6 +61,7 @@ Regulile fiecărui joc, cu fișierele, capcanele și măsurile lui, sunt în `.c
 - Butonul ↺, ținut două secunde, șterge progresul: pe ecranul de acasă la toate jocurile, pe ecranul cu buline doar la jocul acela.
 - Difuzorul mare repetă cerința și arată sliderul de volum, care dispare singur. Orice sunet nou trece prin `magistrala()` sau `difuzor()`, nu direct la ieșire.
 - Butonul » sare la runda următoare fără s-o noteze ca jucată; la ultima, duce la buline.
+- **Fiecare lucru sună ca el:** claxonul și plecarea unui vehicul se cer cu `glas(vehicul)` (`js/glas.js`), nu se aleg în scenă. Fără tren la mașini, fără motor de mașină la lift. Un sunet pornit la o mișcare ține cât ea (`sunet.camion(1.9)`).
 - Jocul trebuie să meargă și fără sunet. Finalul nu pornește singur altceva.
 - Reușita se sărbătorește în clipa ei, din scenă, nu din `gata()`: acolo vehiculul a plecat. `rundaGata(svg, gata)` lasă o atingere să treacă mai departe, după o secundă; unde există săgeată, se cheamă fără `gata`. Ea pune și `sunet.bravo()`. La finalul unei runde nu apare nimic peste joc: fără confetti, fără baloane. Artificiile vin rar, doar după ultima rundă a unui joc.
 - Urmarea unei alegeri nepotrivite e amuzantă, dar reușita e și mai și. Altfel greșește intenționat.

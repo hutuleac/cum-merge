@@ -8,6 +8,7 @@ import { arataMana, ascundeMana } from '../mana.js';
 import { punctSvg } from '../atinge.js';
 import { MANA } from '../desen.js';
 import * as sunet from '../sunet.js';
+import { glas } from '../glas.js';
 import * as progres from '../progres.js';
 
 const RANDURI = [78, 218, 358, 498], STANGA = 72, DREAPTA = 1061, COLT = { x: DREAPTA, y: 654 };
@@ -85,7 +86,7 @@ export default {
     const libere = () => LOCURI.flatMap((_, i) => (st.cladiri[i] ? [] : [i]));
     const loculDe = (p, raza = 95) => LOCURI.map((l, i) => [Math.hypot(l.x - p.x, l.y - p.y), i]).filter(([d]) => d < raza).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null;
     let ultima = CLADIRI[0];
-    function construieste(c, i) { st.cladiri[i] = c; ultima = c.fel; locul(i, true); sunet.poc(); tine(); aJucat(); }
+    function construieste(c, i) { st.cladiri[i] = c; ultima = c.fel; locul(i, true); sunet.lemn(); tine(); aJucat(); }
     // Din tavă: `p` e unde a fost lăsat; la o atingere, orașul alege locul.
     function pune(fel, p = null) {
       if (eCladire(fel)) {
@@ -96,7 +97,7 @@ export default {
       }
       if (st.vehicule.length >= CEL_MULT) return plin();
       adauga(st, fel, p);
-      sunet[fel === 'autobuz' || fel === 'pompieri' ? 'claxonMare' : 'claxonDeJoaca']();
+      glas(fel).claxon();
       tine();
       aJucat();
     }
@@ -127,8 +128,7 @@ export default {
       aJucat();
       if (v.fel === 'pompieri') { if (v.foc === undefined && !incendiu(v)) { v.sirena = !v.sirena; v.pana = timp + SIRENA; } sunet.claxonMare(); }
       else if (v.fel === 'politie') { v.sirena = !v.sirena; v.pana = timp + SIRENA; sunet.prinde(); }
-      else if (v.fel === 'autobuz') sunet.claxonMare();
-      else sunet.claxonDeJoaca();
+      else glas(v.fel).claxon();
       salt(desenate.get(v)?.el.firstElementChild);
     }
     function lumina(i) { const c = st.cladiri[i]; c.aprins = !c.aprins; locul(i); salt(inauntru('cladiri', i).firstElementChild); sunet.prinde(); tine(); incercat.lumina = true; aJucat(); }
@@ -229,9 +229,9 @@ export default {
       gsap.timeline({ onComplete: () => el.remove() }).fromTo(el, { x, y: y - 20, autoAlpha: 0 }, { y: i ? 432 : 306, autoAlpha: 1, duration: 0.3 }).to(el, { x: x + spre * 105, duration: 1.8, ease: 'none' }).to(el, { autoAlpha: 0, duration: 0.3 }, '-=0.3');
     }
     function laEveniment(e) {
-      if (e.fel === 'urca') { statia(e.i); sunet.poc(); }
-      else if (e.fel === 'coboara') { sunet.jos(); pleacaOm(e.i); }
-      else if (e.fel === 'opreste') sunet.fas();
+      if (e.fel === 'urca') { statia(e.i); sunet.cioc(); }
+      else if (e.fel === 'coboara') { sunet.cioc(); pleacaOm(e.i); }
+      else if (e.fel === 'opreste') sunet.aer();
       else if (e.fel === 'stins') { locul(e.i); sunet.bravo(); }
     }
     cadru = (_t, ms) => {

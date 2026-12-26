@@ -10,6 +10,7 @@ import { creeazaIndiciu } from './indiciu.js';
 import { arataMana, ascundeMana } from './mana.js';
 import { MANA } from './desen.js';
 import * as sunet from './sunet.js';
+import { glas } from './glas.js';
 import { rundaGata } from './sarbatoare.js';
 
 const dupa = (s, f) => gsap.delayedCall(s, f);
@@ -121,7 +122,7 @@ export function grele(svg, { voce, gata, cer, scena }) {
     const m = vehiculul($('#vehicul'), c.v, { x: CX, y: CY, rot: 0, s: 1 }, ' id="total"');
     masini = [m];
     tinte = m.locuri;
-    intraVehiculul(m.poz, m.aseaza);
+    intraVehiculul(m.poz, m.aseaza, m.v.id);
     dupa(1.1, () => insemna(m, cer.n));
     return m;
   }
@@ -175,7 +176,7 @@ export function grele(svg, { voce, gata, cer, scena }) {
         if (!carut.length) { sunet.cioc(); return; } // n-are ce duce
         sta();
         semn?.kill();
-        sunet.claxonDeJoaca();
+        sunet.claxonMare(); // tractorul
         carut.forEach((p, k) => { gsap.killTweensOf(p.el); gsap.set(p.el, { ...p.acasa, scale: 1, autoAlpha: 0 }); pune(p.acasa, 0.2 + k * 0.16, () => gsap.set(p.el, { autoAlpha: 1 })); });
         dupa(0.2 + carut.length * 0.16 + 0.6, () => verifica({
           bine() { gsap.to('#lazile', { autoAlpha: 0, duration: 0.4 }); pleacaSingur(m); },
@@ -214,7 +215,7 @@ export function grele(svg, { voce, gata, cer, scena }) {
       let inMana = null;
       function vine(p) {
         sta();
-        sunet.camion();
+        glas(p.m.v.id).pleaca(0.9);
         gsap.killTweensOf(p.el, 'x,y');
         // Locul lui e acum la barieră: dacă „?” l-a ales cât era în mână, degetul ridicat nu îl mai trimite înapoi.
         p.acasa = { x: X - 22 - (p.m.v.lung * S) / 2, y: p.casa.y };
@@ -226,7 +227,7 @@ export function grele(svg, { voce, gata, cer, scena }) {
             sunet.sus();
             gsap.to(p.brat, { scaleY: 0.16, transformOrigin: '50% 0%', duration: 0.6, ease: 'power2.inOut' });
             rundaGata(svg, gata);
-            dupa(1.4, () => { sunet.vruum(); mergi(p, 1900, 2, 'power2.in').then(gata); });
+            dupa(1.4, () => { glas(p.m.v.id).pleaca(); mergi(p, 1900, 2, 'power2.in').then(gata); });
             return;
           }
           sunet.claxonSlab();
@@ -237,7 +238,7 @@ export function grele(svg, { voce, gata, cer, scena }) {
         }));
       }
       lista.forEach((p, i) => { gsap.set(p.el, { x: -800, y: p.acasa.y }); dupa(i * 0.15, () => mergi(p, p.acasa.x, 1.1, 'power2.out')); });
-      sunet.camion();
+      glas(lista[0].m.v.id).pleaca(1.3);
       piese(svg, lista, { activ: () => stare === 'cine', ridica(p) { inMana = p; sunet.ia(); }, laTinta: ({ x }) => x > inMana.acasa.x + 60, pus: vine });
       mana = () => bate(lista.map((p) => p.acasa));
       scena.pas = () => { if (stare === 'cine') vine(lista.find((p) => p.m.locuri.length === c.n)); };
@@ -287,7 +288,7 @@ export function grele(svg, { voce, gata, cer, scena }) {
       svg.innerHTML = `${podeaCu([327])}${BANC}<g id="lazile"></g>${'<g class="doilea"></g>'.repeat(2)}<g id="degete"></g>${MANA}`;
       masini = amesteca(c.vehicule).map((v, i) => vehiculul(svg.querySelectorAll('.doilea')[i], v, { x: -700, y: Y[i], rot: 0, s: S }));
       tinte = masini.flatMap((m) => m.locuri);
-      sunet.camion();
+      glas(masini[0].v.id).pleaca(1.3);
       masini.forEach((m, i) => { m.aseaza(); gsap.to(m.poz, { x: CX, duration: 1.1, delay: i * 0.2, ease: 'power2.out', onUpdate: m.aseaza }); });
       $('#degete').innerHTML = masini.map((m) => `<rect class="atins" x="${CX - (m.v.lung * S) / 2 - 20}" y="${m.poz.y - 102}" width="${m.v.lung * S + 40}" height="204"/>`).join('');
       // Se atinge vehiculul, oriunde: se numără locul cel mai apropiat de deget.
@@ -325,7 +326,7 @@ export function grele(svg, { voce, gata, cer, scena }) {
           rundaGata(svg, gata);
           masini.forEach((m, i) => {
             salta(m.poz, m.aseaza);
-            dupa(2 + i * 0.5, () => { fara(m); (i ? sunet.claxonMare : sunet.camion)(); gsap.to(m.poz, { x: 1900, duration: 2, ease: 'power2.in', onUpdate: m.aseaza }).then(() => { if (i) gata(); }); });
+            dupa(2 + i * 0.5, () => { fara(m); const g = glas(m.v.id); (i ? g.claxon : g.pleaca)(); gsap.to(m.poz, { x: 1900, duration: 2, ease: 'power2.in', onUpdate: m.aseaza }).then(() => { if (i) gata(); }); });
           });
         } }));
       }

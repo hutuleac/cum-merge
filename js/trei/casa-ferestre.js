@@ -55,7 +55,7 @@ export function ferestrele(A) {
       return;
     }
     if (ce === 'mare') {
-      gsap.delayedCall(0.5, () => { sunet.poc(); gsap.to(p.position, { z: q.z + 0.35, duration: 0.12, repeat: 5, yoyo: true }); });
+      gsap.delayedCall(0.5, () => { sunet.buf(); gsap.to(p.position, { z: q.z + 0.35, duration: 0.12, repeat: 5, yoyo: true }); });
       gsap.delayedCall(1.5, () => { sunet.boing(); muta.inapoi(p); A.cere('potriveste', 'casa-preamare', false); });
       return;
     }
@@ -63,7 +63,7 @@ export function ferestrele(A) {
     gsap.to(p.position, { z: q.z - 0.9, duration: 0.4, delay: 0.5, ease: 'power1.in' });
     gsap.to(p.rotation, { x: -1.4, duration: 0.5, delay: 0.75 });
     gsap.to(p.position, { y: (q.y >= ETAJ ? ETAJ : JOS) + 0.1, duration: 0.4, delay: 0.85, ease: 'bounce.out' });
-    gsap.delayedCall(1, () => { sunet.poc(); sunet.hihi(); });
+    gsap.delayedCall(1, () => { sunet.buf(); sunet.hihi(); });
     gsap.delayedCall(1.9, () => {
       sunet.boing();
       gsap.to(p.rotation, { x: 0, duration: 0.3 });

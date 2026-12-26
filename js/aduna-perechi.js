@@ -92,7 +92,7 @@ function cuVehicul(svg, voce, gata, v, roti) {
   const J = masa(svg, voce, `<g id="vehicul">${cuRoti(v, roti)}<g class="plus"></g><g class="numere"></g>${TOTAL}</g><g id="degete"></g><g id="lazile"></g>`);
   const poz = { x: CX, y: CY, rot: 0, s: 1 }, aseaza = () => asazaVehiculul(svg, poz);
   gsap.set('#total', { x: v.osii[0].vireaza ? -40 : -90, autoAlpha: 0 });
-  intraVehiculul(poz, aseaza);
+  intraVehiculul(poz, aseaza, v.id);
   J.total = (t) => { J.$('#total text').textContent = t; gsap.fromTo('#total', { autoAlpha: 1, scale: 1.5, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4 }); };
   J.pleaca = () => {
     J.bravo(gata);

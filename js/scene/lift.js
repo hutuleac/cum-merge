@@ -66,7 +66,7 @@ export default {
 
     // Un etaj în sus sau în jos.
     function unEtaj(la, f) {
-      gsap.to(lift, { n: la, duration: PE_ETAJ, ease: 'sine.inOut', onUpdate: asaza, onComplete() { aprinde(la); f(); } });
+      gsap.to(lift, { n: la, duration: PE_ETAJ, ease: 'sine.inOut', onUpdate() { asaza(); sunet.bucla('lift', 0.4); }, onComplete() { aprinde(la); f(); } });
     }
 
     // ---- alegerea, apoi drumul adevărat ----

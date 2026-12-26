@@ -19,7 +19,8 @@ paths:
 | `js/cerinte.js`, `js/cerinte-bucati.js` | cerința ca desen, în balonul de sus; id-uri ca replicile, apare singură la `voce.spune(id)`; bucățile din care se compun |
 | `js/voci.js`, `tools/voce.py` | ce voce are fiecare joc (un joc nou cu mașini sau mecanică intră în `BARBAT`); generarea replicilor, verificate cu Whisper |
 | `js/replici.js` | vocea dată jocurilor: cerința se aude și se vede, reacția doar se aude |
-| `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec și claxoane la sfârșitul rundei (`rundaGata`); artificiile vin rar, doar după ultima rundă a unui joc (`eBonus`) |
+| `js/glas.js` | ce claxon și ce plecare are fiecare fel de vehicul (mașină, greu, tren); un vehicul greu nou intră în `GREI` |
+| `js/sarbatoare.js` | sunet la răspuns bun (`raspunsBun`), cântec la sfârșitul rundei (`rundaGata`; claxonul îl dă scena, cu `glas`); artificiile vin rar, doar după ultima rundă a unui joc (`eBonus`) |
 | `js/viu.js`, `js/explica.js` | părți care răspund la atingere; buline care curg pe o linie (aer, apă, curent) |
 | `js/indiciu.js`, `js/mana.js`, `js/voce.js`, `js/sunet.js`, `js/progres.js` | indicii, replici, sunete, rundele jucate |
 | `sunete/` | înregistrările CC0 (motoare și claxoane reale din FSD50K), cu sursele în `SURSE.md`; `asculta.html` le redă pe toate |
@@ -44,7 +45,7 @@ Un sunet nou: `sunete/<fel>-<n>.m4a`, numărul de variante în `MOSTRE` (`js/sun
 - **„?” se poate apăsa cu o piesă în mână.** Când `pas` preia piesa, gestul trebuie oprit (`tras = false`, `singur`), altfel ridicarea degetului o pune a doua oară sau o ia înapoi și runda se blochează. În 3D, `etape.js` îl anulează singur (`pointercancel` cu `pas: true`).
 - **Un deget sprijinit pe ecran nu oprește jocul:** nu filtra cu `isPrimary`. Dacă primul deget stă nemișcat, cel nou preia; dacă trage o piesă, rămâne la ea.
 - **Ce apare cu `apar()` se ascunde întâi** (`autoAlpha: 0`), altfel piesele stau la vedere în colțul din stânga sus până le vine rândul.
-- **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; `joc.js` le oprește la ieșire. GSAP nu le oprește.
+- **Sunetele care țin** (`sunet.bucla`) se sting singure dacă nu mai primesc viteză; la schimbarea rundei `joc.js` stinge tot (`opresteTot`), și fluierul abia început. Ce s-a auzit: `handoffs/probe/jocuri/sunete.mjs`. GSAP nu le oprește.
 - O atingere de joacă (`viu.js`) răspunde doar cu sunet și mișcare: o replică ar întrerupe cerința.
 - `voce.spune(id)` ține minte cerința pentru repetare; pentru reacții folosește `voce.spune(id, false)`.
 - Butoanele din meniu ascultă `pointerup`, nu `click`: probele trimit evenimentul acela.

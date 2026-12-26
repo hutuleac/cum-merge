@@ -47,7 +47,7 @@ export function creeazaPanou(svg, { start, incheie }) {
       for (const [cand, culoare, cate] of PASI) gsap.delayedCall(cand, () => {
         arata(culoare, cate);
         if (culoare < 2) { sunet.clic(); sunet.lumina(); return; }
-        sunet.claxonMare();
+        sunet.ton(1047); // un bip lung, mai sus decât la roșu: nu e claxonul nimănui
         gsap.delayedCall(0.7, () => dispare('#semafor'));
         verde();
       });

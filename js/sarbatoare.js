@@ -66,11 +66,9 @@ function arata(svg, bucati, durata) {
 export const raspunsBun = () => sunet.bravo();
 
 // Cu `gata`, o atingere trece mai departe. Abia după o secundă: altfel bucuria ar opri-o imediat.
+// Doar cântecul: claxonul îl dă scena, dacă are un vehicul, cu sunetul lui (`glas`).
 export function rundaGata(svg, gata) {
   sunet.bravo();
-  gsap.delayedCall(0.5, sunet.claxon);
-  gsap.delayedCall(0.95, sunet.claxonMare);
-  gsap.delayedCall(1.6, sunet.claxon);
   if (!gata) return;
   // Un strat gol, care prinde atingerea.
   const z = zona(svg), g = arata(svg, [], DURATA);

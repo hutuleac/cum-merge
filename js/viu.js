@@ -12,7 +12,7 @@ const RASPUNS = {
     gsap.fromTo('#cap', { rotation: -7, transformOrigin: '50% 100%' }, { rotation: 7, duration: 0.12, repeat: 5, yoyo: true, onComplete: () => gsap.set('#cap', { rotation: 0 }) });
     gsap.fromTo('#sapca', { y: 0 }, { y: -30, duration: 0.18, repeat: 1, yoyo: true, ease: 'power2.out' });
   },
-  claxon() { sunet.claxonDeJoaca(); gsap.fromTo('#masina .volan', { opacity: 0.4 }, { opacity: 1, duration: 0.3 }); },
+  claxon() { sunet.claxon(); gsap.fromTo('#masina .volan', { opacity: 0.4 }, { opacity: 1, duration: 0.3 }); },
   far() { sunet.clic(); gsap.fromTo('#masina .far', { scale: 1.7, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.5 }); },
 };
 

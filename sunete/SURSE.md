@@ -51,10 +51,6 @@ Căile `sounds/…` sunt din https://github.com/Robj1925/free-sfx-library, unde 
 | pleosc-5.m4a | sounds/plinkfx/nature/dive-splash-4.wav |
 | pleosc-6.m4a | sounds/plinkfx/world/splash-1.wav |
 | pleosc-7.m4a | sounds/plinkfx/world/splash-2.wav |
-| fas-1.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Misc/m4a/Hiss1.m4a |
-| fas-2.m4a | sounds/lavender-cc0-sounds/bb - Slide Whistle (Aug 2021)/Wobble Fall.wav |
-| fas-3.m4a | sounds/lavender-cc0-sounds/bb - Slide Whistle (Aug 2021)/Wobble Drop.wav |
-| fas-4.m4a | sounds/lavender-cc0-sounds/ (Slide Whistle) Flutter_Drop.wav |
 | tuse-1.m4a | sounds/lavender-cc0-sounds/80-CC0-creature-SFX/cough_01.ogg |
 | tuse-2.m4a | sounds/lavender-cc0-sounds/80-CC0-creature-SFX/cough_02.ogg |
 | tuse-3.m4a | sounds/lavender-cc0-sounds/80-CC0-creature-SFX/cough_03.ogg |
@@ -63,9 +59,6 @@ Căile `sounds/…` sunt din https://github.com/Robj1925/free-sfx-library, unde 
 | stranut-1.m4a | Wikimedia Commons, File:Sneeze.ogg |
 | stranut-2.m4a | Wikimedia Commons, File:Sneezing.ogg |
 | stranut-3.m4a | Wikimedia Commons, File:Sneezing 0.ogg |
-| tren-1.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vehicles/m4a/TrainWhistle1.m4a |
-| trece-1.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vehicles/m4a/TrainLoop1.m4a |
-| trece-2.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vehicles/m4a/TrainLoop4.m4a |
 | broasca-1.m4a | sounds/plinkfx/nature/frog-croak-1.wav |
 | broasca-2.m4a | sounds/plinkfx/nature/frog-croak-2.wav |
 | broasca-3.m4a | sounds/plinkfx/nature/frog-croak-3.wav |
@@ -123,6 +116,10 @@ Căile `sounds/…` sunt din https://github.com/Robj1925/free-sfx-library, unde 
 | vaca-1.m4a | făcut din calcule pentru acest joc |
 | vaca-2.m4a | făcut din calcule pentru acest joc |
 | vaca-3.m4a | făcut din calcule pentru acest joc |
+| treceTren-1.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vehicles/m4a/TrainLoop1.m4a |
+| treceTren-2.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vehicles/m4a/TrainLoop4.m4a |
+| tren-1.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vehicles/m4a/TrainWhistle1.m4a |
+| fas-1.m4a | sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Misc/m4a/Hiss1.m4a |
 | bucla-apa.wav | sounds/lavender-cc0-sounds/30-cc0-sfx-loops/water_flowing.ogg |
 
 ## Înregistrări reale de vehicule
@@ -144,50 +141,55 @@ Din [FSD50K](https://zenodo.org/records/4060432), doar cele marcate CC0 de autor
 | claxon-11.m4a | freesound.org/s/433578 · ChrisReierson · Nissan Altima car horn honk (raw) |
 | claxon-12.m4a | freesound.org/s/331540 · jmpeeples · 2000 Nissan Maxima Car Horn.wav |
 | claxon-13.m4a | freesound.org/s/424603 · FiddlingAround121 · FlexHorn_Shave&Haircut.wav |
-| claxonMare-1.m4a | freesound.org/s/346108 · limetoe · Boat Horn |
-| claxonMare-2.m4a | freesound.org/s/68999 · guitarguy1985 · airhorn-short.wav |
-| claxonMare-3.m4a | freesound.org/s/352374 · Kinoton · Cruise Ship Horn, 3x |
-| claxonMare-4.m4a | freesound.org/s/99630 · tec studios · foghorn.wav |
-| claxonMare-5.m4a | freesound.org/s/371290 · mlppeace · foghorn.mp3 |
-| claxonMare-6.m4a | freesound.org/s/398415 · bone666138 · Ferry Horn |
-| claxonMare-7.m4a | freesound.org/s/253580 · P3PP3R · Ship Buzz.wav |
-| claxonMare-8.m4a | freesound.org/s/120832 · odilonmarcenaro · Museumship Friesland Horn.wav |
-| claxonMare-9.m4a | freesound.org/s/261847 · nathanvladimirovich · Staten Island Ferry Horn (Close).mp3 |
-| sonerie-1.m4a | freesound.org/s/383595 · newagesoup · bicycle-bell_02.wav |
-| sonerie-2.m4a | freesound.org/s/383629 · newagesoup · bicycle-bell_16.wav |
-| sonerie-3.m4a | freesound.org/s/323122 · geraldfiebig · Bicycle_Bell_from_BikeKitchen_Augsburg_02.wav |
-| sonerie-4.m4a | freesound.org/s/323123 · geraldfiebig · Bicycle_Bell_from_BikeKitchen_Augsburg_03.wav |
-| sonerie-5.m4a | freesound.org/s/78970 · RoofDog · Bikebell2.wav |
+| nupleaca-1.m4a | freesound.org/s/32416 · KRAFTWERK2K1 · car_engine_won't start.wav |
+| aer-1.m4a | freesound.org/s/393663 · chripei · WaHi Airbrakes blast.mp3 |
 | vruum-1.m4a | freesound.org/s/36831 · csproductions · car-leave-3.wav |
-| vruum-2.m4a | freesound.org/s/361404 · richwise · Sportsbike Flyby |
-| vruum-3.m4a | freesound.org/s/361403 · richwise · Sportsbike Flyby |
-| vruum-4.m4a | freesound.org/s/340671 · mickyman5000 · ATV_Engine_3_Revs.wav |
-| vruum-5.m4a | freesound.org/s/339137 · FFKoenigsegg20012017 · V8 Supercar Acceleration |
-| vruum-6.m4a | freesound.org/s/339703 · FFKoenigsegg20012017 · Audi V8 Acceleration Sound |
-| vruum-7.m4a | freesound.org/s/370277 · biholao · Acceleration 2.wav |
-| vruum-8.m4a | freesound.org/s/127980 · Henaway · Big Block V8 Rev.mp3 |
-| vruum-9.m4a | freesound.org/s/112076 · cheesepuff · lambo rev.mp3 |
-| vruum-10.m4a | freesound.org/s/361406 · richwise · Motorcycle Revving |
-| vruum-11.m4a | freesound.org/s/331336 · razogrev · accelerating.wav |
-| vruum-12.m4a | freesound.org/s/156204 · Lau7 · motorbike-acceleration_1.wav |
-| camion-1.m4a | freesound.org/s/340685 · mickyman5000 · JCB_Engine_Revving_Up.wav |
-| camion-2.m4a | freesound.org/s/340681 · mickyman5000 · JCB_Engine_Throttle_Tapping.wav |
-| camion-3.m4a | freesound.org/s/36830 · csproductions · car-leave-2.wav |
-| camion-4.m4a | freesound.org/s/36832 · csproductions · car-leave-4.wav |
-| camion-5.m4a | freesound.org/s/405062 · kyles · truck throaty slow start ignition with difficulty.flac |
+| vruum-2.m4a | freesound.org/s/339137 · FFKoenigsegg20012017 · V8 Supercar Acceleration |
+| vruum-3.m4a | freesound.org/s/339703 · FFKoenigsegg20012017 · Audi V8 Acceleration Sound |
+| vruum-4.m4a | freesound.org/s/370277 · biholao · Acceleration 2.wav |
+| vruum-5.m4a | freesound.org/s/127980 · Henaway · Big Block V8 Rev.mp3 |
+| vruum-6.m4a | freesound.org/s/112076 · cheesepuff · lambo rev.mp3 |
+| vruum-7.m4a | freesound.org/s/331336 · razogrev · accelerating.wav |
 | porneste-1.m4a | freesound.org/s/371832 · Iamgiorgio · J2_Engine_Start.mp3 |
 | porneste-2.m4a | freesound.org/s/421000 · Eponn · Engine_Start.wav |
 | porneste-3.m4a | freesound.org/s/123022 · j1987 · carstart.wav |
 | porneste-4.m4a | freesound.org/s/36836 · csproductions · carstart.wav |
 | porneste-5.m4a | freesound.org/s/320096 · Paul368 · Auston Martin Rapide Start Engine, Engine Revs & Stut Off.wav |
 | porneste-6.m4a | freesound.org/s/50896 · RutgerMuller · Car Ignition Key - Engine Starting Running 3.wav |
-| porneste-7.m4a | freesound.org/s/241756 · ElGeorgia · diesel engine start.wav |
-| porneste-8.m4a | freesound.org/s/328224 · danshousestudio · Truck starting.wav |
-| nupleaca-1.m4a | freesound.org/s/32416 · KRAFTWERK2K1 · car_engine_won't start.wav |
-| aer-1.m4a | freesound.org/s/393663 · chripei · WaHi Airbrakes blast.mp3 |
-| tren-2.m4a | freesound.org/s/91558 · polymorpheva · rocky_mtns_train_horn.wav |
-| tren-3.m4a | freesound.org/s/209970 · jrosin · Trainwhistle with natural delay.flac |
-| tren-4.m4a | freesound.org/s/71778 · Bidone · Steam Whistle.mp3 |
-| tren-5.m4a | freesound.org/s/162816 · timgormly · Toy Train Whistle1.aif |
-| tren-6.m4a | freesound.org/s/141273 · OroborosNZ · Train horn, Departs |
+| camion-1.m4a | freesound.org/s/340685 · mickyman5000 · JCB_Engine_Revving_Up.wav |
+| camion-2.m4a | freesound.org/s/340681 · mickyman5000 · JCB_Engine_Throttle_Tapping.wav |
+| camion-3.m4a | freesound.org/s/369194 · Cribbler · Bus leaving busstop |
+| camion-4.m4a | freesound.org/s/393763 · bcatalog · Bus Leaving From a Bus Stop |
+| camion-5.m4a | freesound.org/s/406889 · kyles · truck or throaty car auto real big slow rev pass by from offmic Gaza 2016.wav |
+| claxonMare-1.m4a | freesound.org/s/68999 · guitarguy1985 · airhorn-short.wav |
+| claxonMare-2.m4a | freesound.org/s/379034 · 13FPanska_Stewart_Gerron · Klakson.wav, încetinit |
+| claxonMare-3.m4a | freesound.org/s/164626 · Adam_N · Car_horn_mid.wav, încetinit |
+| claxonMare-4.m4a | freesound.org/s/371833 · Iamgiorgio · J1_Car_Horn.mp3, încetinit |
+| claxonMare-5.m4a | freesound.org/s/182474 · keweldog · car horn.wav, încetinit |
+| vapor-1.m4a | freesound.org/s/346108 · limetoe · Boat Horn |
+| vapor-2.m4a | freesound.org/s/352374 · Kinoton · Cruise Ship Horn, 3x |
+| vapor-3.m4a | freesound.org/s/99630 · tec studios · foghorn.wav |
+| vapor-4.m4a | freesound.org/s/371290 · mlppeace · foghorn.mp3 |
+| vapor-5.m4a | freesound.org/s/398415 · bone666138 · Ferry Horn |
+| vapor-6.m4a | freesound.org/s/253580 · P3PP3R · Ship Buzz.wav |
+| vapor-7.m4a | freesound.org/s/120832 · odilonmarcenaro · Museumship Friesland Horn.wav |
+| vapor-8.m4a | freesound.org/s/261847 · nathanvladimirovich · Staten Island Ferry Horn (Close).mp3 |
+| treceMasina-1.m4a | freesound.org/s/233467 · Donmann · Car by med Civic DonFX.wav |
+| treceMasina-2.m4a | freesound.org/s/237336 · Donmann · Car by slow HOnda Civic DonFX.wav |
+| treceMasina-3.m4a | freesound.org/s/241721 · addiofbaddi · MERCEDES passing medium speed.wav |
+| treceMasina-4.m4a | freesound.org/s/241722 · addiofbaddi · MERCEDES passing fast.wav |
+| treceMasina-5.m4a | freesound.org/s/265992 · csmitty · single racing car passing by @ Nuerburg Ring.mp3 |
+| treceMasina-6.m4a | freesound.org/s/350674 · Dominik_W · Car race, Nordschleife, VLN, single car passing by |
+| tren-2.m4a | freesound.org/s/209970 · jrosin · Trainwhistle with natural delay.flac |
+| tren-3.m4a | freesound.org/s/71778 · Bidone · Steam Whistle.mp3 |
+| tren-4.m4a | freesound.org/s/162816 · timgormly · Toy Train Whistle1.aif |
+| tren-5.m4a | freesound.org/s/188240 · gadzooks · steam-train-whistle.wav |
+| tren-6.m4a | freesound.org/s/162803 · timgormly · Toy Train Whistle3.aif |
+| tren-7.m4a | freesound.org/s/162817 · timgormly · Toy Train Whistle Soft.aif |
+| sonerie-1.m4a | freesound.org/s/149270 · organicmanpl · ding 1.wav |
+| sonerie-2.m4a | freesound.org/s/434627 · Dr. Macak · ding.wav |
+| sonerie-3.m4a | freesound.org/s/182878 · LanDub · Elevator Arrives |
+| fas-2.m4a | freesound.org/s/234782 · wubitog · Steam/hiss |
+| fas-3.m4a | freesound.org/s/140036 · Oscar de Ávila · Depressurization of the brakes of a train.mp3 |
+| racheta-1.m4a | freesound.org/s/237974 · Zovex · Large Rocket Engine |
 | bucla-motor.wav | freesound.org/s/386792 · RichieMcMullen · engine_idle_loop_2.wav |

@@ -8,6 +8,7 @@ import { arataMana, ascundeMana } from '../mana.js';
 import { MANA } from '../desen.js';
 import { punctSvg } from '../atinge.js';
 import * as sunet from '../sunet.js';
+import { glas } from '../glas.js';
 import { raspunsBun, rundaGata, DURATA } from '../sarbatoare.js';
 
 // Ce trebuie făcut pentru o sirenă: loc în fața ei sau roșu pentru ceilalți.
@@ -52,14 +53,13 @@ export default {
       toate(`.semafor[data-axa="${axa}"]`).forEach((el) => gsap.fromTo(el, { scale: 0.92, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.3, ease: 'back.out(3)', overwrite: true, clearProps: 'transform' }));
       if (prin(st, axa)) sunet.prinde();
       // oamenii, cât vine o sirenă: nu se schimbă nimic, doar claxonează
-      else if (axa === 'p' && asteapta(st, 'p') && sirenaLaRand(st)) sunet.claxonMare();
+      else if (axa === 'p' && asteapta(st, 'p') && sirenaLaRand(st)) glas(st.vehicule.find((v) => SIRENE.includes(v.fel)).fel).claxon();
     }
     // Mașina din fața unei sirene se trage la margine; cea de pe banda de dreapta merge singură, deci doar claxonează.
     function atins(v) {
       if (incheiat) return;
-      if (cedeaza(st, v)) { sunet.claxonDeJoaca(); sunet.prinde(); }
-      else if (SIRENE.includes(v.fel)) sunet.claxonMare();
-      else if (v.banda === 'd' || v.cedat) sunet.claxonDeJoaca();
+      if (cedeaza(st, v)) { glas(v.fel).claxon(); sunet.prinde(); }
+      else if (SIRENE.includes(v.fel) || v.banda === 'd' || v.cedat) glas(v.fel).claxon();
       else alege(axaLui(v), cere);
     }
 
@@ -104,7 +104,7 @@ export default {
         desenate.delete(v.id);
         if (!SIRENE.includes(v.fel)) continue;
         raspunsBun();
-        sunet.claxonMare();
+        glas(v.fel).claxon();
         // cerința nu rămâne la cine a plecat: următoarea sirenă, altfel doar verdele
         const alta = st.vehicule.find((q) => SIRENE.includes(q.fel));
         if (alta) voce.spune(cerinta(st, alta)); else voce.spune(asteapta(st, 'p') ? 'semafor-pietoni' : 'semafor-cere');

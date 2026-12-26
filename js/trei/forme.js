@@ -196,11 +196,12 @@ export function porneste(svg, panza, { voce, gata, runda }) {
         .call(() => { p.visible = true; sunet.pistol(); }).fromTo(p.scale, { x: 0.3, y: 0.3, z: 0.3 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'back.out(1.4)' })
         .call(() => { rundaGata(svg, gata); voce.spune('forme-gata', false); }, null, '+=0.2');
       if (cer.obiect === 'racheta') {
-        tl.call(() => { d.flacara.visible = true; sunet.vruum(); gsap.to(d.flacara.scale, { y: 1.5, duration: 0.08, repeat: -1, yoyo: true }); }, null, '+=0.8')
+        tl.call(() => { d.flacara.visible = true; sunet.racheta(); gsap.to(d.flacara.scale, { y: 1.5, duration: 0.08, repeat: -1, yoyo: true }); }, null, '+=0.8')
           .to(tot.position, { x: 0.03, duration: 0.05, repeat: 11, yoyo: true }).to(tot.position, { y: 7, duration: 1.8, ease: 'power2.in' });
       } else if (cer.obiect === 'locomotiva') {
         const drum = 9, a = tot.rotation.y;
-        tl.call(sunet.tren, null, '+=0.8').to(tot.position, { x: drum * Math.cos(a), z: -drum * Math.sin(a), duration: 2.6, ease: 'power2.in' }).to(d.roti.map((r) => r.rotation), { z: -drum / 0.32, duration: 2.6, ease: 'power2.in' }, '<');
+        let abur = -1;
+        tl.call(sunet.tren, null, '+=0.8').to(tot.position, { x: drum * Math.cos(a), z: -drum * Math.sin(a), duration: 2.6, ease: 'power2.in', onUpdate() { const k = Math.floor(this.progress() * 12); if (k !== abur) { abur = k; sunet.pufait(); } } }).to(d.roti.map((r) => r.rotation), { z: -drum / 0.32, duration: 2.6, ease: 'power2.in' }, '<');
       } else tl.call(() => sare({ o: tot })).to({}, { duration: 2.4 });
       tl.call(gata, null, '+=0.5');
     }

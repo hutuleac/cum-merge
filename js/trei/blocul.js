@@ -210,7 +210,7 @@ export function porneste(svg, panza, { voce }) {
     const d = Math.abs(cabinaLa - i);
     cabinaLa = i;
     sunet.clic();
-    gsap.to(cabina.position, { y: nivel(i), duration: 0.4 + d * 0.45, ease: 'power1.inOut', overwrite: true, onUpdate: () => sunet.bucla('motor', 0.15), onComplete() {
+    gsap.to(cabina.position, { y: nivel(i), duration: 0.4 + d * 0.45, ease: 'power1.inOut', overwrite: true, onUpdate: () => sunet.bucla('lift', 0.4), onComplete() {
       sunet.sonerie();
       gsap.to(urs.position, { y: 0.25, duration: 0.14, repeat: 3, yoyo: true });
       if (etaje[i]) { lumina(etaje[i], true); numar(i); }

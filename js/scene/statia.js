@@ -94,7 +94,7 @@ export default {
       for (let i = 0; i < cer.erau; i++) { const l = LOCURI[i]; inauntru.set(l, omNou(l, true)); }
       if (!cer.invers) vinLaStatie(0);
       aseaza();
-      sunet.camion();
+      sunet.camion(1.9);
       gsap.to(poz, { x: 0, duration: 1.9, ease: 'power2.out', onUpdate: aseaza, onComplete: () => usa(true) });
       LOCURI.slice(0, cer.erau).forEach((l, i) => dupa(2.6 + i * 0.7, () => { cifra(l, i + 1); arataTotal(i + 1); spune(`nr-${i + 1}`); if (cer.invers === 'urcat') areDeja(l); }));
       dupa(2.6 + cer.erau * 0.7 + 0.6, () => {
@@ -120,7 +120,7 @@ export default {
       usa(false);
       vinLaStatie(DEPARTE);
       const d0 = poz.drum;
-      dupa(0.6, sunet.camion);
+      dupa(0.6, () => sunet.camion(2.8));
       gsap.to(poz, {
         drum: d0 + DEPARTE, duration: 2.8, delay: 0.6, ease: 'power2.inOut',
         onUpdate() { aseaza(); $('#lumea').setAttribute('transform', `translate(${-poz.drum} 0)`); urca.forEach((p) => gsap.set(p.el, { x: p.acasa.x + d0 + DEPARTE - poz.drum })); },
@@ -133,7 +133,7 @@ export default {
     function peAscuns() {
       const { coboara: jos = 0, urca: sus = 0 } = cer.statii[0];
       gsap.fromTo('#sens', { y: USA.y + (genti ? -30 : 40), autoAlpha: 1 }, { y: USA.y + (genti ? 40 : -30), duration: 0.6, repeat: 3, ease: 'power1.inOut', onComplete: () => gsap.set('#sens', { autoAlpha: 0 }) });
-      for (let i = 0; i < 9; i++) dupa(i * 0.26, sunet.poc); // mereu tot atâția pași, ca să nu spună răspunsul
+      for (let i = 0; i < 9; i++) dupa(i * 0.26, sunet.cioc); // mereu tot atâția pași, ca să nu spună răspunsul
       dupa(1, () => {
         for (const l of amesteca([...inauntru.keys()]).slice(0, jos)) { inauntru.get(l).el.remove(); inauntru.delete(l); const g = $('#calatorii').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')); g.innerHTML = GHIOZDAN; const acasa = { x: l.x, y: l.y + 42 }; gsap.set(g, acasa); uitate.push({ el: g, loc: l, acasa }); }
         for (let i = 0; i < sus; i++) { const l = loculLiber(); inauntru.set(l, { ...omNou(l, true), nou: true }); }
@@ -251,7 +251,7 @@ export default {
     function daCovrigi() {
       if (genti) { daGhiozdane(); return; }
       const oameni = LOCURI.filter((l) => inauntru.has(l) && (!cer.invers || inauntru.get(l).nou)), { dati, fara, inPlus } = imparte(ales.cifra, oameni.length), PAS = 0.6;
-      oameni.slice(0, dati).forEach((l, i) => covrig({ x: l.x - 4, y: l.y + 48 }, i * PAS, () => { sunet.poc(); cifra(l, i + 1); spune(`nr-${i + 1}`); }));
+      oameni.slice(0, dati).forEach((l, i) => covrig({ x: l.x - 4, y: l.y + 48 }, i * PAS, () => { sunet.ia(); cifra(l, i + 1); spune(`nr-${i + 1}`); }));
       const t = dati * PAS + 0.7;
       if (!fara && !inPlus) { dupa(t, bravo); return; }
       if (fara) {
@@ -310,7 +310,7 @@ export default {
         rundaGata(svg, gata);
         spune(genti ? 'statia-inapoi' : 'statia-gata');
         gsap.to(['#lazile', '#cifre', '#covrigii', '#total', '#acum'], { autoAlpha: 0, duration: 0.3 });
-        dupa(1.2, () => { sunet.camion(); gsap.to(poz, { x: 1250, duration: 2.4, ease: 'power2.in', onUpdate: aseaza, onComplete: gata }); });
+        dupa(1.2, () => { sunet.claxonMare(); sunet.camion(); gsap.to(poz, { x: 1250, duration: 2.4, ease: 'power2.in', onUpdate: aseaza, onComplete: gata }); });
       });
     }
 

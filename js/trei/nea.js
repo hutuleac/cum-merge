@@ -121,7 +121,7 @@ export function porneste(svg, panza, { voce, gata, runda }) {
   // Bulgării sar care încotro, dar rămân întregi: din ei se poate face altul.
   function loveste() {
     lovit = true;
-    sunet.poc(); sunet.buf(); sunet.hihi();
+    sunet.buf(); sunet.hihi();
     for (let i = 0; i < 14; i++) fum.pufai({ x: OM + Math.random(), z: (Math.random() - 0.5) * 2, jos: Math.random() * 2 }, 1.3);
     // Camera se duce puțin după ei, apoi arată tot drumul.
     gsap.to([ochi.position, tinta], { x: '+=9', duration: 1.1, ease: 'power2.out' });

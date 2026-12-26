@@ -102,7 +102,7 @@ export function zidurile(A) {
       gsap.delayedCall(2.4, () => { for (let r = 1; r < SUS_PROBA; r++) scena.add(randul(r)); bucati.forEach(A.sterge); creste(); });
     }
     function seDesface() {
-      sunet.poc(); sunet.hihi();
+      sunet.buf(); sunet.hihi();
       pleacaMingea();
       // Fiecare coloană cade singură: nimic nu o leagă de vecina ei.
       bucati.forEach((o) => {

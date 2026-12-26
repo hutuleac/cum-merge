@@ -97,7 +97,7 @@ export function turnare(A, { nivel, sus, durata = 4, gata, pompa, cere = 'casa-t
   scena.add(jet);
   scena.add(b.tot);
   gsap.to(u, {
-    x: pompa ? 8.2 : 1.45, duration: 2, ease: 'power2.out', onStart: sunet.camion, onUpdate() { b.mergi(u.x); if (this.progress() < 0.7) prafRoti(); },
+    x: pompa ? 8.2 : 1.45, duration: 2, ease: 'power2.out', onStart: () => sunet.camion(2), onUpdate() { b.mergi(u.x); if (this.progress() < 0.7) prafRoti(); },
     onComplete() {
       sunet.aer();
       gura = b.gura.clone().setX(u.x - (16 - b.gura.x));

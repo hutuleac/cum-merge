@@ -139,7 +139,7 @@ const puneGardul = (A) => (gata) => {
       const g = mare(p, l);
       gsap.delayedCall(0.4, () => ruleaza(CURTE_MIJLOC - 0.2, 1.2));
       gsap.to(masina.position, { x: 9.9, duration: 1.5, delay: 0.3, ease: 'power2.out', onStart: sunet.frane });
-      gsap.delayedCall(1.7, sunet.claxonDeJoaca);
+      gsap.delayedCall(1.7, sunet.claxon);
       gsap.delayedCall(2.4, () => { ruleaza(5.7, 0.9, 'power2.out'); gsap.to(masina.position, { x: 24, duration: 1.4, ease: 'power1.in' }); });
       gsap.delayedCall(3.2, () => { A.sterge(g); p.children[0].visible = true; });
       return 3.2;

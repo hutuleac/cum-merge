@@ -3,10 +3,11 @@ import { incarcate } from './incarcate.js';
 import { eAcasa } from './logica.js';
 import { fisier } from './voci.js';
 
+// Oprită: indicațiile vorbite erau prea multe și se repetau. Pentru pornit: `PORNITA = true`.
 // Două voci generate (`voci.js`). Fișierele rămân pe calculatorul de lucru, pentru folosire personală;
 // se aude acolo și pe o tabletă din aceeași rețea. Online, fișierele nu există, așa că nu le cerem.
 // Probele automate nu vorbesc (`navigator.webdriver`).
-const PORNITA = true;
+const PORNITA = false;
 export const ARE_VOCE = PORNITA && eAcasa(location.hostname) && !navigator.webdriver;
 
 // O cerere rămasă în aer (calculator adormit, Wi-Fi slab) se oprește după 10 secunde, ca replica să se poată cere iar.
