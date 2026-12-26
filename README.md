@@ -16,6 +16,7 @@ Joc ghidat de desene și sunete, despre mașini și camioane, pentru copii care 
 | **Osia care se ridică** | Dă jos marfa, o osie se ridică; câte roți mai ating drumul? Apoi trece un pod de lemn și o poartă joasă | Scădere |
 | **Proba pe rampă** | Alege rampa cu care mașina oprește exact în garaj, pe asfalt, gheață sau nisip; apoi urcă dealuri și sare de pe trambulină | Predicție, cauză și efect |
 | **Construiește drumul** | Pune bucăți de stradă, de cale ferată sau de canal (pentru vapor) până la destinație, cu poduri, tuneluri și bariere; strânge lucruri, le duce la căsuțele care le așteaptă și dă la o parte ce stă pe drum | Planificare, orientare |
+| **Runda pentru tata** | Copilul pune casa, pisica, copacii și râul și alege mașina, trenul sau vaporul; apoi altcineva construiește drumul pe harta lui | Joc liber, planificare, joc împreună |
 | **Traseul meu** | Desenează cu degetul străzi și șine, cum vrei; până la cinci mașini și un tren circulă singure pe ele. Trenul primește vagoane și oprește la gări și depozite | Joc liber |
 | **Semafor** | Face semaforul verde sau roșu, oricând; face loc pompierilor și poliției, care trec și pe roșu; oamenii trec pe zebră, iar mașinile fac la dreapta pe săgeata care clipește | Atenție, rând pe rând, reguli de circulație |
 | **Ce s-a stricat?** | Vede semnul, alege piesa și repară cu mâna: pompează, toarnă, înșurubează, leagă cablurile; apoi caută defectele cu lupa | Observație, deducție |
@@ -53,7 +54,7 @@ node --test                   # teste
 ~/Projects/Models-Local/voce/.venv/bin/python tools/voce.py   # vocile (Supertonic 3), generate local
 ```
 
-- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `masina`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `lift`, `statia`, `convoi`, `forme`, `construiesc`, `blocul`, `oras` sau `liber` pornește direct o rundă.
+- `?scena=roti&runda=3`, `cate`, `scade`, `remorca`, `perechi`, `ridica`, `rampa`, `drum`, `defect`, `motor`, `masina`, `desfa`, `curse`, `casa`, `bloc`, `semafor`, `lift`, `statia`, `convoi`, `forme`, `construiesc`, `blocul`, `oras`, `harta` sau `liber` pornește direct o rundă.
 - `?proba` arată butonul ›, care face pasul curent. Pe `localhost` apare mereu.
 - Vocea (două voci generate cu Supertonic 3, câte una pe joc, `js/voci.js`) e oprită (`PORNITA` în `js/voce.js`); pornită, se aude doar pe calculatorul de lucru și în rețeaua de acasă; fișierele ei nu sunt în repo. Pe o tabletă din aceeași rețea Wi-Fi: `python3 tools/tableta.py`.
 

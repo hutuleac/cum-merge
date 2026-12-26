@@ -41,8 +41,9 @@ export default {
   runde: HARTI.length,
   replici: ['drum-cere', 'drum-sina', 'drum-trecere', 'drum-balta', 'drum-blocat', 'drum-condu-masina', 'drum-condu-tren', 'drum-bariera', 'drum-obstacol', 'drum-gata', 'drum-pod', 'drum-peste', 'drum-ia', 'drum-ocolit', 'drum-culege', 'drum-tunel', 'drum-vapor', 'drum-livrare', 'drum-livrat', 'drum-apa', 'drum-condu-vapor', 'drum-sosea', 'drum-pod-sus'],
 
-  porneste(svg, { voce, gata, runda }) {
-    const harta = HARTI[runda], eTren = harta.fel === 'sina', eApa = harta.fel === 'apa', alLui = glas(eTren ? 'tren' : eApa ? 'vapor' : 'masina'), benzi = harta.benzi, sinele = benzi.find((b) => b.fel === 'sina'), cuVapor = benzi.find((b) => b.vapor);
+  // `harta`: una făcută de copil (`js/scene/harta.js`), în locul celei din listă.
+  porneste(svg, { voce, gata, runda, harta = HARTI[runda] }) {
+    const eTren = harta.fel === 'sina', eApa = harta.fel === 'apa', alLui = glas(eTren ? 'tren' : eApa ? 'vapor' : 'masina'), benzi = harta.benzi, sinele = benzi.find((b) => b.fel === 'sina'), cuVapor = benzi.find((b) => b.vapor);
     const TINE = { sina: 'drum-trecere', rau: 'drum-pod', vapor: 'drum-pod', munte: 'drum-tunel', drum: 'drum-peste', iar: 'drum-peste', sosea: 'drum-sosea' };
     const CERE = eApa ? 'drum-apa' : harta.pisica ? 'drum-ia' : harta.casute ? 'drum-livrare' : harta.culege ? 'drum-culege' : eTren ? 'drum-sina' : 'drum-cere';
     const cerinta = (id) => voce.spune(id);

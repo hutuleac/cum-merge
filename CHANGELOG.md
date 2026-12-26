@@ -4,6 +4,11 @@ Ce s-a schimbat în joc, cu cele mai noi sus. Între paranteze e commitul, pentr
 
 ## 26 decembrie 2026
 
+### Runda pentru tata
+- Joc nou, liber: copilul face harta, iar tata construiește drumul. Pune copaci, bălți, râuri, pisica și lucruri de cules, mută casa și garajul și alege mașina, trenul sau vaporul. Săgeata verde pornește runda, creionul se întoarce la hartă.
+- Nu poate ieși o rundă imposibilă: o piesă care ar închide drumul sare alături. Harta rămâne salvată.
+- Pe ecranul de acasă, rândul galben are șase jocuri, pe carduri puțin mai înguste.
+
 ### Drumul: joc mai lung
 - „Construiește drumul” are 32 de runde, cu opt mai mult: trei cu mașina, două cu trenul și trei cu vaporul, pe rând, la fel de grele ca ultimele.
 - În rundele 11, 14, 17 și 20 pisica stă acum într-un loc cu o singură intrare: copilul se întoarce pe drumul lui, ca în runda 21. La fel în rundele noi cu mașina; în două dintre ele trece din nou și peste calea ferată.

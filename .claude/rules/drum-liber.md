@@ -1,10 +1,10 @@
 ---
 paths:
-  - "js/{trasee,liber,desen-drum}.js"
-  - "js/scene/{drum,liber}.js"
+  - "js/{trasee,liber,harta,desen-drum}.js"
+  - "js/scene/{drum,liber,harta}.js"
 ---
 
-# Construiește drumul, Traseul meu
+# Construiește drumul, Traseul meu, Runda pentru tata
 
 | Fișier | Rol |
 |---|---|
@@ -23,3 +23,5 @@ paths:
 - **Trenul din `liber`** apare doar dacă încape pe linie fără să acopere trecerea (`vagoanePe`); altfel bariera nu s-ar mai ridica. Vagoanele cerute (`marfa`, salvate) pot fi mai multe decât cele legate (`vagoane`): restul se leagă singure, la coadă, când linia are loc. Un inel mic scurtează trenul, ca să nu-și calce coada (`inelul`).
 - **Gările din `liber`** (`h.gari`) stau doar lângă o șină dreaptă, fără trecere; `curata` le scoate când nu mai e așa. Trenul oprește cu vagonul potrivit în dreptul lor, iar `schimba` mută oamenii sau marfa. Un vagon nou: numele în `VAGOANE` (`js/liber.js`) și desenul, plin și gol, în `FELURI` (`js/desen-drum.js`).
 - **`cale()` caută cu graf, nu încercând toate drumurile** (`js/trasee.js`): pe 20 × 10 căsuțe ar îngheța jocul. Întoarce null când drumul s-a închis singur. Drumul căutat nu trece peste el însuși, doar peste ce e deja pus. Testele cer hărți tot mai mari, drumuri tot mai lungi și cel puțin două variante.
+- **„Runda pentru tata” (`harta`)** are două moduri: editorul (`js/scene/harta.js`, regulile în `js/harta.js`) și jocul, care e chiar scena `drum`, cu `harta` dată la pornire și cu `gata` propriu, înapoi în editor. O schimbare la `drum` se probează și aici (`handoffs/probe/jocuri/harta.mjs`). Între moduri se opresc toate animațiile, sunetele și indiciul (`golesc`).
+- **În editor nu iese niciodată o hartă fără rezolvare:** `pune` primește piesa doar dacă `buna` (casa, pisica și fiecare lucru se pot atinge cu drumul); altfel ea sare la cel mai apropiat loc bun. O piesă nouă în editor respectă aceeași regulă și se păstrează prin `citita`. Harta e ținută mereu ca pentru mașină; la vapor, `deJucat` face din râu șosea și din bălți copaci.
